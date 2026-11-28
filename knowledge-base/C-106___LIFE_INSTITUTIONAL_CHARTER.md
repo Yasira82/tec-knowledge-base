@@ -497,6 +497,35 @@ measures it yet.
 
 ---
 
+## 11c. THE REDESIGN AND THE ROAD TO LIFE INTELLIGENCE (Session 68 — November 2026)
+
+> Truth State: **[Current State]** for the redesign on `main` · **[Planned State]** for 1A–3 below.
+> Governance State: **[Governance Approved]** for the order and the principle (owner, 2026-11-28) ·
+> **[Draft]** for every screen — a mockup only is approved, no code.
+> Verification: **[Code Verified]** — Tec-Life #127 · #129–#134, tests run locally (GitHub Actions does not start).
+> Record: `memory/sessions/session-68.md`.
+
+**The principle (owner):** Life does not tell a person how to live; it helps them understand what their own
+records show, and what they can actually conclude from them.
+
+**Now.** `/app` renders either the current design or the redesign (four tabs: Today · My goals · My mirror ·
+Me), chosen on the server: the redesign only when `LIFE_REDESIGN_ENABLED` is on, the session token verifies and
+its Pi name is on `LIFE_REDESIGN_USERS`; any doubt is the current design (P6). On 28 Nov only the owner is on it.
+My mirror reads Life's own trajectory, journey and step answers only — no Analytics, no AI — and reads nothing
+into the records before the evidence gate (≥ 5 dated records, ≥ 3 days, ≥ 14-day span).
+
+**One design, four tabs.** The current design is removed only after: the budget and cash flow move over without
+losing a function; no data or operation is lost; Android + Pi Browser, the 12 languages and RTL/LTR pass; and a
+transition review. Until then it stays available.
+
+| Phase | Content | Boundary kept (§4) |
+|---|---|---|
+| 1A | The L1 budget inside My goals; cash flow inside My mirror | Caps are Life's; spent and received are presented from payment-service and commerce, never stored. A cap belongs to an app — linking it to a goal needs a backend change |
+| 1B | The person's own words returned at a hard moment, with date and source | Optional, off by default (proposed); the original words; only while the journey is kept; no generation |
+| 1C | What goes with the days the step was done | Association, never cause; a minimum per compared group; every number opens to its records. Step answers exist for 14 days only; logged progress has no per-day date |
+| 2 | A one-week experiment · TEC activity linked to a goal · a short weekly review | No causal claim; a sale or payment counts toward a goal only when the person confirms it and says what it means |
+| 3 | Life Intelligence — AI over the evidence, never instead of it | Every conclusion opens to its records; without enough evidence it says it does not know; consent per category (§5) |
+
 ## 12. INTEGRATION MAP
 
 ```
