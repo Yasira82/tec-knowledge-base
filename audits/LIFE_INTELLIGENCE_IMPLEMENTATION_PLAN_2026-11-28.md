@@ -173,5 +173,5 @@ account, so local runs are recorded as such and CodeQL is listed as not run.
 | Design decisions (Mockup 2) | Approved |
 | Execution order | Approved |
 | Writing code (starting with C0) | **Not approved** — needs a separate, explicit approval |
-| This file in the KB | A Draft PR, not merged |
+| This file in the KB | Merged with the owner's approval (KB #241, 28 Nov) — the plan is approved as a reference; code is not |
 | Merge or deploy | Not approved |
