@@ -96,9 +96,8 @@ details above where they differ.
 
 ## 8. Left open
 
-1. The owner's answers on the mockup: words-return off by default? · 4 answered days as the per-group minimum? ·
-   the cap↔goal link deferred to a backend phase? · cash flow under «Month» only (the data is monthly)?
-2. No code for 1A–1C until the mockup is approved.
+1. ~~The owner's answers on the mockup~~ — answered: Mockup 2 and the execution order are approved (§7; KB #241).
+2. **Approval to write code is pending** — nothing starts (C0 first) until the owner gives it, separately.
 3. GitHub Actions does not start (account-wide `startup_failure`); CodeQL has not run on #129–#134.
 4. Digits in the reused components (admin readings, Life Pro card) — a separate small PR if wanted.
 5. Tec-Life #128 stays unmerged (unchanged from earlier sessions).

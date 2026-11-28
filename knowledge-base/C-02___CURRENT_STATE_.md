@@ -6,8 +6,8 @@
 
 **Last Updated:** 28 November 2026 (Session 68 — Life's redesign merged behind a server-side switch, only the owner on it; the owner's order toward Life Intelligence; a mockup for 1A–1C)
 
-> 🔧 **Now (28 Nov):** read §2 row 37 and `memory/sessions/session-68.md` §8 → "Left open" — the owner's
-> answers on the Life mockup (1A budget · 1B own words · 1C patterns) before any code; the current Life design
+> 🔧 **Now (28 Nov):** read §2 row 37 and `memory/sessions/session-68.md` §8 → "Left open" — Life's Mockup 2
+> is approved (design and order, plan in KB #241); approval to write code is still pending; the current Life design
 > stays until the transition review (session 68 §6). Row 28's open items (session 67 §10) still stand.
 > Sessions 64–65 stay on the work branch (KB #228 must not merge).
 > GitHub Actions is on a billing hold, so **merged ≠ CI-checked ≠ deployed**.
