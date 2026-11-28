@@ -50,7 +50,7 @@ Races found in review and closed with a request-sequence ref (only the newest re
 
 | Current design | Data from | Decision |
 |---|---|---|
-| Budget (monthly cap per app, spent against it) | caps: tec-life-service · spent: payment-service history | **Move** — inside My goals (Phase 1A) |
+| Budget (monthly cap per app, spent against it) | caps: tec-life-service · spent: payment-service history | **Move** — into Me (Phase 1A; first proposed inside My goals, moved to Me by the owner the same day — §7) |
 | Cash flow (in / out / net per month) | in: commerce `payouts/mine` · out: payment history | **Move** — into My mirror (1A) |
 | Activity tab (last 25 events) and "recent activity" on Home | Analytics | No tab of its own; becomes an input of idea 3 (Phase 2) |
 | Focus ring with "reached in N days" | trajectory | Already in My goals (the reused Pace panel) |
@@ -65,7 +65,7 @@ goal** — linking a cap to a goal needs a backend change; **step answers are re
 
 | Phase | Content | Owner's conditions |
 |---|---|---|
-| **1A** | Budget inside My goals, cash flow inside My mirror | Check the payment and spending data and how it links before calling it frontend-only |
+| **1A** | Budget in Me, cash flow in My mirror › Month (final placement — §7) | Check the payment and spending data and how it links before calling it frontend-only |
 | **1B** | «كلامك يرجعلك» — the person's own words (their «I'm becoming…», what they said helped), with date and source | Optional; the original words; summaries' privacy respected; no AI |
 | **1C** | «إيه اللي بينفع معاك» — what goes with the days the step was done | Association, never causation; a **minimum per compared group**, not only the evidence gate; every number shows its records |
 | **2** | A one-week experiment · TEC activity linked to goals · a short weekly review | Experiment = start, end, measures, adherence, no causal claim · a sale/payment is never progress automatically — the person confirms and says what it means · the review short, optional, from existing data |
@@ -84,6 +84,15 @@ Canvas: <https://claude.ai/artifact/U1Fn7FjCWbihajm79ToZdK> (private to the owne
 (after two «not yet» in a row; off by default, switched on in Me › Privacy) · 1C My mirror — what goes with your
 step days (3 of 4 after a conversation with the coach vs 1 of 5 on other days; «this does not mean the
 conversation is the cause»; a group under 4 answered days shows no result).
+
+**Later the same day — Mockup 2 and the final decisions.** The owner moved the budget to **Me** (My goals
+shows no money limit until the person links one to a goal), approved Mockup 2 (four tabs: one Friction point
+on Today · a state per goal · My mirror with what happened, Life Memory and one weekly preliminary discovery ·
+Me with the budget and the switches), the Observation Contract, 5 valid days per group, no numeric confidence,
+cash flow under Month only, obstacles collapsed in Memory, no «not now» in the first version, and the execution
+order C0 → A1 → A2 → B1 → C1 → backend batch 1 → B2 · C2. **Code is not approved.** The full plan is one file,
+`audits/LIFE_INTELLIGENCE_IMPLEMENTATION_PLAN_2026-11-28.md` (KB #241, Draft), which supersedes the 1A–1C
+details above where they differ.
 
 ## 8. Left open
 

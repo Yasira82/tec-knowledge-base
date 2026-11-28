@@ -520,7 +520,7 @@ transition review. Until then it stays available.
 
 | Phase | Content | Boundary kept (§4) |
 |---|---|---|
-| 1A | The L1 budget inside My goals; cash flow inside My mirror | Caps are Life's; spent and received are presented from payment-service and commerce, never stored. A cap belongs to an app — linking it to a goal needs a backend change |
+| 1A | The L1 budget in Me (owner's final placement, 28 Nov); cash flow in My mirror › Month; My goals shows no money limit until the person links one to a goal | Caps are Life's; spent and received are presented from payment-service and commerce, never stored. A cap belongs to an app — linking it to a goal needs a backend change |
 | 1B | The person's own words returned at a hard moment, with date and source | Optional, off by default (proposed); the original words; only while the journey is kept; no generation |
 | 1C | What goes with the days the step was done | Association, never cause; a minimum per compared group; every number opens to its records. Step answers exist for 14 days only; logged progress has no per-day date |
 | 2 | A one-week experiment · TEC activity linked to a goal · a short weekly review | No causal claim; a sale or payment counts toward a goal only when the person confirms it and says what it means |
