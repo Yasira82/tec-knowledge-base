@@ -1,9 +1,10 @@
 # TEC Life — Life Intelligence: Mockup 2 and the engineering implementation plan (2026-11-28)
 
-> Truth State: **[Planned State]** — nothing in this file is built.
+> Truth State: **[Planned State]** — except **C0 and A1, built and deployed** (Tec-Life #135–#139, 28–29 Nov;
+> `memory/sessions/session-69.md`).
 > Governance State: **[Governance Approved]** for the design decisions and the execution order (owner,
-> 2026-11-28) · **[Draft]** for everything else. **Approval to write code is separate and has NOT been
-> given**; no backend change, migration, merge or deploy is approved by this file.
+> 2026-11-28) · **[Draft]** for everything else. **Approval to write code is given step by step** (C0 and A1 so
+> far, §6); no backend change, migration, merge or deploy is approved by this file.
 > Verification: **[Code Verified]** for every statement about what exists today — read on 2026-11-28 in
 > tec-core-backend `main` (`e64ab24e`: tec-life-service schema, controller, service; tec-commerce-service
 > payouts) and Tec-Life `main` (`0a00a38`: BFF routes, hooks, tests). No item is called "frontend only"
@@ -67,7 +68,7 @@ Legend: **FE** = frontend (Tec-Life) only, confirmed against the code · **BE** 
 
 ### Phase 1A — Budget and cash flow
 
-**A1 · Budget in Me — FE**
+**A1 · Budget in Me — FE** — ✅ **Done** (Tec-Life #136, BFF #137 · #138, display #139; checked on the owner's phone 29 Nov — `memory/sessions/session-69.md`)
 - Files: `src/app/app/redesign/me/MeBudget.tsx` (new), `MeView.tsx`. Existing and unchanged: `useBudget`,
   `/api/bff/life/budget`, `src/lib/life/money.ts`.
 - Data: caps from tec-life-service; spent from payment-service history (completed, ≤ 100 a month, else
@@ -78,7 +79,7 @@ Legend: **FE** = frontend (Tec-Life) only, confirmed against the code · **BE** 
   `partial` stated; digits per language; 12 languages, RTL/LTR; the current design unchanged.
 - Independent: yes.
 
-**A2 · Cash flow in My mirror (Month) — FE + a Life BFF change**
+**A2 · Cash flow in My mirror (Month) — FE + a Life BFF change** — not started; needs its own approval. The 200-row case is already handled in the BFF by #137 (payouts are `partial` at the read cap)
 - Files: `MirrorView.tsx`, `src/app/app/redesign/mirror/MirrorMoney.tsx` (new); `useCashflow` and
   `/api/bff/life/cashflow` exist.
 - Data: out = completed payments; in = seller payouts with status `SENT`. Missing: campaign rewards (said on
@@ -117,7 +118,7 @@ Legend: **FE** = frontend (Tec-Life) only, confirmed against the code · **BE** 
 
 ### Phase 1C — Life Friction and Life Patterns
 
-**C0 · Observation Contract — FE, first** (`src/lib/life/observation.ts` + tests; §3).
+**C0 · Observation Contract — FE, first** (`src/lib/life/observation.ts` + tests; §3). ✅ **Done** (Tec-Life #135, 28 Nov).
 
 **C1 · Life Friction — FE for four rules; one rule BE**
 - Files: `src/lib/life/friction.ts` (fixed rules, fixed precedence), `GoalsView.tsx` (one state per goal),
@@ -168,10 +169,10 @@ account, so local runs are recorded as such and CodeQL is listed as not run.
 
 ## 6. Approvals
 
-| Action | State (2026-11-28) |
+| Action | State (updated 2026-11-29) |
 |---|---|
 | Design decisions (Mockup 2) | Approved |
 | Execution order | Approved |
-| Writing code (starting with C0) | **Not approved** — needs a separate, explicit approval |
+| Writing code (starting with C0) | Approved step by step: **C0** (#135) and **A1** (#136–#139) approved, merged and deployed (28–29 Nov); **A2 not approved** |
 | This file in the KB | Merged with the owner's approval (KB #241, 28 Nov) — the plan is approved as a reference; code is not |
-| Merge or deploy | Not approved |
+| Merge or deploy | Per PR, each with the owner's own approval (#135–#139 merged that way) |
