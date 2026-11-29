@@ -142,6 +142,21 @@ Legend: **FE** = frontend (Tec-Life) only, confirmed against the code · **BE** 
 - Rules: each day counted once; «partly» is not «done»; unanswered days not counted; ≥ 5 days per group;
   labelled preliminary; no percentage; reviewed every 7 days or on enough new data; hidden once expired.
 - Depends on: C0, backend batch 1, the distribution study before a full launch.
+- **Group attribution (owner, 2026-11-28, after the review of Tec-Life #135).** C0 guarantees the COUNT once a
+  record is classified; it does not prove the classification. So C2 derives every record's group itself, from
+  the source data, and never accepts a `group` handed to it:
+  - **`after`** = an answered day (any answer: done, partly, not yet) that is **the day immediately after** a
+    day on which a summary was kept — not any later day (otherwise almost every day follows the first summary
+    and `other` empties);
+  - **`other`** = every other answered day;
+  - **the outcome compared** = the days answered «done» within each group («4 of 5» vs «2 of 6»). The answer is
+    never part of the group: a group of «done» days only would always read 100% and the comparison would mean
+    nothing (an error in the first wording of this rule, corrected before it was used).
+  - Days are extracted and compared one way everywhere (the person's calendar day, as the step answers already
+    are), so a time zone cannot move a record from one group to the other.
+  - Edge cases with their own tests: a summary and an answer on the same day (`other` — it is not the day
+    after) · several answers on one day (one day, its best answer) · no summary at all (everything `other` →
+    insufficient) · an answer that is not «done» (stays in its group, not counted as done).
 
 ### Phase 2 — Decision Replay and new integrations (all BE + MIG)
 
