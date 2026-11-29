@@ -504,7 +504,7 @@ measures it yet.
 > of 1B–3 below.
 > Governance State: **[Governance Approved]** for the order and the principle (owner, 2026-11-28) · each step's
 > code approved on its own (C0, A1, A2, B1 and C1 so far).
-> Verification: **[Code Verified]** — Tec-Life #127 · #129–#144, tests run locally (GitHub Actions does not start) ·
+> Verification: **[Code Verified]** — Tec-Life #127 · #129–#146, tests run locally (GitHub Actions does not start) ·
 > **[Runtime Verified]** for A1, A2 and C1 on the owner's phone (29 Nov).
 > Last verified (code): 2026-11-29.
 > Record: `memory/sessions/session-68.md` · `memory/sessions/session-69.md`.

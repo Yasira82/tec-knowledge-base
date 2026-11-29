@@ -22,11 +22,14 @@
 | #142 | in `678a4fb` | **C0: `evidence_status` → `display_readiness`** (`not_enough` / `preliminary`) — spec §17. It decides only whether, and how cautiously, an observation is shown; C-47 §10's five evidence statuses stay untouched (they exist only in the KB); a test fails if any module but C0 reads the field |
 | #143 | `678a4fb` | **B1 — Life Memory**, read-only, in My mirror: goals started, the kept summaries' own words (helped · tried · obstacle · reason · practice · words), measures before/after, «I'm becoming…» — each with its date and source, filters by kind. No storage. Owner review: the goals and «I'm becoming…» are read only while «keep my journey summaries» is on; deleting the journey empties it (e2e) |
 | #144 | `3761d39` | **C1 — Life Friction**, frontend only: four rules (`no_steps` · `steps_none_ticked` · `not_yet_3_in_a_row` · `measure_without_followup`), at most one point on Today by a fixed precedence, one state per goal in My goals, no «on track» label (absence is not evidence). Owner review: «كيف عرفنا هذا؟» shows the record itself (step lines; the goal's last change labelled «not when this began»; the three dated answers; the measure's value and date) and opens its source; unreadable dates and answers never throw (`isDayKey`, one copy in C0); every point passes `canShow` |
+| #145 | `6451c6b` | My goals: «افتح الهدف» removed from the goal's own card (it held three buttons to one sheet — found by the owner on the phone); Today keeps it |
+| #146 | `955cfd4` | **One name for the journey: «رحلتي»** (owner, 29 Nov). The drawer, menu, «saved in…», the privacy switch («الاحتفاظ برحلتي») and the delete text said «مسيرتي» while the buttons said «افتح رحلتي»; Arabic only, both designs, text only. A test scans every source file for «مسير» |
 
 ## 2. Production state (29 Nov)
 
-- `life.tecosystem.app` = `dpl_8eFiKWHDxDaT3YsK1p35fnYSuSqW` (`3761d39`, #144) — READY, no runtime errors in the
-  following window. Rollback chain: `dpl_99pwwTxHhNbgoFLix2KfnbAXaWgs` (#143, with #142) ←
+- `life.tecosystem.app` = `dpl_FwRPAPPU4mpsN9m7JHHoTJWjfFUf` (`955cfd4`, #146) — READY, no runtime errors in the
+  following window. Rollback chain: `dpl_okw8tC6zmpFtkvWhaM7Lc8et1yJd` (#145) ←
+  `dpl_8eFiKWHDxDaT3YsK1p35fnYSuSqW` (#144) ← `dpl_99pwwTxHhNbgoFLix2KfnbAXaWgs` (#143, with #142) ←
   `dpl_5R2g6ZgeEghHNYW92dgQdYD3vxYK` (#141) ← `dpl_6uAuZ9mXzpPzKruKzQcTxSDrwDKX` (#140) ←
   `dpl_E7uHafaS6WdRxJCG1Aavc44hMQqB` (#139) ← `dpl_5UWmcgjXzsp1KpS3sF2uFRrHoitt` (#136) ← `dpl_FXBYnHVAN78EXrEUqJvD8rxmUtfb` (#138) ←
   `dpl_gSxJaqL3Pk1UWffQd9yKs9oV2EdT` (#137) ← `dpl_AWr81FhqAmgj4CptVnYw1WXLsSTx` (#135) ←
@@ -47,7 +50,7 @@
   it); My goals › «اصحى بدري»: «no steps», and «كيف عرفنا هذا؟» showed the rule, «last change to the goal: ٢٨ نوفمبر —
   not when this began» and when it is checked again; the other goal had the short label; completed goals none.
   Found: in My goals the card held three buttons to the same edit sheet («اكتب أول خطوة», «افتح الهدف», «تعديل») —
-  «افتح الهدف» removed there, kept on Today (Tec-Life #145, approved, open).
+  «افتح الهدف» removed there, kept on Today (Tec-Life #145, merged 29 Nov).
 
 ## 3. Decisions by the owner
 
@@ -71,6 +74,7 @@
   `review_at` = `generated_at` + 7 days for that computation only — an indicative date, not a deadline across
   visits; nothing claims a point stops after 7 days. Keeping a first-observed date and a fixed deadline across
   visits needs storage or a backend field: a separate architectural decision. Written into C0 and C1's code.
+- **One name for the journey — «رحلتي»** (owner, 29 Nov; Tec-Life #146).
 - Correction made during the review: `audits/TECO_DECISION_CORE_ASSESSMENT_2026-10-04.md` exists — TECO's
   Decision Core is a documented `[Future Vision]`, not something absent from the KB as first said.
 
@@ -86,18 +90,14 @@
   the integrated redesign suite was run with the variables set in both processes: 37 passed, 0 skipped. That
   verifies the integrated suite at that commit, not the historical runs — those runs still skipped it.
 - A friction point that does not change is shown for as long as it holds (no first-seen date; see §3).
-- The button reads «افتح رحلتي» (as in Me) and the drawer it opens is titled «مسيرتي»: one name or the other is the
-  owner's choice (before C1).
 
 ## 5. Left open
 
-1. **Tec-Life #145** — My goals without «افتح الهدف» in the goal's own card: approved, implemented, **open, not merged**.
-2. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
+1. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
    own approval.
-3. **Next in the owner's order: backend batch 1** — needs its own approval; then B2 · C2.
-4. GitHub Actions does not start; CodeQL has not run on #135–#145.
-5. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
-6. Tec-Life #128 stays unmerged (unchanged).
-7. The Arabic zero «٠» reads like a dot at large sizes (seen in My mirror); kept, by the rule «Arabic digits with
+2. **Next in the owner's order: backend batch 1** — needs its own approval; then B2 · C2.
+3. GitHub Actions does not start; CodeQL has not run on #135–#146.
+4. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
+5. Tec-Life #128 stays unmerged (unchanged).
+6. The Arabic zero «٠» reads like a dot at large sizes (seen in My mirror); kept, by the rule «Arabic digits with
    Arabic» — the owner may decide otherwise.
-8. «رحلتي» / «مسيرتي»: one name for the journey (§4).
