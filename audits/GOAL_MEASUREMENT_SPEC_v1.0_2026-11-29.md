@@ -4,7 +4,10 @@
 > Governance State: **[Draft]** — the owner approved writing this specification (2026-11-29) and the direction
 > in §1, then reviewed it twice the same day: the first review's additions are in §4–§6, §11, §3.1, the answers
 > to the seven questions in §16; the second review (on `d212928`, read in full) added the PostgreSQL atomicity
-> test (§13), `display_readiness` defined (§17), and eight technical points (§3.1, §3.2, §4, §5, §6, §7, §11, §13). **Approving this document is not approving its implementation**:
+> test (§13), `display_readiness` defined (§17), and eight technical points (§3.1, §3.2, §4, §5, §6, §7, §11, §13);
+> the third review (on `63c62e4`) closed four points — a pinned ISO 4217 source (§3.2), the reading-correction
+> tests (§13), a step total below zero (§5), browser storage vs screen memory (§11) — plus an independent test of
+> the report's decimal extraction (§6/§13) and no computation on the approximate fields (§7). **Approving this document is not approving its implementation**:
 > every schema, migration, privacy and code step (§14) is its own PR with its own approval. No code, schema or
 > API change is approved by this file; it is not a C-doc and has no number.
 > Verification: **[Code Verified]** for every statement about what exists today (§2) — read on 2026-11-29 in
@@ -108,9 +111,14 @@ list unit on its own. The list grows by a code change, never by user input.
 
 ISO 4217 codes from a closed list. **v1 (owner, §16.3): EGP · USD · EUR · GBP · SAR · AED · KWD**; others are added
 when there is a real need. **Input precision follows the currency's minor unit** (EGP · USD · EUR · GBP · SAR · AED
-2 · KWD 3); storage is the same `Decimal(20,8)` for all. **An automated test checks every currency in the list
-against an independent source of ISO 4217 minor units** (e.g. `Intl.NumberFormat(…, { style: 'currency' })`'s
-`maximumFractionDigits`), so the table and the list cannot drift apart. π is **not** a currency here: it is `PI`, its own type,
+2 · KWD 3); storage is the same `Decimal(20,8)` for all.
+
+**The source of the minor units is pinned** (owner review): a copy of **ISO 4217 List One** as published by the
+standard's maintenance agency (SIX), committed to the repository as a data file with its **published date**
+recorded beside it. An automated test checks every currency in the code's list — code and minor unit — against
+that file. `Intl.NumberFormat` is **not** the reference: it is the runtime's own data, not a documented, versioned
+copy of the standard, and a test that compares two lists from the same software proves nothing. Updating the file
+is a deliberate PR that names the new published date. π is **not** a currency here: it is `PI`, its own type,
 ≤ 8 decimals, and the only one that may later be linked to TEC payment data.
 
 ## 4. The measurement log
@@ -168,7 +176,14 @@ has meanings of its own, and keeping the two apart keeps old behaviour from leak
 | STEPS past the target (120 of 100 books) | «100%» and «reached — 20 books past your target» |
 | READINGS past the target (78 kg, target 80, start 90) | «100%» and «past your target value by 2 kg» |
 | READINGS on the far side of the start (92 kg, start 90, target 80) | **no percentage**; «2 kg further from your target than where you started» — never a negative percent |
-| READINGS exactly at the start | «0%» — a reading exists and is at the start; this is the only 0% |
+| READINGS exactly at the start | «0%» — a reading exists and is at the start |
+| STEPS total exactly 0 (only after corrections) | «0%» |
+| **STEPS total below zero** | **No percentage**; «the recorded total is below zero — check the corrections». The UI does not decide this case on its own |
+
+**A step total below zero is refused at write time** (owner review): a `correction` that would take the goal's
+total below 0 is refused by the server under the row lock, as the wallet's balance is (C-47 invariant 1, applied
+here by the same logic). The «below zero» row above exists only for legacy data the §6 report flags as `negative`
+— it is listed there, never shown as a percentage.
 
 **Completion.** PI and MONEY steps complete the goal on reaching the target, as π does today. **READINGS never
 complete the goal on their own** (owner, §16.5): one reading of 80 kg is not a kept weight; the screen says «you
@@ -204,7 +219,8 @@ service must keep its `/health` healthcheck):
    **exact decimal value** (a binary double has a finite exact decimal expansion), and the difference = exact value
    − proposed value, as an exact decimal. It never goes through a cast to `numeric` or a JavaScript number, whose
    rounding would hide the very change being measured (the cast's digits depend on the Postgres version — checked
-   on the deployed version before the report runs). Statuses: `exact` · `rounded`
+   on the deployed version before the report runs). **The extraction itself is tested on its own** (owner review,
+   §13) before the report is trusted. Statuses: `exact` · `rounded`
    · `invalid` (NaN/±Infinity) · `negative` · `over_limit` · `log_mismatch` (a goal whose `progress` ≠ the sum of
    its log). **No rounding is accepted until the owner has reviewed the report and approved it**; a value that
    would change is listed, never rounded silently. The report is kept with the migration's record.
@@ -231,6 +247,9 @@ service must keep its `/health` healthcheck):
   **compatibility fields, approximate, deprecated**: every reader that needs the exact value reads `measure`
   (strings). A test pins old-field = `Number(measure.target)` for PI goals. Removing the old fields is its own,
   later step, after every reader (the current design, TEC AI's door, the Hub) reads `measure` — never in v1.
+- **The approximate fields are never computed with** (owner review): progress, completion, pace, the trajectory,
+  the report and every check compute from the exact decimals (`measure`, or the database's `Decimal`), never from
+  `target_amount` / `progress`. A test fails if a computation reads them.
 - **New field** `measure`: `{ type, unit_code, custom_unit, currency_code, target, start, current, mode }` with
   every value a **decimal string** (C-71 §3: an amount leaving a service is a string), and `current` null when
   nothing is logged yet.
@@ -282,7 +301,7 @@ would start sending their weight to TEC AI without being asked again.
 | What `MEASUREMENTS` adds | Each measured goal's target, start, current and pace, in its unit — only when granted |
 | **Every reader, not only TEC AI** (owner review) | The rule is enforced where the values are **read**, in `tec-life-service`, for every path: TEC AI's door, Life's own coach, any conversation context or summary, the check-in, an export, and any future integration. Implementation starts with a list of every reader of goal data, each with a test |
 | Revoking | Takes effect on the **next read of every reader** — not only on what is sent to an AI. Nothing keeps a copy of the values outside the log (no cache beyond the request) |
-| **What was already read before revoking** (owner review) | **Caches:** none may hold measurement values past the request that read them — no response cache, no CDN, no `revalidate`, no client storage of the values; a test reads, revokes, reads again in the same session and expects no values. **Context already sent:** a value already sent into a conversation (a TEC AI conversation kept on the server — C-02 row 22, tec-app #314 · tec-core-backend #411 — or Life's coach) cannot be reliably cut out of free text. So: the revoke stops every **future** read at once; the screen says plainly that conversations held before keep what was said in them, and offers to delete them (Life's existing deletion; the Hub's for its conversations). Whether the Hub keeps conversations today is checked during implementation, not assumed |
+| **What was already read before revoking** (owner review) | **Storage vs memory** (owner review): **forbidden** is keeping values **beyond the request** — server or CDN caches, Next `revalidate`, HTTP caching (responses carry `Cache-Control: no-store`), and **persistent browser storage** (`localStorage`, `sessionStorage`, IndexedDB, the Cache API, a service worker). **Allowed** is the screen holding the values **in memory while it shows them** — that is how a screen works; on a revoke, the screen reads again and drops them. A test reads, revokes, reads again in the same session and expects no values; another asserts that no storage API is written with a value. **Context already sent:** a value already sent into a conversation (a TEC AI conversation kept on the server — C-02 row 22, tec-app #314 · tec-core-backend #411 — or Life's coach) cannot be reliably cut out of free text. So: the revoke stops every **future** read at once; the screen says plainly that conversations held before keep what was said in them, and offers to delete them (Life's existing deletion; the Hub's for its conversations). Whether the Hub keeps conversations today is checked during implementation, not assumed |
 | Erasure | `life_goal_measurements` is added to erasure and to `erasure-coverage.spec.ts`; the deletion ledger covers it |
 | Audit | A consent change and a purge write Life's audit log, as today (who, what — never the values) |
 
@@ -303,17 +322,25 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
   refused, never rounded.
 - The **precision engine itself** (a separate, generic test, not a test of the list): a 0-decimal currency (JPY) and
   a 3-decimal one (KWD) behave by their minor unit — so adding a currency later needs no new code path.
-- Every currency in the list matches its ISO 4217 minor unit from an independent source (§3.2).
+- Every currency in the list matches its code and minor unit in the pinned ISO 4217 List One file (§3.2).
 - Large and small: 0.00000001π, 1,000,000,000 (accepted), 1,000,000,001 (refused); `"1e-8"` never produced or accepted as text.
 
 **Log and projection**
 - 8 concurrent steps → the sum of all 8 (the 21 Nov case), for MONEY and QUANTITY as for π.
 - Readings out of order (`observed_on` earlier than the latest) → the current value is the latest by date.
-- A superseding reading: the old row is unchanged in the log, no longer counts; a second supersede of the same
-  reading is refused; superseding a reading of another goal is refused.
+- **Reading corrections** (owner review), each its own test:
+  1. the superseded reading is **still in the log**, byte for byte;
+  2. a reading **cannot be superseded twice** (the unique key refuses the second);
+  3. a reading of **another goal** cannot be superseded (refused, nothing written);
+  4. writing the new reading **changes no earlier row** — a snapshot of every row of the goal before and after
+     differs only by the one new row;
+  5. the superseded reading is **always** left out of the current value — when newer readings exist, when older
+     ones exist, when the correcting reading is itself the latest, and when it is not.
 - No endpoint edits or deletes an entry (only erasure).
 
 **Progress shown outside 0–100**
+- A correction that would take a step total below 0 is refused; a legacy negative total (seeded) shows no
+  percentage and the «below zero» sentence.
 - 120 of 100 books → «100%» + «20 past»; 78 kg (90 → 80) → «100%» + «past by 2»; 92 kg → no percentage;
   90 kg (at the start) → «0%»; no reading → no percentage. Never a negative or > 100 percentage.
 - Erasure removes every entry; the deletion ledger replays it.
@@ -346,14 +373,21 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
 - `MEASUREMENTS` granted: values served; revoked: gone on the next read.
 - The same two tests for **every** reader on the list (TEC AI, Life's coach, conversation context, summary,
   check-in, export) — a reader with no test is a failed build.
-- Read → revoke → read again in the same session: no values on the second read, from any reader, and no response
-  headers that let a cache keep them.
+- Read → revoke → read again in the same session: no values on the second read, from any reader.
+- Every response carrying values has `Cache-Control: no-store`; with spies on `localStorage`, `sessionStorage`,
+  IndexedDB and the Cache API, showing a measured goal writes **no value** to any of them. Holding the values in
+  the screen's memory while shown is allowed and not tested against.
 
 **Old API fields**
+- No computation reads `target_amount` / `progress` (a test fails if one does).
 - For a PI goal, `target_amount` = `Number(measure.target)` and `progress` = `Number(measure.current ?? 0)`; for
   every other type both are `null`.
 
 **The report**
+- **The decimal extraction, tested on its own** (owner review), against known vectors computed independently
+  (e.g. Python's `decimal.Decimal(float)`, committed as a fixture): `0.1` →
+  `0.1000000000000000055511151231257827021181583404541015625`; `0.5` exact; `1000000000` exact; `-0.0`; the
+  smallest subnormal; NaN and ±Infinity → `invalid`. The report is not run until this passes.
 - A seeded double that is not exactly representable (0.1 + 0.2) → its raw bytes, its exact decimal, the proposed
   value and a non-zero difference, status `rounded`; a value that is exact → difference 0, status `exact`.
 
@@ -429,9 +463,10 @@ question (*may this be shown, and how firmly?*) from the Kernel's (*what is the 
 Mapping it to `partial` would therefore change its meaning, as the owner suspected.
 
 **Options for the owner** (no change until decided):
-1. **Separate the two questions** (recommended, and the owner's review recommends it too — the decision stays the
-   owner's): rename C0's field to what it is, `display_readiness`, and leave the evidence question to the Kernel's
-   five statuses. The Kernel stays at five; C0 no longer borrows its field name.
+1. **Separate the two questions** — **recommended by the owner's review**: rename C0's field to what it is,
+   `display_readiness`, and leave the evidence question to the Kernel's five statuses. The Kernel stays at five;
+   C0 no longer borrows its field name. **Approving this document does not change C0**: the rename is its own PR,
+   with its own approval, and updates C0's tests and every reference to `evidence_status`.
 2. Record in C-47 §10 that an observation's *readiness to be shown* is outside the five statuses — a clarification,
    not a sixth status.
 3. Map to `partial` — not recommended, for the reason above.
