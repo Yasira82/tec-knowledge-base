@@ -34,7 +34,7 @@
   out total equals the sum of the same month's spending in «أنا › ميزانيتي» (Ecommerce ٦٥ + Assets ١٢ + Life ١٠ +
   other ١٠ + Zone ١٠ + System ٤ + Alert ٥ + Connection ٥ = ١٢١): the two screens read the same payments and agree.
   Found: «حسب التطبيق» showed no sign it opens (a flex `<summary>` loses the browser's triangle) — fixed for all
-  three folds of the redesign in Tec-Life #141 (open, awaiting the owner's merge).
+  three folds of the redesign in Tec-Life #141 (merged 29 Nov, `46159ea`).
 
 ## 3. Decisions by the owner
 
@@ -49,7 +49,8 @@
   as a **Draft** and merged (KB #244, `7ea49f0`). Approving it approves no implementation: each step is its own PR.
 - **§17 of that spec — `display_readiness`** (owner, 29 Nov): C0's `preliminary` means «ready to be shown with
   care», not the Kernel's `partial`; the field is to be renamed `display_readiness`, keeping C-47 §10 at five
-  statuses. **C0 is not changed yet** — the rename is its own PR and approval.
+  statuses. The owner then approved the rename on its own (29 Nov): it is **Tec-Life #142 — open, not merged**.
+  Until #142 merges, C0 on `main` still names the field `evidence_status`.
 - Correction made during the review: `audits/TECO_DECISION_CORE_ASSESSMENT_2026-10-04.md` exists — TECO's
   Decision Core is a documented `[Future Vision]`, not something absent from the KB as first said.
 
@@ -62,12 +63,17 @@
 
 ## 5. Left open
 
-1. **Tec-Life #141** — the fold arrow (⌄ / ⌃) for the three folds of the redesign: open, awaiting the owner's merge.
-2. **B1 — Life Memory**: next in the order, **not approved** — needs its own approval.
-3. **C0's rename to `display_readiness`** (spec §17): its own PR, not approved yet.
+1. **Tec-Life #142 — C0's rename to `display_readiness`** (spec §17): approved by the owner, implemented, **open, not
+   merged** (owner review: the Kernel's five statuses exist only in C-47 §10, no code defines them — the test's copy
+   names that source).
+2. **Tec-Life #143 — B1, Life Memory**: approved by the owner (29 Nov; scope: a read-only screen, no storage, nothing
+   of B2), implemented, revised after the owner's review (the goals and «I'm becoming…» are read only with keeping
+   on; a deletion e2e), **open, not merged**.
+3. **Tec-Life #144 — C1, Life Friction** (four rules, frontend only): opened after the owner's «كمل» with no option
+   chosen — **its approval is not recorded**; open, not merged, awaiting the owner's review.
 4. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
    own approval.
-5. GitHub Actions does not start; CodeQL has not run on #135–#141.
+5. GitHub Actions does not start; CodeQL has not run on #135–#144.
 6. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
 7. Tec-Life #128 stays unmerged (unchanged).
 8. The Arabic zero «٠» reads like a dot at large sizes (seen in My mirror); kept, by the rule «Arabic digits with
