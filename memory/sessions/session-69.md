@@ -145,5 +145,6 @@ tec-life-service at once (every service's history shows unrelated commits), so t
 as merge **and** deploy before merging. The deploy log lines (`[migrate] schema up to date.`,
 `life.consent.ungated_rows=0`) were not read; the database state was.
 
-**Left open:** a phone check that goals and the journey still open in Life after the deploy; B2 · C1-advanced ·
-C2 (each its own approval).
+**Runtime Verified 29 Nov:** the owner opened Life on the phone after the deploy — goals and the journey work.
+
+**Left open:** B2 · C1-advanced · C2 (each its own approval).
