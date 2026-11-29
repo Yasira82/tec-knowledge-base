@@ -2,8 +2,10 @@
 
 > Truth State: **[Planned State]** — nothing in this file is built.
 > Governance State: **[Draft]** — the owner approved writing this specification (2026-11-29) and the direction
-> in §1; the model, the migration, the privacy rule and every open question in §16 still need the owner's
-> decision. **No code, schema or API change is approved by this file**; it is not a C-doc and has no number.
+> in §1, then reviewed it the same day: the review's additions are in §4–§6, §11, §3.1, and the owner's answers
+> to the seven questions are recorded in §16. **Approving this document is not approving its implementation**:
+> every schema, migration, privacy and code step (§14) is its own PR with its own approval. No code, schema or
+> API change is approved by this file; it is not a C-doc and has no number.
 > Verification: **[Code Verified]** for every statement about what exists today (§2) — read on 2026-11-29 in
 > tec-core-backend `main` (`e64ab24e`: `tec-life-service` schema, `life.service.ts`, tests) and Tec-Life `main`
 > (`1c843c8`). Nothing in §3 onward is verified: it is the proposal.
@@ -94,14 +96,16 @@ Each unit has a translated name in the 12 languages and a fixed number of decima
 | Time | `HOUR` (2) · `MINUTE` (0) · `DAY` (0) |
 | Count | `TIME` («مرة», 0) · `BOOK` (0) · `PAGE` (0) · `LESSON` (0) · `CUP` (0) |
 
-Anything else is a `custom_unit` («ركعة», «زيارة», «سطر») with 0 or up to 2 decimals (open question §16.4).
-The list grows by a code change, never by user input.
+Anything else is a `custom_unit` («ركعة», «زيارة», «سطر»), with 0 to 2 decimals (owner, §16.4). **A custom unit
+is descriptive text bound to its goal, not a standard unit** (owner review): it is never compared or aggregated
+with any other goal's unit — not even another custom unit with the same spelling — and it never turns into a
+list unit on its own. The list grows by a code change, never by user input.
 
 ### 3.2 Currencies
 
-ISO 4217 codes from a closed list (v1: EGP · USD · EUR · SAR · AED · KWD · GBP · TRY · INR · IDR · VND · KRW · CNY ·
-JPY — open question §16.3). **Input precision follows the currency's minor unit** (EGP/USD 2 · JPY/KRW/VND 0 ·
-KWD 3); storage is the same `Decimal(20,8)` for all. π is **not** a currency here: it is `PI`, its own type,
+ISO 4217 codes from a closed list. **v1 (owner, §16.3): EGP · USD · EUR · GBP · SAR · AED · KWD**; others are added
+when there is a real need. **Input precision follows the currency's minor unit** (EGP · USD · EUR · GBP · SAR · AED
+2 · KWD 3); storage is the same `Decimal(20,8)` for all. π is **not** a currency here: it is `PI`, its own type,
 ≤ 8 decimals, and the only one that may later be linked to TEC payment data.
 
 ## 4. The measurement log
@@ -127,8 +131,17 @@ Today `LifeGoalProgress` holds π deltas. Measured goals need two kinds of entry
 the same transaction as the entry, under the row lock, or computed on read. A stored `current_value` that could
 drift from its log is not allowed (P1). The log is append-only; only erasure removes it.
 
-**Recommendation (open question §16.1):** a new table `life_goal_measurements`, with the π rows of
-`LifeGoalProgress` copied into it during the migration (§6), rather than widening `LifeGoalProgress` in place.
+**Decided (owner, §16.1): a new table `life_goal_measurements`**, not a wider `LifeGoalProgress` — today's π log
+has meanings of its own, and keeping the two apart keeps old behaviour from leaking into new.
+
+**The transition (owner review)** — it must answer four questions, and the answers are part of the rollout:
+
+| Question | Rule |
+|---|---|
+| How are the old π rows moved? | Copied once per user, in one transaction, each new row carrying `legacy_progress_id` = the old row's id (unique), so a copy can never run twice for the same row (§6.3) |
+| How is double counting prevented during dual-write? | One write path writes **both** rows in the same transaction (old `LifeGoalProgress`, new `life_goal_measurements` with `legacy_progress_id`); the unique key refuses a second copy; no job or replay writes the new table on its own while dual-write is on |
+| What is the source of truth meanwhile? | **The old table**, until the switch (§6.5). Every read — the screen, TEC AI, the trajectory, the coach — reads one table, never a mix; the new table is checked against it, not read from |
+| How is it verified before the old table stops? | Per goal and per user: same number of rows, same sum to the 8th decimal, same latest entry; a nightly comparison for the whole dual-write release with **zero** mismatches; any mismatch stops the switch and is reported (§6.4) |
 
 ## 5. Progress, completion and pace
 
@@ -140,17 +153,18 @@ drift from its log is not allowed (P1). The log is append-only; only erasure rem
 - No reading yet → no percentage, and the screen says «no reading yet» — never 0%.
 
 **Completion.** PI and MONEY steps complete the goal on reaching the target, as π does today. **READINGS never
-complete the goal on their own** (one reading of 80 kg is not a kept weight); the screen says «you reached your
-target on {date}» and the person marks it done. (Open question §16.5.)
+complete the goal on their own** (owner, §16.5): one reading of 80 kg is not a kept weight; the screen says «you
+reached your target value on {date}», and completing the goal stays the person's decision.
 
-**Pace — per goal, in its own unit, optional:**
+**Pace — per goal, in its own unit, optional, on the goal's page first** (the mirror later — owner, §16.7):
 
 | Rule | Detail |
 |---|---|
 | Enough data | ≥ 2 entries on ≥ 2 different `observed_on` days (today's `projectable` rule, per goal) |
 | STEPS | rate = sum of steps in the window ÷ days in the window, «≈ 1.5 books a month» |
 | READINGS | rate = (latest − earliest reading in the window) ÷ days between them, with the sign |
-| Toward the target | an ETA only when the rate moves **toward** the target; otherwise the screen says it is not moving toward it, and gives no date |
+| Toward the target | the screen says whether the rate moves toward the target or away from it |
+| **No ETA in v1** (owner review) | two readings on two days start a pace, but do not make a date reliable. v1 shows a **descriptive rate only** («≈ 0.5 kg a week, downward»), never «you will reach it on …». An ETA needs its own evaluation of how good the projection is, and its own approval |
 | Window | the last 30 days by default (the mirror's periods: 7 · 30 · 90) |
 | Not enough data | no pace and no ETA; the reason is said (as `Pace` does today) |
 
@@ -164,11 +178,14 @@ The columns affected: `life_goals.target_amount`, `life_goals.progress`, `life_g
 migration in the PR; `migrate.cjs` refuses a destructive step unless `MIGRATE_ALLOW_DESTRUCTIVE=<name>`; the
 service must keep its `/health` healthcheck):
 
-1. **Read-only report first** (a script, no write): rows, and for each Float value whether
-   `round(x, 8) = x`; NaN/±Infinity; negative; above 1,000,000,000; goals whose `progress` ≠ the sum of their log.
-   The owner sees the report before step 2. **A value that rounding would change is listed, not rounded silently.**
+1. **Read-only report first** (a script, no write). `round(x, 8) = x` is **not** the only test (owner review). For
+   **every** row the report keeps: the original value **exactly as the database returns it** (its full text form,
+   not a re-printed number), the proposed `Decimal(20,8)` value, the difference, and a status — `exact` · `rounded`
+   · `invalid` (NaN/±Infinity) · `negative` · `over_limit` · `log_mismatch` (a goal whose `progress` ≠ the sum of
+   its log). **No rounding is accepted until the owner has reviewed the report and approved it**; a value that
+   would change is listed, never rounded silently. The report is kept with the migration's record.
 2. **Add** the new columns and table (nullable, additive — no data touched).
-3. **Backfill** in one transaction per user: `measurement_type = PI` where `target_amount > 0`, else `NONE`;
+3. **Backfill**, only after the report's approval, in one transaction per user: `measurement_type = PI` where `target_amount > 0`, else `NONE`;
    `target_value = round(target_amount, 8)`; log rows copied as `step`/`correction` with `observed_on` =
    the row's `created_at` date (UTC) — recorded as an approximation, since the person's day was never stored.
    Every value changed by rounding is written to Life's audit log with its old and new value.
@@ -233,7 +250,8 @@ would start sending their weight to TEC AI without being asked again.
 | A new category `MEASUREMENTS` | Default **denied** (absence is a no — no rows are written); an enum migration (like `INTENT` and `BUDGET` before it) |
 | What `GOALS` serves | Unchanged in meaning: title, π target and π progress, date. For a non-PI goal: its title, type and unit only — **no values** |
 | What `MEASUREMENTS` adds | Each measured goal's target, start, current and pace, in its unit — only when granted |
-| Life's own coach | Every reader of goal data inside Life is listed and checked during implementation; none reads measurement values without the same rule |
+| **Every reader, not only TEC AI** (owner review) | The rule is enforced where the values are **read**, in `tec-life-service`, for every path: TEC AI's door, Life's own coach, any conversation context or summary, the check-in, an export, and any future integration. Implementation starts with a list of every reader of goal data, each with a test |
+| Revoking | Takes effect on the **next read of every reader** — not only on what is sent to an AI. Nothing keeps a copy of the values outside the log (no cache beyond the request) |
 | Erasure | `life_goal_measurements` is added to erasure and to `erasure-coverage.spec.ts`; the deletion ledger covers it |
 | Audit | A consent change and a purge write Life's audit log, as today (who, what — never the values) |
 
@@ -261,17 +279,27 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
 **Progress, completion, pace**
 - Downward reading goal 90 → 80: 85 → 50%; 92 → «moving away»; no reading → no percentage.
 - PI and MONEY complete on reaching the target; a READINGS goal never completes on its own.
-- Pace: 1 entry → none; 2 entries on 1 day → none; moving away → no ETA.
+- Pace: 1 entry → none; 2 entries on 1 day → none; moving away → said as «away from the target».
+- **No ETA anywhere in v1**: no date is computed or shown for any goal type.
 - The π trajectory ignores MONEY/QUANTITY goals.
 
 **Migration**
 - The report lists a value that rounding to 8 decimals would change; the backfill logs old/new.
 - After backfill: per goal, new current = old progress (rounded); counts equal; a mismatch stops it.
 - Old API fields unchanged for PI goals; `null` for others; the old `…/progress` refuses a non-PI goal (422).
+- The report keeps the original text value, the proposed value, the difference and a status for every row.
+- The copy runs twice → no second row (`legacy_progress_id` unique); during dual-write one write = one old row +
+  one new row, in one transaction; a forced failure of either rolls back both.
+- During the transition every reader reads the old table only; the nightly comparison reports any mismatch.
 
 **Privacy**
 - `GOALS` granted, `MEASUREMENTS` not: TEC AI gets the title and unit of a weight goal, **no values**.
 - `MEASUREMENTS` granted: values served; revoked: gone on the next read.
+- The same two tests for **every** reader on the list (TEC AI, Life's coach, conversation context, summary,
+  check-in, export) — a reader with no test is a failed build.
+
+**Custom units**
+- Two goals with the same custom unit text («كوباية») are never added or compared.
 
 **Display**
 - 12 languages, RTL/LTR, Arabic digits; a custom unit shown as typed; a currency never converted;
@@ -299,20 +327,53 @@ B1, C1 and the rest of the approved order continue in parallel and do not wait f
 | A «total» that adds kilograms to pounds | §9 — counts only; tested |
 | The old design showing a wrong number for a new goal | It sees `target_amount: null` for non-PI goals |
 
-## 16. Open questions for the owner
+## 16. The seven questions — the owner's answers (2026-11-29)
 
-1. A new `life_goal_measurements` table (recommended) or widen `LifeGoalProgress`?
-2. The `MEASUREMENTS` consent category (§11) — approve as proposed?
-3. Which currencies in v1 (§3.2)?
-4. Custom units: decimals allowed (0 only, or up to 2)?
-5. READINGS goals: never auto-complete (proposed), or complete on the first reading at the target?
-6. Negative values (e.g. a temperature, a debt): out of v1 (proposed)?
-7. Should a measured goal be able to show a pace in the mirror (C1 later), or only on the goal?
+Recorded as the owner gave them in the review; they take effect with this document's approval, and each is
+implemented only in its own approved step (§14).
+
+1. **A new table `life_goal_measurements`**, with the old π rows migrated and no double write or count (§4).
+2. **`MEASUREMENTS`: approved in principle** — separate, default denied, covering **every** reader, not only TEC AI (§11).
+3. **Currencies v1: EGP · USD · EUR · GBP · SAR · AED · KWD**; more when there is a real need (§3.2).
+4. **Custom units: 0 to 2 decimals**; may widen later on a real case; never turned into a standard unit (§3.1).
+5. **No auto-completion** for readings: «you reached your target value», and completing stays the person's decision (§5).
+6. Negative values: **out of v1** (owner). Not supported in v1, and said so: a temperature below zero, a negative
+   balance, a debt as a negative amount.
+7. **Pace in the mirror: yes, later** — not in the first implementation. It starts on the goal's page, and reaches
+   the mirror after the data and the projections are checked (§5).
 
 ## 17. A finding outside this spec (recorded, not fixed)
 
 C-47 §10 says a TEC record that states how much it knows uses the five statuses **and no synonyms**
 (`verified` · `partial` · `stale` · `insufficient` · `unknown`). The Observation Contract merged on 28 Nov
-(Tec-Life #135, C0) uses `insufficient` and **`preliminary`** — the latter is not one of the five. Options for
-the owner: map «ملاحظة أولية» to `partial` in the contract (the label on screen unchanged), or record an
-explicit exception in C-47 §10. No change is made until the owner decides.
+(Tec-Life #135, C0) uses `insufficient` and **`preliminary`** — the latter is not one of the five.
+
+**The owner's direction (review, 2026-11-29):** no sixth status in the Kernel, and no renaming for its own sake —
+first check what `preliminary` actually means in C0.
+
+**What C0 means by it (Code Verified, Tec-Life `src/lib/life/observation.ts` at `1c843c8`):**
+
+| C0 | Defined as |
+|---|---|
+| `preliminary` for a Pattern | every group the method defines has **≥ 5 independent days** — enough to be **shown**, labelled «ملاحظة أولية», «never a stable pattern» |
+| `preliminary` for Friction, Memory | always — «they describe the person's own records as they are» |
+| `insufficient` | fewer days than that — never shown |
+
+| C-47 §10 | Defined as |
+|---|---|
+| `partial` | «Observed, degraded» — counts toward a verdict, lowers coverage |
+| `insufficient` | «Observation attempted, unreliable» — does not count |
+
+**Reading:** C0's `insufficient` matches the Kernel's. C0's `preliminary` does **not** match `partial`: nothing in
+it is degraded — it says the observation has reached the minimum to be shown with care. It answers a different
+question (*may this be shown, and how firmly?*) from the Kernel's (*what is the quality of the evidence?*).
+Mapping it to `partial` would therefore change its meaning, as the owner suspected.
+
+**Options for the owner** (no change until decided):
+1. **Separate the two questions** (recommended): rename C0's field to what it is — e.g. `display_readiness:
+   'not_enough' | 'preliminary'` — and give each of an observation's source records the Kernel's status
+   (`verified` for the person's own dated records, `unknown` for what was never recorded). The Kernel stays at
+   five; C0 no longer borrows its field name.
+2. Record in C-47 §10 that an observation's *readiness to be shown* is outside the five statuses — a clarification,
+   not a sixth status.
+3. Map to `partial` — not recommended, for the reason above.
