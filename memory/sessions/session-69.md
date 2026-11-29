@@ -1,4 +1,4 @@
-# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone (28–29 Nov 2026)
+# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone; backend batch 1 merged and deployed (28–29 Nov 2026)
 
 > Truth State: **[Current State]** for what is merged and deployed (§1–§3) · **[Planned State]** for §5.
 > Verification: **[Code Verified]** — type-check, lint, Vitest and the Playwright e2e run locally on every PR
@@ -95,9 +95,56 @@
 
 1. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
    own approval.
-2. **Next in the owner's order: backend batch 1** — needs its own approval; then B2 · C2.
+2. ~~Backend batch 1~~ — merged and deployed 29 Nov (§6). **Next in the owner's order: B2 · C1-advanced · C2**, each
+   with its own approval. B2 lifts `WORDS_RETURN` from `NOT_YET_GRANTABLE`; C2 lifts `DISCOVERIES`.
 3. GitHub Actions does not start; CodeQL has not run on #135–#146.
 4. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
 5. Tec-Life #128 stays unmerged (unchanged).
 6. The Arabic zero «٠» reads like a dot at large sizes (seen in My mirror); kept, by the rule «Arabic digits with
    Arabic» — the owner may decide otherwise.
+
+## 6. Backend batch 1 — merged and deployed (29 Nov)
+
+tec-core-backend **#551** (squash `dba5e147`), tec-life-service only. One design document,
+`tec-life-service/docs/BACKEND_BATCH_1_DESIGN.md` — reviewed nine times, then approved for implementation
+on one condition (a test where recording the hold itself fails); §10 of it records how the code differs from
+the text, the code review's findings and the owner's decisions. No second design document or design PR (owner).
+
+**What it adds** (API + schema, approved for this batch):
+1. Consent categories `WORDS_RETURN` and `DISCOVERIES` exist but are **not grantable** (`PUT /consent` true → 409)
+   and are not returned to the apps, so a rollback can never meet a granted row the old code cannot read.
+2. «Your words return» settings and hidden sentences · 3. «Still useful?» answers on kept sentences ·
+4. `GET /journey?days=1–60` (absent = 14, unchanged) · 5. `GET /goals/last-progress` ·
+6. `GET /admin/step-days-distribution` — counts only, <5 → null, the reader excluded, refused while any
+   deletion is open, audited in the same transaction. It decides whether Patterns (C2) can widen.
+
+**Safety:** a composite FK so an answer or a hidden mark can only belong to its entry's owner; a per-person
+advisory lock at `READ COMMITTED` between writes and deletions; an entry asked to be deleted goes with
+everything on it (owner, design review 4); `DeletionGuard` tracks deletions «in flight» and holds a person
+before releasing them on any failure — **behaviour change for every Life deletion: a person whose deletion is
+not yet confirmed gets 503 until a sweep confirms it** (normally within a minute). Migration
+`20261130000000_life_batch_1` is additive, in one `BEGIN … COMMIT`. `scripts/rollback-life-batch-1.sql` must
+pass (`after=0`) before any rollback to an older build.
+
+**Owner's decisions:**
+- **Fault isolation** (code-review finding 7): a failed deletion whose hold is recorded refuses that person
+  only; the 5-minute service-wide stop stays for what cannot be isolated — a hold that could not be recorded,
+  or the ledger unreachable.
+- Unchanged on purpose: `days=N` covers N days before today plus today (accepted in the design review).
+
+**Verified (local — GitHub Actions does not start; CodeQL not run):** 394 tests incl. real Postgres 16, type-check,
+lint, build, migrations match the schema, the template-copy checks; mutation checks (no person lock → 6 race
+tests fail; `REPEATABLE READ` → 2; a swallowed confirm → 4; the guard before isolation → 2).
+
+**Production (owner, Railway, 29 Nov):** `LIFE_DELETION_LEDGER=on`, Healthcheck `/health`, 1 replica (US West).
+Life's database is `tec_life` on the `notification-realtime` server, so the checks ran in **tec-life-service's
+Console**, read-only (`SET TRANSACTION READ ONLY`, Life's own role): before the merge all six «absent» values
+true and `ready_to_deploy` true; after the deploy (ACTIVE, Deployment successful) all five «new» values false
+and `no_failed_migration` true — the migration applied, nothing pending. A merge to `main` deploys
+tec-life-service at once (every service's history shows unrelated commits), so the owner's «ادمج» was confirmed
+as merge **and** deploy before merging. The deploy log lines (`[migrate] schema up to date.`,
+`life.consent.ungated_rows=0`) were not read; the database state was.
+
+**Runtime Verified 29 Nov:** the owner opened Life on the phone after the deploy — goals and the journey work.
+
+**Left open:** B2 · C1-advanced · C2 (each its own approval).
