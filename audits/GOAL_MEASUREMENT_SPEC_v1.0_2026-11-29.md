@@ -7,7 +7,9 @@
 > test (§13), `display_readiness` defined (§17), and eight technical points (§3.1, §3.2, §4, §5, §6, §7, §11, §13);
 > the third review (on `63c62e4`) closed four points — a pinned ISO 4217 source (§3.2), the reading-correction
 > tests (§13), a step total below zero (§5), browser storage vs screen memory (§11) — plus an independent test of
-> the report's decimal extraction (§6/§13) and no computation on the approximate fields (§7). **Approving this document is not approving its implementation**:
+> the report's decimal extraction (§6/§13) and no computation on the approximate fields (§7); the fourth review
+> (on `548e87c`) asked where the ISO file is (§3.2 — it does not exist yet: it is part of the implementation)
+> and for an exact expected result for every extraction vector (§13). **Approving this document is not approving its implementation**:
 > every schema, migration, privacy and code step (§14) is its own PR with its own approval. No code, schema or
 > API change is approved by this file; it is not a C-doc and has no number.
 > Verification: **[Code Verified]** for every statement about what exists today (§2) — read on 2026-11-29 in
@@ -114,8 +116,13 @@ when there is a real need. **Input precision follows the currency's minor unit**
 2 · KWD 3); storage is the same `Decimal(20,8)` for all.
 
 **The source of the minor units is pinned** (owner review): a copy of **ISO 4217 List One** as published by the
-standard's maintenance agency (SIX), committed to the repository as a data file with its **published date**
-recorded beside it. An automated test checks every currency in the code's list — code and minor unit — against
+standard's maintenance agency (SIX), committed as a data file with its **published date** recorded beside it.
+
+**Where, and when** (fourth review): **this file does not exist yet — anywhere.** Like every other part of this
+document it is `[Planned State]`. It is committed **with the implementation**, in `tec-core-backend`
+(`tec-life-service`, next to the validation that uses it), in the first backend PR (§14 step 2), together with the
+download URL and the published date it was taken from — not in this KB, which holds no code or data the services
+read. That PR is not accepted without the file, its source URL and date, and the test below passing. An automated test checks every currency in the code's list — code and minor unit — against
 that file. `Intl.NumberFormat` is **not** the reference: it is the runtime's own data, not a documented, versioned
 copy of the standard, and a test that compares two lists from the same software proves nothing. Updating the file
 is a deliberate PR that names the new published date. π is **not** a currency here: it is `PI`, its own type,
@@ -322,7 +329,8 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
   refused, never rounded.
 - The **precision engine itself** (a separate, generic test, not a test of the list): a 0-decimal currency (JPY) and
   a 3-decimal one (KWD) behave by their minor unit — so adding a currency later needs no new code path.
-- Every currency in the list matches its code and minor unit in the pinned ISO 4217 List One file (§3.2).
+- Every currency in the list matches its code and minor unit in the pinned ISO 4217 List One file (§3.2); the
+  test fails if the file is missing, or has no source URL and published date beside it.
 - Large and small: 0.00000001π, 1,000,000,000 (accepted), 1,000,000,001 (refused); `"1e-8"` never produced or accepted as text.
 
 **Log and projection**
@@ -384,10 +392,24 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
   every other type both are `null`.
 
 **The report**
-- **The decimal extraction, tested on its own** (owner review), against known vectors computed independently
-  (e.g. Python's `decimal.Decimal(float)`, committed as a fixture): `0.1` →
-  `0.1000000000000000055511151231257827021181583404541015625`; `0.5` exact; `1000000000` exact; `-0.0`; the
-  smallest subnormal; NaN and ±Infinity → `invalid`. The report is not run until this passes.
+- **The decimal extraction, tested on its own** (owner review), against vectors computed independently (Python's
+  `decimal.Decimal(float)`, committed as a fixture). Every vector has its exact expected output (fourth review —
+  checked with Python on 2026-11-29). Bytes are the IEEE 754 double, big-endian hex; «proposed» is the
+  `Decimal(20,8)` value (round half to even); «difference» = exact − proposed:
+
+  | Input | Raw bytes | Exact decimal value | Proposed | Difference | Status |
+  |---|---|---|---|---|---|
+  | `0.1` | `3FB999999999999A` | `0.1000000000000000055511151231257827021181583404541015625` | `0.1` | `0.0000000000000000055511151231257827021181583404541015625` | `rounded` — although it prints as 0.1 |
+  | `0.5` | `3FE0000000000000` | `0.5` | `0.5` | `0` | `exact` |
+  | `1000000000` | `41CDCD6500000000` | `1000000000` | `1000000000` | `0` | `exact` (the limit itself) |
+  | `-0.0` | `8000000000000000` | `0` (a signed zero; the bytes keep the sign) | `0` | `0` | `exact` — **not** `negative`: its value is zero; the bytes column shows it was −0 |
+  | smallest subnormal (`5e-324`) | `0000000000000001` | `4.9406564584124654…E-324` — the full 751 significant digits are in the fixture, generated by `Decimal(5e-324)` | `0` | equal to the exact value | `rounded` — a non-zero value that becomes 0; listed for the owner, never dropped |
+  | `NaN` | `7FF8000000000000` | — | — | — | `invalid` |
+  | `+Infinity` | `7FF0000000000000` | — | — | — | `invalid` |
+  | `−Infinity` | `FFF0000000000000` | — | — | — | `invalid` |
+
+  The test compares the exact value and the difference **as strings, digit for digit**. The report is not run
+  until it passes.
 - A seeded double that is not exactly representable (0.1 + 0.2) → its raw bytes, its exact decimal, the proposed
   value and a non-zero difference, status `rounded`; a value that is exact → difference 0, status `exact`.
 
