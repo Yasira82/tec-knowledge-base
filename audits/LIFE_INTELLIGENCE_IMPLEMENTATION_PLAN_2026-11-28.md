@@ -1,10 +1,10 @@
 # TEC Life — Life Intelligence: Mockup 2 and the engineering implementation plan (2026-11-28)
 
-> Truth State: **[Planned State]** — except **C0 and A1, built and deployed** (Tec-Life #135–#139, 28–29 Nov;
+> Truth State: **[Planned State]** — except **C0, A1 and A2, built and deployed** (Tec-Life #135–#140, 28–29 Nov;
 > `memory/sessions/session-69.md`).
 > Governance State: **[Governance Approved]** for the design decisions and the execution order (owner,
-> 2026-11-28) · **[Draft]** for everything else. **Approval to write code is given step by step** (C0 and A1 so
-> far, §6); no backend change, migration, merge or deploy is approved by this file.
+> 2026-11-28) · **[Draft]** for everything else. **Approval to write code is given step by step** (C0, A1 and A2
+> so far, §6); no backend change, migration, merge or deploy is approved by this file.
 > Verification: **[Code Verified]** for every statement about what exists today — read on 2026-11-28 in
 > tec-core-backend `main` (`e64ab24e`: tec-life-service schema, controller, service; tec-commerce-service
 > payouts) and Tec-Life `main` (`0a00a38`: BFF routes, hooks, tests). No item is called "frontend only"
@@ -79,7 +79,7 @@ Legend: **FE** = frontend (Tec-Life) only, confirmed against the code · **BE** 
   `partial` stated; digits per language; 12 languages, RTL/LTR; the current design unchanged.
 - Independent: yes.
 
-**A2 · Cash flow in My mirror (Month) — FE + a Life BFF change** — not started; needs its own approval. The 200-row case is already handled in the BFF by #137 (payouts are `partial` at the read cap)
+**A2 · Cash flow in My mirror (Month) — FE + a Life BFF change** — ✅ **Done** (Tec-Life #140, 29 Nov; checked on the owner's phone — `memory/sessions/session-69.md`). The 200-row case was handled in the BFF by #137 (payouts are `partial` at the read cap); no BFF change was needed in #140
 - Files: `MirrorView.tsx`, `src/app/app/redesign/mirror/MirrorMoney.tsx` (new); `useCashflow` and
   `/api/bff/life/cashflow` exist.
 - Data: out = completed payments; in = seller payouts with status `SENT`. Missing: campaign rewards (said on
@@ -188,6 +188,6 @@ account, so local runs are recorded as such and CodeQL is listed as not run.
 |---|---|
 | Design decisions (Mockup 2) | Approved |
 | Execution order | Approved |
-| Writing code (starting with C0) | Approved step by step: **C0** (#135) and **A1** (#136–#139) approved, merged and deployed (28–29 Nov); **A2 not approved** |
+| Writing code (starting with C0) | Approved step by step: **C0** (#135) and **A1** (#136–#139) and **A2** (#140) approved, merged and deployed (28–29 Nov); **B1 not approved** |
 | This file in the KB | Merged with the owner's approval (KB #241, 28 Nov) — the plan is approved as a reference; code is not |
 | Merge or deploy | Per PR, each with the owner's own approval (#135–#139 merged that way) |

@@ -1,10 +1,10 @@
-# Session 69 — Life Intelligence starts: the Observation Contract (C0) and the budget in «Me» (A1), verified on the owner's phone (28–29 Nov 2026)
+# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget in «Me» (A1) and the cash flow in «My mirror» (A2), verified on the owner's phone (28–29 Nov 2026)
 
 > Truth State: **[Current State]** for what is merged and deployed (§1–§3) · **[Planned State]** for §5.
 > Verification: **[Code Verified]** — type-check, lint, Vitest and the Playwright e2e run locally on every PR
-> (GitHub Actions does not start for this account; CodeQL was not run) · **[Runtime Verified]** for A1 — the
-> owner read, added and removed a cap in production in Pi Browser on Android (29 Nov), and the Vercel
-> deployment of each merge was READY with no runtime errors in the following window.
+> (GitHub Actions does not start for this account; CodeQL was not run) · **[Runtime Verified]** for A1 and A2 —
+> the owner read, added and removed a cap, and read the month's cash flow, in production in Pi Browser on Android
+> (29 Nov); the Vercel deployment of each merge was READY with no runtime errors in the following window.
 > Follows [session 68](session-68.md). Plan of record: `audits/LIFE_INTELLIGENCE_IMPLEMENTATION_PLAN_2026-11-28.md`.
 
 ## 1. What shipped — Tec-Life, merged to `main` with merge commits, one approval per PR
@@ -15,12 +15,13 @@
 | #137 | `92bafd7` | The budget and cash-flow BFF call a reading complete only when it is: payment history is complete only when `pagination.hasNext === false`; a skipped row → 502; seller payouts are always `partial` at the 200-row read cap (commerce orders by `created_at`, the month counts by `sent_at`); timestamps strict ISO 8601 |
 | #138 | `05080dc` | The budget BFF reads the caps strictly (`readCaps`): a malformed list is an unread budget (502), never an empty one. identity sends `String(Prisma.Decimal)`, which prints `"1e-8"` for a tiny cap — read exactly by `plainDecimal` |
 | #136 | `ae450e4` | **A1 — the budget in «أنا / Me»**, between «رحلتي» and «الخصوصية». Existing route and data only. What it shows is read strictly (`budget-view.ts`): one item of the wrong shape → unread with a retry, never «no caps»; a spend, bar, «left», «over» or «spent with no cap» only when the month was read completely; «over the cap by Nπ» in words, computed from the exact decimals; the cap sent as the exact decimal typed. 12 languages |
+| #140 | `389ba8c` | **A2 — the cash flow in «مرآتي › شهر»**, its own section under «Month» only (its numbers come from the payment service and Commerce, not from Life). Existing route only. Read strictly (`cashflow-view.ts`): a side complete, or said to be partial / unreadable, never 0; a total its own lines do not add up to makes the whole answer unread; the net only when both sides are complete, computed from the exact totals and said in words; the calendar month named on the card. Owner review: «partial» is a fixed read limit, so it is explained with no retry; a retry clears the earlier figures at once |
 | #139 | `1c843c8` | Display fixes the owner found on the phone: «spent with no cap» was one RTL sentence and the browser joined Latin names into one block — **amounts showed beside the wrong apps** (Connection showed Assets' 12π). Each app and amount is now its own direction-isolated chip (`<bdi>`). Pace and the Pro goal insights (reused from the current design) now show Arabic digits on Arabic screens — in both designs |
 
 ## 2. Production state (29 Nov)
 
-- `life.tecosystem.app` = `dpl_E7uHafaS6WdRxJCG1Aavc44hMQqB` (`1c843c8`, #139). Rollback chain:
-  `dpl_5UWmcgjXzsp1KpS3sF2uFRrHoitt` (#136) ← `dpl_FXBYnHVAN78EXrEUqJvD8rxmUtfb` (#138) ←
+- `life.tecosystem.app` = `dpl_6uAuZ9mXzpPzKruKzQcTxSDrwDKX` (`389ba8c`, #140). Rollback chain:
+  `dpl_E7uHafaS6WdRxJCG1Aavc44hMQqB` (#139) ← `dpl_5UWmcgjXzsp1KpS3sF2uFRrHoitt` (#136) ← `dpl_FXBYnHVAN78EXrEUqJvD8rxmUtfb` (#138) ←
   `dpl_gSxJaqL3Pk1UWffQd9yKs9oV2EdT` (#137) ← `dpl_AWr81FhqAmgj4CptVnYw1WXLsSTx` (#135) ←
   `dpl_cuiiGgyTegWcL3JxXpb6vCcVwxCf` (#134).
 - The redesign is still switched on for the owner only (session 68 §2).
@@ -28,13 +29,29 @@
   cap» line appears only then); a cap added for Ecommerce (65 of 250π, «باقي ١٨٥π», the bar a quarter full from
   the right) and for Assets (12 of 180π, «باقي ١٦٨π»); a cap removed with ×; Arabic digits throughout. After
   #139: each app beside its own amount; Pace and the insights in Arabic digits.
+- **A2 checked by the owner in Pi Browser (Android), 29 Nov:** «أموالك في نوفمبر» under «شهر» only — in **٠π**
+  (no payout this month), out **١٢١π**, «الخارج أكثر من الداخل بـ ١٢١π»; the calendar-month sentence shown. The
+  out total equals the sum of the same month's spending in «أنا › ميزانيتي» (Ecommerce ٦٥ + Assets ١٢ + Life ١٠ +
+  other ١٠ + Zone ١٠ + System ٤ + Alert ٥ + Connection ٥ = ١٢١): the two screens read the same payments and agree.
+  Found: «حسب التطبيق» showed no sign it opens (a flex `<summary>` loses the browser's triangle) — fixed for all
+  three folds of the redesign in Tec-Life #141 (open, awaiting the owner's merge).
 
 ## 3. Decisions by the owner
 
 - C2's rule (owner, 28 Nov): `after` = an answered day immediately after a day a summary was kept; `other` =
   every other answered day; «done» is the outcome compared; groups come from the source dates, never passed in.
-  Recorded in KB #242 (open).
+  Recorded in KB #242 — merged 29 Nov (`d960616`).
 - #139: the two display fixes in one PR.
+- **Goals measured beyond π** (owner, 29 Nov): «I want to use Life for my life, not only Pi». A specification
+  first, no code: `audits/GOAL_MEASUREMENT_SPEC_v1.0_2026-11-29.md` — NONE / QUANTITY / MONEY / PI, exact numbers
+  off `Float` with a reviewed report before any rounding, no mixing of units or currencies, no ETA in v1, a
+  separate default-denied `MEASUREMENTS` consent covering every reader. Reviewed five times by the owner, approved
+  as a **Draft** and merged (KB #244, `7ea49f0`). Approving it approves no implementation: each step is its own PR.
+- **§17 of that spec — `display_readiness`** (owner, 29 Nov): C0's `preliminary` means «ready to be shown with
+  care», not the Kernel's `partial`; the field is to be renamed `display_readiness`, keeping C-47 §10 at five
+  statuses. **C0 is not changed yet** — the rename is its own PR and approval.
+- Correction made during the review: `audits/TECO_DECISION_CORE_ASSESSMENT_2026-10-04.md` exists — TECO's
+  Decision Core is a documented `[Future Vision]`, not something absent from the KB as first said.
 
 ## 4. Residual risks (known, not fixed)
 
@@ -45,8 +62,13 @@
 
 ## 5. Left open
 
-1. **A2 — cash flow in «مرآتي › شهر»**: next in the order, **not approved** — needs its own approval.
-2. KB #242 (C2's group rule in the plan) — open, awaiting a merge decision.
-3. GitHub Actions does not start; CodeQL has not run on #135–#139.
-4. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
-5. Tec-Life #128 stays unmerged (unchanged).
+1. **Tec-Life #141** — the fold arrow (⌄ / ⌃) for the three folds of the redesign: open, awaiting the owner's merge.
+2. **B1 — Life Memory**: next in the order, **not approved** — needs its own approval.
+3. **C0's rename to `display_readiness`** (spec §17): its own PR, not approved yet.
+4. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
+   own approval.
+5. GitHub Actions does not start; CodeQL has not run on #135–#141.
+6. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
+7. Tec-Life #128 stays unmerged (unchanged).
+8. The Arabic zero «٠» reads like a dot at large sizes (seen in My mirror); kept, by the rule «Arabic digits with
+   Arabic» — the owner may decide otherwise.

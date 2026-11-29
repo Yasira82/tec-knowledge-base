@@ -499,12 +499,12 @@ measures it yet.
 
 ## 11c. THE REDESIGN AND THE ROAD TO LIFE INTELLIGENCE (Session 68 — November 2026)
 
-> Truth State: **[Current State]** for the redesign on `main`, the Observation Contract (C0) and the budget in Me
-> (1A, A1) · **[Planned State]** for the rest of 1A–3 below.
+> Truth State: **[Current State]** for the redesign on `main`, the Observation Contract (C0), the budget in Me and
+> the cash flow in My mirror (1A: A1, A2) · **[Planned State]** for the rest of 1B–3 below.
 > Governance State: **[Governance Approved]** for the order and the principle (owner, 2026-11-28) · each step's
-> code approved on its own (C0 and A1 so far).
-> Verification: **[Code Verified]** — Tec-Life #127 · #129–#139, tests run locally (GitHub Actions does not start) ·
-> **[Runtime Verified]** for A1 on the owner's phone (29 Nov).
+> code approved on its own (C0, A1 and A2 so far).
+> Verification: **[Code Verified]** — Tec-Life #127 · #129–#140, tests run locally (GitHub Actions does not start) ·
+> **[Runtime Verified]** for A1 and A2 on the owner's phone (29 Nov).
 > Last verified (code): 2026-11-29.
 > Record: `memory/sessions/session-68.md` · `memory/sessions/session-69.md`.
 
@@ -523,7 +523,7 @@ transition review. Until then it stays available.
 
 | Phase | Content | Boundary kept (§4) |
 |---|---|---|
-| 1A | The L1 budget in Me (owner's final placement, 28 Nov) — **built (A1, Tec-Life #136–#139)**; cash flow in My mirror › Month (A2, next); My goals shows no money limit until the person links one to a goal | Caps are Life's; spent and received are presented from payment-service and commerce, never stored. A cap belongs to an app — linking it to a goal needs a backend change |
+| 1A | The L1 budget in Me (owner's final placement, 28 Nov) — **built (A1, Tec-Life #136–#139)**; cash flow in My mirror › Month — **built (A2, Tec-Life #140)**; My goals shows no money limit until the person links one to a goal | Caps are Life's; spent and received are presented from payment-service and commerce, never stored. A cap belongs to an app — linking it to a goal needs a backend change |
 | 1B | The person's own words returned at a hard moment, with date and source | Optional, off by default (proposed); the original words; only while the journey is kept; no generation |
 | 1C | What goes with the days the step was done | Association, never cause; a minimum per compared group; every number opens to its records. Step answers exist for 14 days only; logged progress has no per-day date |
 | 2 | A one-week experiment · TEC activity linked to a goal · a short weekly review | No causal claim; a sale or payment counts toward a goal only when the person confirms it and says what it means |
