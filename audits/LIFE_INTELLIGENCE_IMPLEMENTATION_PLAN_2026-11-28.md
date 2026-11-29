@@ -1,10 +1,10 @@
 # TEC Life — Life Intelligence: Mockup 2 and the engineering implementation plan (2026-11-28)
 
-> Truth State: **[Planned State]** — except **C0 and A1, built and deployed** (Tec-Life #135–#139, 28–29 Nov;
+> Truth State: **[Planned State]** — except **C0, A1 and A2, built and deployed** (Tec-Life #135–#140, 28–29 Nov;
 > `memory/sessions/session-69.md`).
 > Governance State: **[Governance Approved]** for the design decisions and the execution order (owner,
-> 2026-11-28) · **[Draft]** for everything else. **Approval to write code is given step by step** (C0 and A1 so
-> far, §6); no backend change, migration, merge or deploy is approved by this file.
+> 2026-11-28) · **[Draft]** for everything else. **Approval to write code is given step by step** (C0, A1 and A2
+> so far, §6); no backend change, migration, merge or deploy is approved by this file.
 > Verification: **[Code Verified]** for every statement about what exists today — read on 2026-11-28 in
 > tec-core-backend `main` (`e64ab24e`: tec-life-service schema, controller, service; tec-commerce-service
 > payouts) and Tec-Life `main` (`0a00a38`: BFF routes, hooks, tests). No item is called "frontend only"
@@ -79,7 +79,7 @@ Legend: **FE** = frontend (Tec-Life) only, confirmed against the code · **BE** 
   `partial` stated; digits per language; 12 languages, RTL/LTR; the current design unchanged.
 - Independent: yes.
 
-**A2 · Cash flow in My mirror (Month) — FE + a Life BFF change** — not started; needs its own approval. The 200-row case is already handled in the BFF by #137 (payouts are `partial` at the read cap)
+**A2 · Cash flow in My mirror (Month) — FE only** — ✅ **Done** (Tec-Life #140, 29 Nov; checked on the owner's phone — `memory/sessions/session-69.md`). Planned as «FE + a Life BFF change»; the BFF route already existed, and the read limits it needed (the 200-row payout cap → `partial`) were fixed earlier, in #137 — so #140 changed the frontend only
 - Files: `MirrorView.tsx`, `src/app/app/redesign/mirror/MirrorMoney.tsx` (new); `useCashflow` and
   `/api/bff/life/cashflow` exist.
 - Data: out = completed payments; in = seller payouts with status `SENT`. Missing: campaign rewards (said on
@@ -91,7 +91,7 @@ Legend: **FE** = frontend (Tec-Life) only, confirmed against the code · **BE** 
 
 ### Phase 1B — Life Memory and «your words return»
 
-**B1 · Life Memory — FE (without the «still useful?» answer)**
+**B1 · Life Memory — FE (without the «still useful?» answer)** — approved (29 Nov); implemented in Tec-Life #143, **open, not merged**
 - Files: `src/lib/life/memory.ts` (pure timeline builder), `src/app/app/redesign/mirror/MemoryView.tsx`; reads
   existing `/journey`, `/goals`, `/self`.
 - Data: helped, tried, triggers, reason, practice, words, feelings, before/after measures with dates, goal
@@ -120,7 +120,7 @@ Legend: **FE** = frontend (Tec-Life) only, confirmed against the code · **BE** 
 
 **C0 · Observation Contract — FE, first** (`src/lib/life/observation.ts` + tests; §3). ✅ **Done** (Tec-Life #135, 28 Nov).
 
-**C1 · Life Friction — FE for four rules; one rule BE**
+**C1 · Life Friction — FE for four rules; one rule BE** — the four FE rules implemented in Tec-Life #144, **open, not merged**; its approval is not recorded (opened after the owner's «كمل»)
 - Files: `src/lib/life/friction.ts` (fixed rules, fixed precedence), `GoalsView.tsx` (one state per goal),
   `TodayView.tsx` (one point at most).
 - Rules available now: a goal with no steps · steps with none ticked · «not yet» 3 days in a row (within the
@@ -188,6 +188,6 @@ account, so local runs are recorded as such and CodeQL is listed as not run.
 |---|---|
 | Design decisions (Mockup 2) | Approved |
 | Execution order | Approved |
-| Writing code (starting with C0) | Approved step by step: **C0** (#135) and **A1** (#136–#139) approved, merged and deployed (28–29 Nov); **A2 not approved** |
+| Writing code (starting with C0) | Approved step by step: **C0** (#135) and **A1** (#136–#139) and **A2** (#140) approved, merged and deployed (28–29 Nov); **B1** approved (#143, open) · C0's rename approved (#142, open) · C1 (#144, open) — approval not recorded |
 | This file in the KB | Merged with the owner's approval (KB #241, 28 Nov) — the plan is approved as a reference; code is not |
 | Merge or deploy | Per PR, each with the owner's own approval (#135–#139 merged that way) |
