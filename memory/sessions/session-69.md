@@ -1,8 +1,9 @@
-# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget in «Me» (A1) and the cash flow in «My mirror» (A2), verified on the owner's phone (28–29 Nov 2026)
+# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone (28–29 Nov 2026)
 
 > Truth State: **[Current State]** for what is merged and deployed (§1–§3) · **[Planned State]** for §5.
 > Verification: **[Code Verified]** — type-check, lint, Vitest and the Playwright e2e run locally on every PR
-> (GitHub Actions does not start for this account; CodeQL was not run) · **[Runtime Verified]** for A1 and A2 —
+> (GitHub Actions does not start for this account; CodeQL was not run; see §4 on the e2e counts before #144) ·
+> **[Runtime Verified]** for A1, A2 and C1 —
 > the owner read, added and removed a cap, and read the month's cash flow, in production in Pi Browser on Android
 > (29 Nov); the Vercel deployment of each merge was READY with no runtime errors in the following window.
 > Follows [session 68](session-68.md). Plan of record: `audits/LIFE_INTELLIGENCE_IMPLEMENTATION_PLAN_2026-11-28.md`.
@@ -17,10 +18,16 @@
 | #136 | `ae450e4` | **A1 — the budget in «أنا / Me»**, between «رحلتي» and «الخصوصية». Existing route and data only. What it shows is read strictly (`budget-view.ts`): one item of the wrong shape → unread with a retry, never «no caps»; a spend, bar, «left», «over» or «spent with no cap» only when the month was read completely; «over the cap by Nπ» in words, computed from the exact decimals; the cap sent as the exact decimal typed. 12 languages |
 | #140 | `389ba8c` | **A2 — the cash flow in «مرآتي › شهر»**, its own section under «Month» only (its numbers come from the payment service and Commerce, not from Life). Existing route only. Read strictly (`cashflow-view.ts`): a side complete, or said to be partial / unreadable, never 0; a total its own lines do not add up to makes the whole answer unread; the net only when both sides are complete, computed from the exact totals and said in words; the calendar month named on the card. Owner review: «partial» is a fixed read limit, so it is explained with no retry; a retry clears the earlier figures at once |
 | #139 | `1c843c8` | Display fixes the owner found on the phone: «spent with no cap» was one RTL sentence and the browser joined Latin names into one block — **amounts showed beside the wrong apps** (Connection showed Assets' 12π). Each app and amount is now its own direction-isolated chip (`<bdi>`). Pace and the Pro goal insights (reused from the current design) now show Arabic digits on Arabic screens — in both designs |
+| #141 | `46159ea` | The three folds of the redesign show an arrow (⌄/⌃): a flex `<summary>` had lost the browser's triangle, so «حسب التطبيق» gave no sign it opens |
+| #142 | in `678a4fb` | **C0: `evidence_status` → `display_readiness`** (`not_enough` / `preliminary`) — spec §17. It decides only whether, and how cautiously, an observation is shown; C-47 §10's five evidence statuses stay untouched (they exist only in the KB); a test fails if any module but C0 reads the field |
+| #143 | `678a4fb` | **B1 — Life Memory**, read-only, in My mirror: goals started, the kept summaries' own words (helped · tried · obstacle · reason · practice · words), measures before/after, «I'm becoming…» — each with its date and source, filters by kind. No storage. Owner review: the goals and «I'm becoming…» are read only while «keep my journey summaries» is on; deleting the journey empties it (e2e) |
+| #144 | `3761d39` | **C1 — Life Friction**, frontend only: four rules (`no_steps` · `steps_none_ticked` · `not_yet_3_in_a_row` · `measure_without_followup`), at most one point on Today by a fixed precedence, one state per goal in My goals, no «on track» label (absence is not evidence). Owner review: «كيف عرفنا هذا؟» shows the record itself (step lines; the goal's last change labelled «not when this began»; the three dated answers; the measure's value and date) and opens its source; unreadable dates and answers never throw (`isDayKey`, one copy in C0); every point passes `canShow` |
 
 ## 2. Production state (29 Nov)
 
-- `life.tecosystem.app` = `dpl_6uAuZ9mXzpPzKruKzQcTxSDrwDKX` (`389ba8c`, #140). Rollback chain:
+- `life.tecosystem.app` = `dpl_8eFiKWHDxDaT3YsK1p35fnYSuSqW` (`3761d39`, #144) — READY, no runtime errors in the
+  following window. Rollback chain: `dpl_99pwwTxHhNbgoFLix2KfnbAXaWgs` (#143, with #142) ←
+  `dpl_5R2g6ZgeEghHNYW92dgQdYD3vxYK` (#141) ← `dpl_6uAuZ9mXzpPzKruKzQcTxSDrwDKX` (#140) ←
   `dpl_E7uHafaS6WdRxJCG1Aavc44hMQqB` (#139) ← `dpl_5UWmcgjXzsp1KpS3sF2uFRrHoitt` (#136) ← `dpl_FXBYnHVAN78EXrEUqJvD8rxmUtfb` (#138) ←
   `dpl_gSxJaqL3Pk1UWffQd9yKs9oV2EdT` (#137) ← `dpl_AWr81FhqAmgj4CptVnYw1WXLsSTx` (#135) ←
   `dpl_cuiiGgyTegWcL3JxXpb6vCcVwxCf` (#134).
@@ -35,6 +42,12 @@
   other ١٠ + Zone ١٠ + System ٤ + Alert ٥ + Connection ٥ = ١٢١): the two screens read the same payments and agree.
   Found: «حسب التطبيق» showed no sign it opens (a flex `<summary>` loses the browser's triangle) — fixed for all
   three folds of the redesign in Tec-Life #141 (merged 29 Nov, `46159ea`).
+- **C1 checked by the owner in Pi Browser (Android), 29 Nov:** Today showed one point — «measure with no result» for
+  «أيام الصلاة في المسجد», above the goals' «no steps» by the precedence, with no button (its text says where to record
+  it); My goals › «اصحى بدري»: «no steps», and «كيف عرفنا هذا؟» showed the rule, «last change to the goal: ٢٨ نوفمبر —
+  not when this began» and when it is checked again; the other goal had the short label; completed goals none.
+  Found: in My goals the card held three buttons to the same edit sheet («اكتب أول خطوة», «افتح الهدف», «تعديل») —
+  «افتح الهدف» removed there, kept on Today (Tec-Life #145, approved, open).
 
 ## 3. Decisions by the owner
 
@@ -49,8 +62,15 @@
   as a **Draft** and merged (KB #244, `7ea49f0`). Approving it approves no implementation: each step is its own PR.
 - **§17 of that spec — `display_readiness`** (owner, 29 Nov): C0's `preliminary` means «ready to be shown with
   care», not the Kernel's `partial`; the field is to be renamed `display_readiness`, keeping C-47 §10 at five
-  statuses. The owner then approved the rename on its own (29 Nov): it is **Tec-Life #142 — open, not merged**.
-  Until #142 merges, C0 on `main` still names the field `evidence_status`.
+  statuses. The owner then approved the rename on its own (29 Nov): it is **Tec-Life #142**, merged
+  29 Nov (with #143, in `678a4fb`).
+- **C1's approval** (owner, 29 Nov): #144 had been opened after a «كمل» with no option chosen; the owner reviewed it
+  three times and merged it («ادمج»).
+- **`review_at` is per computation — the recomputation is the review** (owner, 29 Nov, review of #144): no storage
+  and no API in C1. Every load recomputes a point from the records just read, so a change removes it at once;
+  `review_at` = `generated_at` + 7 days for that computation only — an indicative date, not a deadline across
+  visits; nothing claims a point stops after 7 days. Keeping a first-observed date and a fixed deadline across
+  visits needs storage or a backend field: a separate architectural decision. Written into C0 and C1's code.
 - Correction made during the review: `audits/TECO_DECISION_CORE_ASSESSMENT_2026-10-04.md` exists — TECO's
   Decision Core is a documented `[Future Vision]`, not something absent from the KB as first said.
 
@@ -60,21 +80,24 @@
 - If commerce changes its timestamp format, payouts read as unreadable (fail closed, by design).
 - `CAP_CATEGORY` checks the slug's shape only, not that the app exists; an invalid `updated_at` is ignored.
 - Still Western digits on Arabic screens: the admin readings and the Life Pro card (reused components).
+- **E2E counts before #144 did not cover the redesign.** The redesign suite skips unless `JWT_SECRET` and
+  `LIFE_REDESIGN_ENABLED` are set in the Playwright process too; they were set on the server only, so the redesign
+  tests were skipped in the local runs reported for the earlier redesign PRs. Found during #144's review; from
+  then on the run sets them in both, and at #144's merge all 37 tests passed with none skipped — the earlier PRs'
+  redesign tests among them.
+- A friction point that does not change is shown for as long as it holds (no first-seen date; see §3).
+- The button reads «افتح رحلتي» (as in Me) and the drawer it opens is titled «مسيرتي»: one name or the other is the
+  owner's choice (before C1).
 
 ## 5. Left open
 
-1. **Tec-Life #142 — C0's rename to `display_readiness`** (spec §17): approved by the owner, implemented, **open, not
-   merged** (owner review: the Kernel's five statuses exist only in C-47 §10, no code defines them — the test's copy
-   names that source).
-2. **Tec-Life #143 — B1, Life Memory**: approved by the owner (29 Nov; scope: a read-only screen, no storage, nothing
-   of B2), implemented, revised after the owner's review (the goals and «I'm becoming…» are read only with keeping
-   on; a deletion e2e), **open, not merged**.
-3. **Tec-Life #144 — C1, Life Friction** (four rules, frontend only): opened after the owner's «كمل» with no option
-   chosen — **its approval is not recorded**; open, not merged, awaiting the owner's review.
-4. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
+1. **Tec-Life #145** — My goals without «افتح الهدف» in the goal's own card: approved, implemented, **open, not merged**.
+2. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
    own approval.
-5. GitHub Actions does not start; CodeQL has not run on #135–#144.
-6. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
-7. Tec-Life #128 stays unmerged (unchanged).
-8. The Arabic zero «٠» reads like a dot at large sizes (seen in My mirror); kept, by the rule «Arabic digits with
+3. **Next in the owner's order: backend batch 1** — needs its own approval; then B2 · C2.
+4. GitHub Actions does not start; CodeQL has not run on #135–#145.
+5. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
+6. Tec-Life #128 stays unmerged (unchanged).
+7. The Arabic zero «٠» reads like a dot at large sizes (seen in My mirror); kept, by the rule «Arabic digits with
    Arabic» — the owner may decide otherwise.
+8. «رحلتي» / «مسيرتي»: one name for the journey (§4).

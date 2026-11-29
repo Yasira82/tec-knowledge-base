@@ -500,11 +500,12 @@ measures it yet.
 ## 11c. THE REDESIGN AND THE ROAD TO LIFE INTELLIGENCE (Session 68 — November 2026)
 
 > Truth State: **[Current State]** for the redesign on `main`, the Observation Contract (C0), the budget in Me and
-> the cash flow in My mirror (1A: A1, A2) · **[Planned State]** for the rest of 1B–3 below.
+> the cash flow in My mirror (1A: A1, A2), Life Memory (B1) and Life Friction (C1) · **[Planned State]** for the rest
+> of 1B–3 below.
 > Governance State: **[Governance Approved]** for the order and the principle (owner, 2026-11-28) · each step's
-> code approved on its own (C0, A1 and A2 so far).
-> Verification: **[Code Verified]** — Tec-Life #127 · #129–#140, tests run locally (GitHub Actions does not start) ·
-> **[Runtime Verified]** for A1 and A2 on the owner's phone (29 Nov).
+> code approved on its own (C0, A1, A2, B1 and C1 so far).
+> Verification: **[Code Verified]** — Tec-Life #127 · #129–#144, tests run locally (GitHub Actions does not start) ·
+> **[Runtime Verified]** for A1, A2 and C1 on the owner's phone (29 Nov).
 > Last verified (code): 2026-11-29.
 > Record: `memory/sessions/session-68.md` · `memory/sessions/session-69.md`.
 
@@ -528,6 +529,14 @@ transition review. Until then it stays available.
 | 1C | What goes with the days the step was done | Association, never cause; a minimum per compared group; every number opens to its records. Step answers exist for 14 days only; logged progress has no per-day date |
 | 2 | A one-week experiment · TEC activity linked to a goal · a short weekly review | No causal claim; a sale or payment counts toward a goal only when the person confirms it and says what it means |
 | 3 | Life Intelligence — AI over the evidence, never instead of it | Every conclusion opens to its records; without enough evidence it says it does not know; consent per category (§5) |
+
+**Built after 1A (29 Nov).** **B1 — Life Memory** (Tec-Life #143), read-only in My mirror: goals started, the
+person's own words from kept summaries, measures before and after, «I'm becoming…» — each with its date and source;
+read only while the journey is kept; nothing stored. **C1 — Life Friction** (Tec-Life #144), frontend only: an active
+goal with no steps, steps none ticked, the same step «not yet» three days running, a «before» value with no «after».
+At most one point on Today, one state per goal, never an «on track» label (an absence is not evidence); «how do we
+know» shows the record and opens its source. Each point is recomputed from the records on every load — that is its
+review; `review_at` is per computation, and no first-seen date is kept (owner, 29 Nov).
 
 ## 12. INTEGRATION MAP
 
