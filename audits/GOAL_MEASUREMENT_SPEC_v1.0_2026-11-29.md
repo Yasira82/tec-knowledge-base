@@ -10,7 +10,8 @@
 > the report's decimal extraction (§6/§13) and no computation on the approximate fields (§7); the fourth review
 > (on `548e87c`) asked where the ISO file is (§3.2 — it does not exist yet: it is part of the implementation)
 > and for an exact expected result for every extraction vector (§13); the fifth review (on `135333a`) fixed the
-> text format of those results, so the string comparison is reproducible (§13). **Approving this document is not approving its implementation**:
+> text format of those results, so the string comparison is reproducible (§13). The owner then chose §17's
+> option 1 (`display_readiness`) and approved this document as a Draft at that version. **Approving this document is not approving its implementation**:
 > every schema, migration, privacy and code step (§14) is its own PR with its own approval. No code, schema or
 > API change is approved by this file; it is not a C-doc and has no number.
 > Verification: **[Code Verified]** for every statement about what exists today (§2) — read on 2026-11-29 in
@@ -500,7 +501,10 @@ it is degraded — it says the observation has reached the minimum to be shown w
 question (*may this be shown, and how firmly?*) from the Kernel's (*what is the quality of the evidence?*).
 Mapping it to `partial` would therefore change its meaning, as the owner suspected.
 
-**Options for the owner** (no change until decided):
+**Decided (owner, 2026-11-29): option 1 — `display_readiness`.** The options are kept below as the record. The
+decision changes no code: renaming C0's field is its own PR, with its own approval.
+
+**Options that were considered:**
 1. **Separate the two questions** — **recommended by the owner's review**: rename C0's field to what it is,
    `display_readiness`, and leave the evidence question to the Kernel's five statuses. The Kernel stays at five;
    C0 no longer borrows its field name. **Approving this document does not change C0**: the rename is its own PR,
