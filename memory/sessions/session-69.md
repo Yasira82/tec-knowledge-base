@@ -82,9 +82,9 @@
 - Still Western digits on Arabic screens: the admin readings and the Life Pro card (reused components).
 - **E2E counts before #144 did not cover the redesign.** The redesign suite skips unless `JWT_SECRET` and
   `LIFE_REDESIGN_ENABLED` are set in the Playwright process too; they were set on the server only, so the redesign
-  tests were skipped in the local runs reported for the earlier redesign PRs. Found during #144's review; from
-  then on the run sets them in both, and at #144's merge all 37 tests passed with none skipped — the earlier PRs'
-  redesign tests among them.
+  tests were skipped in the local runs reported for the earlier redesign PRs. Found during #144's review. At #144,
+  the integrated redesign suite was run with the variables set in both processes: 37 passed, 0 skipped. That
+  verifies the integrated suite at that commit, not the historical runs — those runs still skipped it.
 - A friction point that does not change is shown for as long as it holds (no first-seen date; see §3).
 - The button reads «افتح رحلتي» (as in Me) and the drawer it opens is titled «مسيرتي»: one name or the other is the
   owner's choice (before C1).
