@@ -451,11 +451,13 @@ reading, like «outcomes». It shows how many people answered their step, and on
 Its tests: **1492 Vitest and 40 e2e passed**; typecheck and lint without errors (one pre-existing lint warning).
 
 **In production (30 Nov):** the deployment is READY on `life.tecosystem.app`; a request with a query string returned
-**400** with nothing forwarded. **Not seen from here:** the card on the owner's screen — the domain is blocked from the
-session, and an admin session is needed.
+**400** with nothing forwarded.
+
+**Runtime Verified 30 Nov** on the owner's phone (Arabic, Pi Browser, redesign › Me): the card «الأيام المُجاب عنها —
+القراءة» appears after «outcomes». Every count reads «أقل من 5» (people, the four bands, 10 days or more), and the D5
+line reads «لم تتحقق بعد» — the same as the earlier read-only query (§9). No name, date or text on the card.
 
 **Left open:**
-- The card on the owner's phone, not yet confirmed.
 - **The D5 review** waits for real data (5 people × 10+ answered days in 30). Earlier counts were all under 5 (§9).
 - Goal measurement beyond π: still the Draft (`audits/GOAL_MEASUREMENT_SPEC_v1.0_2026-11-29.md`); each step needs its
   own approval.
