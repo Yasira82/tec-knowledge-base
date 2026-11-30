@@ -4,9 +4,11 @@
 > **Truth State:** `[Current State]`
 > **Governance State:** `[Governance Approved]`
 > **Verification:** `[Code Verified]`
-> Last verified against code: 2026-09-24 — and weekly by `scripts/check-drift.py` (versions ↔ `package.json`).
+> Last verified against code: 2026-11-30 (TEC-SDK ad6956d, tec-ui 48fe645, tec-auth 1723a85, tec-core-backend 447138e;
+> app ranges from each app's `main`) — and weekly by `scripts/check-drift.py` (versions ↔ `package.json`).
 
-**Last Updated:** 24 September 2026 — versions verified against each repo's `package.json` on `main`.
+**Last Updated:** 30 November 2026 — versions re-verified against each repo's `package.json` on `main` (unchanged
+since 24 September); tec-auth's tests re-run; the SDK's clients, tec-ui's exports and the apps' ranges re-read.
 
 ---
 
@@ -21,8 +23,8 @@
 
 ```
 tec-auth v1.2.0 (1.0.0 → 1.1.1 packaging → 1.2.0 ssoRedirect location.replace):
-  ✅ 95% statement coverage
-  ✅ 46 tests — 4 files
+  ✅ 95.08% statement coverage (re-run 2026-11-30)
+  ✅ 56 tests — 4 files
   Status: NEW-D VERIFIED ✅
 
 tec-ui status:
@@ -47,7 +49,7 @@ const sdk = new TecSdk({
 
 sdk.setAuthToken(token);
 
-// 7 Clients:
+// 8 Clients (config: gatewayUrl · apiKey? · timeout? — default 15000):
 sdk.auth          // login, refresh, logout, getProfile
 sdk.wallet        // balance, deposit, withdraw, transfer
 sdk.payment       // create, approve, complete, resolve
@@ -55,6 +57,7 @@ sdk.assets        // list, get, provision, mint
 sdk.commerce      // products, orders, cart
 sdk.notifications // list, read, unread count
 sdk.health        // check gateway health
+sdk.analytics     // analytics reads
 ```
 
 ---
@@ -71,6 +74,9 @@ PaymentModal                                           // shared component ✅
 TEC_COLORS.gold   = '#FBBF24'  // WEALTH
 TEC_COLORS.bg     = '#050816'  // Layer 1
 TEC_COLORS.purple = '#8B5CF6'  // IDENTITY  (+ green/cyan/red/blue + surface2)
+
+// v3.0.0 — the WEALTH value moved, nothing renamed: ✅
+TEC_COLORS.gold   = '#FBB44A'  // Pi amber (was '#FBBF24')
 ```
 
 ### Still planned (C-83 Phase 1 remainder)
@@ -94,6 +100,11 @@ tec-shared → tec-sdk → tec-auth → tec-ui → Commerce (test first) → app
 // ❌ WRONG — floating
 "@yasser172/tec-ui": "^2.0.0"
 ```
+
+**What `main` has (2026-11-30) — the rule is not followed fleet-wide.** Commerce, Assets and
+Ecommerce pin `2.1.0`. The template and the apps made from it (Life, Zone, …) carry
+`^3.0.0`. Whether the rule stands (and the template is pinned) or is relaxed is the
+owner's decision; this document records the fact only. Each app's ranges: C-11.
 
 ---
 
