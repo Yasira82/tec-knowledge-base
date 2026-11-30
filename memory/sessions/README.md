@@ -12,7 +12,7 @@ F12, remediation step 7). **Current state lives in C-02; history lives here.**
 
 | Session | Record |
 |---|---|
-| 69 | [Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget in «Me» (A1) and the cash flow in «My mirror» (A2), verified on the owner's phone (28–29 Nov 2026)](session-69.md) |
+| 69 | [Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget in «Me» (A1) and the cash flow in «My mirror» (A2), verified on the owner's phone; backend batch 1 and B2 «your words return» deployed and checked (28–30 Nov 2026)](session-69.md) |
 | 68 | [Session 68 — Life's redesign: four tabs merged behind a server-side switch; the study toward Life Intelligence (28 Nov 2026)](session-68.md) |
 | 67 | [Session 67 — Life's full measurement on Claude; an outside engineering audit of Life, checked and fixed across the fleet (21 Nov 2026)](session-67.md) |
 | 66 | [Session 66 — Life's coach on Claude, made professional from the owner's own conversations; Pi Next (15–20 Nov 2026)](session-66.md) — sessions 64–65 are on the work branch until their audit's security finding closes |

@@ -1,4 +1,4 @@
-# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone; backend batch 1 merged and deployed (28–29 Nov 2026)
+# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone; backend batch 1 merged and deployed; B2 «your words return» built, deployed and checked on the owner's phone (28–30 Nov 2026)
 
 > Truth State: **[Current State]** for what is merged and deployed (§1–§3) · **[Planned State]** for §5.
 > Verification: **[Code Verified]** — type-check, lint, Vitest and the Playwright e2e run locally on every PR
@@ -95,8 +95,9 @@
 
 1. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
    own approval.
-2. ~~Backend batch 1~~ — merged and deployed 29 Nov (§6). **Next in the owner's order: B2 · C1-advanced · C2**, each
-   with its own approval. B2 lifts `WORDS_RETURN` from `NOT_YET_GRANTABLE`; C2 lifts `DISCOVERIES`.
+2. ~~Backend batch 1~~ — merged and deployed 29 Nov (§6). ~~B2~~ — done 30 Nov (§7). **Next in the owner's order:
+   C1-advanced · C2**, each with its own approval. C2 lifts `DISCOVERIES` from `NOT_YET_GRANTABLE`, and reads the
+   step-days distribution first.
 3. GitHub Actions does not start; CodeQL has not run on #135–#146.
 4. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
 5. Tec-Life #128 stays unmerged (unchanged).
@@ -148,3 +149,68 @@ as merge **and** deploy before merging. The deploy log lines (`[migrate] schema 
 **Runtime Verified 29 Nov:** the owner opened Life on the phone after the deploy — goals and the journey work.
 
 **Left open:** B2 · C1-advanced · C2 (each its own approval).
+
+## 7. B2 «your words return» — designed, built, deployed, checked on the owner's phone (30 Nov)
+
+When the person is stuck on the step they follow, Life shows **one sentence they wrote themselves**, from the
+**same kept summary**, verbatim, only from the kinds they chose. Off until they turn it on. No copy of a sentence
+is stored anywhere, and no record of what was shown.
+
+**One design document, five revisions:** Tec-Life `docs/B2_WORDS_RETURN_DESIGN.md` (Tec-Life #147, merged).
+Approved by the owner on rev. 5, with three implementation conditions. The owner's decisions:
+
+| # | Decision |
+|---|---|
+| D1 | «Stuck» = the step's latest answer is «not yet», today or yesterday, by the phone's local day |
+| D2 | One sentence a day, picked as `hash(localDay + entry.id) mod pool.length` (FNV-1a), the same all day. A sentence hidden or answered «no longer useful» **today** stays in the pool, so **nothing replaces it that day**; deleting the summary or withdrawing the consent hides it at once |
+| D3 | «Still useful?» on the sentence. «No longer useful» cannot be undone for one sentence: only the reset undoes it, and the backend enforces that (409) |
+| D4 | «Show them all again»: a count, never the sentences. It resets the hidden marks and the «no longer useful» answers **of the chosen kinds only**, never the consent or the choices |
+| D5 | No kind pre-checked; obstacles off unless chosen |
+| D6 | An event's day is the phone's local day **when it happened**, stored with it (`local_day`). A later change of time zone never moves it; the day is stored, not the zone |
+
+**Backend — tec-core-backend #552** (squash `c17a1523`), deployed `cbb7e8f0`:
+- `WORDS_RETURN` is grantable but not listed by `GET /consent`. Both privacy screens draw one switch per category
+  returned, so it would otherwise have shown as a raw switch, or under «what TEC AI may read».
+- Migration `20261201000000_life_b2_local_day`: two nullable `DATE` columns, additive.
+- `local_day` is required on a hide and on an answer, with no server default. It is a range check, not proof that
+  the phone's clock is right.
+- `POST /words/reset` takes no body: it reads the kinds from the database, inside its lock, and is all or nothing.
+- **A per-person «words key»** (advisory lock, exclusive) is taken after the person key by every write of the
+  feature. The person key alone (shared) ordered nothing, and a row lock orders nothing when no row exists yet.
+
+Checks:
+- **450 tests on real Postgres**, including the races in each order, a control that fails without the key, and
+  15 rounds with a purge in which every outcome is pinned (owner review).
+- Pre-deploy: a read-only query in tec-life-service's console found nothing pre-existing (all `true`, counts 0).
+  The client check covered every repository's `main`; production logs were not read.
+- Post-deploy: the columns exist, the migration is recorded, and no migration has failed.
+
+**Frontend — Tec-Life #148** (merge `f9926e19`), in the redesign only (the owner's account):
+- **Me:** a section of its own.
+- **Today:** one sentence under a stuck step.
+- **BFF routes** forward only the named fields; the reset forwards `{}`.
+- Copy in 12 languages, reusing B1's names for the six kinds.
+- The owner's review changed two things:
+  - the pick's hash input now matches §4.2 exactly, with a fixed-value test;
+  - the event's day is read **at the tap**, not when the card is drawn, with a test across midnight.
+
+Tests: 1311 Vitest and 38 e2e passed (none skipped).
+
+**Runtime Verified 30 Nov on the owner's phone (Arabic):**
+- In screenshots:
+  - the section is off, with no kind pre-checked;
+  - three kinds chosen;
+  - «not yet» answered → one obstacle sentence shown verbatim, with its summary date in Arabic digits;
+  - «don't show this again» → the card is gone and **no other sentence took its place**;
+  - Me shows «hidden or no longer useful: ١» and the reset's confirmation.
+- **The owner reports, without a screenshot:** the reset brought the sentence back, and turning the feature off
+  removed it.
+
+**Left open:**
+- **GitHub Actions does not start for this account.** On every PR the jobs end in about 1 s, with no log (404);
+  CodeQL has never run on #552 or #148. Local runs are the only test evidence.
+- A correction made during the review: «type-check» had been reported for Tec-Life, but its script is
+  `typecheck`, and `npm run -s type-check` checked nothing. The direct `tsc --noEmit` run had passed, and the
+  right script passes.
+- The built-in GitHub tool was retired mid-session (30 Nov); merges now go through `gh api`.
+
