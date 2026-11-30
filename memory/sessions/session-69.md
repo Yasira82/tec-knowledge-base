@@ -95,8 +95,8 @@
 
 1. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
    own approval.
-2. ~~Backend batch 1~~ — merged and deployed 29 Nov (§6). ~~B2~~ — done 30 Nov (§7). **Next in the owner's order:
-   C1-advanced · C2**, each with its own approval. C2 lifts `DISCOVERIES` from `NOT_YET_GRANTABLE`, and reads the
+2. ~~Backend batch 1~~ — merged and deployed 29 Nov (§6). ~~B2~~ — done 30 Nov (§7). ~~C1-advanced~~ — deployed 30 Nov
+   (§8). **Next in the owner's order: C2**, with its own approval. C2 lifts `DISCOVERIES` from `NOT_YET_GRANTABLE`, and reads the
    step-days distribution first.
 3. GitHub Actions does not start; CodeQL has not run on #135–#146.
 4. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
@@ -213,4 +213,81 @@ Tests: 1311 Vitest and 38 e2e passed (none skipped).
   `typecheck`, and `npm run -s type-check` checked nothing. The direct `tsc --noEmit` run had passed, and the
   right script passes.
 - The built-in GitHub tool was retired mid-session (30 Nov); merges now go through `gh api`.
+
+## 8. C1-advanced «progress stopped» — designed, built, deployed (30 Nov)
+
+A fifth Life Friction rule, frontend only: **no backend change, no migration**. It reads `GET /goals/last-progress`
+from backend batch 1 (§6).
+
+**The design:** one document, three revisions. Tec-Life `docs/C1_ADVANCED_DESIGN.md` (#149, merged). The reviewer
+approved rev. 3 as Design Only, with one implementation condition: test duplicate ids in **both** lists.
+
+**The rule:** `progress_stopped` holds for a goal when all of these are true:
+- the goal is `ACTIVE`;
+- it has a logged step (a goal never progressed is not «stopped»);
+- its π target is not reached;
+- it has had no step for **14 calendar days or more**, counted on the phone's calendar, never in hours.
+
+A correction (a lowering of the total) is not a step: the server's read excludes it.
+
+**Precedence:** `not_yet_3_in_a_row` → `measure_without_followup` → `progress_stopped` → `steps_none_ticked` →
+`no_steps`. A goal has one state.
+
+**The π contract:** `target_amount: null` is the only «no target». A value of `0`, a negative number, `NaN`, a
+string or a missing value makes the goal unevaluated. `progress` must be a finite number ≥ 0.
+
+**When the reads cannot be trusted (§5 of the design):** the two reads, `GET /goals` and `last-progress`, must be in
+step:
+- no empty or duplicated id, counted on the **raw** lists of both reads;
+- the same set of ids in both.
+
+If they are not, every goal is unevaluated:
+- Today shows no goal rule;
+- My goals shows no state on any goal, not even a lower one;
+- the journey rules are unaffected.
+
+While the read is in flight, every goal is unevaluated: the previous answer is never reused. The read runs only
+after the goals are read, and again whenever they are re-read (after progress is logged). The journey rules do not
+wait for it.
+
+**Frontend — Tec-Life #150** (merge `dfa002d`; #149 merged first as `c77b6cb`). Production deployment READY on
+Vercel; the redesign only (the owner's account).
+
+Tests, all local:
+- **Vitest:** 1362 passed, 51 of them new.
+- **Playwright e2e:** 39 passed. The new e2e runs in Arabic at Pi Browser width (390px): 44×44 controls, nothing
+  scrolls sideways.
+- **Typecheck and lint:** clean.
+
+**Mutation checks** (breaking the code on purpose): each of these made a test fail:
+- removing the duplicate check, the length check, or the «unknown goal blocks Today» check;
+- using the UTC day instead of the phone's;
+- moving the 14-day edge;
+- reading a target of 0 as «no target»;
+- dropping the «reached» condition.
+
+**Said in the PR:** two checks cannot fail a test on their own: a duplicate in `last-progress` and an empty id in
+`GET /goals`. Equal id sets mean the other check always catches what they would; they are defence in depth.
+
+**A change found while building:** the Today card briefly disappeared while `last-progress` was re-read. The
+journey rules now no longer wait for that read, as the design says.
+
+The reviewer approved the merge after reading the PR on GitHub. The owner gave the word to merge both.
+
+**Checked in production, 30 Nov:**
+- **Read-only query** in tec-life-service's console, on the owner's goals:
+  - the only goals with logged steps (51 and 52 days ago) are `DONE`;
+  - the three `ACTIVE` goals have no step.
+  - So the rule must not appear on any goal.
+- **The owner's phone** (My goals, Arabic): no goal shows the rule. The active goals show their lower states (no
+  steps; steps not ticked), and the completed goals show none.
+- This confirms the «must not appear» case, and that the reads came back in step: a failed or mismatched read would
+  have removed those states too.
+
+**Not yet seen in production:** the rule's card itself. It needs an active goal whose last step is 14 days old or
+more. The owner may test it by reopening the goal «100» (100 of 120π, last step 51 days ago); that is optional.
+
+**Left open:**
+- C2, with its own approval; the step-days distribution is read first.
+- GitHub Actions still does not start: local runs are the only test evidence.
 
