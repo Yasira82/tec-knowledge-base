@@ -1,6 +1,11 @@
-# TEC Life — Goal Measurement Specification v1.0 (Draft, 2026-11-29)
+# TEC Life — Goal Measurement Specification v1.1 (Draft, 2026-11-30)
 
 > Truth State: **[Planned State]** — nothing in this file is built.
+> **v1.1 (2026-11-30):** corrected against the code after the engineering review
+> (`audits/GOAL_MEASUREMENT_SPEC_REVIEW_2026-11-30.md`, KB #256) and the owner's decisions D1–D6 (§16b). Every
+> v1.1 change is listed in §18. The file keeps its v1.0 name so every link to it stays valid. **Still a Draft;
+> still approves no code.**
+>
 > Governance State: **[Draft]** — the owner approved writing this specification (2026-11-29) and the direction
 > in §1, then reviewed it twice the same day: the first review's additions are in §4–§6, §11, §3.1, the answers
 > to the seven questions in §16; the second review (on `d212928`, read in full) added the PostgreSQL atomicity
@@ -15,8 +20,9 @@
 > every schema, migration, privacy and code step (§14) is its own PR with its own approval. No code, schema or
 > API change is approved by this file; it is not a C-doc and has no number.
 > Verification: **[Code Verified]** for every statement about what exists today (§2) — read on 2026-11-29 in
-> tec-core-backend `main` (`e64ab24e`: `tec-life-service` schema, `life.service.ts`, tests) and Tec-Life `main`
-> (`1c843c8`). Nothing in §3 onward is verified: it is the proposal.
+> tec-core-backend `main` (`e64ab24e`) and Tec-Life `main` (`1c843c8`), and **re-read on 2026-11-30** at
+> tec-core-backend `main` `447138e` (`tec-life-service` schema, `life.service.ts`, `step-days.ts`,
+> `checkin.sweeper.ts`) and Tec-Life `main`. Nothing in §3 onward is verified: it is the proposal.
 > Context: `audits/LIFE_INTELLIGENCE_IMPLEMENTATION_PLAN_2026-11-28.md` (the order C0 → A1 → A2 → B1 → C1 …) ·
 > `audits/TECO_DECISION_CORE_ASSESSMENT_2026-10-04.md` · C-47 §10 (E1–E3, the five evidence statuses) ·
 > C-106 §5 (privacy) · `memory/sessions/session-69.md`.
@@ -57,14 +63,26 @@ consumer exists. Phase 0 admits no new service.
 |---|---|
 | `LifeGoal.target_amount Float?` — «optional π target»; `progress Float @default(0)` | `tec-life-service/prisma/schema.prisma` |
 | `LifeGoalProgress` — append-only log: `delta Float`, `kind 'step' \| 'correction'`, `created_at`; the goal's `progress` is the sum of its log, written in the same transaction under `SELECT … FOR UPDATE` (fix after the 21 Nov audit: 8 concurrent taps kept 40π of 80) | schema · `life.service.ts` `logProgress` |
-| A goal reaching its target completes on its own (`progress === target_amount`) | `life.service.ts` |
+| **A goal reaching its target does NOT complete on its own** (corrected in v1.1 — F1): `addProgress` answers `reached`, and the status stays the person's to change («Reaching it is a fact, not a verdict»); `GOAL_COMPLETED` is recorded only when the person closes the goal | `life.service.ts` `addProgress` · `updateGoal` |
+| **A π step is clamped** (F2): the new total is held within `[0, target_amount]`, and the log records what actually moved — a 5π step at 97 of 100 logs **3π** | `life.service.ts` `addProgress` |
+| **A total can be set by hand** (F3): `updateGoal` accepts `progress`, and `moveProgress` logs the difference as a `step` (up) or a `correction` (down) — a third writer of the log | `life.service.ts` `updateGoal` · `moveProgress` |
+| **Two more `Float` columns in Life** (F4): `life_journey_entries.baseline_value` · `followup_value` — a conversation's before/after measure (`measure_kind`, `measure_label`, `measure_period`), not a goal's | `schema.prisma` `LifeJourneyEntry` |
+| A step day is the person's own day, accepted **only within ±1 day** of the server's UTC date (`parseStepDay`: «Only today can be answered»); `kept_day` follows the same rule | `step-days.ts` |
+| Every Life write runs under the **per-person lock**, and a person whose deletion is open is refused (503) — backend batch 1 | `person-lock.ts` · `DeletionGuard` |
 | The trajectory sums π across **all** goals; `projectable` only when ≥ 2 entries on ≥ 2 active days and a positive rate | `life.service.ts` (`projectable = entries.length >= 2 && activeDays >= 2 && piPerDay > 0`) |
 | The budget cap is already exact: `LifeBudget.cap_pi Decimal(20,8)` | schema |
 | TEC AI's consent door: with `GOALS` granted, each goal's `title, target_amount, progress, target_date` is served; `TRAJECTORY` serves the π pace | `life.service.ts` (outbound context) |
 | Consent categories: GOALS · SKILLS · PREFERENCES · ACTIVITY · TRAJECTORY · INTENT · BUDGET · CHECKIN · JOURNEY · CONVERSATIONS; no row = denied | `LifeDataCategory` |
 | Erasure deletes every Life table, and a test fails if a model is left out | `erasure-coverage.spec.ts` · `erasure-db.spec.ts` |
 | Frontend: one amount parser for π (any script's digits, «٫», a comma refused, ≤ 8 decimals, ≤ 1,000,000,000) | Tec-Life `src/lib/life/amount.ts` |
-| Frontend: the Observation Contract (C0) — `source_records`, `method`, `evidence_count` in independent days, `evidence_status: 'insufficient' \| 'preliminary'` | Tec-Life `src/lib/life/observation.ts` |
+| Frontend: the Observation Contract (C0) — `source_records`, `method`, `evidence_count` in independent days; its readiness field is now `display_readiness` (§17, done — Tec-Life #142) | Tec-Life `src/lib/life/observation.ts` |
+
+**Every reader of goal values today** (F5 — the test matrix for §4's «one table» rule and for §11):
+
+| Where | Readers |
+|---|---|
+| `tec-life-service` | `goalInsights` · `getTrajectory` · `getPersonalContext` (TEC AI's door, consumed by `tec-ai-service` `life-context.ts`) · `lastProgress` (C1-advanced, reads `life_goal_progress`) · `checkin.sweeper.ts` (reads `life_goal_progress`) · the erasure counts |
+| Tec-Life | `friction.ts` (C1 and «progress stopped») · `today.ts` · `awareness.ts` · `focus.ts` · `goals-edit.ts` · `amount.ts` · `Overview.tsx` · `Goals.tsx` · `Home.tsx` · `GoalsView.tsx` · `TodayView.tsx` · the goal BFF routes (`goals`, `goals/[id]`) |
 
 ## 3. The model
 
@@ -85,13 +103,27 @@ A goal has **at most one measure**. A goal with no measure is a plan: steps and 
 | `measurement_type` | `unit_code` / `custom_unit` | `currency_code` | `target_value` | `start_value` |
 |---|---|---|---|---|
 | NONE | both null | null | null | null |
-| QUANTITY | exactly one set | null | > 0 when STEPS; ≠ `start_value` when READINGS | required iff READINGS |
+| QUANTITY | exactly one set | null | > 0 when STEPS; ≥ 0 and ≠ `start_value` when READINGS | required iff READINGS |
 | MONEY | both null | set | > 0 | null |
 | PI | both null | null | > 0 | null |
 
 **Direction is derived, never stored:** STEPS always go up toward the target; READINGS go **down** when
 `target_value < start_value` (90 → 80 kg) and **up** otherwise (60 → 75 kg). A separate `direction` field could
-disagree with the two values; derived, it cannot. `target_value = start_value` is refused.
+disagree with the two values; derived, it cannot. `target_value = start_value` is refused. A READINGS target may be **0** (20 cigarettes a day → 0).
+
+**v1 limits, said plainly** (v1.1): MONEY is measured by **steps only** — a balance read as it stands («I have
+3,200 EGP now») is not supported in v1. Negative values are out of v1 (§16.6).
+
+**Changing a measured goal (owner, D6 — 30 Nov).** Once the goal has **its first entry**:
+
+| Field | Rule |
+|---|---|
+| `measurement_type` · `unit_code` / `custom_unit` · `currency_code` · `progress_mode` · `start_value` | **Fixed** — a change is refused (422), because it would change the meaning of every entry already written |
+| `target_value` | May change; every change writes Life's audit log (old and new value). **READINGS:** the new target keeps the **direction** (both below the start, or both above it) and is ≠ `start_value`. **STEPS:** > 0 |
+| A target set below the current total | Allowed: the goal shows «reached»; **no entry is changed or removed** |
+| A total set by hand (§2, F3) | **PI goals only**, as today; refused (422) for every other type |
+
+Before the first entry, every field may still change, within §3's table.
 
 ### 3.1 Units (closed list, v1 proposal)
 
@@ -146,7 +178,7 @@ Today `LifeGoalProgress` holds π deltas. Measured goals need two kinds of entry
 | `id`, `goal_id`, `user_id` | uuid | `user_id` from the verified session, never the body (P6) |
 | `kind` | `step` · `reading` · `correction` | READINGS goals take `reading` only; STEPS goals `step` and `correction` |
 | `value` | `Decimal(20,8)` | `step` > 0 · `reading` ≥ 0 · `correction` ≠ 0 |
-| `observed_on` | date (the person's day) | the day the value is about; ≤ today; default today |
+| `observed_on` | date (the person's day), **or NULL for a migrated row only** | the day the value is about; default today. **Format and real-date check: `parseStepDay`'s** (`YYYY-MM-DD`, a date that exists). **Range (owner, D5):** from the goal's creation day **through the server's UTC date + 1, inclusive**. The upper bound allows a person whose local calendar is one day ahead of UTC (the same upper bound as a step day). Dates before the goal's creation (a reading before it contradicts the start) or after this upper bound are refused. `parseStepDay`'s «today only» limit is **not** reused. **NULL (owner, D4):** means «the day is unknown», and is allowed **only** on a row with `legacy_progress_id` — a PostgreSQL CHECK: `observed_on IS NOT NULL OR legacy_progress_id IS NOT NULL`. No separate «day source» field: a NULL cannot disagree with itself |
 | `recorded_at` | timestamp | when it was written (server) |
 | `source` | `manual` (v1 only) | C-47 §10: every record says where it came from; a later TEC-service source is §12 |
 | `supersedes_id` | uuid or null | READINGS only: the reading this one corrects — of the same goal, not itself superseded, not itself a correction of a later one; unique (a reading is superseded at most once) |
@@ -165,7 +197,8 @@ has meanings of its own, and keeping the two apart keeps old behaviour from leak
 | Question | Rule |
 |---|---|
 | How are the old π rows moved? | Copied once per user, in one transaction, each new row carrying `legacy_progress_id` = the old row's id (unique), so a copy can never run twice for the same row (§6.3) |
-| How is double counting prevented during dual-write? | One write path writes **both** rows in the same transaction (old `LifeGoalProgress`, new `life_goal_measurements` with `legacy_progress_id`); the unique key refuses a second copy; no job or replay writes the new table on its own while dual-write is on |
+| How is double counting prevented during dual-write? | One write path writes **both** rows in the same transaction (old `LifeGoalProgress`, new `life_goal_measurements` with `legacy_progress_id`); the unique key refuses a second copy; no job or replay writes the new table on its own while dual-write is on. **Every writer of the old log is covered** (v1.1): `addProgress` **and** `updateGoal`'s hand-set total (`moveProgress`) |
+| Under which lock? | **The per-person lock and `DeletionGuard`, as every Life write** (backend batch 1): the dual-write, a new measurement, and the per-user backfill all take the person key and `assertServing`; a backfill never touches a person whose deletion is open, and the deletion ledger replays `life_goal_measurements` |
 | What is the source of truth meanwhile? | **The old table**, until the switch (§6.5). Every read — the screen, TEC AI, the trajectory, the coach — reads one table, never a mix; the new table is checked against it, not read from |
 | How is it verified before the old table stops? | Per goal and per user: same number of rows, same sum to the 8th decimal, same latest entry; a nightly comparison for the whole dual-write release with **zero** mismatches; any mismatch stops the switch and is reported (§6.4) |
 
@@ -189,20 +222,30 @@ has meanings of its own, and keeping the two apart keeps old behaviour from leak
 | STEPS total exactly 0 (only after corrections) | «0%» |
 | **STEPS total below zero** | **No percentage**; «the recorded total is below zero — check the corrections». The UI does not decide this case on its own |
 
-**A step total below zero is refused at write time** (owner review): a `correction` that would take the goal's
-total below 0 is refused by the server under the row lock, as the wallet's balance is (C-47 invariant 1, applied
-here by the same logic). The «below zero» row above exists only for legacy data the §6 report flags as `negative`
-— it is listed there, never shown as a percentage.
+**Clamp or refuse, per type (owner, D1 — 30 Nov):**
 
-**Completion.** PI and MONEY steps complete the goal on reaching the target, as π does today. **READINGS never
-complete the goal on their own** (owner, §16.5): one reading of 80 kg is not a kept weight; the screen says «you
-reached your target value on {date}», and completing the goal stays the person's decision.
+| Type | Below zero | Past the target |
+|---|---|---|
+| **PI** | clamped to 0 — **exactly as today** | clamped to the target — **exactly as today**; the log records what moved |
+| **MONEY · QUANTITY (STEPS)** | **refused** at write time, under the row lock, as the wallet's balance is (C-47 invariant 1, applied by the same logic) | **allowed** — «120 of 100 books» is true, and shown per the table above |
+
+The «below zero» row above exists only for legacy data the §6 report flags as `negative` — it is listed there,
+never shown as a percentage.
+
+> **Known limitation, recorded (v1.1):** clamping π at the target can drop part of what the person entered — a 5π
+> step at 97 of 100 is logged as 3π. This is today's behaviour, kept unchanged in v1.1; changing it is **out of
+> scope** and needs its own decision.
+
+**Completion (owner, D2 — 30 Nov; corrected in v1.1, F1).** **No type completes a goal on its own** — PI,
+MONEY, QUANTITY by steps or by readings. Reaching the target is recorded and said («reached», as π does today;
+for readings «you reached your target value on {date}»); closing the goal stays the person's decision (§16.5
+for readings, now the rule for every type).
 
 **Pace — per goal, in its own unit, optional, on the goal's page first** (the mirror later — owner, §16.7):
 
 | Rule | Detail |
 |---|---|
-| Enough data | ≥ 2 entries on ≥ 2 different `observed_on` days (today's `projectable` rule, per goal) |
+| Enough data | ≥ 2 entries on ≥ 2 different `observed_on` days (today's `projectable` rule, per goal). **Only entries with a known day count** — a migrated row with `observed_on = NULL` (D4) adds to the total, never to a pace or an active day |
 | STEPS | rate = sum of steps in the window ÷ days in the window, «≈ 1.5 books a month» |
 | READINGS | rate = (latest − earliest reading in the window) ÷ days between them, with the sign |
 | Toward the target | the screen says whether the rate moves toward the target or away from it |
@@ -210,11 +253,22 @@ reached your target value on {date}», and completing the goal stays the person'
 | Window | the last 30 days by default (the mirror's periods: 7 · 30 · 90) |
 | Not enough data | no pace and no ETA; the reason is said (as `Pace` does today) |
 
-The existing trajectory read (π across goals) **sums PI goals only**; MONEY and QUANTITY goals never enter it.
+The existing trajectory read (π across goals) **sums PI goals only**; MONEY and QUANTITY goals never enter it. The
+same holds for `goalInsights`, `lastProgress` and the Overview's «π tracked»: they read PI goals only, which is the
+set with `target_amount > 0` as long as §7 keeps `target_amount = null` for every other type (a test pins it).
+
+**«No step for N days» readers (v1.1, G3).** C1-advanced «progress stopped» (14 days) and the weekly check-in
+(7 days) read the last step's date. In v1 they apply to **STEPS goals only** — «no reading for 14 days» is a
+different statement and is not made. During dual-write they read the old table, like every reader (§4).
 
 ## 6. Exact numbers — migrating off `Float`
 
 The columns affected: `life_goals.target_amount`, `life_goals.progress`, `life_goal_progress.delta`.
+
+**The journey's before/after measure (owner, D3 — 30 Nov):** `life_journey_entries.baseline_value` and
+`followup_value` are **`Float` too**. They enter the **read-only report** (step 1) so their state is known, and
+**nothing else**: they are not part of the new measurement model, not backfilled, not migrated here. Moving them
+needs its own decision and approval.
 
 **Expand–contract, one PR per step, each with its own approval** (tec-core-backend's rule: a schema change is a
 migration in the PR; `migrate.cjs` refuses a destructive step unless `MIGRATE_ALLOW_DESTRUCTIVE=<name>`; the
@@ -228,15 +282,17 @@ service must keep its `/health` healthcheck):
    **exact decimal value** (a binary double has a finite exact decimal expansion), and the difference = exact value
    − proposed value, as an exact decimal. It never goes through a cast to `numeric` or a JavaScript number, whose
    rounding would hide the very change being measured (the cast's digits depend on the Postgres version — checked
-   on the deployed version before the report runs). **The extraction itself is tested on its own** (owner review,
+   on the deployed version before the report runs). The report runs **read-only**: one transaction per user,
+   `SET TRANSACTION READ ONLY`, as this month's production checks were run (v1.1). **The extraction itself is tested on its own** (owner review,
    §13) before the report is trusted. Statuses: `exact` · `rounded`
    · `invalid` (NaN/±Infinity) · `negative` · `over_limit` · `log_mismatch` (a goal whose `progress` ≠ the sum of
    its log). **No rounding is accepted until the owner has reviewed the report and approved it**; a value that
    would change is listed, never rounded silently. The report is kept with the migration's record.
 2. **Add** the new columns and table (nullable, additive — no data touched).
 3. **Backfill**, only after the report's approval, in one transaction per user: `measurement_type = PI` where `target_amount > 0`, else `NONE`;
-   `target_value = round(target_amount, 8)`; log rows copied as `step`/`correction` with `observed_on` =
-   the row's `created_at` date (UTC) — recorded as an approximation, since the person's day was never stored.
+   `target_value = round(target_amount, 8)`; log rows copied as `step`/`correction` with **`observed_on = NULL`**
+   (owner, D4): the person's day was never stored, so it is **unknown — never guessed** from `created_at` (the
+   rule C2 settled for `kept_day`). The row counts in the total, never in a pace. Under the person lock (§4).
    Every value changed by rounding is written to Life's audit log with its old and new value.
 4. **Verify:** per goal, `current` from the new log = the old `progress` rounded to 8 decimals; counts equal.
    Any mismatch stops the rollout.
@@ -258,21 +314,24 @@ service must keep its `/health` healthcheck):
   later step, after every reader (the current design, TEC AI's door, the Hub) reads `measure` — never in v1.
 - **The approximate fields are never computed with** (owner review): progress, completion, pace, the trajectory,
   the report and every check compute from the exact decimals (`measure`, or the database's `Decimal`), never from
-  `target_amount` / `progress`. A test fails if a computation reads them.
+  `target_amount` / `progress`. A test fails if a computation reads them. **Scope (v1.1, G5):** the rule binds
+  `tec-life-service` **and** the frontend. The frontend readers in §2 compute from these fields for PI goals today;
+  they move to `measure` in the frontend step (§14.5), and the frontend's test lands with that step, not before.
 - **New field** `measure`: `{ type, unit_code, custom_unit, currency_code, target, start, current, mode }` with
   every value a **decimal string** (C-71 §3: an amount leaving a service is a string), and `current` null when
   nothing is logged yet.
 - **Logging:** a new `POST /identity/life/goals/:id/measurements { kind, value, observed_on? }` (value a string).
   The existing `POST …/progress { delta }` keeps working for PI goals and is refused (422) for any other type.
 - **Validation** server-side, and again in the Life BFF and the frontend parser: the type's decimals, the range
-  (> 0 and ≤ 1,000,000,000, as today), the combination table (§3).
+  (> 0 and ≤ 1,000,000,000, as today — **≥ 0 for a READINGS target and a reading**), the combination table (§3),
+  the fixed fields (§3, D6), the day range (§4, D5).
 - No payment contract is touched (ADR-009 unchanged); no tec-sdk change (Life's BFF calls the gateway directly).
 
 ## 8. Display (the redesign only)
 
 - **Create/edit a goal:** «How will you measure it?» → None · A number (unit) · Money (currency) · π. For «a
   number»: «Does it go up by steps, or do you read it (like weight)?» and, for readings, «Where are you now?».
-- **Log:** a step field («+ 1 book»), or a reading field («today: __ kg»), with an optional day (≤ today).
+- **Log:** a step field («+ 1 book»), or a reading field («today: __ kg»), with an optional day — the person's own past days, within §4's range (D5); the screen offers no day after the person's today.
 - **Numbers:** the screen's digits (`localDigits`), the one amount parser extended per type's decimals; unit
   names translated; a custom unit shown as typed, inside `<bdi>`; a currency shown by its code or local symbol
   per locale, never converted.
@@ -305,7 +364,7 @@ would start sending their weight to TEC AI without being asked again.
 
 | Rule | Detail |
 |---|---|
-| A new category `MEASUREMENTS` | Default **denied** (absence is a no — no rows are written); an enum migration (like `INTENT` and `BUDGET` before it) |
+| A new category `MEASUREMENTS` | Default **denied** (absence is a no — no rows are written); an enum migration (like `INTENT` and `BUDGET` before it). **Shipped not grantable first** (v1.1, G2 — the batch-1 rule for `WORDS_RETURN` / `DISCOVERIES`): Backend A adds the value with `PUT /consent` refusing `true` for it, so no row exists while an older build may read the table; Backend B lifts it, with every reader in place |
 | What `GOALS` serves | Unchanged in meaning: title, π target and π progress, date. For a non-PI goal: its title, type and unit only — **no values** |
 | What `MEASUREMENTS` adds | Each measured goal's target, start, current and pace, in its unit — only when granted |
 | **Every reader, not only TEC AI** (owner review) | The rule is enforced where the values are **read**, in `tec-life-service`, for every path: TEC AI's door, Life's own coach, any conversation context or summary, the check-in, an export, and any future integration. Implementation starts with a list of every reader of goal data, each with a test |
@@ -326,7 +385,13 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
 
 **Model and validation**
 - Every row of §3's combination table: allowed ones accepted, others refused **by the database** (CHECK), not only by the API.
-- `target = start` refused for READINGS; `step ≤ 0` refused; a reading in the future refused.
+- `target = start` refused for READINGS; `step ≤ 0` refused.
+- **The day of an entry (D5, corrected in v1.1 — owner review of #257)**, each its own test, for steps and readings:
+  1. a day **before the goal's creation day** → refused;
+  2. any real day **from the creation day up to the server's UTC date + 1**, both ends included → **accepted**
+     (the upper bound tolerates a person a day ahead of UTC; it is not «any future day»);
+  3. a day **after the server's UTC date + 1** → refused;
+  4. a date that does not exist (`2026-02-30`) or another format → refused.
 - Decimals per type, for the **closed v1 list**: PI 8 · EGP 2 · KWD 3 · KG 1 · BOOK 0 — one more decimal is
   refused, never rounded.
 - The **precision engine itself** (a separate, generic test, not a test of the list): a 0-decimal currency (JPY) and
@@ -348,6 +413,23 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
      ones exist, when the correcting reading is itself the latest, and when it is not.
 - No endpoint edits or deletes an entry (only erasure).
 
+**v1.1 additions**
+- **The day (D4):** the range itself is tested under «Model and validation» above (D5). A row with
+  `observed_on = NULL` and no `legacy_progress_id` → **refused by the database** (CHECK), not only by the API; a
+  migrated row with `observed_on = NULL` counts in the total and in no pace.
+- **Fixed fields (D6):** after the first entry, changing type, unit, custom unit, currency, mode or start → 422,
+  nothing written; before it → accepted. A READINGS target that flips the direction or equals the start → refused;
+  a STEPS target ≤ 0 → refused; a target change writes the audit log; a target below the current total → «reached»,
+  every entry unchanged (snapshot before/after).
+- **Clamp or refuse (D1):** π: a step past the target logs only what moved, a lowering below 0 stops at 0 (today's
+  tests stay green); MONEY/QUANTITY: a step past the target is kept in full, a correction below 0 → refused.
+- **Completion (D2):** reaching the target changes no goal's status, for every type.
+- **Hand-set total:** PI accepted and dual-written; any other type → 422.
+- **The lock (G1):** a backfill of a person whose deletion is recorded mid-run writes nothing for that person.
+- **«No step for N days» (G3):** C1-advanced and the check-in never fire for a READINGS goal.
+- **CHECKs are tested on the database** (v1.1): Prisma's schema cannot express a CHECK, and the CI that compares
+  the migrations with the schema does not see one — the DB test is the only guard, and it exists from Backend A.
+
 **Progress shown outside 0–100**
 - A correction that would take a step total below 0 is refused; a legacy negative total (seeded) shows no
   percentage and the «below zero» sentence.
@@ -357,7 +439,7 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
 
 **Progress, completion, pace**
 - Downward reading goal 90 → 80: 85 → 50%; 92 → «moving away»; no reading → no percentage.
-- PI and MONEY complete on reaching the target; a READINGS goal never completes on its own.
+- No goal completes on its own, for any type (D2): reaching the target is said («reached»), the status unchanged.
 - Pace: 1 entry → none; 2 entries on 1 day → none; moving away → said as «away from the target».
 - **No ETA anywhere in v1**: no date is computed or shown for any goal type.
 - The π trajectory ignores MONEY/QUANTITY goals.
@@ -440,9 +522,10 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
 ## 14. Order of work (each step its own PR and approval)
 
 1. This document (review only) → the owner's answers to §16.
-2. **Backend A** — additive schema + table + validation + new endpoint, behind no screen; the read-only report (§6.1).
+2. **Backend A** — additive schema + table + validation + new endpoint, behind no screen; `MEASUREMENTS` added **not
+   grantable** (§11); the read-only report (§6.1, the journey's two columns included — D3).
 3. **Backfill + verify** (§6.3–6.4) — after the owner reads the report.
-4. **Backend B** — dual-write, reads switched, `MEASUREMENTS` consent (enum migration), erasure.
+4. **Backend B** — dual-write, reads switched, `MEASUREMENTS` made grantable with every reader in place, erasure.
 5. **Frontend** — the redesign's create/log/progress/pace for the new types.
 6. **Contract** — drop the Float columns, after a clean release.
 
@@ -469,12 +552,29 @@ implemented only in its own approved step (§14).
 3. **Currencies v1: EGP · USD · EUR · GBP · SAR · AED · KWD**; more when there is a real need (§3.2).
 4. **Custom units: 0 to 2 decimals**; may widen later on a real case; never turned into a standard unit (§3.1).
 5. **No auto-completion** for readings: «you reached your target value», and completing stays the person's decision (§5).
+   *Widened on 2026-11-30 by **D2** (§16b): no auto-completion for **any** type, not readings only. This line is
+   kept as it was decided; D2 replaces its narrower scope.*
 6. Negative values: **out of v1** (owner). Not supported in v1, and said so: a temperature below zero, a negative
    balance, a debt as a negative amount.
 7. **Pace in the mirror: yes, later** — not in the first implementation. It starts on the goal's page, and reaches
    the mirror after the data and the projections are checked (§5).
 
-## 17. A finding outside this spec (recorded, not fixed)
+## 16b. Decisions D1–D6 — the owner (2026-11-30)
+
+Taken after the engineering review (`audits/GOAL_MEASUREMENT_SPEC_REVIEW_2026-11-30.md`), with four refinements
+the owner accepted over the review's first recommendations (D3, D4, D5, D6). Like §16, each is implemented only
+in its own approved step (§14).
+
+| # | Decision | Where |
+|---|---|---|
+| D1 | PI keeps today's clamping (0 and the target); MONEY/QUANTITY steps may pass the target; a total below zero is refused for them | §5 |
+| D2 | No type completes a goal on its own | §5 |
+| D3 | The journey's `baseline_value` / `followup_value` enter the read-only report only; not migrated here | §6 |
+| D4 | A migrated row's unknown day is `observed_on = NULL`, allowed only with `legacy_progress_id` (CHECK); no «day source» field | §4 · §6 |
+| D5 | `parseStepDay`'s format and real-date check, **not** its «today only» limit; range = the goal's creation day → the server's UTC date + 1 | §4 |
+| D6 | Type, unit, currency, mode and start fixed after the first entry; the target may change (audited; READINGS keep the direction and ≠ start; STEPS > 0); a target below the total → «reached», nothing rewritten; a hand-set total for PI only | §3 |
+
+## 17. A finding outside this spec (recorded — **done**: option 1, `display_readiness`, Tec-Life #142)
 
 C-47 §10 says a TEC record that states how much it knows uses the five statuses **and no synonyms**
 (`verified` · `partial` · `stale` · `insufficient` · `unknown`). The Observation Contract merged on 28 Nov
@@ -533,3 +633,25 @@ what was never recorded is `unknown`; a value the person declared about themselv
 the five statuses a self-declared record carries is **decided with the Evidence Engine vocabulary**
 (`audits/EVIDENCE_ENGINE_TARGET_SPEC_v1.0_2026-10-04.md`), not granted automatically here. Until it is decided,
 no Life observation uses a source record's status to rank or judge anything.
+
+## 18. What changed in v1.1 (2026-11-30)
+
+Source: the engineering review (KB #256) and §16b. **Documentation only** — no code, schema, migration or
+dual-write is approved by this version.
+
+| Ref | Change |
+|---|---|
+| F1 | §2 · §5: π does not complete a goal on its own (the spec said it did) |
+| F2 | §2 · §5: π is clamped at 0 and at the target; D1 sets the rule per type; the limitation recorded |
+| F3 | §2 · §3 · §4: the hand-set total is a writer of the log; dual-write covers it; PI only |
+| F4 | §2 · §6: the journey's two `Float` columns named; D3 |
+| F5 | §2: every reader of goal values listed |
+| G1 | §4 · §6 · §13: the per-person lock and `DeletionGuard` for every new write and the backfill |
+| G2 | §11 · §14: `MEASUREMENTS` shipped not grantable first |
+| G3 | §5 · §13: «no step for N days» readers limited to STEPS goals |
+| G4 | §2 · §17: `display_readiness` is done |
+| G5 | §7: the «no computation on the approximate fields» rule binds the frontend too, from §14.5 |
+| Review §5 | §3: MONEY is steps-only, a READINGS target may be 0; §6: the report read-only; §5: PI-only readers pinned; §13: CHECKs tested on the database |
+| D1–D6 | §16b, and in the sections it names |
+| #257 review (2) | §4: D5's range in one wording — the creation day through the server's UTC date + 1, inclusive; §8: «≤ today» replaced by §4's range |
+| #257 review | §13: D5's day tests made exact (UTC date + 1 accepted, after it refused) — «a reading in the future refused» removed; §16.5: marked as widened by D2 |
