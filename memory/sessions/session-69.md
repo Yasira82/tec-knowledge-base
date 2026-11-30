@@ -343,7 +343,8 @@ C2 needs 5 days in each group. **Nobody is near it**, the owner included.
   - unknown, which shows nothing;
   - not enough, with no counts and no target to reach;
   - preliminary, with counts only and no percentage or «because»;
-- `DISCOVERIES` holds nothing;
+- no C2-derived comparison result is persisted: `DISCOVERIES` stores consent state only, and source records (`kept_day`
+  included) follow their existing retention and deletion policies;
 - nothing is compared across people;
 - a separate PR brings the distribution report into Life.
 
