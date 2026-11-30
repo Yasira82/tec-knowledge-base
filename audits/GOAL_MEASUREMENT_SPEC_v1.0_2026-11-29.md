@@ -385,7 +385,13 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
 
 **Model and validation**
 - Every row of §3's combination table: allowed ones accepted, others refused **by the database** (CHECK), not only by the API.
-- `target = start` refused for READINGS; `step ≤ 0` refused; a reading in the future refused.
+- `target = start` refused for READINGS; `step ≤ 0` refused.
+- **The day of an entry (D5, corrected in v1.1 — owner review of #257)**, each its own test, for steps and readings:
+  1. a day **before the goal's creation day** → refused;
+  2. any real day **from the creation day up to the server's UTC date + 1**, both ends included → **accepted**
+     (the upper bound tolerates a person a day ahead of UTC; it is not «any future day»);
+  3. a day **after the server's UTC date + 1** → refused;
+  4. a date that does not exist (`2026-02-30`) or another format → refused.
 - Decimals per type, for the **closed v1 list**: PI 8 · EGP 2 · KWD 3 · KG 1 · BOOK 0 — one more decimal is
   refused, never rounded.
 - The **precision engine itself** (a separate, generic test, not a test of the list): a 0-decimal currency (JPY) and
@@ -408,9 +414,9 @@ extracted by an **ADR** that names the owning service; until then it lives in `t
 - No endpoint edits or deletes an entry (only erasure).
 
 **v1.1 additions**
-- **The day (D4, D5):** a measurement dated before the goal's creation day → refused; after the server's UTC date
-  + 1 → refused; a non-existent date (2026-02-30) → refused; a past day within range → accepted. A row with
-  `observed_on = NULL` and no `legacy_progress_id` → **refused by the database** (CHECK), not only by the API.
+- **The day (D4):** the range itself is tested under «Model and validation» above (D5). A row with
+  `observed_on = NULL` and no `legacy_progress_id` → **refused by the database** (CHECK), not only by the API; a
+  migrated row with `observed_on = NULL` counts in the total and in no pace.
 - **Fixed fields (D6):** after the first entry, changing type, unit, custom unit, currency, mode or start → 422,
   nothing written; before it → accepted. A READINGS target that flips the direction or equals the start → refused;
   a STEPS target ≤ 0 → refused; a target change writes the audit log; a target below the current total → «reached»,
@@ -546,6 +552,8 @@ implemented only in its own approved step (§14).
 3. **Currencies v1: EGP · USD · EUR · GBP · SAR · AED · KWD**; more when there is a real need (§3.2).
 4. **Custom units: 0 to 2 decimals**; may widen later on a real case; never turned into a standard unit (§3.1).
 5. **No auto-completion** for readings: «you reached your target value», and completing stays the person's decision (§5).
+   *Widened on 2026-11-30 by **D2** (§16b): no auto-completion for **any** type, not readings only. This line is
+   kept as it was decided; D2 replaces its narrower scope.*
 6. Negative values: **out of v1** (owner). Not supported in v1, and said so: a temperature below zero, a negative
    balance, a debt as a negative amount.
 7. **Pace in the mirror: yes, later** — not in the first implementation. It starts on the goal's page, and reaches
@@ -645,3 +653,4 @@ dual-write is approved by this version.
 | G5 | §7: the «no computation on the approximate fields» rule binds the frontend too, from §14.5 |
 | Review §5 | §3: MONEY is steps-only, a READINGS target may be 0; §6: the report read-only; §5: PI-only readers pinned; §13: CHECKs tested on the database |
 | D1–D6 | §16b, and in the sections it names |
+| #257 review | §13: D5's day tests made exact (UTC date + 1 accepted, after it refused) — «a reading in the future refused» removed; §16.5: marked as widened by D2 |
