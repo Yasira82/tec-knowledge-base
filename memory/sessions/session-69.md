@@ -420,3 +420,43 @@ fixtures cover it until real days exist.
 - The revisit point (D5): 5 or more people with 10+ answered days in 30, then a review, never a launch.
 - GitHub Actions still does not start: local runs only.
 
+
+## 11. The step-days reading — the D5 numbers on the owner's screen (30 Nov)
+
+**Order of the work:** Tec-Life #151 (the C2 design document, rev. 5.1) merged first (`aa020b2`), as the reviewer
+recommended. Then the distribution report, in its own PR.
+
+**Tec-Life #153** (merged `59b2377`, deployed): the existing audited report
+`GET /identity/life/admin/step-days-distribution` (backend batch 1, item 6, §6) gets a BFF route and an admin
+reading, like «outcomes». It shows how many people answered their step, and on how many days, in the last 30.
+
+- **No backend change**, no schema, no new endpoint, no privacy rule touched. The service already does what keeps it
+  safe: counts under 5 are null, the reading admin is left out, every read is audited, reads are refused (503) while a
+  deletion is open, and no name, id, date or text is returned.
+- **The BFF:** GET only. **Any query string → 400**, nothing forwarded, so no filter can narrow the report to one
+  person.
+- **The reading** (redesign only, in Me's admin readings, after «outcomes»; the current design untouched):
+  - people; the bands 1–4, 5–9, 10–19, 20–31 answered days; 10 days or more. A null reads «fewer than 5».
+  - **D5 stated as a fact:** «5 people with 10 or more answered days in 30» — «reached, a review can be asked for;
+    nothing changes by itself», or «not reached yet». It launches and gates nothing.
+  - **The words count days; they never judge people.** A test forbids words such as better, active, engaged, should,
+    launch.
+  - **403 or any failure → nothing.** A 503 shows «a deletion is in progress» only when its body is
+    `error: 'DELETION_OPEN'` — the service sends that after its admin check, so only an admin can get it. Any other 503
+    (the gateway down) reaches every person, so it shows nothing: the admin card never appears to someone else.
+- **The owner's review of #153** blocked the merge on one point: `parseStepDays` checked values but let an extra field
+  through. It now accepts **exactly the contract's keys**, at the root and inside `by_days`; an extra field (such as
+  `user_ids`) refuses the whole report. Mutation check: removing either exact-keys check fails two tests.
+
+Its tests: **1492 Vitest and 40 e2e passed**; typecheck and lint without errors (one pre-existing lint warning).
+
+**In production (30 Nov):** the deployment is READY on `life.tecosystem.app`; a request with a query string returned
+**400** with nothing forwarded. **Not seen from here:** the card on the owner's screen — the domain is blocked from the
+session, and an admin session is needed.
+
+**Left open:**
+- The card on the owner's phone, not yet confirmed.
+- **The D5 review** waits for real data (5 people × 10+ answered days in 30). Earlier counts were all under 5 (§9).
+- Goal measurement beyond π: still the Draft (`audits/GOAL_MEASUREMENT_SPEC_v1.0_2026-11-29.md`); each step needs its
+  own approval.
+- GitHub Actions still does not start: local runs only.
