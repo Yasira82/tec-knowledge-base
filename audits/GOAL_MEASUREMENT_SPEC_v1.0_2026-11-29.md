@@ -178,7 +178,7 @@ Today `LifeGoalProgress` holds π deltas. Measured goals need two kinds of entry
 | `id`, `goal_id`, `user_id` | uuid | `user_id` from the verified session, never the body (P6) |
 | `kind` | `step` · `reading` · `correction` | READINGS goals take `reading` only; STEPS goals `step` and `correction` |
 | `value` | `Decimal(20,8)` | `step` > 0 · `reading` ≥ 0 · `correction` ≠ 0 |
-| `observed_on` | date (the person's day), **or NULL for a migrated row only** | the day the value is about; default today. **Format and real-date check: `parseStepDay`'s** (`YYYY-MM-DD`, a date that exists). **Range (owner, D5):** from the goal's creation day to today — never later than the server's UTC date + 1 (the same upper bound as a step day), never earlier than the goal's creation day (a reading before it contradicts the start). `parseStepDay`'s «today only» limit is **not** reused. **NULL (owner, D4):** means «the day is unknown», and is allowed **only** on a row with `legacy_progress_id` — a PostgreSQL CHECK: `observed_on IS NOT NULL OR legacy_progress_id IS NOT NULL`. No separate «day source» field: a NULL cannot disagree with itself |
+| `observed_on` | date (the person's day), **or NULL for a migrated row only** | the day the value is about; default today. **Format and real-date check: `parseStepDay`'s** (`YYYY-MM-DD`, a date that exists). **Range (owner, D5):** from the goal's creation day **through the server's UTC date + 1, inclusive**. The upper bound allows a person whose local calendar is one day ahead of UTC (the same upper bound as a step day). Dates before the goal's creation (a reading before it contradicts the start) or after this upper bound are refused. `parseStepDay`'s «today only» limit is **not** reused. **NULL (owner, D4):** means «the day is unknown», and is allowed **only** on a row with `legacy_progress_id` — a PostgreSQL CHECK: `observed_on IS NOT NULL OR legacy_progress_id IS NOT NULL`. No separate «day source» field: a NULL cannot disagree with itself |
 | `recorded_at` | timestamp | when it was written (server) |
 | `source` | `manual` (v1 only) | C-47 §10: every record says where it came from; a later TEC-service source is §12 |
 | `supersedes_id` | uuid or null | READINGS only: the reading this one corrects — of the same goal, not itself superseded, not itself a correction of a later one; unique (a reading is superseded at most once) |
@@ -331,7 +331,7 @@ service must keep its `/health` healthcheck):
 
 - **Create/edit a goal:** «How will you measure it?» → None · A number (unit) · Money (currency) · π. For «a
   number»: «Does it go up by steps, or do you read it (like weight)?» and, for readings, «Where are you now?».
-- **Log:** a step field («+ 1 book»), or a reading field («today: __ kg»), with an optional day (≤ today).
+- **Log:** a step field («+ 1 book»), or a reading field («today: __ kg»), with an optional day — the person's own past days, within §4's range (D5); the screen offers no day after the person's today.
 - **Numbers:** the screen's digits (`localDigits`), the one amount parser extended per type's decimals; unit
   names translated; a custom unit shown as typed, inside `<bdi>`; a currency shown by its code or local symbol
   per locale, never converted.
@@ -653,4 +653,5 @@ dual-write is approved by this version.
 | G5 | §7: the «no computation on the approximate fields» rule binds the frontend too, from §14.5 |
 | Review §5 | §3: MONEY is steps-only, a READINGS target may be 0; §6: the report read-only; §5: PI-only readers pinned; §13: CHECKs tested on the database |
 | D1–D6 | §16b, and in the sections it names |
+| #257 review (2) | §4: D5's range in one wording — the creation day through the server's UTC date + 1, inclusive; §8: «≤ today» replaced by §4's range |
 | #257 review | §13: D5's day tests made exact (UTC date + 1 accepted, after it refused) — «a reading in the future refused» removed; §16.5: marked as widened by D2 |
