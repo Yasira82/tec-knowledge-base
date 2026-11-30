@@ -96,7 +96,7 @@
 1. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
    own approval.
 2. ~~Backend batch 1~~ — merged and deployed 29 Nov (§6). ~~B2~~ — done 30 Nov (§7). ~~C1-advanced~~ — deployed 30 Nov
-   (§8). **Next in the owner's order: C2**, with its own approval. C2 lifts `DISCOVERIES` from `NOT_YET_GRANTABLE`, and reads the
+   (§8). **C2:** the data was read and its design opened (§9); each step has its own approval. C2 lifts `DISCOVERIES` from `NOT_YET_GRANTABLE`, and reads the
    step-days distribution first.
 3. GitHub Actions does not start; CodeQL has not run on #135–#146.
 4. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
@@ -290,4 +290,66 @@ more. The owner may test it by reopening the goal «100» (100 of 120π, last st
 **Left open:**
 - C2, with its own approval; the step-days distribution is read first.
 - GitHub Actions still does not start: local runs are the only test evidence.
+
+## 9. C2 — the data read first, then the design opened (30 Nov)
+
+The plan requires the step-days distribution to be read before C2 is designed. No screen in Life reads
+`GET /admin/step-days-distribution`, so, by the owner's choice, it was read with a **read-only query** in
+tec-life-service's console, with the endpoint's rules:
+- 30 days;
+- one day per person, whatever the answer;
+- the owner left out;
+- every count under 5 hidden.
+
+That query writes no audit row and is not refused while a deletion is open, as the endpoint is.
+
+| | Result |
+|---|---|
+| People with at least one answered day in 30 days | **fewer than 5** (every count hidden) |
+| People with 10 or more answered days in 30 | fewer than 5 |
+
+**The owner's own account, over 90 days** (read-only). It is an estimate: the summary day was taken in UTC, while
+C2 uses the phone's day.
+
+| | Days |
+|---|---|
+| Answered days | 2 |
+| Summary days | 4 |
+| Answered days right after a summary day | **0** |
+| Other answered days | 2 (1 «done») |
+
+C2 needs 5 days in each group. **Nobody is near it**, the owner included.
+
+**The owner's direction (30 Nov):**
+- record this;
+- design C2 with «not enough» from the start, with:
+  - a **data-sufficiency gate** that is not one day count only;
+  - an output that never claims more than the evidence;
+- collect real data before any generalisation;
+- C2 must never judge the person for not answering.
+
+**Design opened:** Tec-Life #151, `docs/C2_PATTERNS_DESIGN.md` rev. 1. **For review: no code, not merged.**
+
+**What the design proposes:**
+- one comparison fixed in advance;
+- **a gate**, where all four must hold:
+  - C0's 5 days in each group;
+  - 5 summary days;
+  - a 14-day span;
+  - a complete read;
+- **five states:**
+  - off;
+  - journey off;
+  - unknown, which shows nothing;
+  - not enough, with no counts and no target to reach;
+  - preliminary, with counts only and no percentage or «because»;
+- `DISCOVERIES` holds nothing;
+- nothing is compared across people;
+- a separate PR brings the distribution report into Life.
+
+**Revisit point proposed:** 5 or more people with 10+ answered days in 30, followed by a review, never an
+automatic launch.
+
+**In production,** only «off», «not enough» and the switch can be checked with today's data. The comparison is
+verified by fixtures until real days exist.
 
