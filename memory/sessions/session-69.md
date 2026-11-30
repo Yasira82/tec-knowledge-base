@@ -499,7 +499,10 @@ line reads «لم تتحقق بعد» — the same as the earlier read-only quer
    - identity's `deletion-ledger-db` now runs in CI, on a schema pushed with `prisma db push`.
    - **A mistake of this session, found and fixed:** #554 wrote `npx jest -- '-db\.spec' --runInBand`. Everything after `--` is a path pattern, so the specs ran **in parallel on one database**. It passed by luck with six specs and failed intermittently with seven. #555 put the options before `--`: 20 s, 5/5 green, against 15 s and red before.
 5. **Backend A — #556, merged and deployed.**
-   - **The migration** `20261203000000_life_goal_measures`: additive only, one transaction. It adds 6 enums, 7 nullable columns, `life_goal_measurements`, 8 CHECKs, the keys, the temporary FK, 2 triggers, and `MEASUREMENTS` (not grantable).
+   - **The migration** `20261203000000_life_goal_measures`: additive only, one transaction.
+     **Its date is a sequence, not the deploy date** (owner review of #258): Life's migrations are named so that each
+     sorts after the latest one, and B2's `20261201…` and C2's `20261202…` were dated ahead of 30 Nov the same way. It
+     was written, merged, deployed and verified on 30 Nov. It adds 6 enums, 7 nullable columns, `life_goal_measurements`, 8 CHECKs, the keys, the temporary FK, 2 triggers, and `MEASUREMENTS` (not grantable).
    - **The service:** measured goals (MONEY/QUANTITY) and `POST /identity/life/goals/:id/measurements`. **π stays on its own path until Backend B.**
      - Old goal answers keep their exact shape.
      - A not-grantable category is no longer drawn as a consent switch. The code intended this but did not filter for it.
