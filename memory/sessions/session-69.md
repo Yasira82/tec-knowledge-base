@@ -96,8 +96,8 @@
 1. **Goal measurement**: the spec is approved as a Draft; every implementation step (§14 of the spec) needs its
    own approval.
 2. ~~Backend batch 1~~ — merged and deployed 29 Nov (§6). ~~B2~~ — done 30 Nov (§7). ~~C1-advanced~~ — deployed 30 Nov
-   (§8). **C2:** the data was read and its design opened (§9); each step has its own approval. C2 lifts `DISCOVERIES` from `NOT_YET_GRANTABLE`, and reads the
-   step-days distribution first.
+   (§8). ~~C2~~ — deployed and checked on the owner's phone 30 Nov (§10). The Life Intelligence order
+   (C0 → … → C2) is complete; what comes next is the owner's choice.
 3. GitHub Actions does not start; CodeQL has not run on #135–#146.
 4. `check-verification-freshness` fails on `main` already: C-13 and C-14 were last verified 2026-09-24.
 5. Tec-Life #128 stays unmerged (unchanged).
@@ -343,7 +343,8 @@ C2 needs 5 days in each group. **Nobody is near it**, the owner included.
   - unknown, which shows nothing;
   - not enough, with no counts and no target to reach;
   - preliminary, with counts only and no percentage or «because»;
-- `DISCOVERIES` holds nothing;
+- no C2-derived comparison result is persisted: `DISCOVERIES` stores consent state only, and source records (`kept_day`
+  included) follow their existing retention and deletion policies;
 - nothing is compared across people;
 - a separate PR brings the distribution report into Life.
 
@@ -352,4 +353,70 @@ automatic launch.
 
 **In production,** only «off», «not enough» and the switch can be checked with today's data. The comparison is
 verified by fixtures until real days exist.
+
+## 10. C2 «Patterns in your days» — designed, built, deployed, checked on the owner's phone (30 Nov)
+
+**The design:** Tec-Life `docs/C2_PATTERNS_DESIGN.md`, approved on **rev. 5.1** (Tec-Life #151). The owner's review
+took it through six revisions, each blocking until it was settled:
+
+| Rev. | What the owner's review required |
+|---|---|
+| 2 | Completeness stated by the API contract, never inferred from a count. The code showed «fewer than 500 entries» was not even guaranteed: count-then-create without a lock |
+| 3 | The read bounded to what the comparison needs; the 2000 cap applied after bounding, never to the whole history |
+| 4 | A summary's day: entries stored no zone and no local day, so the day cannot be recovered. **D7:** store `kept_day` from now on; older summaries are unknown-day, and the answered days they could affect are left out and counted |
+| 5 | The window: exactly 60 calendar dates, today included, with an upper bound on every list |
+| 5.1 | The switch's state: its own read (`GET /patterns/settings`), and two coded refusals (`403 { code: DISCOVERIES_OFF / JOURNEY_OFF }`); anything else is unknown |
+
+**Backend — tec-core-backend #553** (squash `447138eb`), deployed:
+- `GET /patterns/days` takes no parameter. It reads in one `REPEATABLE READ` transaction, carries no text, and
+  returns `complete: false` with both lists empty when a list is over 2000.
+- `GET /patterns/settings` → `{ granted }`.
+- `DISCOVERIES` is grantable.
+- Migration `20261202000000_life_c2_kept_day`: one nullable DATE column, no backfill.
+
+Its tests:
+- **495 passed on real Postgres.**
+- **The snapshot test has a control:** under `READ COMMITTED`, the same deletion shows the summary without its
+  answers, so the test can fail.
+- **The routes end to end:** the real gateway proxy in front of a stand-in Life, and the service over HTTP. The
+  403 body arrives as exactly `{ code }`.
+
+**Checked in production:**
+- a read-only query: the column is a nullable `date`, the migration finished and was not rolled back, and
+  `with_day = 0`;
+- the deploy logs: both routes are mapped, «Life is ready».
+
+**Frontend — Tec-Life #152** (merge `9fd2bde`), in the redesign:
+- the card in My mirror, after Life Memory;
+- the switch in Me, beside «your words return»;
+- `kept_day` sent with every kept summary, in **both** designs, since the conversation is shared. If the server
+  refuses the day, the summary is kept without it.
+
+The owner's review of #152 made the contract strict:
+- `created_at` must be UTC with `Z`;
+- the window must be exactly 60 dates;
+- no field the contract does not name is accepted.
+
+Its tests: **1461 Vitest and 40 e2e passed.**
+
+**Mutation checks** (breaking the code on purpose). Each made a test fail. Two first survived, and each showed a gap
+in the tests, which was fixed:
+- a time-zone fixture that could not tell the zones apart;
+- a mutation that crashed the component, so the screen stayed empty.
+
+**Runtime Verified 30 Nov** on the owner's phone (Arabic):
+- **Me:** the switch is off, then on, then off; the description says the feature is optional.
+- **My mirror, switch on:** «not enough» is shown with no number.
+- **My mirror, switch off:** the card is gone.
+- **A new summary kept:** stored with `kept_day = 2026-11-30`, the phone's day at the tap. The older summaries have
+  `null` (read-only query).
+
+**Not seen in production:** the comparison itself («first observation»). It needs 5 + 5 days over two weeks;
+fixtures cover it until real days exist.
+
+**Left open:**
+- Tec-Life #151 (the design document) is not merged.
+- The distribution report in Life is a separate PR, not started.
+- The revisit point (D5): 5 or more people with 10+ answered days in 30, then a review, never a launch.
+- GitHub Actions still does not start: local runs only.
 
