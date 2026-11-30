@@ -131,3 +131,13 @@ readings in kg would silently relabel them.
 
 Nothing in Backend A can be written correctly before D1, D4, D5 and D6 are decided, because each one changes a
 column or a constraint.
+
+## 8. Decided (owner, 2026-11-30)
+
+D1 and D2 as recommended. D3–D6 were refined in discussion, and the refinements were accepted:
+- **D3:** the journey's two columns enter the read-only report only.
+- **D4:** `observed_on = NULL` alone means «unknown», allowed only with `legacy_progress_id` (CHECK). There is no `day_source` field.
+- **D5:** `parseStepDay`'s format and real-date check are reused, but **not** its «today only» limit. This review's first recommendation would have refused every past reading. The range is the goal's creation day → the server's UTC date + 1.
+- **D6:** a READINGS target keeps its direction; a target below the total shows «reached» with nothing rewritten.
+
+Recorded in the spec as **v1.1** (§16b, changelog §18), still a Draft.
