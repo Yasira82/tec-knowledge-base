@@ -462,3 +462,69 @@ line reads «لم تتحقق بعد» — the same as the earlier read-only quer
 - Goal measurement beyond π: still the Draft (`audits/GOAL_MEASUREMENT_SPEC_v1.0_2026-11-29.md`); each step needs its
   own approval.
 - GitHub Actions still does not start: local runs only.
+
+## 12. Goal measurement beyond π — reviewed, specified (v1.1), designed, Backend A deployed (30 Nov)
+
+**The order of the work.** Each step had its own review and the owner's word.
+
+1. **Engineering review of the spec — KB #256.** `audits/GOAL_MEASUREMENT_SPEC_REVIEW_2026-11-30.md`. The direction stood. The spec misstated today's code in five places (F1–F5):
+   - π does **not** auto-complete a goal;
+   - π is **clamped**;
+   - a hand-set total writes the log;
+   - two more `Float` columns exist (the journey's before/after measure);
+   - the real list of readers is longer.
+
+   It also missed what was built after it (G1–G5), and six decisions (D1–D6) were needed.
+2. **Spec v1.1 — KB #257.** Still a Draft.
+   - D1: π keeps clamping; MONEY/QUANTITY may pass the target; below zero is refused.
+   - D2: nothing auto-completes.
+   - D3: the journey's two columns go in the report only.
+   - D4: a migrated row's unknown day is `observed_on = NULL`, allowed only with `legacy_progress_id`.
+   - D5: the goal's creation day through UTC + 1, inclusive.
+   - D6: the measure is fixed after the first entry; the target may change, audited; a hand-set total for π only.
+
+   The owner refined the review's first recommendations for D3–D6. **The review's first D5 would have refused every past reading** (`parseStepDay` is «today only»), and was corrected before the spec.
+3. **The data-model design — tec-core-backend #554**, `tec-life-service/docs/GOAL_MEASUREMENT_DATA_MODEL_DESIGN.md`, with decisions M1–M5:
+   - M1: `measurement_type` is NULL until migrated;
+   - M2: currencies are an enum;
+   - M3: the D6 rule is enforced by **two triggers** plus the service;
+   - M4: a **temporary composite FK** to the old π log;
+   - M5: the writes are behind `LIFE_MEASURES_ENABLED`, closed unless it is exactly `true`.
+
+   The SQL was run on PostgreSQL 16 while designing, and that caught two real defects:
+   - **A CHECK passes on NULL**, so the combination table is wrapped in `COALESCE(…, false)`.
+   - **A race:** an entry's FK takes only `KEY SHARE` on the goal, so a change to the measure and the first entry both committed (3/3). A second trigger now locks the goal row on every insert.
+4. **CI — #554 and #555.**
+   - CI's real-database step had run `erasure-db` alone, so Life's other `-db` specs never ran in CI. It now runs every `-db` spec.
+   - identity's `deletion-ledger-db` now runs in CI, on a schema pushed with `prisma db push`.
+   - **A mistake of this session, found and fixed:** #554 wrote `npx jest -- '-db\.spec' --runInBand`. Everything after `--` is a path pattern, so the specs ran **in parallel on one database**. It passed by luck with six specs and failed intermittently with seven. #555 put the options before `--`: 20 s, 5/5 green, against 15 s and red before.
+5. **Backend A — #556, merged and deployed.**
+   - **The migration** `20261203000000_life_goal_measures`: additive only, one transaction.
+     **Its date is a sequence, not the deploy date** (owner review of #258): Life's migrations are named so that each
+     sorts after the latest one, and B2's `20261201…` and C2's `20261202…` were dated ahead of 30 Nov the same way. It
+     was written, merged, deployed and verified on 30 Nov. It adds 6 enums, 7 nullable columns, `life_goal_measurements`, 8 CHECKs, the keys, the temporary FK, 2 triggers, and `MEASUREMENTS` (not grantable).
+   - **The service:** measured goals (MONEY/QUANTITY) and `POST /identity/life/goals/:id/measurements`. **π stays on its own path until Backend B.**
+     - Old goal answers keep their exact shape.
+     - A not-grantable category is no longer drawn as a consent switch. The code intended this but did not filter for it.
+     - Erasure and the deletion replay delete the measurements before the old log.
+   - **The pinned ISO 4217 List One:** SIX's file, published 2026-09-17, downloaded after the environment was given `www.six-group.com`.
+   - **The read-only report**, tested against Python's 1,200-digit vectors.
+   - **The owner's review** sent back one point, D5's lower bound. I had added a day of tolerance the spec does not have; it was removed.
+   - **Tests:** 527 unit; 58 on a real database; CI's command 136/136, 5/5. 8/8 deliberate breakages are caught; the two that first survived each led to a new test.
+
+**Runtime Verified 30 Nov** (owner, Railway console of `tec-life-service`, read-only):
+- the migration is `finished`, not rolled back;
+- **8 goals, 0 with a measure** (none migrated: M1);
+- 0 measurements;
+- 8 CHECKs and both triggers present;
+- 0 `MEASUREMENTS` consent rows.
+
+**The report on production:** `{"summary":{"exact":15},"people":2}`. **Every one of the 15 `Float` values is exact** at 8 decimals:
+- no `rounded`, `invalid`, `negative` or `over_limit`;
+- no `log_mismatch`;
+- the journey's values included.
+
+**Left open:**
+- **The backfill** (spec §6.3, step 3). The report says no value would change, but it is still its own review and approval.
+- **Backend B:** dual-write, reads switched, `MEASUREMENTS` grantable. Then the frontend, then the contract step. Each has its own approval.
+- GitHub Actions does not start: every check here ran locally or by hand.
