@@ -327,12 +327,28 @@ runbook.
   - **The server's own bound:** the backfill's transaction has a 60 s limit of its own (Prisma `timeout: 60_000`), and
     Prisma rolls it back past that. So, **two minutes after the request**, the dry run has either finished or been
     rolled back.
-  - **How to confirm it, read-only,** in a `READ ONLY` transaction:
-    - count `SELECT count(*) FROM pg_locks WHERE locktype = 'advisory'` — expected **0**; any other number means a
-      transaction still holds a lock;
-    - count `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND state IN ('active',
-      'idle in transaction') AND pid <> pg_backend_pid() AND xact_start < now() - interval '5 seconds'` — expected
-      **0** long-running transactions.
+  - **How to confirm it, read-only,** in a `READ ONLY` transaction. Both checks are **scoped to this service**, so a
+    lock or a transaction of another service is never read as the dry run (owner's reviewer):
+    - **The backfill's own locks.** The dry run holds each person's key, `hashtextextended('life:' || user_id, 0)`, for
+      its whole transaction. The check counts **those keys only**, in **this** database:
+      ```sql
+      SELECT count(*)::int AS backfill_locks FROM pg_locks l
+      WHERE l.locktype = 'advisory' AND l.objsubid = 1
+        AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+        AND ((l.classid::bigint << 32) | l.objid::bigint)
+            IN (SELECT hashtextextended('life:' || user_id, 0) FROM (SELECT DISTINCT user_id FROM life_goals) u);
+      ```
+      A 64-bit advisory key is stored as two 32-bit halves (`classid`, `objid`, `objsubid = 1`); the expression puts
+      them back together. **Expected: 0.**
+    - **Long transactions of this service.** These are transactions in this database, under this service's own role
+      (`current_user`), other than the check itself, open for more than 5 seconds:
+      ```sql
+      SELECT count(*)::int AS long_tx FROM pg_stat_activity
+      WHERE datname = current_database() AND usename = current_user AND pid <> pg_backend_pid()
+        AND state IN ('active', 'idle in transaction') AND xact_start < now() - interval '5 seconds';
+      ```
+      **Expected: 0.** If another service shares this database *and* this role, a non-zero count here is not proof by
+      itself. The lock count above is the decisive one, because only Life takes those keys.
   - **Then** step 4.
 
 **Expected — exactly:**
