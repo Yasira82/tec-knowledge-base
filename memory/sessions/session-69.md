@@ -659,3 +659,63 @@ reconciliation → the 7-day gate → B-2 → the reads switch → the frontend 
 - what either screen shows for a 503 on `/progress` (B-1 checks it);
 - any reader of goal values beyond the design's list (B-2 checks it).
 
+## 15. Backend B-1 — built, merged and deployed; its switch closed (1 Dec)
+
+**tec-core-backend #560, merged 1 Dec (`632e0e32`)**, built to design #559. **`LIFE_MEASURES_DUAL_WRITE` is closed.**
+
+**What acts in production now:**
+- **F-B1, unconditional.** `addProgress` and the hand-set total take the person key SHARED and `assertServing` before
+  the goal row, as spec §4 requires of every Life write. A π write now waits for a running deletion of that person, and
+  answers 503 while that person is held.
+- **The migration `20261204000000_life_goal_compare_days`:** one new table, additive, counts only.
+
+**What waits for the switch:**
+- **The dual-write.** Each π write is one transaction, computed once in `Decimal`. The writes go old row → copy (same
+  timestamp) → old total as the Decimal's double — the one order the immediate FK allows. The decisions:
+  - W12: each writer keeps today's rule;
+  - W3: a goal not in step → 503;
+  - W13: a goal with no π target → 422;
+  - W4: an amount with more than 8 decimals, over 1e9, or not finite → 422.
+- **Goals born classified (W6).**
+- **The target paths (W5).** Every target change is audited **on the same transaction**, PI → NONE included.
+- **The hourly comparison.** One row per UTC day, under a try-lock on `hashtextextended(compareKey(day), 0)`, with its
+  mismatch audit row in the same transaction.
+- **`GET admin/goal-measures/compare`.** It answers the gate (W10) by condition, behind the backfill's switch.
+
+**The owner's review: three rounds.**
+- **F-B1-2:** the target audit was written after the commit, by a helper that swallows its own failure. It is now in the
+  transaction.
+- **F-B1-3:** PI → NONE wrote no audit row.
+
+Each fix has a real-PostgreSQL test: the audit fails → the change is rolled back; success → exactly one row.
+
+**Tests:**
+- `goal-dual-write-db` on real PostgreSQL: 29 tests;
+- `goal-dual-write` unit tests: 27;
+- unit 555; CI's command 185/185, 3/3;
+- deliberate breakages: 15/15 caught, then the two audit fixes.
+
+**Three breakages survived at first, and each led to a fix:**
+- **The in-step copy-count check.** New test: uncopied +3/−3 rows.
+- **The comparison's kind check.** New test.
+- **W5.** Its test passed because `toThrow('text')` matched: a Prisma error quotes the surrounding source lines, which
+  held the same text. The assertions now check the exception class and the exact message.
+
+**Checked in Tec-Life `main`:**
+- **A 503 or 422 on `/progress`.** The redesign shows its translated «save failed». The current design shows NestJS's
+  generic English `error`. Neither is silent.
+- **W13 is unreachable from the screens.** The three π log controls render only when `target_amount > 0`.
+
+**Runtime Verified 1 Dec** (owner, `tec-life-service` console, a read-only transaction):
+`{"migration_ok":true,"compare_rows":0,"goals_migrated":0,"measurements":0,"goals":8}`.
+The Console is bash, not psql: the query runs as `node <<'EOF' … EOF` with Prisma, in `SET TRANSACTION READ ONLY`.
+
+**Not checked:** a π step logged in production after the deploy (F-B1's lock on a real tap).
+
+**Left open. Each step needs its own approval:**
+1. The backfill's K4 adjustment, its own PR (W8).
+2. One replica, then the switch opened.
+3. The reconciliation.
+4. The 7-day gate.
+5. B-2 and the reads switch.
+
