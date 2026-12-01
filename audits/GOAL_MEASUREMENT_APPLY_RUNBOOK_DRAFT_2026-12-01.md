@@ -404,3 +404,35 @@ the nightly runs since 11-10 show the job runs, not that those backups restore. 
    production database.
 
 Production Apply (step 1) is **not approved**. Nothing was changed on production.
+
+## 10. The restore check's scratch guard — merged (1 Dec)
+
+**Why.** The reviewer chose path B for the restore test: a separate, isolated Railway project with its own scratch
+PostgreSQL. A remote host needs `RESTORE_ALLOW_REMOTE=1`, which skips `scratchAllowed()`'s host check, and the check
+creates databases and restores whole dumps. The reviewer required an explicit guard before any such run.
+
+**Merged:** tec-core-backend **#564** (`c00d60e`, merge `e2c1887`), `tec-backup-job` only — `backup.ts`, the layout
+and retention unchanged. Six review rounds:
+
+| Round | The reviewer's finding | The fix |
+|---|---|---|
+| 1 | — (the guard: refuse a scratch server holding any table, before anything is read or created) | `scratchNotEmpty()`, first in `restoreCheck()` |
+| 2 | `listDatabases()` skips `datallowconn = false` | the guard lists every non-template database itself; one it cannot open refuses |
+| 3 | «empty» counted tables only | any user relation: `r`, `p`, `f`, `m`, `v`, `S` |
+| 4 | `tec_restore_check_*` skipped by name, then DROPped by the restore; the `pg_` pattern unclear | nothing skipped by name; `NOT LIKE 'pg!_%' ESCAPE '!'` (the old `'pg\_%'` behaved the same — shown on the server) |
+| 5 | a database of the restore's name holding a function or type passed the guard and was dropped | the restore drops **only what it created**: an existing name is refused, empty or not; `CREATE` only when free; cleanup only if `created` |
+| 6 | the name checked after the download; ownership on a shared server | the name checked before the download and again before `CREATE`; the scratch server is **dedicated** to the run (README) |
+
+**Verified locally** (GitHub Actions locked): type-check, lint, build; jest **39/39** against two throwaway
+PostgreSQL 16 servers (`pg_dump` 18 could not be installed here); **12 mutations**, each failing at least one test
+(M1–M11, then M10–M12 after the last change).
+
+**Condition from the reviewer:** the scratch server is not reused for concurrent restores or by other clients without
+redesigning ownership (an OID check).
+
+**After the merge, to confirm:** Railway redeploys `backup-job`; `tec-life-service` should **not** redeploy — the
+runbook's scripts require its commit to be `583f1d88…`, and a redeploy at `e2c1887` would make them stop
+(`commit mismatch`) until the runbook is updated in a reviewed change.
+
+**Next:** tonight's backup (2026-12-02, 01:23 UTC); the restore test in the isolated project (its steps reviewed
+first); then the decision on step 1. No production change; Production Apply not approved.

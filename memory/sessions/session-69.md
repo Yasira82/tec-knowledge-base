@@ -983,3 +983,16 @@ ok). Limits: the last restore is 3 weeks old, and the 12-03 check will not run w
 **The reviewer:** the evidence links `tec_life` to the backup, but a backup counts only once restored. Before step 1:
 a manual `backup-job` run, proof it holds `tec_life`, and a restore of that same backup into a scratch PostgreSQL 18
 (exact counts), outside Actions if need be, never touching production. Step 1 not approved. No production change.
+
+## 25. The restore check's scratch guard — merged (1 Dec)
+
+tec-core-backend **#564** (`c00d60e`, merge `e2c1887`), after six review rounds: the restore check refuses a
+non-empty scratch server (any user relation, any database it cannot open, `datallowconn = false` included, nothing
+skipped by name), and drops only databases it created (an existing name refused before the dump is downloaded). The
+scratch server must be dedicated to the run. Local: 39/39, 12 mutations caught. Runbook §10.
+
+The reviewer also found that a same-day `backup-job` **Run now** overwrites `daily/<date>/` and its manifest. The
+plan uses tonight's automatic backup (12-02) instead; a per-run manual path is a later change.
+
+**Open:** confirm `tec-life-service` did not redeploy (the runbook pins `583f1d88`); the restore test of the 12-02
+backup in an isolated Railway project. No production change.
