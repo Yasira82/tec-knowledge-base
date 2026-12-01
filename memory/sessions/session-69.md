@@ -751,7 +751,8 @@ and a π target is > 0. **One consequence, written into the backfill design §4.
 - unit tests: 561; CI's command 199/199, 3/3.
 
 **tec-core-backend #562 — open, not merged.** The same byte comparison for the two checks merged in #560: B-1's
-`inStep`, and the daily comparison. Submitted as a separate PR; engineering review pending.
+`inStep`, and the daily comparison. Submitted as a separate PR; engineering review pending at the time of
+writing — reviewed and merged since (§17).
 - `doubleBits` moves to `measures.ts`.
 - The tests: a goal whose copies sum to 0, with the total stored as −0 → the tap is 503 and the comparison a mismatch;
   as +0 → accepted, clean. The old comparison fails each test.
@@ -765,4 +766,40 @@ and a π target is > 0. **One consequence, written into the backfill design §4.
 3. The reconciliation (dry run → review → apply).
 4. The 7-day gate.
 5. B-2.
+
+## 17. #562 merged; the pre-switch check on production (1 Dec)
+
+**tec-core-backend #562, merged 1 Dec (`4d791c5c`).** The owner's reviewer approved it after reading the diff.
+- B-1's `inStep` and the daily comparison now compare the raw `float8send` bytes against `doubleBits()`, so +0 ≠ −0.
+- `doubleBits` lives in `measures.ts`.
+- The rules themselves are unchanged.
+- KB #262 (§16) was corrected before its merge: it no longer called #562 approved while its review was still pending.
+
+**The pre-switch check: Runtime Verified 1 Dec, read-only, by the owner** (Railway UI and the `tec-life-service`
+console). It was asked for before any decision on `LIFE_MEASURES_DUAL_WRITE`, and it changed nothing.
+
+| Item | Result |
+|---|---|
+| Replicas | **1** (the Deployments header); the console ran on replica `a18da636…` |
+| The active deployment | **ACTIVE**, «Deployment successful», «Merge pull request #562» |
+| The deployed commit | `RAILWAY_GIT_COMMIT_SHA = 4d791c5c7c4557f99eff709453a92f4844398965`, which is #562's merge |
+| The deployed code | `doubleBits` appears 4 times in `dist/modules/life/goal-compare.js` |
+| Health | `GET /health` → **200** |
+| The switches | `LIFE_MEASURES_DUAL_WRITE`, `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` are all unset. The Variables tab lists 11 service variables, none of them `LIFE_MEASURES_*` |
+| Nothing has run | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` |
+
+**Not covered:** the Deploy Logs were not read. The absence of restarts is inferred from the successful deployment and
+the 200, not read from the log.
+
+**How it was run.** In the console (bash), the environment and the switches were read with `echo`, and the deployed
+code with `grep`. The database counts were read with `node` + Prisma, in `SET TRANSACTION READ ONLY`, and `/health`
+with `fetch`.
+
+**Decision state:** the owner has **not** approved opening `LIFE_MEASURES_DUAL_WRITE`. The check is not that approval.
+
+**Left open. Each step needs its own approval:**
+1. Opening the switch, with a post-switch check and a rollback plan prepared first.
+2. The reconciliation.
+3. The 7-day gate.
+4. B-2.
 
