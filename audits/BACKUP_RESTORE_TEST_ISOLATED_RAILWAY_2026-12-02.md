@@ -44,7 +44,11 @@ mechanism, never touching a production database.
 1. In the new project: **+ Create** → **Docker Image** → `postgres:18`.
 2. Name the service `scratch-pg`.
 3. Variables:
-   - `POSTGRES_PASSWORD` = `${{secret(32)}}`, so Railway generates it and nobody types or sees it.
+   - `POSTGRES_PASSWORD` = a strong value **generated in the owner's password manager** (32+ random characters, letters
+     and digits only, so it needs no escaping inside the URL), entered in Railway's variable form only — never in the
+     chat, a screenshot or the KB. (`${{secret(32)}}` is not used: Railway documents it as a function evaluated when a
+     *template* is deployed, not as something a hand-entered service variable is guaranteed to evaluate.) It protects a
+     throwaway server reachable only on the project's private network, and is deleted with the project.
    - `PGDATA` = `/var/lib/postgresql/data/pgdata`.
 4. **No volume**: the server is thrown away with the project.
 5. Deploy. Its logs must end with `database system is ready to accept connections`.
@@ -104,7 +108,7 @@ variables → connect the repository → review → Deploy).
    |---|---|
    | `R2_ACCOUNT_ID` · `R2_BUCKET` · `R2_ACCESS_KEY_ID` · `R2_SECRET_ACCESS_KEY` | the **read-only** token (§2) |
    | `BACKUP_PASSPHRASE` | the passphrase |
-   | `RESTORE_DATABASE_URL` | `postgresql://postgres:${{scratch-pg.POSTGRES_PASSWORD}}@${{scratch-pg.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres` |
+   | `RESTORE_DATABASE_URL` | `postgresql://postgres:${{scratch-pg.POSTGRES_PASSWORD}}@${{scratch-pg.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres` — a reference, so the password is never typed twice |
    | `RESTORE_ALLOW_REMOTE` | `1` (the host is not `localhost`; the empty-server guard still runs) |
    | `PG_BIN` | `/usr/lib/postgresql/18/bin` (the image's `postgresql-client-18`) |
 
