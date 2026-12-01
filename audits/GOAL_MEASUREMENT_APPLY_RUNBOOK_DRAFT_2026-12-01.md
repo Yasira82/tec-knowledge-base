@@ -361,3 +361,46 @@ audit actions: life.goal.backfill(userA), life.goal.backfill(userB), life.goal.b
 ## 8. Not in this runbook
 
 B-2, `LIFE_MEASURES_ENABLED`, making `MEASUREMENTS` grantable — each later, each its own design and approval.
+
+## 9. Step 0, and the backup evidence (1 Dec, ~17:10–17:25 GMT+2)
+
+**Step 0 — read-only, on deployment `ade4f294`** (owner, console):
+`commit=583f1d88…` (the tested code); `DUAL_WRITE=[] BACKFILL=[] MEASURES=[]`; one `node dist/main.js` (PID 72);
+`health 200`; PostgreSQL 18.6; `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
+`compare_audits 0`, `goals 8`; **`progress_rows 2`** (no π step since the dry run, so its answer still holds);
+**`last_pi_step 2026-10-10T10:42:43Z`**. The reviewer accepted it.
+
+**What `last_pi_step` means:** no π write has been recorded since 2026-10-10, which indicates low recent use. It
+does not guarantee that nobody writes at the moment of the apply: the apply is still scheduled in a low-traffic
+window. For W10, the gate's «π writes on 3 of 7 days» will not happen by itself. The reviewer: only **real** use counts — no step is
+recorded to pass the gate. If there is none, B-2 stays closed, as designed.
+
+**The reviewer asked for evidence of a restorable backup before step 1.** Read-only, from the owner's screenshots and
+the repositories:
+
+| Evidence | Source | Result |
+|---|---|---|
+| Life's database | `tec-life-service` console: `DATABASE_URL`'s host and name only | `postgres-1e8b.railway.internal`, `tec_life` |
+| Which server that is | `pg_database` on it, read-only | `postgres, railway, tec_ai, tec_life, tec_platform` — exactly the five the restore check lists for **`notification-realtime`**, the only server holding `tec_life` |
+| The documented placement | tec-core-backend `583f1d88`: `tec-life-service/README.md` (line 11: «`tec_life` on the `notification-realtime` server»; line 16: «the nightly `backup-job` dumps every database on each server, `tec_life` included»); `tec-backup-job/README.md` (line 57: `BACKUP_DB_NOTIFICATION_REALTIME = ${{notification-realtime.DATABASE_URL}}`; line 64: every database on each server is dumped) | the repository states the same chain the console showed |
+| The nightly backup | Railway, `backup-job` → Cron Runs | 01:23 UTC nightly; the last on **2026-12-01**, 46 s; every run shown succeeded |
+| What it does | `tec-core-backend/tec-backup-job` (README, code) | every database on each of the 9 servers, one `REPEATABLE READ` snapshot with exact row counts, AES-256-GCM, on Cloudflare R2 (outside Railway); 14 daily + 8 weekly kept |
+| A real restore | GitHub Actions «Backup restore check», run of **2026-11-10**, success (log read) | backup of 2026-11-10 restored into a scratch PostgreSQL 18; **`tec_life`: `ok`, 15 tables, 232 rows, no problems**. Earlier runs 10-12, 10-16, 11-03 also succeeded |
+
+**Limits, stated:**
+- The last verified restore is 3 weeks old; the nights since succeeded but were not restored.
+- The next scheduled restore check (12-03) will not run: GitHub Actions is locked (billing).
+- The goals' data (`life_goals`, `life_goal_progress`) has not changed since 10-10, before the verified backup.
+- `backup-job` has no console between runs (a cron), so its host was not printed; the server was matched by its
+  databases instead.
+
+**The reviewer's decision on this evidence:** step 0 accepted; the link from `tec_life` to the backup accepted. **Not
+sufficient for step 1.** The backup job's own rule is that a backup counts only once a restore from it has passed;
+the nightly runs since 11-10 show the job runs, not that those backups restore. **Before step 1, required:**
+1. a manual `backup-job` **Run now** (on the owner's approval) for a fresh backup;
+2. evidence that this backup contains `tec_life`;
+3. a restore of **that same backup** into a scratch PostgreSQL 18 — exact row counts, no problems — by the restore
+   check's own mechanism. With GitHub Actions locked, it may run elsewhere, provided it never connects to a
+   production database.
+
+Production Apply (step 1) is **not approved**. Nothing was changed on production.
