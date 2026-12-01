@@ -437,8 +437,11 @@ redeployed on «Merge pull request #564» — Life has no watch path limited to 
 - **The runbook's guards now stop**: §5 and §5b require `RAILWAY_GIT_COMMIT_SHA = 583f1d88…`; Life now runs
   `e2c1887…`. They answer `STOP: commit mismatch` and send nothing — fail closed, as designed. `EXPECTED_SHA` is
   changed only in a reviewed change, never by hand on the day.
-- **To check, read-only, on the new deployment:** the counts command (switches closed, counts 0, 8 goals, one
-  process, health 200) and `@level:error`.
+- **The read-only check of the new deployment `a05b5a99`** (owner, 20:10–20:11 GMT+2):
+  `commit=e2c18874ea8c7872df0d76aadd8808862875fd43`, `deployment=a05b5a99-d194-4c66-85d9-b0dadc794f01`, replica
+  `1c3a44b2-850a-4427-9ead-0a2206b06fbe`; `DUAL_WRITE=[] BACKFILL=[] MEASURES=[]`; one `node dist/main.js` (PID 72),
+  its wrapper PID 14; `health 200`; `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
+  `compare_audits 0`, `goals 8`, `progress_rows 2`; `@level:error` → «No logs found for this filter». **Unchanged.**
 
 **Next:** tonight's backup (2026-12-02, 01:23 UTC); the restore test in the isolated project (its steps reviewed
 first); then the decision on step 1. No production change; Production Apply not approved.

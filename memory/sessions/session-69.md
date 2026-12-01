@@ -998,5 +998,8 @@ plan uses tonight's automatic backup (12-02) instead; a per-run manual path is a
 of `tec-life-service`, `shared` and the root manifests from `583f1d88` is empty). The runbook's guards pin
 `583f1d88`, so they now stop — updating `EXPECTED_SHA` is a reviewed change.
 
-**Open:** a read-only check of Life's new deployment; the `EXPECTED_SHA` update; the restore test of the 12-02 backup
+Read-only check of Life's new deployment `a05b5a99`: switches closed, counts 0, 8 goals, `progress_rows 2`, one
+process, health 200, no error.
+
+**Open:** the `EXPECTED_SHA` update; the restore test of the 12-02 backup
 in an isolated Railway project. No production change.
