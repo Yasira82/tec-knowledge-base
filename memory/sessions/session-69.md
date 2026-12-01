@@ -601,3 +601,61 @@ route inside `tec-life-service`, behind its own switch, `LIFE_MEASURES_BACKFILL`
 The deploy of #558 to Railway was **not checked**: the route answers 403 while the switch is closed.
 GitHub Actions does not start, so every check here ran locally.
 
+## 14. Backend B — designed and merged; nothing built (1 Dec)
+
+**tec-core-backend #559, merged 1 Dec (`ac730d5b`)** — `tec-life-service/docs/GOAL_MEASUREMENT_BACKEND_B_DESIGN.md`,
+one Markdown file. It answers the backfill design's §3.7 with option (B). **No code, no migration, no switch, nothing
+run.**
+
+**The shape: three PRs and two operations, each with its own approval, in this order:**
+1. **B-1, dual-write**, merged with its switch `LIFE_MEASURES_DUAL_WRITE` **closed**:
+   - every π write (`addProgress`, the hand-set total) writes both logs in one transaction, computed once in
+     `Decimal`; the old columns become its `Number()`;
+   - creating a goal and changing its π target keep `target_amount`, `target_value` and `measurement_type`
+     consistent under the goal lock;
+   - the daily comparison table ships here.
+2. **The backfill's K4 adjustment** — its own PR: exactness for uncopied rows only; copied rows compared bit for
+   bit with their copy.
+3. **One replica confirmed**, then the switch opened.
+4. **The reconciliation** (#558): dry run → review → apply → a dry run that says 0.
+5. **The comparison** — the gate to B-2 (W10, the owner's decision): **all of these together**:
+   - 7 consecutive UTC days, no gap;
+   - 0 mismatches on each;
+   - π writes on **at least 3** different days;
+   - dual-writes only: the window starts after the last backfill apply, and a later apply that copies a row
+     restarts it.
+6. **B-2**: the readers move to the new log behind `LIFE_MEASURES_READS` (closing it is the rollback, since B-1
+   keeps writing both); `MEASUREMENTS` becomes grantable with every reader tested.
+
+**Found in the code while designing:**
+- **F-B1:** spec §4 says π writes take the person key and `assertServing`. `addProgress` and the hand-set total
+  take **neither** today. B-1 adds both, unconditionally.
+- **Every π reader dates a step by when it was written** (`created_at`). The new log dates π by `recorded_at` (W7);
+  dating it by `observed_on` would empty every π pace.
+- **The hand-set total has no upper bound today**, while `addProgress` clamps to the target. Each keeps its rule
+  (W12).
+
+**Decisions W1–W13** are in the design's §6. The ones a person will see:
+- W3: a goal not in step → 503;
+- W4: π amounts with more than 8 decimals → 422;
+- W5: removing the target of a π goal that has steps → 422;
+- W13: a π step or a hand-set total on a goal with no π target → 422.
+
+**The owner's review: four rounds, F-B2-1 … F-B2-8, all resolved before the merge.**
+- F-B2-1: the two writers' rules were described as one.
+- F-B2-2: the creation and target-change paths were not spelled out.
+- F-B2-3: the copy's FK is immediate, so only one write order exists; a failure is injected at each point, and the
+  other order is proven refused.
+- F-B2-4: the K4 adjustment became its own PR.
+- F-B2-5: the comparison's record became a table, `life_goal_compare_days`: one row per UTC day, and a missing day
+  is a gap.
+- F-B2-6: the advisory lock takes a `bigint`: `hashtextextended(compareKey(day), 0)`.
+- F-B2-7: the gate above, decided by the owner.
+- F-B2-8: the mismatch audit row is written in the same transaction as the day's row.
+
+**Left open. Each step needs its own approval:** B-1 → the K4 adjustment → one replica + B-1's switch → the
+reconciliation → the 7-day gate → B-2 → the reads switch → the frontend → the contract step.
+**Not checked:**
+- what either screen shows for a 503 on `/progress` (B-1 checks it);
+- any reader of goal values beyond the design's list (B-2 checks it).
+
