@@ -13,6 +13,7 @@
 | D2 — one script, dry run then apply | **accepted once the check is complete:** `success`, the exact key set, every value; anything extra, missing or unexpected refused; no apply after an error, a timeout or an incomplete answer | §5 · §6 |
 | The undo while B-1 alone is open | **accepted on conditions** (dual-write closed first, `LIFE_MEASURES_ENABLED` closed, no reads built, its dry run first, a separate approval for `confirm`); **not after B-2** without a new design | §7 |
 | The `pi_uid` in the file | not written here — read at run time | §5 |
+| v2 review: the ADMIN check's wording | `isAdmin` policy (allowlist **or** persisted role), not «a record» | §5 |
 
 No backend change is asked for.
 
@@ -98,8 +99,10 @@ Any other value: **STOP**. Nothing is corrected on production.
   or written anywhere;
 - its `pi_uid` comes from **identity-service at run time**, read-only (`GET /identity/internal/users/lookup`, which
   never creates a user), and must name the same user as the exact-name lookup (`by-username`);
-- identity-service must hold `yas55eR82` as **ADMIN** (`GET …/is-admin`) — the same check its own admin surfaces use.
-  If not, the script stops before anything is sent.
+- identity-service must confirm that the operator (`yas55eR82`) is an **ADMIN** under its canonical `isAdmin` policy
+  (`GET …/is-admin`), whether through the bootstrap admin allowlist (`PLATFORM_ADMIN_USERNAMES`) or a persisted
+  ADMIN role. This confirms the operator's authority as identity-service defines it; it does not show which of the two
+  grants it. If identity-service does not confirm it, the script stops before anything is sent.
 
 The script sends at most two requests to the backfill, both to `localhost`: the dry run, and — only on an exact
 match — the apply. Neither is retried.
@@ -126,7 +129,7 @@ node <<'EOF'
   const exact = await idGet('/identity/internal/users/by-username/' + encodeURIComponent(USERNAME));
   const role = await idGet('/identity/internal/users/is-admin?username=' + encodeURIComponent(USERNAME));
   if (typeof look.pi_user_id !== 'string' || !look.pi_user_id || look.id !== exact.id) { console.log('STOP: the owner\'s identity is not unambiguous - nothing sent'); return; }
-  if (role.admin !== true) { console.log('STOP: identity-service does not hold ' + USERNAME + ' as ADMIN - nothing sent'); return; }
+  if (role.admin !== true) { console.log('STOP: identity-service did not confirm ' + USERNAME + ' as ADMIN (its isAdmin policy) - nothing sent'); return; }
   console.log('identity: one user, ADMIN in identity-service');
   // 3. The break-glass token: signed here, 120 s, never printed.
   const jwt = require('jsonwebtoken');
@@ -186,7 +189,7 @@ people, 2 with a π target and one log row each, 6 with none). Identity was a lo
 | The real run | identity checked; the dry run's whole body equal; the apply sent once and equal; `APPLY OK`. Counts: 8 migrated, 2 measurements, 3 new audit rows |
 | The script pasted again | the dry run differs (`migrated 0, made_pi 0, made_none 0, rows_copied 0, rows_already_copied 2`) → `STOP … NO apply sent` |
 | `DUAL_WRITE` unset · `ENABLED` set | `STOP: switches …` — nothing sent |
-| Identity says not ADMIN | `STOP … not … ADMIN` — nothing sent |
+| Identity does not confirm ADMIN | `STOP: identity-service did not confirm … as ADMIN` — nothing sent |
 | Identity unreachable | `ERR` before any backfill request |
 | The service unreachable | `ERR` on the dry run; no apply |
 | An answer with one **extra** key | `STOP (answer.data.surprise unexpected)` |
