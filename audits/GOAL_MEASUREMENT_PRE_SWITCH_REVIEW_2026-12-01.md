@@ -71,6 +71,71 @@ owner's decision:
   shows what the reconciliation will do (8 goals, 2 rows on 30 Nov). Then the switch, then the apply. The 503 window
   is the same, but the apply is reviewed ahead of time.
 
+## 3b. Conditions for order (b) — the owner's reviewer, 1 Dec
+
+Order (b) is approved **in principle only**, on four conditions. It is **NO-GO for production** until they are met
+and the owner has chosen how the apply is invoked (B4).
+
+**B1 — the dry run writes nothing.**
+- **The code** (tec-core-backend `main`):
+  - The dry run is the apply's own transaction. It throws `DryRun` at its end, so everything it wrote rolls back
+    (`life.service.ts`, `if (!keep) throw new DryRun(out)`).
+  - The audit rows `life.goal.backfill` and `…backfill.run` are written only when `keep` is true.
+- **`LIFE_MEASURES_BACKFILL` opens two routes only:** the backfill itself, and the compare route. The compare route is
+  a GET, and its comparison runs in `SET TRANSACTION READ ONLY`. No person-facing path depends on it.
+- **The existing test** (`goal-backfill-db.spec.ts`, «a dry run … keeps nothing») checks goals, the old log and the
+  measurements, byte for byte, plus zero audit rows for every user.
+- **Not yet proven:** that no *other* table changes. The reviewer asks for a test that compares **every** table of the
+  service before and after a dry run, in its own PR.
+- **Side effect stated:** the dry run takes the same locks as an apply (the person keys SHARED, the goals FOR UPDATE)
+  for its duration — milliseconds for 8 goals. A π tap that arrives meanwhile waits; it does not fail.
+- **On production, after the dry run:** the §1 read-only query again. `measurements`, `goals_migrated` and
+  `backfill_audits` must all still be 0.
+
+**B2 — the eight goals, and repeating.**
+- **The dry run must answer exactly:**
+  - `made_pi: 2`
+  - `made_none: 6`
+  - `rows_copied: 2`
+  - `not_clean: []`, `left_null: []`, `listed: []`, `refused: []`, `skipped: []`
+  - `apply_refused: null`
+
+  These follow from #557 §7: 6 goals with a NULL target and no log; 2 with a positive target and a log of 2 rows.
+- **Any other answer stops the plan for a new review** before any apply. The apply's answer must then equal the dry
+  run's.
+- **Repeating is safe:**
+  - `legacy_progress_id` has a UNIQUE index, so a row can never be copied twice.
+  - The backfill copies only rows with no copy.
+  - The test «idempotent: a second apply copies nothing and changes nothing» passes.
+
+**B3 — keeping the 503 window short.**
+- **When the window opens.** Opening the switch redeploys the service. The last deploy took about a minute, from the
+  deploy at 08:27 to `listening` at 08:28:24. During that minute the old container keeps serving the old behaviour.
+  The 503s start only when the new container takes traffic, and end when the apply finishes.
+- **How to keep it to seconds:**
+  1. The apply command is ready and its syntax checked **before** the switch opens.
+  2. The Deploy Logs are watched, and the apply is sent as soon as `tec-life-service listening` appears.
+  3. The time chosen is a quiet one. The whole π log held 2 rows on 30 Nov; a read-only query of the last π step's
+     time can confirm it on the day.
+
+**B4 — the apply must reach the running process (K1).** `DeletionGuard` is in-process state. The apply must be
+handled by **the one running process**, so a separate `node` script in the console is excluded: it would have a guard
+of its own. Two ways remain, and the owner chooses:
+- **(a) The admin endpoint, called from inside the service's container.** Evidence that the Railway console *is* that
+  container:
+  - its header shows replica `a18da636`, and `RAILWAY_REPLICA_ID` printed `a18da636-0c62-…`;
+  - `fetch('http://localhost:$PORT/health')` from the console returned **200**. Only the server process listens on
+    that port in that container, so it answered.
+
+  The request needs `x-internal-key` (every route but `/health` and `/ready`; the value is in the container's own
+  environment) and an **admin** JWT, the owner's own. The token must never pass through the chat.
+- **(b) An admin button in Tec-Life behind its BFF.** It needs a new frontend PR. It reaches the service through the
+  gateway, so it reaches the same process **only because there is one replica**.
+
+**Under either way, K1 rests on one replica, confirmed before each apply.** The backfill's answer carries `replica`
+(`RAILWAY_REPLICA_ID`), and so does its audit row. That proves after the fact which process ran it, and it must
+equal the console's replica.
+
 ## 4. After opening — what to check (read-only), if it is approved
 
 1. Deployments: the new deployment is **ACTIVE**, and the Deploy Logs show one start and `@level:error` → none.
