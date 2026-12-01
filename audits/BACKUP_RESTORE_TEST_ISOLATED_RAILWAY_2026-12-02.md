@@ -1,0 +1,170 @@
+# The restore test of the 2026-12-02 backup — in an isolated Railway project (DRAFT)
+
+> Truth State: **[Planned State]** · Governance State: **[Draft]** — written for the owner's reviewer; **nothing here
+> is approved to run.** · Verification: **[Documentation Verified]** against tec-core-backend `e2c18874`
+> (`tec-backup-job`: `restore-check.ts`, `restore.ts`, `config.ts`, `Dockerfile`; `.github/workflows/restore-check.yml`).
+> Part of `GOAL_MEASUREMENT_APPLY_RUNBOOK_DRAFT_2026-12-01.md` (§9: the reviewer's conditions before step 1).
+
+## 1. What this proves, and why here
+
+The reviewer's condition before the goal-measure apply (runbook §9): a **fresh** backup that contains `tec_life`,
+**restored** into a scratch PostgreSQL 18 with exact row counts and no problems, by the restore check's own
+mechanism, never touching a production database.
+
+- **The backup:** tonight's automatic run, `daily/2026-12-02/` (01:23 UTC). Not a manual Run now, which would
+  overwrite the day's backup and manifest (the reviewer's finding).
+- **Where:** GitHub Actions — where the restore check normally runs — is locked (billing). So the same program
+  (`node dist/restore-check.js`, the same code the workflow builds) runs in a **separate Railway project** with its
+  own throwaway PostgreSQL 18 (path B, chosen by the reviewer).
+- **Why it cannot touch production:**
+  1. the new project holds **no production variable** — no `DATABASE_URL` of any production server, no reference to
+     the production project's services (Railway references `${{service.VAR}}` resolve inside one project only);
+  2. `RESTORE_DATABASE_URL` points at the new project's own PostgreSQL;
+  3. the restore check (since #564) refuses a scratch server holding any user relation, or any database it cannot
+     open — every production server holds tables — and drops only databases it created;
+  4. the scratch PostgreSQL is **dedicated** to this run (the reviewer's condition on #564).
+
+## 2. What is needed, and where it comes from
+
+| Needed | Source | Note |
+|---|---|---|
+| R2 **read-only** token (`R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) | a **new** token for this test (the reviewer's preference): Cloudflare → R2 → Manage API tokens → **Object Read only**, applied to **the backup bucket only**; revoked in Step E | **Never the read-write token** that `backup-job` holds. Before it goes into Railway, a screenshot of the token's **permissions** (no secret on it) shows «Object Read only» and the one bucket |
+| `BACKUP_PASSPHRASE` | the owner's password manager | typed into Railway only |
+| A PostgreSQL **18** server | the new project | the dumps come from `pg_dump` 18; the production servers run 17 and 18 |
+
+**No secret is pasted into the chat, a screenshot or a document.** The values go into Railway's variable form only.
+
+## 3. The steps (owner, Railway UI — each its own approval): A → B → B2 → C → D → E
+
+**Step A — the project.**
+1. Railway → **New Project** → **Empty Project**. Name it `restore-test-2026-12-02`.
+2. It must be a **new project**, not an environment of `Tec-Ecosystem`.
+
+**Step B — the scratch PostgreSQL 18.**
+1. In the new project: **+ Create** → **Docker Image** → `postgres:18`.
+2. Name the service `scratch-pg`.
+3. Variables:
+   - `POSTGRES_PASSWORD` = a strong value **generated in the owner's password manager** (32+ random characters, letters
+     and digits only, so it needs no escaping inside the URL), entered in Railway's variable form only — never in the
+     chat, a screenshot or the KB. (`${{secret(32)}}` is not used: Railway documents it as a function evaluated when a
+     *template* is deployed, not as something a hand-entered service variable is guaranteed to evaluate.) It protects a
+     throwaway server reachable only on the project's private network, and is deleted with the project.
+   - `PGDATA` = `/var/lib/postgresql/data/pgdata`.
+4. **No volume**: the server is thrown away with the project.
+5. Deploy. Its logs must end with `database system is ready to accept connections`.
+
+**Step B2 — the expected `tec_life` table count, read from production (read-only; owner, `tec-life-service` console). Before Step C.**
+
+```bash
+node <<'JS'
+const { PrismaClient } = require('@prisma/client');
+const p = new PrismaClient();
+p.$transaction(async (tx) => {
+  await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+  const t = await tx.$queryRawUnsafe(`SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind = 'r' AND n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg!_%' ESCAPE '!'`);
+  const m = await tx.$queryRawUnsafe(`SELECT migration_name, finished_at FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY finished_at DESC LIMIT 3`);
+  return { tables: t[0].n, last_migrations: m.map((r) => ({ name: r.migration_name, finished_at: r.finished_at })) };
+}).then((r) => console.log(JSON.stringify(r))).catch((e) => console.error('ERR', e.message)).finally(() => p.$disconnect());
+JS
+```
+
+- `tables` is counted as the restore check's `countRows()` counts (`relkind = 'r'`, outside the system schemas,
+  `_prisma_migrations` included): the number the report must show.
+- `last_migrations` shows the last migrations production **applied, by `finished_at`** (when each actually ran), so
+  the number rests on what was deployed, not on folder names.
+- Tried locally on a database migrated to `main` (PostgreSQL 18.6): `tables: 20`, the last three migrations
+  `20261204000000_life_goal_compare_days`, `20261203000000_life_goal_measures`, `20261202000000_life_c2_kept_day`. That is the code's count, **not** production's: production's number is the one read here.
+- The start command's pin was tried with `sh`: the reviewed commit runs; any other commit, or none, prints
+  `STOP … nothing run` and exits 1.
+- Read **after** the 01:23 UTC backup of 12-02 and before Step C.
+- **STOP if any migration's `finished_at` is later than the backup's start (2026-12-02 01:23 UTC).** The count read
+  now would then not be the schema the backup holds. Nothing is assumed: the test waits until the schema at backup
+  time is established (for instance from the next night's backup, taken after the change).
+
+**Step C — the restore-check service: configured first, its source connected last.**
+
+Creating a service **from a GitHub repo** starts a build and a deployment at once, with the image's default command
+(`node dist/run-backup.js`). So the service is created **empty**, configured, given its source, every staged change
+reviewed — and only then deployed, once, by hand (Railway's own monorepo procedure: empty service → settings and
+variables → connect the repository → review → Deploy).
+
+1. **+ Create** → **Empty Service**. Name it `restore-check`. (An empty service has nothing to build or run.)
+2. Settings, all of them, before step 7:
+   - **Root Directory** `/tec-backup-job` (the same Dockerfile as `backup-job`).
+   - **Custom Start Command** — the commit is pinned in the command itself, because the service builds from `main`'s
+     newest commit and runs at once:
+     ```
+     sh -c 'if [ "$RAILWAY_GIT_COMMIT_SHA" = "e2c18874ea8c7872df0d76aadd8808862875fd43" ]; then exec node dist/restore-check.js; else echo "STOP: commit $RAILWAY_GIT_COMMIT_SHA is not the reviewed e2c18874 - nothing run"; exit 1; fi'
+     ```
+     Only the reviewed code runs. A newer `main` prints `STOP`, runs nothing and **exits 1** — a failed deployment,
+     never one that looks finished. The image's default command (the backup, `run-backup.js`) is replaced and never
+     runs. A newer commit is used only after its own review, with this line changed.
+   - **Cron Schedule**: none.
+   - **Restart Policy**: **Never** (a failed check exits 1; it must not repeat).
+3. Variables, all eight, before step 7:
+
+   | Variable | Value |
+   |---|---|
+   | `R2_ACCOUNT_ID` · `R2_BUCKET` · `R2_ACCESS_KEY_ID` · `R2_SECRET_ACCESS_KEY` | the **read-only** token (§2) |
+   | `BACKUP_PASSPHRASE` | the passphrase |
+   | `RESTORE_DATABASE_URL` | `postgresql://postgres:${{scratch-pg.POSTGRES_PASSWORD}}@${{scratch-pg.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres` — a reference, so the password is never typed twice |
+   | `RESTORE_ALLOW_REMOTE` | `1` (the host is not `localhost`; the empty-server guard still runs) |
+   | `PG_BIN` | `/usr/lib/postgresql/18/bin` (the image's `postgresql-client-18`) |
+
+   Do **not** set `ALERT_WEBHOOK_URL`, `BACKUP_DB_*` or any variable copied from the production project.
+
+4. **Check, before the source is connected:** the Variables tab lists exactly the eight variables above; Settings
+   show Root Directory `/tec-backup-job`, the start command exactly as above, no cron, restart **Never**.
+5. **Settings → Source → Connect Repo** → `Yasira82/Tec-core-backend`, branch `main`. Connecting the source
+   **stages** it with the other changes; it does not deploy by itself (Railway: settings changes collect as staged
+   changes, applied by Deploy).
+6. **Review the staged changes.** Root Directory `/tec-backup-job`, the start command exactly as above, the eight
+   variables, no cron, restart **Never**. If Root Directory could not be set before the source was connected, set it
+   **now** — still before any deploy.
+7. **Deploy once.** This is the first and only deployment. Do not press Deploy again; a STOP is reported, not retried.
+
+**If the interface will not hold every setting before the first deployment** (any of them missing at step 6, or a
+deployment that starts on its own before step 7): **STOP.** Nothing is deployed to be fixed afterwards; the project
+is deleted and the procedure is reviewed again.
+
+**Backstops — never a substitute for step 6:** the pinned start command runs nothing but `restore-check.js` on the
+reviewed commit (else `STOP`, exit 1); if the image's default `run-backup.js` ever ran, it would stop on «no
+BACKUP_DB_<SERVER> variable is set — there is nothing to back up» (exit 1) before any connection; and the R2 token
+is read-only, so nothing could be written to the bucket.
+
+**Step D — the result (owner: screenshots of the `restore-check` Deploy Logs).**
+
+The program prints one JSON report and exits. **Expected:**
+- `"backupDate": "2026-12-02"`, `"ageDays": 0` or `1`;
+- `"ok": true`, `"problems": []`;
+- in `results`: `{"server": "notification-realtime", "database": "tec_life", "ok": true, "tables": N, "rows": <n>,
+  "problems": []}`, where **N is the number read from production before the test** (Step B2), not computed from
+  migration names: a migration's folder name carries the date its author gave it, not the date it reached
+  production. `rows` is whatever the night held; the check itself demands that every table's count equal the
+  backup's own snapshot;
+- every other entry `"ok": true`.
+
+**Any `"ok": false`, a `problems` entry, `refusing the scratch server`, or a `backupDate` other than 2026-12-02 is a
+STOP** — reported and reviewed, never retried by hand.
+
+The report holds no secret (credentials are redacted in every message); it is copied into the KB with the result.
+
+**Step E — tear down.**
+1. Delete the project `restore-test-2026-12-02`. This removes the scratch server, the service and their variables.
+2. If a **new** R2 token was made for this test, revoke it in Cloudflare.
+
+## 4. What this does not change
+
+- No production variable, service or database. `backup-job`'s schedule and token are untouched.
+- No switch on `tec-life-service`; Production Apply is not approved by a passing restore. The decision on step 1 is
+  separate, and the reviewer's.
+
+## 5. Open for the reviewer
+
+1. The scratch server as a `postgres:18` Docker image with no volume, rather than Railway's Postgres template (whose
+   major version is not stated in the UI).
+2. Reusing the restore check's existing read-only token, or making a new one for this test and revoking it after.
+3. The `tec_life` table count: read from production (Step B2), not computed; any difference from the report is
+   explained before the result counts.
+4. The commit pinned in the start command (§3 Step C).
