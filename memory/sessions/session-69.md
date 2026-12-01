@@ -983,3 +983,23 @@ ok). Limits: the last restore is 3 weeks old, and the 12-03 check will not run w
 **The reviewer:** the evidence links `tec_life` to the backup, but a backup counts only once restored. Before step 1:
 a manual `backup-job` run, proof it holds `tec_life`, and a restore of that same backup into a scratch PostgreSQL 18
 (exact counts), outside Actions if need be, never touching production. Step 1 not approved. No production change.
+
+## 25. The restore check's scratch guard — merged (1 Dec)
+
+tec-core-backend **#564** (`c00d60e`, merge `e2c1887`), after six review rounds: the restore check refuses a
+non-empty scratch server (any user relation, any database it cannot open, `datallowconn = false` included, nothing
+skipped by name), and drops only databases it created (an existing name refused before the dump is downloaded). The
+scratch server must be dedicated to the run. Local: 39/39, 12 mutations caught. Runbook §10.
+
+The reviewer also found that a same-day `backup-job` **Run now** overwrites `daily/<date>/` and its manifest. The
+plan uses tonight's automatic backup (12-02) instead; a per-run manual path is a later change.
+
+**After the merge `tec-life-service` redeployed too** (no watch path), at `e2c1887`; its code is unchanged (the diff
+of `tec-life-service`, `shared` and the root manifests from `583f1d88` is empty). The runbook's guards pin
+`583f1d88`, so they now stop — updating `EXPECTED_SHA` is a reviewed change.
+
+Read-only check of Life's new deployment `a05b5a99`: switches closed, counts 0, 8 goals, `progress_rows 2`, one
+process, health 200, no error.
+
+**Open:** the `EXPECTED_SHA` update; the restore test of the 12-02 backup
+in an isolated Railway project. No production change.

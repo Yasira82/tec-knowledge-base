@@ -404,3 +404,44 @@ the nightly runs since 11-10 show the job runs, not that those backups restore. 
    production database.
 
 Production Apply (step 1) is **not approved**. Nothing was changed on production.
+
+## 10. The restore check's scratch guard — merged (1 Dec)
+
+**Why.** The reviewer chose path B for the restore test: a separate, isolated Railway project with its own scratch
+PostgreSQL. A remote host needs `RESTORE_ALLOW_REMOTE=1`, which skips `scratchAllowed()`'s host check, and the check
+creates databases and restores whole dumps. The reviewer required an explicit guard before any such run.
+
+**Merged:** tec-core-backend **#564** (`c00d60e`, merge `e2c1887`), `tec-backup-job` only — `backup.ts`, the layout
+and retention unchanged. Six review rounds:
+
+| Round | The reviewer's finding | The fix |
+|---|---|---|
+| 1 | — (the guard: refuse a scratch server holding any table, before anything is read or created) | `scratchNotEmpty()`, first in `restoreCheck()` |
+| 2 | `listDatabases()` skips `datallowconn = false` | the guard lists every non-template database itself; one it cannot open refuses |
+| 3 | «empty» counted tables only | any user relation: `r`, `p`, `f`, `m`, `v`, `S` |
+| 4 | `tec_restore_check_*` skipped by name, then DROPped by the restore; the `pg_` pattern unclear | nothing skipped by name; `NOT LIKE 'pg!_%' ESCAPE '!'` (the old `'pg\_%'` behaved the same — shown on the server) |
+| 5 | a database of the restore's name holding a function or type passed the guard and was dropped | the restore drops **only what it created**: an existing name is refused, empty or not; `CREATE` only when free; cleanup only if `created` |
+| 6 | the name checked after the download; ownership on a shared server | the name checked before the download and again before `CREATE`; the scratch server is **dedicated** to the run (README) |
+
+**Verified locally** (GitHub Actions locked): type-check, lint, build; jest **39/39** against two throwaway
+PostgreSQL 16 servers (`pg_dump` 18 could not be installed here); **12 mutations**, each failing at least one test
+(M1–M11, then M10–M12 after the last change).
+
+**Condition from the reviewer:** the scratch server is not reused for concurrent restores or by other clients without
+redesigning ownership (an OID check).
+
+**After the merge (owner's screenshots, 1 Dec ~20:02 GMT+2):** both `backup-job` **and `tec-life-service`**
+redeployed on «Merge pull request #564» — Life has no watch path limited to its folder. Consequences:
+- **The code Life runs did not change:** `git diff 583f1d88 e2c18874 -- tec-life-service shared package.json
+  package-lock.json` is **empty**; the merge touched `tec-backup-job` only.
+- **The runbook's guards now stop**: §5 and §5b require `RAILWAY_GIT_COMMIT_SHA = 583f1d88…`; Life now runs
+  `e2c1887…`. They answer `STOP: commit mismatch` and send nothing — fail closed, as designed. `EXPECTED_SHA` is
+  changed only in a reviewed change, never by hand on the day.
+- **The read-only check of the new deployment `a05b5a99`** (owner, 20:10–20:11 GMT+2):
+  `commit=e2c18874ea8c7872df0d76aadd8808862875fd43`, `deployment=a05b5a99-d194-4c66-85d9-b0dadc794f01`, replica
+  `1c3a44b2-850a-4427-9ead-0a2206b06fbe`; `DUAL_WRITE=[] BACKFILL=[] MEASURES=[]`; one `node dist/main.js` (PID 72),
+  its wrapper PID 14; `health 200`; `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
+  `compare_audits 0`, `goals 8`, `progress_rows 2`; `@level:error` → «No logs found for this filter». **Unchanged.**
+
+**Next:** tonight's backup (2026-12-02, 01:23 UTC); the restore test in the isolated project (its steps reviewed
+first); then the decision on step 1. No production change; Production Apply not approved.
