@@ -874,3 +874,23 @@ condition is the same *process*, not only the same container.
 **Next, on the owner's own approval:** `LIFE_MEASURES_BACKFILL` alone → a dry run. Its expected answer is exact; any
 difference is a STOP.
 
+
+## 19. KB #264 merged; `LIFE_MEASURES_BACKFILL` opened alone; the check on `bbec55a7` (1 Dec)
+
+**Merged:** KB **#264** (`5db6bd7`): the review's §7 (`@level:error` on `221cb90b` → none) and §8 step 2
+(`SELECT version()`). The PR head was confirmed as `9a2e849` before the merge.
+
+**GitHub Actions is locked** («account is locked due to a billing issue»): no job has started since about #263. The
+owner chose not to pay now, and set a rule: no code merges into `tec-core-backend` until the CI checks are run
+locally and shown to the owner, and the owner says so. KB #264 went in on `preflight.sh` 24/24.
+
+**The owner opened `LIFE_MEASURES_BACKFILL` alone.** Redeploy `bbec55a7`. The check (the review's §9): one replica;
+PID 72, the only `node dist/main.js`, and the same PID in the logs; `/health` 200; `BACKFILL=[true]`, the other two
+empty; every count 0, 8 goals; `@level:error` → none.
+
+**Production runs PostgreSQL 18.6**, not 16 as tested. Rerun locally on 18.6: migrations, 202/202 real-database
+tests, and §8's two settle checks unchanged (0 / held 2 and 1 / other keys 0 / 0 after).
+
+**State:** the backfill switch is open; no dry run has been sent. Dual-write and the reading switch are closed.
+
+**Next, on the owner's separate approval:** the dry run, once (§8 step 3).

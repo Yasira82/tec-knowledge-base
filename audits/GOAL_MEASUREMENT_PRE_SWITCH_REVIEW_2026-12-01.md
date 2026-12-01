@@ -402,3 +402,70 @@ Nothing in step 2 or step 4 can write. **Expected: unchanged.** `measurements 0`
 **Recommendation: close it** unless the apply is approved in the same sitting. Opening `LIFE_MEASURES_DUAL_WRITE`
 and the apply are **later, separate approvals**, per §3 and §3b.
 
+
+## 9. Step 1 and step 2 — done (1 Dec, 13:26–13:35 GMT+2)
+
+**Approvals.** The owner's reviewer approved the readiness, and KB #264 was merged (`5db6bd7`). The owner then
+opened the switch themselves. **The dry run is not approved and was not run.** The apply and `LIFE_MEASURES_DUAL_WRITE`
+are not authorized.
+
+**The rule while GitHub Actions is locked.** Since about 1 Dec, every Actions job in these repositories is refused:
+«The job was not started because your account is locked due to a billing issue». The owner chose not to pay now, and
+set this rule:
+- no code is merged into `tec-core-backend` until Claude has run, locally, what CI runs for `tec-life-service`:
+  type-check, the unit tests, the real-PostgreSQL tests (`-db.spec`), and the migrations on an empty database;
+- the full output is shown to the owner, and the merge needs the owner's explicit word;
+- a STOP from the dry run closes `LIFE_MEASURES_BACKFILL` and waits. Nothing is corrected on production.
+
+KB #264 was merged on `preflight.sh` 24/24 run locally, which runs what CI runs, in CI's order.
+
+### Step 1 — `LIFE_MEASURES_BACKFILL` opened alone (owner, Railway UI)
+
+- Variables: `LIFE_MEASURES_BACKFILL = true`. `LIFE_MEASURES_DUAL_WRITE` and `LIFE_MEASURES_ENABLED` are **absent**.
+  12 service variables; every other value stayed masked.
+- The redeploy: **`bbec55a7`** is ACTIVE, «Deployment successful», 1 Replica. `221cb90b` is REMOVED. The message is
+  still «Merge pull request #563»: the variable changed, the code did not.
+
+### Step 2 — the check before, on `bbec55a7` (owner, read-only)
+
+| Condition | Result |
+|---|---|
+| The deployment | `RAILWAY_DEPLOYMENT_ID = bbec55a7-53c9-4d21-95c5-6cbb75640fe2` |
+| The commit | `RAILWAY_GIT_COMMIT_SHA = 583f1d883ec9450d60c84791cb763176c8d43f08` (#563, unchanged) |
+| The replica | `b81f60fc-82b2-4c06-8aad-ac740f90ce9c`, the console's own |
+| The switches | `DUAL_WRITE=[]`, **`BACKFILL=[true]`**, `MEASURES=[]` |
+| One server process | **PID 72: `node dist/main.js`**; PID 14 is its wrapper (`sh -c node scripts/migrate.cjs && node dist/main.js`) |
+| The same PID in the logs | every `[Nest]` line of `bbec55a7` carries **72** |
+| One start | `Nest application successfully started`, `tec-life-service listening` at 11:26:27Z, once; then `deletion ledger replayed (9 request(s)) — Life is ready` |
+| Health | `GET /health` → **200** |
+| Nothing has run | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` |
+| PostgreSQL | **`PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)`**, from `SELECT version()` in the same `READ ONLY` transaction |
+| No error | `@level:error` on `bbec55a7`'s Deploy Logs → **«No logs found for this filter»**; the filter applied (×), from 11:26 to 11:35 |
+
+The startup line `life.consent.ungated_rows=2` is a known `LOG` line from backend batch 1 (§17), not an error.
+
+**Step 2: met.**
+
+### The PostgreSQL version: 18.6, not 16
+
+Every database test and the two settle checks of §8 had been run on PostgreSQL 16. Production runs **18.6**, so they
+were run again, locally, on **PostgreSQL 18.6** (`@embedded-postgres/linux-x64@18.6.0-beta.19`), on `main`'s code
+(`583f1d88`):
+- every migration applies to an empty database;
+- the real-PostgreSQL suites: **10 suites, 202 tests, all pass**, the dry-run all-tables test (#563) among them;
+- the two settle checks, **text unchanged from §8**:
+
+| State | `backfill_locks` | `long_tx` |
+|---|---|---|
+| nothing held | 0 | 0 |
+| one transaction holds Life's key for each of 2 people, past 5 s | **2** | **1** |
+| only keys that are not Life's (`other:x`, `-1`) | **0** | — |
+| after it commits | 0 | 0 |
+
+### What is open now, and what is not
+
+- `LIFE_MEASURES_BACKFILL` is **open**. The route answers an admin only (`x-internal-key` + an admin JWT).
+- No request has been sent to it. No dry run, no apply.
+- `LIFE_MEASURES_DUAL_WRITE` and `LIFE_MEASURES_ENABLED` are closed.
+
+**Next, on the owner's separate approval:** §8 step 3, the dry run, once. Its answer must be exactly §8's table.
