@@ -1,0 +1,363 @@
+# Goal measurement — the apply runbook (DRAFT v2, 1 Dec 2026)
+
+> Truth State: **[Planned State]** · Governance State: **[Draft]** — v2 answers the owner's reviewer's review of v1;
+> **nothing here is approved to run.** · Verification: **[Code Verified]** locally (§6) on PostgreSQL 18.6,
+> production's version. Follows `GOAL_MEASUREMENT_PRE_SWITCH_REVIEW_2026-12-01.md` (the review), §3, §3b, §10, §11.
+
+## 0. The reviewer's decisions on v1 (1 Dec)
+
+| Point | Decision | Where v2 meets it |
+|---|---|---|
+| The review's §10: `201`, and the in-process token | accepted — the token as **break-glass** only | §5 |
+| D1 — both switches in one deploy | **accepted on a condition:** a dry run that fails or differs closes both switches at once | §3 step 2 · §7 |
+| D2 — one script, dry run then apply | **accepted once the check is complete:** `success`, the exact key set, every value; anything extra, missing or unexpected refused; no apply after an error, a timeout or an incomplete answer | §5 · §6 |
+| The undo while B-1 alone is open | **accepted on conditions** (dual-write closed first, `LIFE_MEASURES_ENABLED` closed, no reads built, its dry run first, a separate approval for `confirm`); **not after B-2** without a new design | §7 |
+| The `pi_uid` in the file | not written here — read at run time | §5 |
+| v2 review: the ADMIN check's wording | `isAdmin` policy (allowlist **or** persisted role), not «a record» | §5 |
+| v2 review: the apply checks the code too | `RAILWAY_DEPLOYMENT_ID` required and `RAILWAY_GIT_COMMIT_SHA` = `583f1d88…` (the application code tested, not this document's commit), before any request | §5 |
+| v2 review: §5b reads without checking where it runs | a guard before any query: the switches, the deployment id, the approved commit | §5b |
+| v2 review: the compare route needs `LIFE_MEASURES_BACKFILL` | the gate is read in the console, read-only, by the service's own `gate()`; the backfill switch stays closed | §3 step 5 · §5b |
+
+No backend change is asked for.
+
+## 1. What the apply does, and what it costs
+
+- **The apply:** the backfill with `{ "apply": true }`, once. It sets each of the 8 goals to `PI` (2) or `NONE` (6),
+  copies the 2 π log rows into `life_goal_measurements`, and writes 3 audit rows: one `life.goal.backfill` per person
+  changed (2), and one `life.goal.backfill.run`.
+- **Why `LIFE_MEASURES_DUAL_WRITE` opens with it** (review §3, order (b)): once goals carry a measure, π writes must
+  write both logs, or the copies fall out of step.
+- **The cost — the 503 window** (review §3): with dual-write open, a π tap or a π target change on a goal still NULL
+  answers 503. All 8 goals are NULL until the apply. The window runs from the new container taking traffic to the
+  apply's answer.
+- **The comparison's first row:** its first run is about 60 s after the start. Before the apply, today's row records
+  `mismatches = 8` and a `life.goal.compare.mismatch` audit row; after it, `mismatches = 0`. Either is the comparison
+  working. The W10 window starts the day after the apply.
+
+## 2. Why one deploy and one script (D1, D2 — accepted)
+
+- **One deploy for both switches.** While dual-write is open and the goals are NULL, every π write answers 503, so
+  nothing can change the π data between the dry run and the apply. Two deploys would add a gap in which a tap could.
+- **One script.** It sends the apply only if the dry run's **whole answer** equals §4's, key for key and value for
+  value. That keeps the window to seconds, and the rule «any other value is a STOP» is applied by code, and tested
+  (§6).
+
+## 3. The steps (each its own approval)
+
+**Step 0 — on the day (owner, read-only).** A quiet time of day. The counts command (review §9 step 2): every count
+0, `goals 8`, every switch `[]`.
+
+**Step 1 — both switches, one deploy (owner, Railway UI).** Add `LIFE_MEASURES_BACKFILL = true` and
+`LIFE_MEASURES_DUAL_WRITE = true`; `LIFE_MEASURES_ENABLED` stays absent. Deploy once. Watch the Deploy Logs; as soon
+as `tec-life-service listening` appears, step 2.
+
+**Step 2 — the script (owner, console; its own approval). The 503 window is open.**
+- Open the console on the **new** deployment (its replica in the header) and paste §5's script once.
+- **On any `STOP` before `sending the apply`, or an `ERR` with no `sending the apply` line:** nothing was applied.
+  **Delete both variables at once** (one deploy) — the window ends with that deploy. Then report; investigate with the
+  switches closed.
+- **On `STOP` after `sending the apply`, or an `ERR` after it:** do not send anything again. Step 3's read-only counts
+  say what happened; then §7.
+
+**Step 3 — the check after (owner, console, read-only).** The counts command; §4's second table.
+
+**Step 4 — close `LIFE_MEASURES_BACKFILL` (owner, Railway UI).** Delete the variable; one deploy.
+`LIFE_MEASURES_DUAL_WRITE` **stays open** — it is B-1, and the W10 gate counts its days.
+
+**Step 5 — the days after: the gate, with `LIFE_MEASURES_BACKFILL` closed (owner, console, read-only).**
+- The admin route `GET …/goal-measures/compare` calls `assertBackfillOn()` first, so **with the backfill switch closed
+  it answers 403** (tested, §6). Reopening that switch only to read would also reopen the backfill's write route; it
+  is not done.
+- **What still runs with it closed:** the hourly comparison. `GoalCompareService.onModuleInit` starts it on
+  `LIFE_MEASURES_DUAL_WRITE` alone, and it writes each UTC day's row (tested, §6).
+- **How the gate is read:** §5b's script, in the console, once a day. It runs the service's own `gate()` and
+  `compareNow()` from `dist/` — the same code the route runs, so no second definition of the gate (P1). `gate()`
+  runs inside a `READ ONLY` transaction the script opens; `compareNow()` opens its own, `REPEATABLE READ` and
+  `READ ONLY` (§5b shows both). It calls no route; the backfill stays closed.
+- **Later, a code change (not in this runbook):** a read-only gate route behind `LIFE_MEASURES_DUAL_WRITE` rather
+  than the backfill's switch would separate the two permissions. It would be a tec-core-backend PR under the local-CI
+  rule, reviewed on its own. The console read needs no code change.
+
+## 4. Expected answers
+
+**The dry run and the apply — the whole body, exactly** (`apply` is `false`, then `true`; `replica` is the console's
+`RAILWAY_REPLICA_ID`). HTTP status `201`.
+
+```json
+{"success":true,"data":{"apply":false,"undo":false,"apply_refused":null,"replica":"<RAILWAY_REPLICA_ID>","open_deletion":false,
+ "clean_read":{"clean":true,"non_exact":0,"log_mismatch":0,"copy_mismatch":0},"people":2,"migrated":2,"skipped":[],
+ "refused":[],"not_clean":[],"made_pi":2,"made_none":6,"target_resynced":[],"left_null":[],"listed":[],"rows_copied":2,
+ "rows_already_copied":0,"rows_deleted":0,"goals_reset":0}}
+```
+
+These 20 keys of `data` are the route's whole answer on `583f1d88` (read from the built service, §6). `rows_deleted`
+and `goals_reset` belong to the undo and are 0 here. The 1 Dec dry run printed 18 of them; it matched on all 18.
+
+**The counts after (step 3):**
+
+| Count | Before | After |
+|---|---|---|
+| `goals` | 8 | **8** |
+| `goals_migrated` | 0 | **8** |
+| `measurements` | 0 | **2** |
+| `backfill_audits` | 0 | **3** |
+| `compare_rows` | 0 | 0 or 1 (§1) |
+| `compare_audits` | 0 | 0, or 1 if the comparison ran before the apply |
+
+Any other value: **STOP**. Nothing is corrected on production.
+
+## 5. The script (draft — not to run)
+
+**The token is break-glass.** It is not evidence that the owner holds `admin` through the usual path, where
+`tec-auth-service` issues the role. Its conditions are mandatory:
+- it is signed inside the node process with the container's own `JWT_SECRET`, lives **120 s**, and is never printed
+  or written anywhere;
+- its `pi_uid` comes from **identity-service at run time**, read-only (`GET /identity/internal/users/lookup`, which
+  never creates a user), and must name the same user as the exact-name lookup (`by-username`);
+- identity-service must confirm that the operator (`yas55eR82`) is an **ADMIN** under its canonical `isAdmin` policy
+  (`GET …/is-admin`), whether through the bootstrap admin allowlist (`PLATFORM_ADMIN_USERNAMES`) or a persisted
+  ADMIN role. This confirms the operator's authority as identity-service defines it; it does not show which of the two
+  grants it. If identity-service does not confirm it, the script stops before anything is sent.
+
+**Its order, fail closed:** (1) the secrets, the port, the replica and the deployment id present; (2) the deployed
+commit equal to `583f1d88…`; (3) the three switches; (4) identity-service, read-only; only then (5) the dry run and
+(6) the apply. A failed step prints `STOP` or `ERR` and nothing after it runs. The commit is checked again here, not
+only in §5b, because a deploy can land between a check and the run.
+
+The script sends at most two requests to the backfill, both to `localhost`: the dry run, and — only on an exact
+match — the apply. Neither is retried.
+
+```bash
+node <<'EOF'
+(async () => {
+  const USERNAME = 'yas55eR82';
+  const EXPECTED_SHA = '583f1d883ec9450d60c84791cb763176c8d43f08';   // the application code this runbook was tested on
+  // 1. Preconditions — nothing is sent anywhere unless all hold.
+  const missing = ['JWT_SECRET', 'INTERNAL_SECRET', 'PORT', 'RAILWAY_REPLICA_ID', 'RAILWAY_DEPLOYMENT_ID', 'IDENTITY_SERVICE_URL'].filter((k) => !process.env[k]);
+  if (missing.length) { console.log('STOP: missing ' + missing.join(', ') + ' - nothing sent'); return; }
+  console.log('deployment', process.env.RAILWAY_DEPLOYMENT_ID, 'commit', process.env.RAILWAY_GIT_COMMIT_SHA, 'replica', process.env.RAILWAY_REPLICA_ID);
+  if (process.env.RAILWAY_GIT_COMMIT_SHA !== EXPECTED_SHA) { console.log('STOP: commit mismatch (expected ' + EXPECTED_SHA + ') - nothing sent'); return; }
+  if (process.env.LIFE_MEASURES_BACKFILL !== 'true' || process.env.LIFE_MEASURES_DUAL_WRITE !== 'true' || process.env.LIFE_MEASURES_ENABLED !== undefined) {
+    console.log('STOP: switches must be BACKFILL=true, DUAL_WRITE=true, ENABLED unset - nothing sent'); return;
+  }
+  // 2. The owner's identity, read-only from identity-service (never creates): pi_uid, the same user by exact name, and the ADMIN role.
+  const idBase = process.env.IDENTITY_SERVICE_URL.replace(/\/+$/, '');
+  const idGet = async (path) => {
+    const res = await fetch(idBase + path, { headers: { 'x-internal-key': process.env.INTERNAL_SECRET, 'x-service-name': 'tec-life-service' }, signal: AbortSignal.timeout(10_000) });
+    const j = await res.json().catch(() => null);
+    if (!res.ok || !j || j.success !== true || !j.data) throw new Error('identity ' + path.split('?')[0] + ' answered ' + res.status);
+    return j.data;
+  };
+  const look = await idGet('/identity/internal/users/lookup?username=' + encodeURIComponent(USERNAME));
+  const exact = await idGet('/identity/internal/users/by-username/' + encodeURIComponent(USERNAME));
+  const role = await idGet('/identity/internal/users/is-admin?username=' + encodeURIComponent(USERNAME));
+  if (typeof look.pi_user_id !== 'string' || !look.pi_user_id || look.id !== exact.id) { console.log('STOP: the owner\'s identity is not unambiguous - nothing sent'); return; }
+  if (role.admin !== true) { console.log('STOP: identity-service did not confirm ' + USERNAME + ' as ADMIN (its isAdmin policy) - nothing sent'); return; }
+  console.log('identity: one user, ADMIN in identity-service');
+  // 3. The break-glass token: signed here, 120 s, never printed.
+  const jwt = require('jsonwebtoken');
+  const url = `http://localhost:${process.env.PORT}/identity/life/admin/goal-measures/backfill`;
+  const call = async (body) => {
+    const token = jwt.sign({ role: 'admin', pi_uid: look.pi_user_id, pi_username: USERNAME }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: 120 });
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-internal-key': process.env.INTERNAL_SECRET, authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const text = await res.text();
+    let j = null; try { j = JSON.parse(text); } catch { /* compared below as not JSON */ }
+    return { status: res.status, j, text };
+  };
+  // 4. The whole answer must equal this — every key, no more, no fewer, every value.
+  const expected = (apply) => ({ success: true, data: {
+    apply, undo: false, apply_refused: null, replica: process.env.RAILWAY_REPLICA_ID, open_deletion: false,
+    clean_read: { clean: true, non_exact: 0, log_mismatch: 0, copy_mismatch: 0 },
+    people: 2, migrated: 2, skipped: [], refused: [], not_clean: [], made_pi: 2, made_none: 6,
+    target_resynced: [], left_null: [], listed: [], rows_copied: 2, rows_already_copied: 0, rows_deleted: 0, goals_reset: 0 } });
+  const diff = (want, got, path, out) => {
+    if (Array.isArray(want)) {
+      if (!Array.isArray(got) || got.length !== want.length) out.push(path + ' = ' + JSON.stringify(got));
+      else want.forEach((w, i) => diff(w, got[i], path + '[' + i + ']', out));
+    } else if (want !== null && typeof want === 'object') {
+      if (got === null || typeof got !== 'object' || Array.isArray(got)) { out.push(path + ' = ' + JSON.stringify(got)); return out; }
+      for (const k of Object.keys(want)) if (!(k in got)) out.push(path + '.' + k + ' missing');
+      for (const k of Object.keys(got)) if (!(k in want)) out.push(path + '.' + k + ' unexpected');
+      for (const k of Object.keys(want)) if (k in got) diff(want[k], got[k], path + '.' + k, out);
+    } else if (got !== want) out.push(path + ' = ' + JSON.stringify(got));
+    return out;
+  };
+  const check = (r, apply) => { const p = r.status === 201 ? [] : ['status ' + r.status]; if (r.j === null) p.push('not JSON'); else diff(expected(apply), r.j, 'answer', p); return p; };
+  const dry = await call({});
+  console.log('DRY RUN status', dry.status); console.log(dry.text);
+  const pd = check(dry, false);
+  if (pd.length) { console.log('STOP: the dry run differs (' + pd.join('; ') + ') - NO apply sent. Delete both switches now.'); return; }
+  console.log('dry run exactly as expected - sending the apply once');
+  const ap = await call({ apply: true });
+  console.log('APPLY status', ap.status); console.log(ap.text);
+  const pa = check(ap, true);
+  console.log(pa.length ? 'STOP: the apply answer differs (' + pa.join('; ') + ') - do NOT send anything again; report' : 'APPLY OK - exactly as expected');
+})().catch((e) => console.error('ERR', e.message, '- if no "sending the apply" line above, nothing was applied; either way do NOT send anything again; report'));
+EOF
+```
+
+## 5b. Reading the gate (step 5) — read-only, no switch
+
+```bash
+node <<'EOF'
+const EXPECTED_SHA = '583f1d883ec9450d60c84791cb763176c8d43f08';
+const { PrismaClient } = require('@prisma/client');
+const { GoalCompareService } = require('./dist/modules/life/goal-compare');
+const p = new PrismaClient();
+(async () => {
+  // Read only from the deployment this runbook means: dual-write on, the backfill closed, the approved code.
+  const env = process.env;
+  console.log('deployment', env.RAILWAY_DEPLOYMENT_ID, 'commit', env.RAILWAY_GIT_COMMIT_SHA,
+    'DUAL_WRITE=[' + (env.LIFE_MEASURES_DUAL_WRITE ?? '') + '] BACKFILL=[' + (env.LIFE_MEASURES_BACKFILL ?? '') + '] MEASURES=[' + (env.LIFE_MEASURES_ENABLED ?? '') + ']');
+  if (env.LIFE_MEASURES_DUAL_WRITE !== 'true' || env.LIFE_MEASURES_BACKFILL !== undefined || env.LIFE_MEASURES_ENABLED !== undefined
+      || !env.RAILWAY_DEPLOYMENT_ID || env.RAILWAY_GIT_COMMIT_SHA !== EXPECTED_SHA) {
+    console.log('STOP: expected DUAL_WRITE=true, BACKFILL and ENABLED unset, a deployment id, and commit ' + EXPECTED_SHA + ' - nothing read');
+    return;
+  }
+  const now = new Date();
+  // gate() runs in the READ ONLY transaction opened here; compareNow() opens its own (REPEATABLE READ, READ ONLY) in goal-compare.ts.
+  const gate = await p.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+    return new GoalCompareService(tx).gate(now);
+  });
+  const current = await new GoalCompareService(p).compareNow(now);
+  console.log('gate', JSON.stringify(gate));
+  console.log('now', JSON.stringify(current));
+})().catch((e) => console.error('ERR', e.message)).finally(() => p.$disconnect());
+EOF
+```
+
+**The guard comes first.** Before any query, the script requires `LIFE_MEASURES_DUAL_WRITE=true`,
+`LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` unset, a `RAILWAY_DEPLOYMENT_ID`, and `RAILWAY_GIT_COMMIT_SHA`
+equal to `583f1d88…` — the code this runbook was tested on. Otherwise it prints `STOP … nothing read`. **A later
+deploy of other code makes it stop:** the runbook's commit is then updated in a reviewed change, never by hand on
+the day.
+
+**Expected:** the first line names the deployment, the commit and the switches; then `gate` with `window_start` = the day after the apply, and `reasons`
+listing what is still missing; `now` with `mismatches: 0`. Any `mismatches` above 0 on a day: report it; the gate
+restarts its count by design.
+
+**Why both reads are read-only — the code, and what the database received.**
+- `gate()` (`goal-compare.ts`, `583f1d88`) runs two `findMany` reads: the `life.goal.backfill.run` audit rows, and
+  the last 30 `life_goal_compare_days` rows. The script runs it on the transaction client `tx`, after
+  `SET TRANSACTION READ ONLY`.
+- `compareNow()` does not use the script's transaction. It opens its own: `this.prisma.$transaction(…)` with
+  `isolationLevel: RepeatableRead`, whose first statement is `SET TRANSACTION READ ONLY`, then `compareGoals(tx, …)`.
+  It never writes a day's row — only the hourly `runDay()` does.
+- **Seen on PostgreSQL 18.6** with `log_statement = all`, one run of the script — every statement the database
+  received, in order (each query joined onto one line and cut at 110 characters; the last three are
+  `compareGoals`' SELECTs on the goals, the old log and the measurements):
+
+```
+statement: BEGIN
+exec: SET TRANSACTION READ ONLY
+exec: SELECT public.life_audit_logs.id, public.life_audit_logs.created_at, public.life_audit_logs.metadata FROM publ
+exec: SELECT public.life_goal_compare_days.day, public.life_goal_compare_days.ran_at, public.life_goal_compare_days.
+statement: COMMIT
+statement: BEGIN
+statement: SET TRANSACTION ISOLATION LEVEL REPEATABLE READ
+exec: SET TRANSACTION READ ONLY
+exec: SELECT id, measurement_type::text AS type, upper(encode(float8send(progress), 'hex')) AS p, upper(encode(float
+exec: SELECT id, goal_id, kind, upper(encode(float8send(delta), 'hex')) AS d, created_at FROM life_goal_progress
+exec: SELECT m.goal_id, m.legacy_progress_id, m.kind::text AS kind, m.value, m.recorded_at FROM life_goal_measuremen
+statement: COMMIT
+```
+
+  Both transactions set `READ ONLY` before their first query, so the database itself would refuse a write in either.
+
+## 6. Tested locally (1 Dec), PostgreSQL 18.6, `main` = `583f1d88`
+
+The built service (`dist/main.js`) against a database migrated to `main` and seeded like production (8 goals, 2
+people, 2 with a π target and one log row each, 6 with none). Identity was a local stub that refuses a wrong
+`x-internal-key`. Both switches open.
+
+| Case | Result |
+|---|---|
+| The real run | see **the positive run** below |
+| The script pasted again | the dry run differs (`migrated 0, made_pi 0, made_none 0, rows_copied 0, rows_already_copied 2`) → `STOP … NO apply sent` |
+| `DUAL_WRITE` unset · `ENABLED` set | `STOP: switches …` — nothing sent |
+| No `RAILWAY_DEPLOYMENT_ID` · another commit (`9160f81`) · no commit | `STOP: missing …` / `STOP: commit mismatch …` — a counting listener on identity-service's port received **0** requests |
+| The database down (the service answers 500) | `STOP: the dry run differs (status 500; …)` — no apply |
+| Identity does not confirm ADMIN | `STOP: identity-service did not confirm … as ADMIN` — nothing sent |
+| Identity unreachable | `ERR` before any backfill request |
+| The service unreachable | `ERR` on the dry run; no apply |
+| An answer with one **extra** key | `STOP (answer.data.surprise unexpected)` |
+| An answer with one key **missing** | `STOP (answer.data.clean_read.copy_mismatch missing)` |
+| `success: false` | `STOP (answer.success = false)` |
+| Not JSON | `STOP (not JSON)` |
+
+**Reading the gate (§5b, step 5):**
+
+| Case | Result |
+|---|---|
+| §5b's guard: backfill open · dual-write off · no deployment id · another commit | `STOP … nothing read`, each |
+| **The gate, step 5** — §5b's script against the same database | `gate` and `now` printed; every table's row count and the compare rows' fingerprint the same before and after |
+| §5b's `gate` against the admin route's answer (backfill open, locally) | **identical** JSON |
+| The admin compare route with `LIFE_MEASURES_BACKFILL` closed | **403** |
+| The hourly comparison with only `LIFE_MEASURES_DUAL_WRITE` open | today's row written after 60 s (`mismatches 0`) |
+
+The four answer cases used a local server that counted the requests it received: **1** each — the apply was never
+sent.
+
+**The positive run — the final script (§5), once, against the real service.** A fresh database migrated to
+`583f1d88` and seeded as above; the built service (`node dist/main.js`, both switches open) behind a local proxy
+that logs every request it forwards; identity-service a stub that logs every request. The log, unedited except that
+the two full answer bodies (already in §4's form) are left out:
+
+```
+All migrations have been successfully applied.
+BEFORE goals=8 migrated=0 measurements=0 backfill_audits=0 audits_all=0 progress=g1:3,g2:0,g3:0,g4:0,g5:1,g6:0,g7:0,g8:0
+Nest application successfully started
+tec-life-service listening
+--- script output
+deployment local-deploy commit 583f1d883ec9450d60c84791cb763176c8d43f08 replica local-r1
+identity: one user, ADMIN in identity-service
+DRY RUN status 201
+dry run exactly as expected - sending the apply once
+APPLY status 201
+APPLY OK - exactly as expected
+--- every request to the service (counting proxy)
+proxy request 1 POST /identity/life/admin/goal-measures/backfill
+proxy request 2 POST /identity/life/admin/goal-measures/backfill
+--- every request to identity (stub)
+identity request GET /identity/internal/users/lookup
+identity request GET /identity/internal/users/by-username/yas55eR82
+identity request GET /identity/internal/users/is-admin
+identity request POST /identity/internal/users/resolve
+resolve e27efdd3-c891-4361-8fa5-5338ada467a9 yas55eR82
+AFTER  goals=8 migrated=8 measurements=2 backfill_audits=3 audits_all=3 progress=g1:3,g2:0,g3:0,g4:0,g5:1,g6:0,g7:0,g8:0
+audit actions: life.goal.backfill(userA), life.goal.backfill(userB), life.goal.backfill.run(owner-user-id)
+```
+
+- `APPLY OK`; **8** goals migrated; **2** measurements; **3** audit rows (one per person, one for the run).
+- **Two requests reached the service**, both the backfill: the dry run, then the apply. No other request.
+- **Four reached identity-service:** the three read-only lookups the script makes, and the one `resolve` the route
+  makes for the actor (cached for the second request).
+- Every goal's `progress` is the same before and after.
+
+## 7. Rollback and the undo
+
+- **The dry run is a STOP** (§3 step 2): nothing was applied. Delete both variables at once; production returns to the
+  review's §11 state.
+- **The apply is a STOP, or something looks wrong after it:** delete `LIFE_MEASURES_DUAL_WRITE` (one deploy) and wait
+  for the review. The apply changes no goal's π total, so the app shows the same numbers either way.
+- **The undo — allowed while B-1 alone is open, on these conditions (the reviewer):**
+  1. `LIFE_MEASURES_DUAL_WRITE` deleted, and its deploy finished;
+  2. `LIFE_MEASURES_ENABLED` absent;
+  3. no reads built or switched on (B-2 / `LIFE_MEASURES_READS` does not exist on `583f1d88`);
+  4. `LIFE_MEASURES_BACKFILL` open; `{ "undo": true }` first — a dry run — and its answer reviewed;
+  5. a **separate approval** before `{ "undo": true, "confirm": true }`.
+
+  It deletes every copy carrying `legacy_progress_id` (the backfill's and dual-write's), then sets the goals back to
+  NULL; the old log and the totals stay. Tested locally: the dry run answered `rows_deleted 2, goals_reset 8` and kept
+  nothing; `confirm` did it, and no goal's `progress` changed.
+- **After B-2 is on, the undo is not available** without a new reviewed design.
+
+## 8. Not in this runbook
+
+B-2, `LIFE_MEASURES_ENABLED`, making `MEASUREMENTS` grantable — each later, each its own design and approval.
