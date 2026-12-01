@@ -248,3 +248,106 @@ not `tec-life-service`.
 then run **a dry run only**. Its answer must be exactly §3b B2's: `made_pi: 2`, `made_none: 6`, `rows_copied: 2`, and
 every list empty. Any other answer is a **STOP**, never a correction made on production.
 
+## 8. The dry-run runbook — for review; not approved to run
+
+This section is **written to be reviewed**. Running it needs the owner's approvals, each separate:
+1. opening `LIFE_MEASURES_BACKFILL`;
+2. running the dry run.
+
+It **never** opens `LIFE_MEASURES_DUAL_WRITE` and **never** applies.
+
+**Secrets.**
+- `INTERNAL_SECRET` is read from the container's own environment by the script. It is never typed, printed or shown.
+- The owner's admin JWT is read with `read -rs`: it is not echoed and stays out of the shell's history. The script
+  prints only its length, to confirm the paste.
+- **Neither may appear in the chat, a log, a screenshot, or this file.**
+
+**The JWT.** It is the owner's own Hub access token. The route accepts it only if:
+- it verifies under the service's `JWT_SECRET`;
+- it carries `role: "admin"` (`requireAdmin`);
+- it carries the owner's `pi_uid` and `pi_username` (`resolveUserId`, which names the actor in the answer).
+
+It is short-lived, so it is copied right before step 3.
+
+### Step 1 — open `LIFE_MEASURES_BACKFILL` alone (owner, Railway UI; needs its own approval)
+
+Variables → New Variable → `LIFE_MEASURES_BACKFILL` = `true` → Deploy. The service **redeploys**, so every check
+below runs on the **new** deployment.
+
+### Step 2 — the check before (console, read-only)
+
+Run §7's command again, then `@level:error` on the new deployment's Deploy Logs. **Expected:**
+- `BACKFILL=[true]` and **`DUAL_WRITE=[]`**;
+- one `node dist/main.js`, whose PID equals the new deployment's `[Nest]` PID;
+- `health 200`;
+- every count 0, and `goals 8`;
+- `@level:error` → «No logs found for this filter».
+
+Anything else: **STOP**.
+
+### Step 3 — the dry run (console; needs its own approval)
+
+```bash
+read -rs TOKEN && export TOKEN && echo "token read (${#TOKEN} chars)"
+node <<'EOF'
+(async () => {
+  const res = await fetch(`http://localhost:${process.env.PORT}/identity/life/admin/goal-measures/backfill`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-internal-key': process.env.INTERNAL_SECRET, authorization: `Bearer ${process.env.TOKEN}` },
+    body: '{}',                                   // {} = the backfill's DRY RUN; it never carries "apply"
+  });
+  const j = await res.json().catch(() => ({}));
+  const d = j.data ?? {};
+  const keys = ['apply', 'undo', 'apply_refused', 'replica', 'open_deletion', 'clean_read', 'people', 'migrated', 'made_pi',
+    'made_none', 'rows_copied', 'rows_already_copied', 'target_resynced', 'not_clean', 'left_null', 'listed', 'refused', 'skipped'];
+  console.log('status', res.status);
+  console.log(JSON.stringify(Object.fromEntries(keys.map((k) => [k, d[k]])), null, 1));
+  if (!res.ok) console.log('error', JSON.stringify(j.error ?? j.message ?? j));
+})().catch((e) => console.error('ERR', e.message));
+EOF
+unset TOKEN
+```
+
+**The body is `{}`, the dry run.** The script holds no `apply`: an apply cannot be sent by accident from this
+runbook.
+
+**Expected — exactly:**
+
+| Field | Value |
+|---|---|
+| `status` | `200` |
+| `apply` | `false` |
+| `undo` | `false` |
+| `apply_refused` | `null` |
+| `replica` | the console's `RAILWAY_REPLICA_ID` |
+| `open_deletion` | `false` |
+| `clean_read` | `{ clean: true, non_exact: 0, log_mismatch: 0, copy_mismatch: 0 }` |
+| `made_pi` | `2` |
+| `made_none` | `6` |
+| `rows_copied` | `2` |
+| `rows_already_copied` | `0` |
+| `target_resynced` | `[]` |
+| `not_clean` | `[]` |
+| `left_null` | `[]` |
+| `listed` | `[]` |
+| `refused` | `[]` |
+| `skipped` | `[]` |
+
+**Any other value is a STOP.** The data has changed since 30 Nov, or something is wrong. It is reviewed, **never
+corrected on production**.
+
+### Step 4 — the check after (console, read-only)
+
+Run §7's database query again. **Expected: unchanged.** `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
+`compare_rows 0`, `compare_audits 0`, `goals 8`. A dry run writes no audit row, so `backfill_audits` must stay 0.
+
+### Step 5 — after the dry run (a decision, not a step)
+
+`LIFE_MEASURES_BACKFILL` stays open, or is closed again (delete the variable; the service redeploys). Two choices:
+- **Keep it open:** the route stays reachable, by an admin only, until the apply.
+- **Close it:** production returns to the state checked in §7, and the apply needs the switch reopened, with its own
+  redeploy and check.
+
+**Recommendation: close it** unless the apply is approved in the same sitting. Opening `LIFE_MEASURES_DUAL_WRITE`
+and the apply are **later, separate approvals**, per §3 and §3b.
+
