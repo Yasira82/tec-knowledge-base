@@ -360,7 +360,7 @@ runbook.
 
 | Field | Value |
 |---|---|
-| `status` | `200` |
+| `status` | `201` (corrected 1 Dec: Nest answers a successful `POST` with 201, and the route has no `@HttpCode`; the first version of this table said 200 — see §10) |
 | `apply` | `false` |
 | `undo` | `false` |
 | `apply_refused` | `null` |
@@ -469,3 +469,60 @@ were run again, locally, on **PostgreSQL 18.6** (`@embedded-postgres/linux-x64@1
 - `LIFE_MEASURES_DUAL_WRITE` and `LIFE_MEASURES_ENABLED` are closed.
 
 **Next, on the owner's separate approval:** §8 step 3, the dry run, once. Its answer must be exactly §8's table.
+
+## 10. The dry run — done once (1 Dec, ~14:00 GMT+2, deployment `bbec55a7`)
+
+**Approval.** The owner ran it in the console, which is the owner's approval of the dry run and of the token change
+below. It was sent **once**. No `apply` was sent. `LIFE_MEASURES_DUAL_WRITE` and `LIFE_MEASURES_ENABLED` stayed closed.
+
+### The token — a change to §8, made because the owner has no computer
+
+§8 had the owner copy their own Hub `tec_access_token` from DevTools. On a phone that is not possible (Pi Browser has no
+DevTools). **Changed:** the script signs a 120-second token **inside the process**, with the container's own
+`JWT_SECRET` (the secret `tec-auth-service` signs with), carrying `role: "admin"`, the owner's `pi_uid` and
+`pi_username: yas55eR82`.
+- The token is never printed and never leaves the node process. Nothing was pasted.
+- **What it gives up:** the admin role is not issued by `tec-auth-service` (`ADMIN_PI_USERNAMES`); the operator asserts
+  it. Whoever holds the console already holds `JWT_SECRET` and `INTERNAL_SECRET`, so this adds no power. It is recorded
+  here so it is not mistaken for an auth-service token.
+- **The identity is the owner's exact one.** The route resolves the actor by find-or-create, so a wrong `pi_uid`
+  would have created a user in `tec-identity-service`. The `pi_user_id` was first read from identity-service's
+  database, in a `READ ONLY` transaction: `found 1`, and `similar 1` (case-insensitive), for `yas55eR82`.
+- A first attempt read the `pi_uid` with `read -r`; the value did not reach it, and the script printed
+  `STOP: missing … — nothing sent`. **No request was made.** The second version carries the `pi_uid` in the script
+  (it is not a secret).
+- Tested locally before use: a listener received `POST /identity/life/admin/goal-measures/backfill`, body `{}`, and a
+  token that `JwtService` verifies (HS256) with `role admin` and the two claims; a missing secret prints `STOP` and
+  sends nothing.
+
+### The answer
+
+| Field | Expected (§8) | Production |
+|---|---|---|
+| `status` | 200 → **corrected to 201** | **201** |
+| `apply` / `undo` | `false` / `false` | `false` / `false` |
+| `apply_refused` | `null` | `null` |
+| `replica` | the console's | `b81f60fc-82b2-4c06-8aad-ac740f90ce9c` |
+| `open_deletion` | `false` | `false` |
+| `clean_read` | clean, 0 / 0 / 0 | `{ clean: true, non_exact: 0, log_mismatch: 0, copy_mismatch: 0 }` |
+| `made_pi` / `made_none` | 2 / 6 | **2 / 6** |
+| `rows_copied` / `rows_already_copied` | 2 / 0 | **2 / 0** |
+| `target_resynced` · `not_clean` · `left_null` · `listed` · `refused` · `skipped` | `[]` | `[]` |
+
+Not in the table, and consistent with it: `people 2`, `migrated 2` — the 8 goals belong to 2 people, and both would
+change on the apply.
+
+**The one difference is the status code**, and it is the table's error, not production's: the route is a `@Post`
+with no `@HttpCode` anywhere in the controller, and Nest answers every successful `POST` with 201. By the rule
+«any other value is a STOP» it is reported, not waved through; it needs the reviewer's acceptance as a correction.
+
+### Step 4 — the check after (read-only, same deployment)
+
+`deployment=bbec55a7…`, `BACKFILL=[true]`, `DUAL_WRITE=[]`, `MEASURES=[]`; one `node dist/main.js` (PID 72);
+`health 200`; PostgreSQL 18.6; **`compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
+`compare_audits 0`, `goals 8`** — unchanged. The dry run wrote nothing.
+
+### Next
+
+- Step 5 (§8): `LIFE_MEASURES_BACKFILL` is still open. The recommendation is to close it, since no apply is approved.
+- The apply, `LIFE_MEASURES_DUAL_WRITE`, and the 7-day gate are later, separate approvals (§3, §3b).
