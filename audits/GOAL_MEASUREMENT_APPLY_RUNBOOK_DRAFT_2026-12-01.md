@@ -250,21 +250,21 @@ restarts its count by design.
   `isolationLevel: RepeatableRead`, whose first statement is `SET TRANSACTION READ ONLY`, then `compareGoals(tx, …)`.
   It never writes a day's row — only the hourly `runDay()` does.
 - **Seen on PostgreSQL 18.6** with `log_statement = all`, one run of the script — every statement the database
-  received, in order (each long query cut to its first characters; the three blank ones are `compareGoals`'
-  multi-line SELECTs, which begin with a newline):
+  received, in order (each query joined onto one line and cut at 110 characters; the last three are
+  `compareGoals`' SELECTs on the goals, the old log and the measurements):
 
 ```
 statement: BEGIN
 exec: SET TRANSACTION READ ONLY
-exec: SELECT public.life_audit_logs.id, public.life_audit_logs.created_at, public.life_audit_logs.metadata FROM public.l
-exec: SELECT public.life_goal_compare_days.day, public.life_goal_compare_days.ran_at, public.life_goal_compare_days.repl
+exec: SELECT public.life_audit_logs.id, public.life_audit_logs.created_at, public.life_audit_logs.metadata FROM publ
+exec: SELECT public.life_goal_compare_days.day, public.life_goal_compare_days.ran_at, public.life_goal_compare_days.
 statement: COMMIT
 statement: BEGIN
 statement: SET TRANSACTION ISOLATION LEVEL REPEATABLE READ
 exec: SET TRANSACTION READ ONLY
-exec: 
-exec: 
-exec: 
+exec: SELECT id, measurement_type::text AS type, upper(encode(float8send(progress), 'hex')) AS p, upper(encode(float
+exec: SELECT id, goal_id, kind, upper(encode(float8send(delta), 'hex')) AS d, created_at FROM life_goal_progress
+exec: SELECT m.goal_id, m.legacy_progress_id, m.kind::text AS kind, m.value, m.recorded_at FROM life_goal_measuremen
 statement: COMMIT
 ```
 
@@ -291,6 +291,10 @@ people, 2 with a π target and one log row each, 6 with none). Identity was a lo
 | `success: false` | `STOP (answer.success = false)` |
 | Not JSON | `STOP (not JSON)` |
 
+**Reading the gate (§5b, step 5):**
+
+| Case | Result |
+|---|---|
 | §5b's guard: backfill open · dual-write off · no deployment id · another commit | `STOP … nothing read`, each |
 | **The gate, step 5** — §5b's script against the same database | `gate` and `now` printed; every table's row count and the compare rows' fingerprint the same before and after |
 | §5b's `gate` against the admin route's answer (backfill open, locally) | **identical** JSON |
