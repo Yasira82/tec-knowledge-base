@@ -798,8 +798,9 @@ condition the first check left open: `/health = 200` and «Deployment successful
 deployment logged no errors or restarts.
 - **One start.** `Nest application successfully started`, then `tec-life-service listening`, at 08:28, once, by one
   process (PID 72). After them, `deletion ledger replayed`.
-- **No errors.** Every line in view is level `LOG`. Searching the whole log for `error` finds **no line**. That
-  search is by text; the `@level:error` filter was not run.
+- **No errors.** Every line in view is level `LOG`. Searching the whole log for `error` finds **no line**, and the
+  severity filter **`@level:error`**, applied, finds **no log** either. A first screenshot showed the filter typed but
+  not applied; it was redone.
 - **The migration step.** Searching `migrat` finds `node scripts/migrate.cjs && node dist/main.js`, then `14 migrations
   found in prisma/migrations`, then `[migrate] schema up to date.`: nothing pending. The compare table was applied
   with #560.
@@ -823,6 +824,20 @@ production.
 **How it was run.** In the console (bash), the environment and the switches were read with `echo`, and the deployed
 code with `grep`. The database counts were read with `node` + Prisma, in `SET TRANSACTION READ ONLY`, and `/health`
 with `fetch`.
+
+**The resource baseline (Metrics, last week, owner's screenshot).**
+- **CPU:** about 0 vCPU all week.
+- **Memory:** about 100 MB, with peaks to 200–450 MB.
+- **Public network:** peaks to about 1 MB.
+
+Every peak falls on a deploy marker. One reading is the old and new containers overlapping in `Sum` — an inference,
+not shown by the graph. The service runs with no CPU limit, the state the owner kept by the discard.
+
+**The final pre-switch review:** `audits/GOAL_MEASUREMENT_PRE_SWITCH_REVIEW_2026-12-01.md`. It holds the evidence
+E1–E10, the baseline, and what opening changes, read from the code. **Every one of the 8 goals is NULL until the
+reconciliation, so π taps and π target changes on them answer 503 from the switch to the apply, and the first
+comparison records 8 mismatches.** It also holds the post-switch check and the rollback. Its proposed verdict is
+**GO for readiness only**.
 
 **Decision state:** the owner has **not** approved opening `LIFE_MEASURES_DUAL_WRITE`. The check is not that approval.
 
