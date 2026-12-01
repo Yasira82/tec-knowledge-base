@@ -980,4 +980,6 @@ Evidence (runbook §9): Life's `tec_life` is on `notification-realtime` (matched
 `backup-job` succeeded nightly, last on 12-01; the restore check of 11-10 restored `tec_life` (15 tables, 232 rows,
 ok). Limits: the last restore is 3 weeks old, and the 12-03 check will not run while Actions is locked.
 
-**Waiting:** the reviewer's decision on step 1, and on a manual backup right before it. No production change.
+**The reviewer:** the evidence links `tec_life` to the backup, but a backup counts only once restored. Before step 1:
+a manual `backup-job` run, proof it holds `tec_life`, and a restore of that same backup into a scratch PostgreSQL 18
+(exact counts), outside Actions if need be, never touching production. Step 1 not approved. No production change.
