@@ -751,7 +751,7 @@ and a π target is > 0. **One consequence, written into the backfill design §4.
 - unit tests: 561; CI's command 199/199, 3/3.
 
 **tec-core-backend #562 — open, not merged.** The same byte comparison for the two checks merged in #560: B-1's
-`inStep`, and the daily comparison. Approved by the owner's reviewer as a separate PR.
+`inStep`, and the daily comparison. Submitted as a separate PR; engineering review pending.
 - `doubleBits` moves to `measures.ts`.
 - The tests: a goal whose copies sum to 0, with the total stored as −0 → the tap is 503 and the comparison a mismatch;
   as +0 → accepted, clean. The old comparison fails each test.
