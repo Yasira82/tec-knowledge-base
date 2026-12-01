@@ -322,6 +322,18 @@ runbook.
   action is step 4's read-only check, then a review.
 - A second dry run would be harmless: it writes nothing (the all-tables test, #563). It still needs the owner's word,
   because «run it again» is how an unplanned apply would start.
+- **A client timeout does not mean the server stopped** (owner's reviewer). Before any next decision, the server's
+  state is confirmed settled.
+  - **The server's own bound:** the backfill's transaction has a 60 s limit of its own (Prisma `timeout: 60_000`), and
+    Prisma rolls it back past that. So, **two minutes after the request**, the dry run has either finished or been
+    rolled back.
+  - **How to confirm it, read-only,** in a `READ ONLY` transaction:
+    - count `SELECT count(*) FROM pg_locks WHERE locktype = 'advisory'` — expected **0**; any other number means a
+      transaction still holds a lock;
+    - count `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND state IN ('active',
+      'idle in transaction') AND pid <> pg_backend_pid() AND xact_start < now() - interval '5 seconds'` — expected
+      **0** long-running transactions.
+  - **Then** step 4.
 
 **Expected — exactly:**
 
