@@ -14,6 +14,7 @@
 | The undo while B-1 alone is open | **accepted on conditions** (dual-write closed first, `LIFE_MEASURES_ENABLED` closed, no reads built, its dry run first, a separate approval for `confirm`); **not after B-2** without a new design | §7 |
 | The `pi_uid` in the file | not written here — read at run time | §5 |
 | v2 review: the ADMIN check's wording | `isAdmin` policy (allowlist **or** persisted role), not «a record» | §5 |
+| v2 review: §5b reads without checking where it runs | a guard before any query: the switches, the deployment id, the approved commit | §5b |
 | v2 review: the compare route needs `LIFE_MEASURES_BACKFILL` | the gate is read in the console, read-only, by the service's own `gate()`; the backfill switch stays closed | §3 step 5 · §5b |
 
 No backend change is asked for.
@@ -194,10 +195,20 @@ EOF
 
 ```bash
 node <<'EOF'
+const EXPECTED_SHA = '583f1d883ec9450d60c84791cb763176c8d43f08';
 const { PrismaClient } = require('@prisma/client');
 const { GoalCompareService } = require('./dist/modules/life/goal-compare');
 const p = new PrismaClient();
 (async () => {
+  // Read only from the deployment this runbook means: dual-write on, the backfill closed, the approved code.
+  const env = process.env;
+  console.log('deployment', env.RAILWAY_DEPLOYMENT_ID, 'commit', env.RAILWAY_GIT_COMMIT_SHA,
+    'DUAL_WRITE=[' + (env.LIFE_MEASURES_DUAL_WRITE ?? '') + '] BACKFILL=[' + (env.LIFE_MEASURES_BACKFILL ?? '') + '] MEASURES=[' + (env.LIFE_MEASURES_ENABLED ?? '') + ']');
+  if (env.LIFE_MEASURES_DUAL_WRITE !== 'true' || env.LIFE_MEASURES_BACKFILL !== undefined || env.LIFE_MEASURES_ENABLED !== undefined
+      || !env.RAILWAY_DEPLOYMENT_ID || env.RAILWAY_GIT_COMMIT_SHA !== EXPECTED_SHA) {
+    console.log('STOP: expected DUAL_WRITE=true, BACKFILL and ENABLED unset, a deployment id, and commit ' + EXPECTED_SHA + ' - nothing read');
+    return;
+  }
   const now = new Date();
   // The service's own gate() and compareNow(), each in a READ ONLY transaction: the database refuses any write.
   const gate = await p.$transaction(async (tx) => {
@@ -205,14 +216,19 @@ const p = new PrismaClient();
     return new GoalCompareService(tx).gate(now);
   });
   const current = await new GoalCompareService(p).compareNow(now);
-  console.log('deployment', process.env.RAILWAY_DEPLOYMENT_ID, 'DUAL_WRITE=[' + (process.env.LIFE_MEASURES_DUAL_WRITE ?? '') + '] BACKFILL=[' + (process.env.LIFE_MEASURES_BACKFILL ?? '') + ']');
   console.log('gate', JSON.stringify(gate));
   console.log('now', JSON.stringify(current));
 })().catch((e) => console.error('ERR', e.message)).finally(() => p.$disconnect());
 EOF
 ```
 
-**Expected:** `DUAL_WRITE=[true] BACKFILL=[]`; `gate` with `window_start` = the day after the apply, and `reasons`
+**The guard comes first.** Before any query, the script requires `LIFE_MEASURES_DUAL_WRITE=true`,
+`LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` unset, a `RAILWAY_DEPLOYMENT_ID`, and `RAILWAY_GIT_COMMIT_SHA`
+equal to `583f1d88…` — the code this runbook was tested on. Otherwise it prints `STOP … nothing read`. **A later
+deploy of other code makes it stop:** the runbook's commit is then updated in a reviewed change, never by hand on
+the day.
+
+**Expected:** the first line names the deployment, the commit and the switches; then `gate` with `window_start` = the day after the apply, and `reasons`
 listing what is still missing; `now` with `mismatches: 0`. Any `mismatches` above 0 on a day: report it; the gate
 restarts its count by design.
 
@@ -235,6 +251,7 @@ people, 2 with a π target and one log row each, 6 with none). Identity was a lo
 | `success: false` | `STOP (answer.success = false)` |
 | Not JSON | `STOP (not JSON)` |
 
+| §5b's guard: backfill open · dual-write off · no deployment id · another commit | `STOP … nothing read`, each |
 | **The gate, step 5** — §5b's script against the same database | `gate` and `now` printed; every table's row count and the compare rows' fingerprint the same before and after |
 | §5b's `gate` against the admin route's answer (backfill open, locally) | **identical** JSON |
 | The admin compare route with `LIFE_MEASURES_BACKFILL` closed | **403** |
