@@ -526,3 +526,26 @@ with no `@HttpCode` anywhere in the controller, and Nest answers every successfu
 
 - Step 5 (§8): `LIFE_MEASURES_BACKFILL` is still open. The recommendation is to close it, since no apply is approved.
 - The apply, `LIFE_MEASURES_DUAL_WRITE`, and the 7-day gate are later, separate approvals (§3, §3b).
+
+## 11. Step 5 — `LIFE_MEASURES_BACKFILL` closed again (1 Dec, ~14:08 GMT+2)
+
+The owner deleted the variable, as §8 step 5 recommends when no apply is approved. The service redeployed. The
+check on the new deployment (owner, console, read-only):
+
+| Condition | Result |
+|---|---|
+| The deployment | `RAILWAY_DEPLOYMENT_ID = ade4f294-4006-4d00-b627-7a4d80fb813b` (new; not `bbec55a7`) |
+| The commit | `583f1d88…` (#563, unchanged) |
+| The replica | `eac5bfb3-ad5d-4757-af4c-6e1ee08eb720`, the console's own |
+| The switches | `DUAL_WRITE=[]`, **`BACKFILL=[]`**, `MEASURES=[]` |
+| One server process | PID 72 `node dist/main.js`; PID 14 its wrapper |
+| Health | **200** |
+| PostgreSQL | 18.6 |
+| Nothing written | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` |
+
+**Production is back in §7's state**: every `LIFE_MEASURES_*` switch closed, every count 0, 8 goals. The dry run's
+answer is on file (§10).
+
+**Open, each its own approval:** the reviewer's acceptance of `201` and of the in-process token (§10); then the apply
+with `LIFE_MEASURES_DUAL_WRITE` (§3, §3b), which needs `LIFE_MEASURES_BACKFILL` reopened with its own redeploy and
+check; then the 7-day gate; then B-2.
