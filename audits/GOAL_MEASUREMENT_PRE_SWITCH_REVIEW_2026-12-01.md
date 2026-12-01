@@ -213,3 +213,192 @@ equal the console's replica.
 - the reconciliation.
 
 Each is its own approval, by the owner, after the reviewer's decision on this document.
+
+## 7. The check before the dry run — on deployment `221cb90b` (1 Dec, 11:23–11:30)
+
+Merging #563 (tests only) redeployed the service. Every earlier production result belonged to the deployment before
+it, so the owner's reviewer asked for the check again, on the new deployment. It was run read-only by the **owner**,
+and sent as screenshots of Deployments, the Deploy Logs and the console. Neither Claude nor the reviewer has Railway
+access.
+
+| Condition | Result |
+|---|---|
+| The active deployment | **ACTIVE**, «Deployment successful», «Merge pull request #563» |
+| Its id | `221cb90b`, which equals `RAILWAY_DEPLOYMENT_ID` (`221cb90b-f616-433f-b4e2-f463dcca25da`) |
+| The deployed commit | `RAILWAY_GIT_COMMIT_SHA = 583f1d883ec9450d60c84791cb763176c8d43f08` (#563's merge) |
+| Replicas | **1 Replica**; the console's replica `7f6a6c1a…` |
+| No staged change | no «Apply … change» bar |
+| **One server process** | `/proc` lists **PID 72: `node dist/main.js`** and PID 14: `sh -c node scripts/migrate.cjs && node dist/main.js` (its wrapper). There is no other `dist/main.js` |
+| **The same PID in the logs** | every `[Nest]` line of deployment `221cb90b` carries **72** |
+| One start | `Nest application successfully started`, then `tec-life-service listening` at 11:23:21, once; then `deletion ledger replayed … — Life is ready` |
+| Health | `GET /health` → **200** |
+| The switches | `LIFE_MEASURES_DUAL_WRITE`, `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` all unset |
+| Nothing has run | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` |
+
+**K1 / B4 on the day: met.** `localhost:$PORT` in this container reaches **PID 72**, the one process that holds
+`DeletionGuard`.
+
+**No error on this deployment (added 1 Dec, 11:47).** The owner ran `@level:error` on the Deploy Logs of deployment
+`221cb90b` (header: `tec-life-service / 221cb90b`, Active, 2026-12-01 11:22). The answer: **«No logs found for this
+filter»**. The filter was applied: the box shows the clear (×) button, and an unapplied filter leaves the log lines in
+view. The window is the deployment's whole life up to 11:47, about 25 minutes from its start.
+
+**Not evidence:** a screenshot of **Vercel** runtime logs was also sent. It is another platform and another project,
+not `tec-life-service`.
+
+**Readiness for B1–B4: all met.** The next step needs the owner's own approval: open `LIFE_MEASURES_BACKFILL` **alone**,
+then run **a dry run only**. Its answer must be exactly §3b B2's: `made_pi: 2`, `made_none: 6`, `rows_copied: 2`, and
+every list empty. Any other answer is a **STOP**, never a correction made on production.
+
+## 8. The dry-run runbook — for review; not approved to run
+
+This section is **written to be reviewed**. Running it needs the owner's approvals, each separate:
+1. opening `LIFE_MEASURES_BACKFILL`;
+2. running the dry run.
+
+It **never** opens `LIFE_MEASURES_DUAL_WRITE` and **never** applies.
+
+**Secrets.**
+- `INTERNAL_SECRET` is read from the container's own environment by the script. It is never typed, printed or shown.
+- The owner's admin JWT is read with `read -rs`: it is not echoed and stays out of the shell's history. The script
+  prints only its length, to confirm the paste.
+- **Neither may appear in the chat, a log, a screenshot, or this file.**
+
+**The JWT.** It is the owner's own Hub access token. The route accepts it only if:
+- it verifies under the service's `JWT_SECRET`;
+- it carries `role: "admin"` (`requireAdmin`);
+- it carries the owner's `pi_uid` and `pi_username` (`resolveUserId`, which names the actor in the answer).
+
+It is short-lived, so it is copied right before step 3.
+
+### Step 1 — open `LIFE_MEASURES_BACKFILL` alone (owner, Railway UI; needs its own approval)
+
+Variables → New Variable → `LIFE_MEASURES_BACKFILL` = `true` → Deploy. The service **redeploys**, so every check
+below runs on the **new** deployment.
+
+### Step 2 — the check before (console, read-only)
+
+Run §7's command again, then `@level:error` on the new deployment's Deploy Logs. **Expected:**
+- `BACKFILL=[true]` and **`DUAL_WRITE=[]`**;
+- one `node dist/main.js`, whose PID equals the new deployment's `[Nest]` PID;
+- `health 200`;
+- every count 0, and `goals 8`;
+- `@level:error` → «No logs found for this filter»;
+- `SELECT version()`, run in the same `READ ONLY` transaction as the counts, prints production's PostgreSQL version.
+  It is **recorded** with the result, so the version the settle checks run on is on file. They were tested on
+  PostgreSQL 16; `hashtextextended` needs 11 or later.
+
+Anything else: **STOP**. A version below 11 is also a **STOP**.
+
+### Step 3 — the dry run (console; needs its own approval)
+
+```bash
+read -rs TOKEN && export TOKEN && echo "token read (${#TOKEN} chars)"
+node <<'EOF'
+(async () => {
+  const res = await fetch(`http://localhost:${process.env.PORT}/identity/life/admin/goal-measures/backfill`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-internal-key': process.env.INTERNAL_SECRET, authorization: `Bearer ${process.env.TOKEN}` },
+    body: '{}',                                   // {} = the backfill's DRY RUN; it never carries "apply"
+    signal: AbortSignal.timeout(60_000),          // the script ends on its own after 60 s; it never retries
+  });
+  const j = await res.json().catch(() => ({}));
+  const d = j.data ?? {};
+  const keys = ['apply', 'undo', 'apply_refused', 'replica', 'open_deletion', 'clean_read', 'people', 'migrated', 'made_pi',
+    'made_none', 'rows_copied', 'rows_already_copied', 'target_resynced', 'not_clean', 'left_null', 'listed', 'refused', 'skipped'];
+  console.log('status', res.status);
+  console.log(JSON.stringify(Object.fromEntries(keys.map((k) => [k, d[k]])), null, 1));
+  if (!res.ok) console.log('error', JSON.stringify(j.error ?? j.message ?? j));
+})().catch((e) => console.error('ERR', e.message));
+EOF
+unset TOKEN
+```
+
+**The body is `{}`, the dry run.** The script holds no `apply`: an apply cannot be sent by accident from this
+runbook.
+
+**A failure or a timeout never causes a second run.**
+- **One request.** The script sends exactly one request and has no retry. `fetch` does not retry on its own, and
+  `AbortSignal.timeout(60_000)` ends the script after 60 s.
+- **Nothing to repeat on the server.** If the client stops waiting, or the connection drops, the server still
+  finishes the dry run. A dry run is one transaction that **rolls itself back** at its end (`throw new DryRun`), so
+  there is nothing half-written to repeat.
+- **The rule on any error, timeout or unexpected status:** **do not run step 3 again.** Report the output. The next
+  action is step 4's read-only check, then a review.
+- A second dry run would be harmless: it writes nothing (the all-tables test, #563). It still needs the owner's word,
+  because «run it again» is how an unplanned apply would start.
+- **A client timeout does not mean the server stopped** (owner's reviewer). Before any next decision, the server's
+  state is confirmed settled.
+  - **The server's own bound:** the backfill's transaction has a 60 s limit of its own (Prisma `timeout: 60_000`), and
+    Prisma rolls it back past that. So, **two minutes after the request**, the dry run has either finished or been
+    rolled back.
+  - **How to confirm it, read-only,** in a `READ ONLY` transaction. Both checks are **scoped to this service**, so a
+    lock or a transaction of another service is never read as the dry run (owner's reviewer):
+    - **The backfill's own locks.** The dry run holds each person's key, `hashtextextended('life:' || user_id, 0)`, for
+      its whole transaction. The check counts **those keys only**, in **this** database:
+      ```sql
+      SELECT count(*)::int AS backfill_locks FROM pg_locks l
+      WHERE l.locktype = 'advisory' AND l.objsubid = 1
+        AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+        AND ((l.classid::bigint << 32) | l.objid::bigint)
+            IN (SELECT hashtextextended('life:' || user_id, 0) FROM (SELECT DISTINCT user_id FROM life_goals) u);
+      ```
+      A 64-bit advisory key is stored as two 32-bit halves (`classid`, `objid`, `objsubid = 1`); the expression puts
+      them back together. **Expected: 0.**
+    - **Long transactions of this service.** These are transactions in this database, under this service's own role
+      (`current_user`), other than the check itself, open for more than 5 seconds:
+      ```sql
+      SELECT count(*)::int AS long_tx FROM pg_stat_activity
+      WHERE datname = current_database() AND usename = current_user AND pid <> pg_backend_pid()
+        AND state IN ('active', 'idle in transaction') AND xact_start < now() - interval '5 seconds';
+      ```
+      **Expected: 0.** If another service shares this database *and* this role, a non-zero count here is not proof by
+      itself. The lock count above is the decisive one, because only Life takes those keys.
+  - **Then** step 4.
+
+**Expected — exactly:**
+
+| Field | Value |
+|---|---|
+| `status` | `200` |
+| `apply` | `false` |
+| `undo` | `false` |
+| `apply_refused` | `null` |
+| `replica` | the console's `RAILWAY_REPLICA_ID` |
+| `open_deletion` | `false` |
+| `clean_read` | `{ clean: true, non_exact: 0, log_mismatch: 0, copy_mismatch: 0 }` |
+| `made_pi` | `2` |
+| `made_none` | `6` |
+| `rows_copied` | `2` |
+| `rows_already_copied` | `0` |
+| `target_resynced` | `[]` |
+| `not_clean` | `[]` |
+| `left_null` | `[]` |
+| `listed` | `[]` |
+| `refused` | `[]` |
+| `skipped` | `[]` |
+
+**Any other value is a STOP.** The data has changed since 30 Nov, or something is wrong. It is reviewed, **never
+corrected on production**.
+
+### Step 4 — the check after (console, read-only)
+
+Run §7's database query again. **It is read-only:**
+- the counts run inside `SET TRANSACTION READ ONLY`, so the database itself refuses any write in that transaction;
+- `/health` is a GET;
+- the switches are read with `echo`;
+- the processes are read from `/proc`.
+
+Nothing in step 2 or step 4 can write. **Expected: unchanged.** `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
+`compare_rows 0`, `compare_audits 0`, `goals 8`. A dry run writes no audit row, so `backfill_audits` must stay 0.
+
+### Step 5 — after the dry run (a decision, not a step)
+
+`LIFE_MEASURES_BACKFILL` stays open, or is closed again (delete the variable; the service redeploys). Two choices:
+- **Keep it open:** the route stays reachable, by an admin only, until the apply.
+- **Close it:** production returns to the state checked in §7, and the apply needs the switch reopened, with its own
+  redeploy and check.
+
+**Recommendation: close it** unless the apply is approved in the same sitting. Opening `LIFE_MEASURES_DUAL_WRITE`
+and the apply are **later, separate approvals**, per §3 and §3b.
+
