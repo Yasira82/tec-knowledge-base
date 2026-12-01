@@ -81,11 +81,12 @@ JS
 **Step C — the restore-check service: configured first, its source connected last.**
 
 Creating a service **from a GitHub repo** starts a build and a deployment at once, with the image's default command
-(`node dist/run-backup.js`). So the service is created **empty**, fully configured, and only then given its source —
-the first deployment starts with every setting already in place.
+(`node dist/run-backup.js`). So the service is created **empty**, configured, given its source, every staged change
+reviewed — and only then deployed, once, by hand (Railway's own monorepo procedure: empty service → settings and
+variables → connect the repository → review → Deploy).
 
 1. **+ Create** → **Empty Service**. Name it `restore-check`. (An empty service has nothing to build or run.)
-2. Settings, all of them, before step 5:
+2. Settings, all of them, before step 7:
    - **Root Directory** `/tec-backup-job` (the same Dockerfile as `backup-job`).
    - **Custom Start Command** — the commit is pinned in the command itself, because the service builds from `main`'s
      newest commit and runs at once:
@@ -97,7 +98,7 @@ the first deployment starts with every setting already in place.
      runs. A newer commit is used only after its own review, with this line changed.
    - **Cron Schedule**: none.
    - **Restart Policy**: **Never** (a failed check exits 1; it must not repeat).
-3. Variables, all eight, before step 5:
+3. Variables, all eight, before step 7:
 
    | Variable | Value |
    |---|---|
@@ -111,17 +112,22 @@ the first deployment starts with every setting already in place.
 
 4. **Check, before the source is connected:** the Variables tab lists exactly the eight variables above; Settings
    show Root Directory `/tec-backup-job`, the start command exactly as above, no cron, restart **Never**.
-5. **Settings → Source → Connect Repo** → `Yasira82/Tec-core-backend`, branch `main`. This starts the one deployment.
-   Do not press Deploy again; a STOP is reported, not retried.
+5. **Settings → Source → Connect Repo** → `Yasira82/Tec-core-backend`, branch `main`. Connecting the source
+   **stages** it with the other changes; it does not deploy by itself (Railway: settings changes collect as staged
+   changes, applied by Deploy).
+6. **Review the staged changes.** Root Directory `/tec-backup-job`, the start command exactly as above, the eight
+   variables, no cron, restart **Never**. If Root Directory could not be set before the source was connected, set it
+   **now** — still before any deploy.
+7. **Deploy once.** This is the first and only deployment. Do not press Deploy again; a STOP is reported, not retried.
 
-**If Railway offers Root Directory only once a source is connected:** connecting first builds from the repository's
-root (no Dockerfile there), and the pinned start command then finds no `dist/restore-check.js` and fails — nothing
-connects anywhere. Set Root Directory, then redeploy once, on the owner's word.
+**If the interface will not hold every setting before the first deployment** (any of them missing at step 6, or a
+deployment that starts on its own before step 7): **STOP.** Nothing is deployed to be fixed afterwards; the project
+is deleted and the procedure is reviewed again.
 
-**If the default command ran anyway** (a setting not yet saved when the source was connected): `run-backup.js` finds
-no `BACKUP_DB_<SERVER>` variable and stops with «configuration: no BACKUP_DB_<SERVER> variable is set — there is
-nothing to back up» (exit 1), before any connection; and the R2 token is read-only, so it could not write in any case.
-Report it; fix the setting; deploy once more only on the owner's word.
+**Backstops — never a substitute for step 6:** the pinned start command runs nothing but `restore-check.js` on the
+reviewed commit (else `STOP`, exit 1); if the image's default `run-backup.js` ever ran, it would stop on «no
+BACKUP_DB_<SERVER> variable is set — there is nothing to back up» (exit 1) before any connection; and the R2 token
+is read-only, so nothing could be written to the bucket.
 
 **Step D — the result (owner: screenshots of the `restore-check` Deploy Logs).**
 
