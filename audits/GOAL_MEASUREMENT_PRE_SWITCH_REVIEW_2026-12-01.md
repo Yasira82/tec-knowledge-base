@@ -295,6 +295,7 @@ node <<'EOF'
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-internal-key': process.env.INTERNAL_SECRET, authorization: `Bearer ${process.env.TOKEN}` },
     body: '{}',                                   // {} = the backfill's DRY RUN; it never carries "apply"
+    signal: AbortSignal.timeout(60_000),          // the script ends on its own after 60 s; it never retries
   });
   const j = await res.json().catch(() => ({}));
   const d = j.data ?? {};
@@ -310,6 +311,17 @@ unset TOKEN
 
 **The body is `{}`, the dry run.** The script holds no `apply`: an apply cannot be sent by accident from this
 runbook.
+
+**A failure or a timeout never causes a second run.**
+- **One request.** The script sends exactly one request and has no retry. `fetch` does not retry on its own, and
+  `AbortSignal.timeout(60_000)` ends the script after 60 s.
+- **Nothing to repeat on the server.** If the client stops waiting, or the connection drops, the server still
+  finishes the dry run. A dry run is one transaction that **rolls itself back** at its end (`throw new DryRun`), so
+  there is nothing half-written to repeat.
+- **The rule on any error, timeout or unexpected status:** **do not run step 3 again.** Report the output. The next
+  action is step 4's read-only check, then a review.
+- A second dry run would be harmless: it writes nothing (the all-tables test, #563). It still needs the owner's word,
+  because «run it again» is how an unplanned apply would start.
 
 **Expected — exactly:**
 
@@ -338,7 +350,13 @@ corrected on production**.
 
 ### Step 4 — the check after (console, read-only)
 
-Run §7's database query again. **Expected: unchanged.** `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
+Run §7's database query again. **It is read-only:**
+- the counts run inside `SET TRANSACTION READ ONLY`, so the database itself refuses any write in that transaction;
+- `/health` is a GET;
+- the switches are read with `echo`;
+- the processes are read from `/proc`.
+
+Nothing in step 2 or step 4 can write. **Expected: unchanged.** `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
 `compare_rows 0`, `compare_audits 0`, `goals 8`. A dry run writes no audit row, so `backfill_audits` must stay 0.
 
 ### Step 5 — after the dry run (a decision, not a step)
