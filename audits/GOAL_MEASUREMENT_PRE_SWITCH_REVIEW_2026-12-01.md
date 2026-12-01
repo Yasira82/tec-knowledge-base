@@ -283,9 +283,12 @@ Run §7's command again, then `@level:error` on the new deployment's Deploy Logs
 - one `node dist/main.js`, whose PID equals the new deployment's `[Nest]` PID;
 - `health 200`;
 - every count 0, and `goals 8`;
-- `@level:error` → «No logs found for this filter».
+- `@level:error` → «No logs found for this filter»;
+- `SELECT version()`, run in the same `READ ONLY` transaction as the counts, prints production's PostgreSQL version.
+  It is **recorded** with the result, so the version the settle checks run on is on file. They were tested on
+  PostgreSQL 16; `hashtextextended` needs 11 or later.
 
-Anything else: **STOP**.
+Anything else: **STOP**. A version below 11 is also a **STOP**.
 
 ### Step 3 — the dry run (console; needs its own approval)
 
