@@ -14,6 +14,7 @@
 | The undo while B-1 alone is open | **accepted on conditions** (dual-write closed first, `LIFE_MEASURES_ENABLED` closed, no reads built, its dry run first, a separate approval for `confirm`); **not after B-2** without a new design | §7 |
 | The `pi_uid` in the file | not written here — read at run time | §5 |
 | v2 review: the ADMIN check's wording | `isAdmin` policy (allowlist **or** persisted role), not «a record» | §5 |
+| v2 review: the compare route needs `LIFE_MEASURES_BACKFILL` | the gate is read in the console, read-only, by the service's own `gate()`; the backfill switch stays closed | §3 step 5 · §5b |
 
 No backend change is asked for.
 
@@ -61,7 +62,18 @@ as `tec-life-service listening` appears, step 2.
 **Step 4 — close `LIFE_MEASURES_BACKFILL` (owner, Railway UI).** Delete the variable; one deploy.
 `LIFE_MEASURES_DUAL_WRITE` **stays open** — it is B-1, and the W10 gate counts its days.
 
-**Step 5 — the days after:** the compare route, read-only; the gate (7 clean UTC days, π writes on 3).
+**Step 5 — the days after: the gate, with `LIFE_MEASURES_BACKFILL` closed (owner, console, read-only).**
+- The admin route `GET …/goal-measures/compare` calls `assertBackfillOn()` first, so **with the backfill switch closed
+  it answers 403** (tested, §6). Reopening that switch only to read would also reopen the backfill's write route; it
+  is not done.
+- **What still runs with it closed:** the hourly comparison. `GoalCompareService.onModuleInit` starts it on
+  `LIFE_MEASURES_DUAL_WRITE` alone, and it writes each UTC day's row (tested, §6).
+- **How the gate is read:** §5b's script, in the console, once a day. It runs the service's own `gate()` and
+  `compareNow()` from `dist/` — the same code the route runs, so no second definition of the gate (P1) — inside
+  `READ ONLY` transactions. It holds no lock the app uses and calls no route; the backfill stays closed.
+- **Later, a code change (not in this runbook):** a read-only gate route behind `LIFE_MEASURES_DUAL_WRITE` rather
+  than the backfill's switch would separate the two permissions. It would be a tec-core-backend PR under the local-CI
+  rule, reviewed on its own. The console read needs no code change.
 
 ## 4. Expected answers
 
@@ -178,6 +190,32 @@ node <<'EOF'
 EOF
 ```
 
+## 5b. Reading the gate (step 5) — read-only, no switch
+
+```bash
+node <<'EOF'
+const { PrismaClient } = require('@prisma/client');
+const { GoalCompareService } = require('./dist/modules/life/goal-compare');
+const p = new PrismaClient();
+(async () => {
+  const now = new Date();
+  // The service's own gate() and compareNow(), each in a READ ONLY transaction: the database refuses any write.
+  const gate = await p.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+    return new GoalCompareService(tx).gate(now);
+  });
+  const current = await new GoalCompareService(p).compareNow(now);
+  console.log('deployment', process.env.RAILWAY_DEPLOYMENT_ID, 'DUAL_WRITE=[' + (process.env.LIFE_MEASURES_DUAL_WRITE ?? '') + '] BACKFILL=[' + (process.env.LIFE_MEASURES_BACKFILL ?? '') + ']');
+  console.log('gate', JSON.stringify(gate));
+  console.log('now', JSON.stringify(current));
+})().catch((e) => console.error('ERR', e.message)).finally(() => p.$disconnect());
+EOF
+```
+
+**Expected:** `DUAL_WRITE=[true] BACKFILL=[]`; `gate` with `window_start` = the day after the apply, and `reasons`
+listing what is still missing; `now` with `mismatches: 0`. Any `mismatches` above 0 on a day: report it; the gate
+restarts its count by design.
+
 ## 6. Tested locally (1 Dec), PostgreSQL 18.6, `main` = `583f1d88`
 
 The built service (`dist/main.js`) against a database migrated to `main` and seeded like production (8 goals, 2
@@ -196,6 +234,11 @@ people, 2 with a π target and one log row each, 6 with none). Identity was a lo
 | An answer with one key **missing** | `STOP (answer.data.clean_read.copy_mismatch missing)` |
 | `success: false` | `STOP (answer.success = false)` |
 | Not JSON | `STOP (not JSON)` |
+
+| **The gate, step 5** — §5b's script against the same database | `gate` and `now` printed; every table's row count and the compare rows' fingerprint the same before and after |
+| §5b's `gate` against the admin route's answer (backfill open, locally) | **identical** JSON |
+| The admin compare route with `LIFE_MEASURES_BACKFILL` closed | **403** |
+| The hourly comparison with only `LIFE_MEASURES_DUAL_WRITE` open | today's row written after 60 s (`mismatches 0`) |
 
 The four answer cases used a local server that counted the requests it received: **1** each — the apply was never
 sent.
