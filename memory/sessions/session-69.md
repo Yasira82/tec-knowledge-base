@@ -1009,3 +1009,7 @@ in an isolated Railway project. No production change.
 Life redeployed at `e2c18874` with code identical to the tested `583f1d88` (empty diff), so the guards of §5/§5b move
 to `e2c18874` (runbook §11) — a reviewed change, not one made on the day. The owner set Life's Watch Paths to
 `/tec-life-service/**`, so merges elsewhere no longer redeploy it.
+
+**Merged:** KB #273 (`15b04d2`), on the owner's word **before the reviewer reviewed it**. The change is documents
+only, but it edits the two scripts (§5, §5b): **the reviewer's review of §11 and the edited scripts is required before
+either script runs.** Still to confirm: Life's Deployments after the Watch Path was saved.
