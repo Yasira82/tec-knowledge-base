@@ -775,8 +775,13 @@ writing — reviewed and merged since (§17).
 - The rules themselves are unchanged.
 - KB #262 (§16) was corrected before its merge: it no longer called #562 approved while its review was still pending.
 
-**The pre-switch check: Runtime Verified 1 Dec, read-only, by the owner** (Railway UI and the `tec-life-service`
-console). It was asked for before any decision on `LIFE_MEASURES_DUAL_WRITE`, and it changed nothing.
+**The pre-switch check: Runtime Verified 1 Dec, read-only.** It was asked for before any decision on
+`LIFE_MEASURES_DUAL_WRITE`, and it changed nothing.
+
+**Where every result below comes from:** the **owner** ran it from their own Railway account and sent three screenshots
+into the session: the Deployments tab, the Variables tab, and the console output of the commands below. **Neither
+Claude nor the owner's reviewer has Railway access.** Claude wrote the commands and read the screenshots; the reviewer
+read this record. Nothing in the table was run by either of them.
 
 | Item | Result |
 |---|---|
@@ -788,8 +793,16 @@ console). It was asked for before any decision on `LIFE_MEASURES_DUAL_WRITE`, an
 | The switches | `LIFE_MEASURES_DUAL_WRITE`, `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` are all unset. The Variables tab lists 11 service variables, none of them `LIFE_MEASURES_*` |
 | Nothing has run | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` |
 
-**Not covered:** the Deploy Logs were not read. The absence of restarts is inferred from the successful deployment and
-the 200, not read from the log.
+**Not covered, and an open condition:** the Deploy Logs were not read. `/health = 200` and «Deployment successful»
+do not prove alone that the deployment logged no runtime errors or restarts. Reading them is a condition before the
+switch decision.
+
+**What «unset» means:** the three `LIFE_MEASURES_*` variables are not set in the service's environment. That says the
+switches are closed. It is not, by itself, evidence that no measuring operation ran; that evidence is the zero counts
+in the database.
+
+**What `preflight.sh` proves:** its 24/24 passes cover the KB's own local gates only. They say nothing about
+production.
 
 **How it was run.** In the console (bash), the environment and the switches were read with `echo`, and the deployed
 code with `grep`. The database counts were read with `node` + Prisma, in `SET TRANSACTION READ ONLY`, and `/health`
