@@ -528,3 +528,67 @@ line reads «لم تتحقق بعد» — the same as the earlier read-only quer
 - **The backfill** (spec §6.3, step 3). The report says no value would change, but it is still its own review and approval.
 - **Backend B:** dual-write, reads switched, `MEASUREMENTS` grantable. Then the frontend, then the contract step. Each has its own approval.
 - GitHub Actions does not start: every check here ran locally or by hand.
+
+## 13. The goal-measure backfill — designed, built, merged; not run (30 Nov – 1 Dec)
+
+**What it is.** Spec §6.3, step 3: copy the π goals and their log into the measurement model. It runs as an admin
+route inside `tec-life-service`, behind its own switch, `LIFE_MEASURES_BACKFILL` (closed unless exactly `true`).
+**Nothing was run on production, and the switch is closed.**
+
+1. **The design — tec-core-backend #557** (`tec-life-service/docs/GOAL_MEASUREMENT_BACKFILL_DESIGN.md`), decisions K1–K5:
+   - K1: an admin route in the service, run with **exactly one replica**;
+   - K2: incremental and re-runnable;
+   - K3: a goal with a π log and no positive target is left NULL and listed;
+   - K4: apply only on a clean read;
+   - K5: a copy's `recorded_at` is its original's `created_at`.
+
+   The owner's review sent back two points:
+   - **F1:** `DeletionGuard` is per replica. Fixed with the one-replica condition, `anyOpen()` refusing the apply, and the replica id in the answer and the audit.
+   - **F2:** a boolean target check merged NULL, zero and negative. Now NONE is only a NULL target with no log; anything else is left NULL and listed.
+
+   **The classification on production** (owner, read-only, 30 Nov):
+
+   | Target | Log | Goals | Rows |
+   |---|---|---|---|
+   | NULL | none | 6 | 0 |
+   | positive | yes | 2 | 2 |
+
+   There is no zero or negative target, and no log without a target.
+2. **The implementation — #558, merged 1 Dec (`256c069d`)**, after three review rounds:
+   - **Round 1:**
+     - **F1:** K4 was checked before the locks. It is now checked **under** them, and no value is assumed exact.
+     - **F2:** `apply` with `undo` was not refused. The route now takes one action per request: `{}` · `{apply}` · `{undo}` · `{undo, confirm}`.
+     - **F3:** a dry run could throw on unclean data. It now lists that data under `not_clean`.
+   - **The shape that came out of round 1: one transaction for the whole apply.**
+     - Phase 1 takes every person's key SHARED and their goals `FOR UPDATE`, then checks every value.
+     - Phase 2 writes each person in a SAVEPOINT of their own.
+     - One unclean value refuses the whole apply, so nothing is ever partly migrated.
+   - **Round 2, F4:** `addProgress` takes **no person key**, only the goal row. A π tap that waits on the backfill's goal lock lands after the run, uncopied.
+     - So one run does not prove the copy complete while the old path writes.
+     - A test proves how it is caught: a dry run reports it, the next apply copies it with the sum verified, and a dry run after shows 0.
+     - A second test covers the reverse deletion order: the backfill holds the person key, a purge waits, then deletes the goals, the old log and the copies together.
+   - **Round 3:** two comments that described guarantees the code does not give were corrected.
+   - **Tests:**
+     - unit: 528;
+     - real PostgreSQL: 20 backfill tests; CI's command 156/156, 3/3;
+     - deliberate breakages: 9/9, then 10/10, then 2/2 caught. The one that first survived (no person key) led to a tighter test.
+
+**The guarantee at Backend B** (design §3.7) is written there for **Backend B's own approval**; it is not built.
+- **(A)** Pause the π path.
+- **(B), recommended by both the owner's reviewer and me:**
+  1. Dual-write, with the copy in the same transaction and under the same goal lock as the old write.
+  2. One final apply, once no instance runs the old-only code.
+  3. Switch the reads only after a dry run shows `rows_copied = 0`, `not_clean = []`, `refused = []`.
+
+(B) refines K2.
+
+**Left open. Each step needs its own approval:**
+1. Confirm one replica.
+2. Open `LIFE_MEASURES_BACKFILL`.
+3. A dry run on production, and its review.
+4. The apply.
+5. Backend B's design.
+
+The deploy of #558 to Railway was **not checked**: the route answers 403 while the switch is closed.
+GitHub Actions does not start, so every check here ran locally.
+
