@@ -557,7 +557,16 @@ route inside `tec-life-service`, behind its own switch, `LIFE_MEASURES_BACKFILL`
 2. **The implementation — #558, merged 1 Dec (`256c069d`)**, after three review rounds:
    - **Round 1:**
      - **F1:** K4 was checked before the locks. It is now checked **under** them, and no value is assumed exact.
-     - **F2:** `apply` with `undo` was not refused. The route now takes one action per request: `{}` · `{apply}` · `{undo}` · `{undo, confirm}`.
+     - **F2:** `apply` with `undo` was not refused. The route now takes one action per request, as the exact JSON bodies:
+
+       ```json
+       {}
+       {"apply": true}
+       {"undo": true}
+       {"undo": true, "confirm": true}
+       ```
+
+       The first is the backfill's dry run, the second the backfill, the third the undo's dry run, the fourth the undo.
      - **F3:** a dry run could throw on unclean data. It now lists that data under `not_clean`.
    - **The shape that came out of round 1: one transaction for the whole apply.**
      - Phase 1 takes every person's key SHARED and their goals `FOR UPDATE`, then checks every value.
