@@ -938,3 +938,35 @@ review's §10.
 3. The 7-day gate (7 clean UTC days, π writes on 3), counted from the apply.
 4. B-2.
 5. GitHub billing — not paid for now (the owner's choice).
+
+## 23. The apply runbook — reviewed and merged, not approved to run (1 Dec)
+
+**Merged:** KB **#269** (`17123d2`): `audits/GOAL_MEASUREMENT_APPLY_RUNBOOK_DRAFT_2026-12-01.md`, DRAFT v2. Five
+review rounds by the owner's reviewer (v1 → `874603d`).
+
+**The reviewer's decisions (the runbook's §0):**
+- **D1:** both switches in one deploy. While dual-write is open and the goals are NULL, every π write answers 503,
+  so nothing changes between the dry run and the apply. A dry-run STOP closes both switches at once.
+- **D2:** one script. The apply is sent once, and only if the dry run's **whole** answer equals the expected one:
+  `success`, the 20 keys of `data`, every value. Anything extra, missing, not JSON, an error or a timeout: no apply.
+- **The token is break-glass,** not an `admin` issued by `tec-auth-service`. The `pi_uid` is read at run time from
+  identity-service (`lookup`, read-only), checked against `by-username`; identity-service's `isAdmin` policy must
+  confirm the operator. No `pi_uid` is written in the file.
+- **Fail closed, in order:** secrets and `RAILWAY_DEPLOYMENT_ID` → the application commit `583f1d88…` → the switches
+  → identity → the dry run → the apply.
+- **The undo** stays available while B-1 alone is open, on conditions: dual-write closed first, `ENABLED` closed, no
+  reads built, its dry run, a separate approval for `confirm`. Not after B-2 without a new design.
+- **The W10 gate with the backfill switch closed:** the admin compare route calls `assertBackfillOn()` (403 when
+  closed). The gate is read in the console by the service's own `gate()` / `compareNow()` from `dist/`, each in a
+  `READ ONLY` transaction (seen in PostgreSQL's statement log), behind a guard on the switches, the deployment and the
+  commit. The hourly comparison runs on dual-write alone. A read-only gate route behind dual-write is a possible later
+  code change.
+
+**Tested on PostgreSQL 18.6** against the built service: the positive run (8 migrated, 2 measurements, 3 audit rows,
+2 requests to the service, `progress` unchanged), and every STOP case.
+
+**Not merged:** the first draft branch `claude/kb-apply-runbook-draft`, which carried the `pi_uid` in its history.
+The reviewer recommends deleting it; it waits for the owner's word.
+
+**State:** production unchanged — every `LIFE_MEASURES_*` closed, 8 goals, counts 0. Running the runbook needs the
+owner's approval for each step, starting with step 0.
