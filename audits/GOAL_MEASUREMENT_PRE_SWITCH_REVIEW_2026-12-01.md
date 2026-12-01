@@ -85,8 +85,14 @@ and the owner has chosen how the apply is invoked (B4).
   a GET, and its comparison runs in `SET TRANSACTION READ ONLY`. No person-facing path depends on it.
 - **The existing test** (`goal-backfill-db.spec.ts`, «a dry run … keeps nothing») checks goals, the old log and the
   measurements, byte for byte, plus zero audit rows for every user.
-- **Not yet proven:** that no *other* table changes. The reviewer asks for a test that compares **every** table of the
-  service before and after a dry run, in its own PR.
+- **Every table — tec-core-backend #563 (open, test only).** `wholeDb()` snapshots every base table of the schema:
+  its row count and an md5 of all its rows. The tables come from `information_schema`; the count must equal the
+  Prisma models (19).
+  - **Identical after:** a clean dry run; a refused apply (`DELETION_OPEN`, `NOT_CLEAN`); a dry run on unclean data;
+    an undo's dry run.
+  - **The control:** a real apply changes exactly `life_goals`, `life_goal_measurements` and `life_audit_logs`.
+  - **Breakages it catches:** a dry run that keeps its writes, or that writes either audit row.
+  - **Local runs:** 202/202, 3/3. B1 is closed when #563 is reviewed and merged.
 - **Side effect stated:** the dry run takes the same locks as an apply (the person keys SHARED, the goals FOR UPDATE)
   for its duration — milliseconds for 8 goals. A π tap that arrives meanwhile waits; it does not fail.
 - **On production, after the dry run:** the §1 read-only query again. `measurements`, `goals_migrated` and
@@ -131,6 +137,25 @@ of its own. Two ways remain, and the owner chooses:
   environment) and an **admin** JWT, the owner's own. The token must never pass through the chat.
 - **(b) An admin button in Tec-Life behind its BFF.** It needs a new frontend PR. It reaches the service through the
   gateway, so it reaches the same process **only because there is one replica**.
+
+**The owner's choice: (a)** — after the reviewer's recommendation of the least change to production. (a) holds
+only on **one more condition: the same *process*, not only the same container.**
+- **From the code** (tec-core-backend `main`):
+  - nothing in `src/` uses `cluster`, `fork` or `worker_threads`;
+  - the start command is `node scripts/migrate.cjs && node dist/main.js` — one server process.
+- **The Deploy Logs:** every `[Nest]` line carries **PID 72**, the one process that started.
+- **To check on the day, read-only, before the dry run.** List the container's node processes:
+  ```bash
+  for p in /proc/[0-9]*; do c=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null); case "$c" in *node*) echo "${p#/proc/} $c";; esac; done
+  ```
+  Exactly one line should read `node dist/main.js`, and its PID should be the one in the current deployment's
+  `[Nest]` lines.
+
+  `localhost:$PORT` can then only reach that process. No second server process exists to answer it. That process
+  holds `DeletionGuard`.
+- **Secrets:** `x-internal-key` is read from `$INTERNAL_SECRET` inside the container, never typed or printed. The
+  owner's admin JWT is read with `read -rs`, so it is not echoed and stays out of the shell's history. Neither may
+  appear in the chat, a log or a screenshot.
 
 **Under either way, K1 rests on one replica, confirmed before each apply.** The backfill's answer carries `replica`
 (`RAILWAY_REPLICA_ID`), and so does its audit row. That proves after the fact which process ran it, and it must
