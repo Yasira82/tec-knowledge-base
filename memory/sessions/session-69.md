@@ -719,3 +719,50 @@ The Console is bash, not psql: the query runs as `node <<'EOF' … EOF` with Pri
 4. The 7-day gate.
 5. B-2 and the reads switch.
 
+## 16. The backfill's K4 after the dual-write (W8) — merged; the byte comparison — open (1 Dec)
+
+**tec-core-backend #561, merged 1 Dec (`4b9726e8`)** — the K4 adjustment that Backend B's design §4.1 requires before
+any reconciliation. Code only: no migration, no switch, nothing run.
+
+**Why.** After B-1, an old `Float` holds the *double* of an exact decimal (0.6 is not an exact double). The old K4,
+«every value exact at 8 decimals», would have called correct dual-written goals unclean.
+
+**`k4Goal`** is one pure function, used both for the first look and for the binding read under the locks:
+- an **uncopied** old row: exact, as before;
+- a **copied** row: `delta = Number(copy.value)` bit for bit, with the same kind — else `copy_mismatch`;
+- `progress`: the double of copies plus uncopied exact values, bit for bit, never negative — else `log_mismatch`;
+- a **PI** target: `= Number(target_value)` leaves it untouched; an exact target is re-synced to; anything else is
+  dirt;
+- any other target: exact.
+
+Any dirt still refuses the **whole** apply. A wrong copy is now caught by K4, before verify; the verify test seeds an
+entry with no legacy id instead.
+
+**The owner's review: «bit for bit» was `===` on numbers, which calls +0 and −0 equal.** The comparisons now use the
+raw `float8send` bytes against `doubleBits(Number(decimal))`. Only the total can actually differ: a copy is never 0,
+and a π target is > 0. **One consequence, written into the backfill design §4.1:** pre-B-1 data with a total stored as
+**−0** is now `log_mismatch`. Such a goal is listed and the apply refused; nothing is rewritten. The old K4 called −0
+«exact».
+
+**Tests and checks:**
+- `goal-backfill-k4-db`: 14 tests, 6 pure and 8 on PostgreSQL;
+- deliberate breakages: 10/10 caught, plus the −0 test against the old comparison. The first versions of two breakages
+  did not compile and were redone;
+- unit tests: 561; CI's command 199/199, 3/3.
+
+**tec-core-backend #562 — open, not merged.** The same byte comparison for the two checks merged in #560: B-1's
+`inStep`, and the daily comparison. Submitted as a separate PR; engineering review pending.
+- `doubleBits` moves to `measures.ts`.
+- The tests: a goal whose copies sum to 0, with the total stored as −0 → the tap is 503 and the comparison a mismatch;
+  as +0 → accepted, clean. The old comparison fails each test.
+- CI's command 201/201, 3/3.
+
+**State:** `LIFE_MEASURES_DUAL_WRITE` closed. No backfill, comparison or reconciliation has run.
+
+**Left open. Each step needs its own approval:**
+1. #562.
+2. One replica + B-1's switch.
+3. The reconciliation (dry run → review → apply).
+4. The 7-day gate.
+5. B-2.
+
