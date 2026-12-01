@@ -14,6 +14,7 @@
 | The undo while B-1 alone is open | **accepted on conditions** (dual-write closed first, `LIFE_MEASURES_ENABLED` closed, no reads built, its dry run first, a separate approval for `confirm`); **not after B-2** without a new design | §7 |
 | The `pi_uid` in the file | not written here — read at run time | §5 |
 | v2 review: the ADMIN check's wording | `isAdmin` policy (allowlist **or** persisted role), not «a record» | §5 |
+| v2 review: the apply checks the code too | `RAILWAY_DEPLOYMENT_ID` required and `RAILWAY_GIT_COMMIT_SHA` = `583f1d88…` (the application code tested, not this document's commit), before any request | §5 |
 | v2 review: §5b reads without checking where it runs | a guard before any query: the switches, the deployment id, the approved commit | §5b |
 | v2 review: the compare route needs `LIFE_MEASURES_BACKFILL` | the gate is read in the console, read-only, by the service's own `gate()`; the backfill switch stays closed | §3 step 5 · §5b |
 
@@ -117,16 +118,25 @@ Any other value: **STOP**. Nothing is corrected on production.
   ADMIN role. This confirms the operator's authority as identity-service defines it; it does not show which of the two
   grants it. If identity-service does not confirm it, the script stops before anything is sent.
 
-The script sends at most two requests to the backfill, both to `localhost`: the dry run, and — only on an exact
+**Its order, fail closed:** (1) the secrets, the port, the replica and the deployment id present; (2) the deployed
+commit equal to `583f1d88…`; (3) the three switches; (4) identity-service, read-only; only then (5) the dry run and
+(6) the apply. A failed step prints `STOP` or `ERR` and nothing after it runs. The commit is checked again here, not
+only in §5b, because a deploy can land between a check and the run.
+
+| v2 review: the apply checks the code too | `RAILWAY_DEPLOYMENT_ID` required and `RAILWAY_GIT_COMMIT_SHA` = `583f1d88…` (the application code tested, not this document's commit), before any request | §5 |
+| v2 review: §5b reads without checking where it runs |, both to `localhost`: the dry run, and — only on an exact
 match — the apply. Neither is retried.
 
 ```bash
 node <<'EOF'
 (async () => {
   const USERNAME = 'yas55eR82';
-  // 1. Preconditions — nothing is sent to the backfill unless all hold.
-  const missing = ['JWT_SECRET', 'INTERNAL_SECRET', 'PORT', 'RAILWAY_REPLICA_ID', 'IDENTITY_SERVICE_URL'].filter((k) => !process.env[k]);
+  const EXPECTED_SHA = '583f1d883ec9450d60c84791cb763176c8d43f08';   // the application code this runbook was tested on
+  // 1. Preconditions — nothing is sent anywhere unless all hold.
+  const missing = ['JWT_SECRET', 'INTERNAL_SECRET', 'PORT', 'RAILWAY_REPLICA_ID', 'RAILWAY_DEPLOYMENT_ID', 'IDENTITY_SERVICE_URL'].filter((k) => !process.env[k]);
   if (missing.length) { console.log('STOP: missing ' + missing.join(', ') + ' - nothing sent'); return; }
+  console.log('deployment', process.env.RAILWAY_DEPLOYMENT_ID, 'commit', process.env.RAILWAY_GIT_COMMIT_SHA, 'replica', process.env.RAILWAY_REPLICA_ID);
+  if (process.env.RAILWAY_GIT_COMMIT_SHA !== EXPECTED_SHA) { console.log('STOP: commit mismatch (expected ' + EXPECTED_SHA + ') - nothing sent'); return; }
   if (process.env.LIFE_MEASURES_BACKFILL !== 'true' || process.env.LIFE_MEASURES_DUAL_WRITE !== 'true' || process.env.LIFE_MEASURES_ENABLED !== undefined) {
     console.log('STOP: switches must be BACKFILL=true, DUAL_WRITE=true, ENABLED unset - nothing sent'); return;
   }
@@ -243,6 +253,8 @@ people, 2 with a π target and one log row each, 6 with none). Identity was a lo
 | The real run | identity checked; the dry run's whole body equal; the apply sent once and equal; `APPLY OK`. Counts: 8 migrated, 2 measurements, 3 new audit rows |
 | The script pasted again | the dry run differs (`migrated 0, made_pi 0, made_none 0, rows_copied 0, rows_already_copied 2`) → `STOP … NO apply sent` |
 | `DUAL_WRITE` unset · `ENABLED` set | `STOP: switches …` — nothing sent |
+| No `RAILWAY_DEPLOYMENT_ID` · another commit (`9160f81`) · no commit | `STOP: missing …` / `STOP: commit mismatch …` — a counting listener on identity-service's port received **0** requests |
+| The database down (the service answers 500) | `STOP: the dry run differs (status 500; …)` — no apply |
 | Identity does not confirm ADMIN | `STOP: identity-service did not confirm … as ADMIN` — nothing sent |
 | Identity unreachable | `ERR` before any backfill request |
 | The service unreachable | `ERR` on the dry run; no apply |
