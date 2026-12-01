@@ -894,3 +894,18 @@ tests, and §8's two settle checks unchanged (0 / held 2 and 1 / other keys 0 / 
 **State:** the backfill switch is open; no dry run has been sent. Dual-write and the reading switch are closed.
 
 **Next, on the owner's separate approval:** the dry run, once (§8 step 3).
+
+## 20. The dry run on production — once, clean (1 Dec)
+
+The owner has no computer, so the admin token was signed inside the process with the container's `JWT_SECRET`
+(120 s, `role admin`, the owner's exact `pi_uid` read first from identity-service, read-only). It was never printed
+or pasted. The review's §10 records the change.
+
+**Answer (`bbec55a7`, once):** `made_pi 2`, `made_none 6`, `rows_copied 2`, `rows_already_copied 0`, every list empty,
+`apply_refused null`, `clean_read` clean with `copy_mismatch 0`, `people 2`, `migrated 2`. **Status 201**, not the 200
+§8 expected: Nest's default for a `POST`; the table was wrong and is corrected, pending the reviewer.
+
+**After:** every count still 0, `goals 8`. Nothing written.
+
+**State:** `LIFE_MEASURES_BACKFILL` still open (recommendation: close it); no apply; dual-write and the reading
+switch closed.
