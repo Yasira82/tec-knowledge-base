@@ -14,7 +14,7 @@
 | The undo while B-1 alone is open | **accepted on conditions** (dual-write closed first, `LIFE_MEASURES_ENABLED` closed, no reads built, its dry run first, a separate approval for `confirm`); **not after B-2** without a new design | §7 |
 | The `pi_uid` in the file | not written here — read at run time | §5 |
 | v2 review: the ADMIN check's wording | `isAdmin` policy (allowlist **or** persisted role), not «a record» | §5 |
-| v2 review: the apply checks the code too | `RAILWAY_DEPLOYMENT_ID` required and `RAILWAY_GIT_COMMIT_SHA` = `583f1d88…` (the application code tested, not this document's commit), before any request | §5 |
+| v2 review: the apply checks the code too | `RAILWAY_DEPLOYMENT_ID` required and `RAILWAY_GIT_COMMIT_SHA` = the deployed commit whose Life code was tested — `e2c18874…` since §11 (not this document's commit), before any request | §5 |
 | v2 review: §5b reads without checking where it runs | a guard before any query: the switches, the deployment id, the approved commit | §5b |
 | v2 review: the compare route needs `LIFE_MEASURES_BACKFILL` | the gate is read in the console, read-only, by the service's own `gate()`; the backfill switch stays closed | §3 step 5 · §5b |
 
@@ -120,7 +120,7 @@ Any other value: **STOP**. Nothing is corrected on production.
   grants it. If identity-service does not confirm it, the script stops before anything is sent.
 
 **Its order, fail closed:** (1) the secrets, the port, the replica and the deployment id present; (2) the deployed
-commit equal to `583f1d88…`; (3) the three switches; (4) identity-service, read-only; only then (5) the dry run and
+commit equal to `e2c18874…` (§11: Life's code there is identical to the tested `583f1d88`); (3) the three switches; (4) identity-service, read-only; only then (5) the dry run and
 (6) the apply. A failed step prints `STOP` or `ERR` and nothing after it runs. The commit is checked again here, not
 only in §5b, because a deploy can land between a check and the run.
 
@@ -131,7 +131,7 @@ match — the apply. Neither is retried.
 node <<'EOF'
 (async () => {
   const USERNAME = 'yas55eR82';
-  const EXPECTED_SHA = '583f1d883ec9450d60c84791cb763176c8d43f08';   // the application code this runbook was tested on
+  const EXPECTED_SHA = 'e2c18874ea8c7872df0d76aadd8808862875fd43';   // Life's deployed code: identical to the tested 583f1d88 (§11)
   // 1. Preconditions — nothing is sent anywhere unless all hold.
   const missing = ['JWT_SECRET', 'INTERNAL_SECRET', 'PORT', 'RAILWAY_REPLICA_ID', 'RAILWAY_DEPLOYMENT_ID', 'IDENTITY_SERVICE_URL'].filter((k) => !process.env[k]);
   if (missing.length) { console.log('STOP: missing ' + missing.join(', ') + ' - nothing sent'); return; }
@@ -205,7 +205,7 @@ EOF
 
 ```bash
 node <<'EOF'
-const EXPECTED_SHA = '583f1d883ec9450d60c84791cb763176c8d43f08';
+const EXPECTED_SHA = 'e2c18874ea8c7872df0d76aadd8808862875fd43';
 const { PrismaClient } = require('@prisma/client');
 const { GoalCompareService } = require('./dist/modules/life/goal-compare');
 const p = new PrismaClient();
@@ -234,7 +234,7 @@ EOF
 
 **The guard comes first.** Before any query, the script requires `LIFE_MEASURES_DUAL_WRITE=true`,
 `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` unset, a `RAILWAY_DEPLOYMENT_ID`, and `RAILWAY_GIT_COMMIT_SHA`
-equal to `583f1d88…` — the code this runbook was tested on. Otherwise it prints `STOP … nothing read`. **A later
+equal to `e2c18874…` — Life's code there is identical to `583f1d88`, the code this runbook was tested on (§11). Otherwise it prints `STOP … nothing read`. **A later
 deploy of other code makes it stop:** the runbook's commit is then updated in a reviewed change, never by hand on
 the day.
 
@@ -434,7 +434,7 @@ redesigning ownership (an OID check).
 redeployed on «Merge pull request #564» — Life has no watch path limited to its folder. Consequences:
 - **The code Life runs did not change:** `git diff 583f1d88 e2c18874 -- tec-life-service shared package.json
   package-lock.json` is **empty**; the merge touched `tec-backup-job` only.
-- **The runbook's guards now stop**: §5 and §5b require `RAILWAY_GIT_COMMIT_SHA = 583f1d88…`; Life now runs
+- **The runbook's guards stopped** (until §11): §5 and §5b required `RAILWAY_GIT_COMMIT_SHA = 583f1d88…`; Life now runs
   `e2c1887…`. They answer `STOP: commit mismatch` and send nothing — fail closed, as designed. `EXPECTED_SHA` is
   changed only in a reviewed change, never by hand on the day.
 - **The read-only check of the new deployment `a05b5a99`** (owner, 20:10–20:11 GMT+2):
@@ -445,3 +445,25 @@ redeployed on «Merge pull request #564» — Life has no watch path limited to 
 
 **Next:** tonight's backup (2026-12-02, 01:23 UTC); the restore test in the isolated project (its steps reviewed
 first); then the decision on step 1. No production change; Production Apply not approved.
+
+## 11. `EXPECTED_SHA` moved to `e2c18874` (1 Dec)
+
+**Why.** Merging tec-core-backend #564 redeployed `tec-life-service` at `e2c18874ea8c7872df0d76aadd8808862875fd43`
+(§10). §5 and §5b required `583f1d883ec9450d60c84791cb763176c8d43f08`, so both stopped with `commit mismatch`.
+
+**Why it is safe to move.** The guard pins *the code that was tested*; that code did not change:
+- `git diff 583f1d88 e2c18874 -- tec-life-service shared package.json package-lock.json` is **empty**. The merge
+  changed `tec-backup-job/` only (4 files, +268 −14). `tec-life-service` takes nothing from outside its folder (its
+  Dockerfile copies `package*.json`, `prisma/`, `scripts/` and its own tree; no `../shared` import).
+- So the built service at `e2c18874` is the one §6 tested at `583f1d88`; §6's records keep `583f1d88` — the code the
+  tests ran on.
+- The read-only check of the new deployment `a05b5a99` (§10) found everything unchanged.
+
+**The change:** `EXPECTED_SHA` in §5 and §5b, and the text that names it. Nothing else in either script changed. The
+guard still stops on any other commit — including a later Life deploy — until a reviewed change moves it again.
+
+**Tested locally** with the edited scripts: `RAILWAY_GIT_COMMIT_SHA=583f1d88…` → `STOP: commit mismatch` (apply) /
+`STOP … nothing read` (gate); `=e2c18874…` → past the guard to the next step (the apply script to its identity-service read, the gate script to its database read — both pointed at nothing locally, so they ended there with `ERR`, nothing sent).
+
+**Railway, the owner's change:** `tec-life-service` → Watch Paths `/tec-life-service/**`, so a merge elsewhere in the
+repository no longer redeploys Life (and no longer moves its commit).

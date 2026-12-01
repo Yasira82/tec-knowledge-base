@@ -1003,3 +1003,9 @@ process, health 200, no error.
 
 **Open:** the `EXPECTED_SHA` update; the restore test of the 12-02 backup
 in an isolated Railway project. No production change.
+
+## 26. The runbook's `EXPECTED_SHA` moved to `e2c18874` (1 Dec)
+
+Life redeployed at `e2c18874` with code identical to the tested `583f1d88` (empty diff), so the guards of §5/§5b move
+to `e2c18874` (runbook §11) — a reviewed change, not one made on the day. The owner set Life's Watch Paths to
+`/tec-life-service/**`, so merges elsewhere no longer redeploy it.
