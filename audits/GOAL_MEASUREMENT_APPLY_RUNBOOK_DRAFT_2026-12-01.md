@@ -467,3 +467,6 @@ guard still stops on any other commit — including a later Life deploy — unti
 
 **Railway, the owner's change:** `tec-life-service` → Watch Paths `/tec-life-service/**`, so a merge elsewhere in the
 repository no longer redeploys Life (and no longer moves its commit).
+
+**Review status of §11:** merged (KB #273, `15b04d2`) on the owner's word before the reviewer's review. **Neither
+script in §5 or §5b runs until the reviewer has reviewed this section and the edited scripts.**
