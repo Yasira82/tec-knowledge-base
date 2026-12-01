@@ -1,4 +1,4 @@
-# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone; backend batch 1 merged and deployed; B2 «your words return» built, deployed and checked on the owner's phone (28–30 Nov 2026)
+# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone; backend batch 1 merged and deployed; B2 «your words return» built, deployed and checked on the owner's phone; the goal-measure backfill dry run on production, clean (28 Nov – 1 Dec 2026)
 
 > Truth State: **[Current State]** for what is merged and deployed (§1–§3) · **[Planned State]** for §5.
 > Verification: **[Code Verified]** — type-check, lint, Vitest and the Playwright e2e run locally on every PR
@@ -914,3 +914,27 @@ switch closed.
 
 The owner deleted the variable after the dry run. New deployment `ade4f294`: every `LIFE_MEASURES_*` empty, one
 `node dist/main.js`, health 200, every count 0, `goals 8` — §7's state. Review §11.
+
+## 22. Where the day ended (1 Dec)
+
+**Merged to the KB, one approval each:** #264 (`5db6bd7`) · #265 (`8972366`) · #266 (`03e96be`) · #267 (`8567cdd`).
+Each went in on `preflight.sh` 24/24 run locally: GitHub Actions starts no job (billing lock).
+
+**Production (`tec-life-service`, deployment `ade4f294`, code `583f1d88`):** every `LIFE_MEASURES_*` switch closed,
+every count 0, 8 goals. The backfill's dry run was run once (`bbec55a7`) and wrote nothing; its answer is the
+review's §10.
+
+**Rules still in force:**
+- While Actions is locked, no code merges into `tec-core-backend` until type-check, the unit tests, the
+  real-PostgreSQL tests and the migrations on an empty database have been run locally, the output shown to the owner,
+  and the owner says so.
+- Production runs PostgreSQL **18.6**; a database test that matters for production is run on 18.6.
+- Nothing is corrected on production. A STOP closes the switch and waits.
+
+**Open, each its own approval, in order:**
+1. The reviewer's acceptance of the two §10 points: `201` in place of `200`, and the in-process admin token.
+2. The apply, with `LIFE_MEASURES_DUAL_WRITE` opened first (§3, §3b): `LIFE_MEASURES_BACKFILL` reopened, its own
+   redeploy and check, the dry run again, then `{ "apply": true }` once. Not authorized.
+3. The 7-day gate (7 clean UTC days, π writes on 3), counted from the apply.
+4. B-2.
+5. GitHub billing — not paid for now (the owner's choice).
