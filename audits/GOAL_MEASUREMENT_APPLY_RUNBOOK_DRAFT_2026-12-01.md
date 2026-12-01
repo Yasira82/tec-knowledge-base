@@ -71,8 +71,9 @@ as `tec-life-service listening` appears, step 2.
 - **What still runs with it closed:** the hourly comparison. `GoalCompareService.onModuleInit` starts it on
   `LIFE_MEASURES_DUAL_WRITE` alone, and it writes each UTC day's row (tested, §6).
 - **How the gate is read:** §5b's script, in the console, once a day. It runs the service's own `gate()` and
-  `compareNow()` from `dist/` — the same code the route runs, so no second definition of the gate (P1) — inside
-  `READ ONLY` transactions. It holds no lock the app uses and calls no route; the backfill stays closed.
+  `compareNow()` from `dist/` — the same code the route runs, so no second definition of the gate (P1). `gate()`
+  runs inside a `READ ONLY` transaction the script opens; `compareNow()` opens its own, `REPEATABLE READ` and
+  `READ ONLY` (§5b shows both). It calls no route; the backfill stays closed.
 - **Later, a code change (not in this runbook):** a read-only gate route behind `LIFE_MEASURES_DUAL_WRITE` rather
   than the backfill's switch would separate the two permissions. It would be a tec-core-backend PR under the local-CI
   rule, reviewed on its own. The console read needs no code change.
@@ -123,8 +124,7 @@ commit equal to `583f1d88…`; (3) the three switches; (4) identity-service, rea
 (6) the apply. A failed step prints `STOP` or `ERR` and nothing after it runs. The commit is checked again here, not
 only in §5b, because a deploy can land between a check and the run.
 
-| v2 review: the apply checks the code too | `RAILWAY_DEPLOYMENT_ID` required and `RAILWAY_GIT_COMMIT_SHA` = `583f1d88…` (the application code tested, not this document's commit), before any request | §5 |
-| v2 review: §5b reads without checking where it runs |, both to `localhost`: the dry run, and — only on an exact
+The script sends at most two requests to the backfill, both to `localhost`: the dry run, and — only on an exact
 match — the apply. Neither is retried.
 
 ```bash
@@ -220,7 +220,7 @@ const p = new PrismaClient();
     return;
   }
   const now = new Date();
-  // The service's own gate() and compareNow(), each in a READ ONLY transaction: the database refuses any write.
+  // gate() runs in the READ ONLY transaction opened here; compareNow() opens its own (REPEATABLE READ, READ ONLY) in goal-compare.ts.
   const gate = await p.$transaction(async (tx) => {
     await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
     return new GoalCompareService(tx).gate(now);
@@ -242,6 +242,34 @@ the day.
 listing what is still missing; `now` with `mismatches: 0`. Any `mismatches` above 0 on a day: report it; the gate
 restarts its count by design.
 
+**Why both reads are read-only — the code, and what the database received.**
+- `gate()` (`goal-compare.ts`, `583f1d88`) runs two `findMany` reads: the `life.goal.backfill.run` audit rows, and
+  the last 30 `life_goal_compare_days` rows. The script runs it on the transaction client `tx`, after
+  `SET TRANSACTION READ ONLY`.
+- `compareNow()` does not use the script's transaction. It opens its own: `this.prisma.$transaction(…)` with
+  `isolationLevel: RepeatableRead`, whose first statement is `SET TRANSACTION READ ONLY`, then `compareGoals(tx, …)`.
+  It never writes a day's row — only the hourly `runDay()` does.
+- **Seen on PostgreSQL 18.6** with `log_statement = all`, one run of the script — every statement the database
+  received, in order (each long query cut to its first characters; the three blank ones are `compareGoals`'
+  multi-line SELECTs, which begin with a newline):
+
+```
+statement: BEGIN
+exec: SET TRANSACTION READ ONLY
+exec: SELECT public.life_audit_logs.id, public.life_audit_logs.created_at, public.life_audit_logs.metadata FROM public.l
+exec: SELECT public.life_goal_compare_days.day, public.life_goal_compare_days.ran_at, public.life_goal_compare_days.repl
+statement: COMMIT
+statement: BEGIN
+statement: SET TRANSACTION ISOLATION LEVEL REPEATABLE READ
+exec: SET TRANSACTION READ ONLY
+exec: 
+exec: 
+exec: 
+statement: COMMIT
+```
+
+  Both transactions set `READ ONLY` before their first query, so the database itself would refuse a write in either.
+
 ## 6. Tested locally (1 Dec), PostgreSQL 18.6, `main` = `583f1d88`
 
 The built service (`dist/main.js`) against a database migrated to `main` and seeded like production (8 goals, 2
@@ -250,7 +278,7 @@ people, 2 with a π target and one log row each, 6 with none). Identity was a lo
 
 | Case | Result |
 |---|---|
-| The real run | identity checked; the dry run's whole body equal; the apply sent once and equal; `APPLY OK`. Counts: 8 migrated, 2 measurements, 3 new audit rows |
+| The real run | see **the positive run** below |
 | The script pasted again | the dry run differs (`migrated 0, made_pi 0, made_none 0, rows_copied 0, rows_already_copied 2`) → `STOP … NO apply sent` |
 | `DUAL_WRITE` unset · `ENABLED` set | `STOP: switches …` — nothing sent |
 | No `RAILWAY_DEPLOYMENT_ID` · another commit (`9160f81`) · no commit | `STOP: missing …` / `STOP: commit mismatch …` — a counting listener on identity-service's port received **0** requests |
@@ -271,6 +299,42 @@ people, 2 with a π target and one log row each, 6 with none). Identity was a lo
 
 The four answer cases used a local server that counted the requests it received: **1** each — the apply was never
 sent.
+
+**The positive run — the final script (§5), once, against the real service.** A fresh database migrated to
+`583f1d88` and seeded as above; the built service (`node dist/main.js`, both switches open) behind a local proxy
+that logs every request it forwards; identity-service a stub that logs every request. The log, unedited except that
+the two full answer bodies (already in §4's form) are left out:
+
+```
+All migrations have been successfully applied.
+BEFORE goals=8 migrated=0 measurements=0 backfill_audits=0 audits_all=0 progress=g1:3,g2:0,g3:0,g4:0,g5:1,g6:0,g7:0,g8:0
+Nest application successfully started
+tec-life-service listening
+--- script output
+deployment local-deploy commit 583f1d883ec9450d60c84791cb763176c8d43f08 replica local-r1
+identity: one user, ADMIN in identity-service
+DRY RUN status 201
+dry run exactly as expected - sending the apply once
+APPLY status 201
+APPLY OK - exactly as expected
+--- every request to the service (counting proxy)
+proxy request 1 POST /identity/life/admin/goal-measures/backfill
+proxy request 2 POST /identity/life/admin/goal-measures/backfill
+--- every request to identity (stub)
+identity request GET /identity/internal/users/lookup
+identity request GET /identity/internal/users/by-username/yas55eR82
+identity request GET /identity/internal/users/is-admin
+identity request POST /identity/internal/users/resolve
+resolve e27efdd3-c891-4361-8fa5-5338ada467a9 yas55eR82
+AFTER  goals=8 migrated=8 measurements=2 backfill_audits=3 audits_all=3 progress=g1:3,g2:0,g3:0,g4:0,g5:1,g6:0,g7:0,g8:0
+audit actions: life.goal.backfill(userA), life.goal.backfill(userB), life.goal.backfill.run(owner-user-id)
+```
+
+- `APPLY OK`; **8** goals migrated; **2** measurements; **3** audit rows (one per person, one for the run).
+- **Two requests reached the service**, both the backfill: the dry run, then the apply. No other request.
+- **Four reached identity-service:** the three read-only lookups the script makes, and the one `resolve` the route
+  makes for the actor (cached for the second request).
+- Every goal's `progress` is the same before and after.
 
 ## 7. Rollback and the undo
 
