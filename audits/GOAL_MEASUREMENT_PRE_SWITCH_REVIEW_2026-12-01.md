@@ -213,3 +213,38 @@ equal the console's replica.
 - the reconciliation.
 
 Each is its own approval, by the owner, after the reviewer's decision on this document.
+
+## 7. The check before the dry run — on deployment `221cb90b` (1 Dec, 11:23–11:30)
+
+Merging #563 (tests only) redeployed the service. Every earlier production result belonged to the deployment before
+it, so the owner's reviewer asked for the check again, on the new deployment. It was run read-only by the **owner**,
+and sent as screenshots of Deployments, the Deploy Logs and the console. Neither Claude nor the reviewer has Railway
+access.
+
+| Condition | Result |
+|---|---|
+| The active deployment | **ACTIVE**, «Deployment successful», «Merge pull request #563» |
+| Its id | `221cb90b`, which equals `RAILWAY_DEPLOYMENT_ID` (`221cb90b-f616-433f-b4e2-f463dcca25da`) |
+| The deployed commit | `RAILWAY_GIT_COMMIT_SHA = 583f1d883ec9450d60c84791cb763176c8d43f08` (#563's merge) |
+| Replicas | **1 Replica**; the console's replica `7f6a6c1a…` |
+| No staged change | no «Apply … change» bar |
+| **One server process** | `/proc` lists **PID 72: `node dist/main.js`** and PID 14: `sh -c node scripts/migrate.cjs && node dist/main.js` (its wrapper). There is no other `dist/main.js` |
+| **The same PID in the logs** | every `[Nest]` line of deployment `221cb90b` carries **72** |
+| One start | `Nest application successfully started`, then `tec-life-service listening` at 11:23:21, once; then `deletion ledger replayed … — Life is ready` |
+| Health | `GET /health` → **200** |
+| The switches | `LIFE_MEASURES_DUAL_WRITE`, `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` all unset |
+| Nothing has run | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` |
+
+**K1 / B4 on the day: met.** `localhost:$PORT` in this container reaches **PID 72**, the one process that holds
+`DeletionGuard`.
+
+**Not covered here:** `@level:error` was not run on this deployment; it was run on the one before. The part of the log
+in view is all `LOG` level.
+
+**Not evidence:** a screenshot of **Vercel** runtime logs was also sent. It is another platform and another project,
+not `tec-life-service`.
+
+**Readiness for B1–B4: all met.** The next step needs the owner's own approval: open `LIFE_MEASURES_BACKFILL` **alone**,
+then run **a dry run only**. Its answer must be exactly §3b B2's: `made_pi: 2`, `made_none: 6`, `rows_copied: 2`, and
+every list empty. Any other answer is a **STOP**, never a correction made on production.
+

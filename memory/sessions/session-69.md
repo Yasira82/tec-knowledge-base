@@ -847,3 +847,30 @@ comparison records 8 mismatches.** It also holds the post-switch check and the r
 3. The 7-day gate.
 4. B-2.
 
+## 18. The pre-switch review merged; B1 closed; the check on the new deployment (1 Dec)
+
+**Merged:**
+- tec-core-backend **#563** (`583f1d88`), tests only: a dry run writes nothing in **any** table. The tables are matched
+  by name against `schema.prisma`, and the fingerprint is deterministic (both added after the reviewer's read).
+- KB **#263** (`e7fb5534`): §17, and `audits/GOAL_MEASUREMENT_PRE_SWITCH_REVIEW_2026-12-01.md` with the conditions
+  B1–B4 for order (b).
+
+**The owner chose (a) for B4:** the admin endpoint is called from inside the container. The reviewer's extra
+condition is the same *process*, not only the same container.
+
+**The check on the new deployment `221cb90b`** (owner, read-only, the review's §7):
+- one replica;
+- one server process, PID 72 (`node dist/main.js`), and the same PID in every `[Nest]` line;
+- #563's commit deployed;
+- `/health` 200;
+- no staged change;
+- every `LIFE_MEASURES_*` unset;
+- every count 0, and 8 goals.
+
+`@level:error` was not rerun on this deployment. A Vercel log screenshot was set aside as not evidence.
+
+**State:** no switch open, no dry run, no reconciliation.
+
+**Next, on the owner's own approval:** `LIFE_MEASURES_BACKFILL` alone → a dry run. Its expected answer is exact; any
+difference is a STOP.
+
