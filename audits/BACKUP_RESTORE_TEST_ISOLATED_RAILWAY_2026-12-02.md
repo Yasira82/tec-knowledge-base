@@ -57,9 +57,10 @@ mechanism, never touching a production database.
    - **Custom Start Command** — the commit is pinned in the command itself, because the service builds from `main`'s
      newest commit and runs at once:
      ```
-     sh -c 'if [ "$RAILWAY_GIT_COMMIT_SHA" = "e2c18874ea8c7872df0d76aadd8808862875fd43" ]; then exec node dist/restore-check.js; else echo "STOP: commit $RAILWAY_GIT_COMMIT_SHA is not the reviewed e2c18874 - nothing run"; fi'
+     sh -c 'if [ "$RAILWAY_GIT_COMMIT_SHA" = "e2c18874ea8c7872df0d76aadd8808862875fd43" ]; then exec node dist/restore-check.js; else echo "STOP: commit $RAILWAY_GIT_COMMIT_SHA is not the reviewed e2c18874 - nothing run"; exit 1; fi'
      ```
-     Only the reviewed code runs; a newer `main` prints `STOP` and runs nothing (the image's default, the backup
+     Only the reviewed code runs; a newer `main` prints `STOP`, runs nothing and **exits 1** (a failed deployment,
+     never one that looks finished) (the image's default, the backup
      `run-backup.js`, never runs either). A newer commit is used only after its own review, with this line changed.
    - **Cron Schedule**: none.
    - **Restart Policy**: **Never** (a failed check exits 1; it must not repeat).
@@ -113,20 +114,24 @@ p.$transaction(async (tx) => {
   await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
   const t = await tx.$queryRawUnsafe(`SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE c.relkind = 'r' AND n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg!_%' ESCAPE '!'`);
-  const m = await tx.$queryRawUnsafe(`SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name DESC LIMIT 3`);
-  return { tables: t[0].n, last_migrations: m.map((r) => r.migration_name) };
+  const m = await tx.$queryRawUnsafe(`SELECT migration_name, finished_at FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY finished_at DESC LIMIT 3`);
+  return { tables: t[0].n, last_migrations: m.map((r) => ({ name: r.migration_name, finished_at: r.finished_at })) };
 }).then((r) => console.log(JSON.stringify(r))).catch((e) => console.error('ERR', e.message)).finally(() => p.$disconnect());
 JS
 ```
 
 - `tables` is counted as the restore check's `countRows()` counts (`relkind = 'r'`, outside the system schemas,
   `_prisma_migrations` included): the number the report must show.
-- `last_migrations` shows which migrations production has actually applied, so the number rests on what was
-  deployed, not on folder names.
-- Tried locally on a database migrated to `main` (PostgreSQL 18.6): `{"tables":20,"last_migrations":["20261204000000_life_goal_compare_days","20261203000000_life_goal_measures","20261202000000_life_c2_kept_day"]}`. That is the code's count, **not** production's: production's number is the one read here.
-- The start command's pin was tried with `sh`: the reviewed commit runs; any other commit, or none, prints `STOP … nothing run`.
-- Read **after** the 01:23 UTC backup of 12-02 and before Step C. If a deploy reached Life between the backup and
-  this query, the count is checked against that deploy's migrations before the result counts.
+- `last_migrations` shows the last migrations production **applied, by `finished_at`** (when each actually ran), so
+  the number rests on what was deployed, not on folder names.
+- Tried locally on a database migrated to `main` (PostgreSQL 18.6): `tables: 20`, the last three migrations
+  `20261204000000_life_goal_compare_days`, `20261203000000_life_goal_measures`, `20261202000000_life_c2_kept_day`. That is the code's count, **not** production's: production's number is the one read here.
+- The start command's pin was tried with `sh`: the reviewed commit runs; any other commit, or none, prints
+  `STOP … nothing run` and exits 1.
+- Read **after** the 01:23 UTC backup of 12-02 and before Step C.
+- **STOP if any migration's `finished_at` is later than the backup's start (2026-12-02 01:23 UTC).** The count read
+  now would then not be the schema the backup holds. Nothing is assumed: the test waits until the schema at backup
+  time is established (for instance from the next night's backup, taken after the change).
 
 ## 4. What this does not change
 
