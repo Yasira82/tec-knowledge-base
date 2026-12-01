@@ -909,3 +909,8 @@ or pasted. The review's §10 records the change.
 
 **State:** `LIFE_MEASURES_BACKFILL` still open (recommendation: close it); no apply; dual-write and the reading
 switch closed.
+
+## 21. `LIFE_MEASURES_BACKFILL` closed again (1 Dec)
+
+The owner deleted the variable after the dry run. New deployment `ade4f294`: every `LIFE_MEASURES_*` empty, one
+`node dist/main.js`, health 200, every count 0, `goals 8` — §7's state. Review §11.
