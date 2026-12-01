@@ -751,7 +751,8 @@ and a π target is > 0. **One consequence, written into the backfill design §4.
 - unit tests: 561; CI's command 199/199, 3/3.
 
 **tec-core-backend #562 — open, not merged.** The same byte comparison for the two checks merged in #560: B-1's
-`inStep`, and the daily comparison. Submitted as a separate PR; engineering review pending.
+`inStep`, and the daily comparison. Submitted as a separate PR; engineering review pending at the time of
+writing — reviewed and merged since (§17).
 - `doubleBits` moves to `measures.ts`.
 - The tests: a goal whose copies sum to 0, with the total stored as −0 → the tap is 503 and the comparison a mismatch;
   as +0 → accepted, clean. The old comparison fails each test.
@@ -765,4 +766,84 @@ and a π target is > 0. **One consequence, written into the backfill design §4.
 3. The reconciliation (dry run → review → apply).
 4. The 7-day gate.
 5. B-2.
+
+## 17. #562 merged; the pre-switch check on production (1 Dec)
+
+**tec-core-backend #562, merged 1 Dec (`4d791c5c`).** The owner's reviewer approved it after reading the diff.
+- B-1's `inStep` and the daily comparison now compare the raw `float8send` bytes against `doubleBits()`, so +0 ≠ −0.
+- `doubleBits` lives in `measures.ts`.
+- The rules themselves are unchanged.
+- KB #262 (§16) was corrected before its merge: it no longer called #562 approved while its review was still pending.
+
+**The pre-switch check: Runtime Verified 1 Dec, read-only.** It was asked for before any decision on
+`LIFE_MEASURES_DUAL_WRITE`, and it changed nothing.
+
+**Where every result below comes from:** the **owner** ran it from their own Railway account and sent three screenshots
+into the session: the Deployments tab, the Variables tab, and the console output of the commands below. **Neither
+Claude nor the owner's reviewer has Railway access.** Claude wrote the commands and read the screenshots; the reviewer
+read this record. Nothing in the table was run by either of them.
+
+| Item | Result |
+|---|---|
+| Replicas | **1** (the Deployments header); the console ran on replica `a18da636…` |
+| The active deployment | **ACTIVE**, «Deployment successful», «Merge pull request #562» |
+| The deployed commit | `RAILWAY_GIT_COMMIT_SHA = 4d791c5c7c4557f99eff709453a92f4844398965`, which is #562's merge |
+| The deployed code | `doubleBits` appears 4 times in `dist/modules/life/goal-compare.js` |
+| Health | `GET /health` → **200** |
+| The switches | `LIFE_MEASURES_DUAL_WRITE`, `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` are all unset. The Variables tab lists 11 service variables, none of them `LIFE_MEASURES_*` |
+| Nothing has run | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` |
+
+**The Deploy Logs (deployment `7d321b5f`, read afterwards by the owner, three more screenshots).** This closes the
+condition the first check left open: `/health = 200` and «Deployment successful» do not prove, alone, that the
+deployment logged no errors or restarts.
+- **One start.** `Nest application successfully started`, then `tec-life-service listening`, at 08:28, once, by one
+  process (PID 72). After them, `deletion ledger replayed`.
+- **No errors.** Every line in view is level `LOG`. Searching the whole log for `error` finds **no line**, and the
+  severity filter **`@level:error`**, applied, finds **no log** either. A first screenshot showed the filter typed but
+  not applied; it was redone.
+- **The migration step.** Searching `migrat` finds `node scripts/migrate.cjs && node dist/main.js`, then `14 migrations
+  found in prisma/migrations`, then `[migrate] schema up to date.`: nothing pending. The compare table was applied
+  with #560.
+- **`life.consent.ungated_rows=2`** is a known `LOG` line from backend batch 1, not an error. It reports two consent
+  rows in batch 1's categories, and that a rollback past batch 1 must run its rollback script first. It has nothing to
+  do with measurements.
+
+**A staged change found, and discarded.** The deployment page showed «Apply 1 change»: a **CPU limit of 7 vCPU** on
+`tec-life-service`, from none, saved in the Railway UI but never applied. It touched no variable and no
+`LIFE_MEASURES_*`, but applying it would have redeployed the service in the middle of this check. The owner opened
+Details, then pressed **Discard**, which drops the staged change with no deploy. The service still runs with no CPU
+limit, as it did at its last successful deployment.
+
+**What «unset» means:** the three `LIFE_MEASURES_*` variables are not set in the service's environment. That says the
+switches are closed. It is not, by itself, evidence that no measuring operation ran; that evidence is the zero counts
+in the database.
+
+**What `preflight.sh` proves:** its 24/24 passes cover the KB's own local gates only. They say nothing about
+production.
+
+**How it was run.** In the console (bash), the environment and the switches were read with `echo`, and the deployed
+code with `grep`. The database counts were read with `node` + Prisma, in `SET TRANSACTION READ ONLY`, and `/health`
+with `fetch`.
+
+**The resource baseline (Metrics, last week, owner's screenshot).**
+- **CPU:** about 0 vCPU all week.
+- **Memory:** about 100 MB, with peaks to 200–450 MB.
+- **Public network:** peaks to about 1 MB.
+
+Every peak falls on a deploy marker. One reading is the old and new containers overlapping in `Sum` — an inference,
+not shown by the graph. The service runs with no CPU limit, the state the owner kept by the discard.
+
+**The final pre-switch review:** `audits/GOAL_MEASUREMENT_PRE_SWITCH_REVIEW_2026-12-01.md`. It holds the evidence
+E1–E10, the baseline, and what opening changes, read from the code. **Every one of the 8 goals is NULL until the
+reconciliation, so π taps and π target changes on them answer 503 from the switch to the apply, and the first
+comparison records 8 mismatches.** It also holds the post-switch check and the rollback. Its proposed verdict is
+**GO for readiness only**.
+
+**Decision state:** the owner has **not** approved opening `LIFE_MEASURES_DUAL_WRITE`. The check is not that approval.
+
+**Left open. Each step needs its own approval:**
+1. Opening the switch, with a post-switch check and a rollback plan prepared first.
+2. The reconciliation.
+3. The 7-day gate.
+4. B-2.
 

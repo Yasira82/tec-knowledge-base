@@ -1,0 +1,215 @@
+# Goal measurement — final pre-switch review for `LIFE_MEASURES_DUAL_WRITE` (1 Dec 2026)
+
+> **Truth state:** [Current State] for §1–§2, [Planned State] for §3–§5 · **Governance:** [Draft] ·
+> **Verification:** [Runtime Verified] for §1–§2, by the owner (screenshots); [Code Verified] for §3, on `main`
+> of tec-core-backend at `4d791c5c`.
+
+**What this is, and is not.** It is the **readiness** review the owner's reviewer asked for: GO or NO-GO on whether
+production is in a state where opening the switch *could* be decided. **It is not the decision to open it.** Opening
+`LIFE_MEASURES_DUAL_WRITE` is a separate approval, after this review. Nothing here changes production.
+
+**Where the evidence comes from.** Every production result below was produced by the **owner**, from their own Railway
+account, and sent into session 69 as screenshots. Neither Claude nor the reviewer has Railway access. Claude wrote the
+commands and read the screenshots.
+
+## 1. Evidence (session 69 §17)
+
+| # | Condition | Result | Source |
+|---|---|---|---|
+| E1 | One replica | **1 Replica** (the Deployments header); the console ran on replica `a18da636…` | Deployments tab; console |
+| E2 | The deployed code is #562 | `RAILWAY_GIT_COMMIT_SHA = 4d791c5c…`; «Merge pull request #562»; `doubleBits` ×4 in `dist/modules/life/goal-compare.js` | console; Deployments tab |
+| E3 | The deployment is healthy | **ACTIVE**, «Deployment successful»; `GET /health` → **200** | Deployments tab; console |
+| E4 | One start, no restart | `Nest application successfully started` and `tec-life-service listening` once, at 08:28, by PID 72 | Deploy Logs `7d321b5f` |
+| E5 | No error | `@level:error` → **«No logs found for this filter»**; the text search `error` → none | Deploy Logs, filter applied |
+| E6 | The schema is current | `14 migrations found` → `[migrate] schema up to date.` | Deploy Logs, search `migrat` |
+| E7 | The deletion guard is serving | `deletion ledger replayed` after the start | Deploy Logs |
+| E8 | The switches are closed | `LIFE_MEASURES_DUAL_WRITE`, `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` are all unset; the Variables tab lists 11 variables, none of them `LIFE_MEASURES_*` | console; Variables tab |
+| E9 | Nothing has run | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` | console, a `READ ONLY` transaction |
+| E10 | No pending change in Railway | A staged **CPU limit of 7 vCPU** (never applied) was found and **discarded** by the owner, with no deploy | the «Apply 1 change» dialog |
+
+**Known, not an error:** `life.consent.ungated_rows=2`, a `LOG` line from backend batch 1. It has nothing to do with
+measurements.
+
+## 2. The resource baseline (Metrics, last week)
+
+| Metric | Usual | Peaks |
+|---|---|---|
+| CPU | about 0 vCPU (below 0.05 by eye) all week | none visible |
+| Memory | about 100 MB | 200–450 MB, each on a deploy marker |
+| Public network | 0 | up to about 1 MB, each on a deploy marker |
+
+**An inference, not shown by the graph:** the peaks fall on the deploy markers. A plausible reason is that `Sum` adds
+the old and the new container while a deploy overlaps them. Memory returns to about 100 MB after each one.
+
+**There is no CPU limit**, the state the owner kept by discarding E10. Watching CPU and memory against this baseline
+is part of §4.
+
+## 3. What opening the switch changes — read from the code on `main` (`4d791c5c`)
+
+Opening the switch is a variable change. **Railway redeploys the service to apply it.**
+
+| Area | With the switch open |
+|---|---|
+| A π step / a hand-set total | Both logs, in one transaction, under the person key and the goal lock. **On a goal still NULL** (not migrated), the answer is **503**, and nothing is written (W3) |
+| Setting or changing a π target | **On a NULL goal: 503** (W3); on PI and NONE goals, the target paths with their audit row |
+| A new goal | Born `PI` or `NONE` (W6) |
+| Title, status, description, area alone | Unchanged |
+| The daily comparison | Its hourly check starts; the first run is about 60 s after the start |
+
+**The consequence the owner must know before deciding.** Every one of the **8** production goals is NULL today (E9),
+because the reconciliation has not run. So, **from the moment the switch opens until the reconciliation's apply:**
+- **π taps and π target changes on all 8 goals answer 503.** Two of them have π targets and a log (#557 §7). Both
+  screens show the 503 as an error (the redesign: «save failed»; the current design: «Service Unavailable»).
+- **The first comparison writes today's row with `mismatches = 8`**, one for each NULL goal, and a
+  `life.goal.compare.mismatch` audit row. That is the comparison working as designed, not a fault. The W10 gate
+  window only starts the day after the reconciliation's apply.
+
+**Therefore the switch and the reconciliation belong close together in time.** Two orders are possible; each is the
+owner's decision:
+- **(a)** Open the switch, then run the reconciliation right away. The 503 window is the time between the two.
+- **(b)** Before the switch, open `LIFE_MEASURES_BACKFILL` alone and run a **dry run** only. It writes nothing, and it
+  shows what the reconciliation will do (8 goals, 2 rows on 30 Nov). Then the switch, then the apply. The 503 window
+  is the same, but the apply is reviewed ahead of time.
+
+## 3b. Conditions for order (b) — the owner's reviewer, 1 Dec
+
+Order (b) is approved **in principle only**, on four conditions. It is **NO-GO for production** until they are met
+and the owner has chosen how the apply is invoked (B4).
+
+**B1 — the dry run writes nothing.**
+- **The code** (tec-core-backend `main`):
+  - The dry run is the apply's own transaction. It throws `DryRun` at its end, so everything it wrote rolls back
+    (`life.service.ts`, `if (!keep) throw new DryRun(out)`).
+  - The audit rows `life.goal.backfill` and `…backfill.run` are written only when `keep` is true.
+- **`LIFE_MEASURES_BACKFILL` opens two routes only:** the backfill itself, and the compare route. The compare route is
+  a GET, and its comparison runs in `SET TRANSACTION READ ONLY`. No person-facing path depends on it.
+- **The existing test** (`goal-backfill-db.spec.ts`, «a dry run … keeps nothing») checks goals, the old log and the
+  measurements, byte for byte, plus zero audit rows for every user.
+- **Every table — tec-core-backend #563, merged 1 Dec (`583f1d88`), test only.** `wholeDb()` snapshots every base
+  table of the schema: its row count and an md5 of all its rows.
+  - **The tables are checked by name.** They come from `information_schema`, and must equal `schemaTables()`,
+    which reads each model's table from `schema.prisma` (19 today).
+  - **The fingerprint is deterministic:**
+    - one `REPEATABLE READ` transaction for every table;
+    - `TimeZone`, `DateStyle`, `IntervalStyle` and `extra_float_digits` set with `SET LOCAL`;
+    - each row's full text, ordered by that text `COLLATE "C"`.
+
+    Both checks were added after the owner's reviewer read the PR.
+  - **Identical after:** a clean dry run; a refused apply (`DELETION_OPEN`, `NOT_CLEAN`); a dry run on unclean data;
+    an undo's dry run.
+  - **The control:** a real apply changes exactly `life_goals`, `life_goal_measurements` and `life_audit_logs`.
+  - **Breakages it catches:**
+    - a dry run that keeps its writes;
+    - a dry run that writes either audit row;
+    - a table left out of the snapshot.
+  - **Local runs:** 202/202, 3/3. GitHub Actions does not start for this account.
+  - **B1: closed** on the test side, with #563 reviewed and merged. On production, the §1 read-only query must still
+    show no change after the dry run itself.
+- **Side effect stated:** the dry run takes the same locks as an apply (the person keys SHARED, the goals FOR UPDATE)
+  for its duration — milliseconds for 8 goals. A π tap that arrives meanwhile waits; it does not fail.
+- **On production, after the dry run:** the §1 read-only query again. `measurements`, `goals_migrated` and
+  `backfill_audits` must all still be 0.
+
+**B2 — the eight goals, and repeating.**
+- **The dry run must answer exactly:**
+  - `made_pi: 2`
+  - `made_none: 6`
+  - `rows_copied: 2`
+  - `not_clean: []`, `left_null: []`, `listed: []`, `refused: []`, `skipped: []`
+  - `apply_refused: null`
+
+  These follow from #557 §7: 6 goals with a NULL target and no log; 2 with a positive target and a log of 2 rows.
+- **Any other answer stops the plan for a new review** before any apply. The apply's answer must then equal the dry
+  run's.
+- **Repeating is safe:**
+  - `legacy_progress_id` has a UNIQUE index, so a row can never be copied twice.
+  - The backfill copies only rows with no copy.
+  - The test «idempotent: a second apply copies nothing and changes nothing» passes.
+
+**B3 — keeping the 503 window short.**
+- **When the window opens.** Opening the switch redeploys the service. The last deploy took about a minute, from the
+  deploy at 08:27 to `listening` at 08:28:24. During that minute the old container keeps serving the old behaviour.
+  The 503s start only when the new container takes traffic, and end when the apply finishes.
+- **How to keep it to seconds:**
+  1. The apply command is ready and its syntax checked **before** the switch opens.
+  2. The Deploy Logs are watched, and the apply is sent as soon as `tec-life-service listening` appears.
+  3. The time chosen is a quiet one. The whole π log held 2 rows on 30 Nov; a read-only query of the last π step's
+     time can confirm it on the day.
+
+**B4 — the apply must reach the running process (K1).** `DeletionGuard` is in-process state. The apply must be
+handled by **the one running process**, so a separate `node` script in the console is excluded: it would have a guard
+of its own. Two ways remain, and the owner chooses:
+- **(a) The admin endpoint, called from inside the service's container.** Evidence that the Railway console *is* that
+  container:
+  - its header shows replica `a18da636`, and `RAILWAY_REPLICA_ID` printed `a18da636-0c62-…`;
+  - `fetch('http://localhost:$PORT/health')` from the console returned **200**. Only the server process listens on
+    that port in that container, so it answered.
+
+  The request needs `x-internal-key` (every route but `/health` and `/ready`; the value is in the container's own
+  environment) and an **admin** JWT, the owner's own. The token must never pass through the chat.
+- **(b) An admin button in Tec-Life behind its BFF.** It needs a new frontend PR. It reaches the service through the
+  gateway, so it reaches the same process **only because there is one replica**.
+
+**The owner's choice: (a)** — after the reviewer's recommendation of the least change to production. (a) holds
+only on **one more condition: the same *process*, not only the same container.**
+- **From the code** (tec-core-backend `main`):
+  - nothing in `src/` uses `cluster`, `fork` or `worker_threads`;
+  - the start command is `node scripts/migrate.cjs && node dist/main.js` — one server process.
+- **The Deploy Logs:** every `[Nest]` line carries **PID 72**, the one process that started.
+- **To check on the day, read-only, before the dry run.** List the container's node processes:
+  ```bash
+  for p in /proc/[0-9]*; do c=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null); case "$c" in *node*) echo "${p#/proc/} $c";; esac; done
+  ```
+  Exactly one line should read `node dist/main.js`, and its PID should be the one in the current deployment's
+  `[Nest]` lines.
+
+  `localhost:$PORT` can then only reach that process. No second server process exists to answer it. That process
+  holds `DeletionGuard`.
+- **Secrets:** `x-internal-key` is read from `$INTERNAL_SECRET` inside the container, never typed or printed. The
+  owner's admin JWT is read with `read -rs`, so it is not echoed and stays out of the shell's history. Neither may
+  appear in the chat, a log or a screenshot.
+
+**Under either way, K1 rests on one replica, confirmed before each apply.** The backfill's answer carries `replica`
+(`RAILWAY_REPLICA_ID`), and so does its audit row. That proves after the fact which process ran it, and it must
+equal the console's replica.
+
+## 4. After opening — what to check (read-only), if it is approved
+
+1. Deployments: the new deployment is **ACTIVE**, and the Deploy Logs show one start and `@level:error` → none.
+2. Console: `echo "[${LIFE_MEASURES_DUAL_WRITE}]"` → `[true]`; `/health` → 200.
+3. After about 1 minute, the comparison's row for today exists with `mismatches = 8` (§3). That proves the
+   comparison runs.
+4. Metrics: CPU and memory stay near the §2 baseline.
+5. Then, without waiting, the reconciliation's own approval, as §3 sets out.
+
+## 5. Rollback
+
+- **What to do:** delete `LIFE_MEASURES_DUAL_WRITE` (or set it to anything but `true`). Railway redeploys, and π writes
+  behave as before B-1 (F-B1's person lock stays; it is unconditional). The hourly comparison does not start.
+- **What it costs:** nothing to undo. Rows the dual-write wrote are consistent pairs and stay. Taps written after the
+  rollback land in the old log only, and the next reconciliation copies them (F4's test proves that path). The
+  `life_goal_compare_days` rows stay as a record (counts only).
+- **What it is not:** an undo of the reconciliation. That is the backfill's own `{"undo": true, "confirm": true}`,
+  before Backend B, and its own approval.
+
+## 6. Proposed readiness verdict
+
+| Criterion | Met |
+|---|---|
+| One replica (E1) | yes |
+| The right code deployed and healthy (E2, E3) | yes |
+| A clean start: one start, no ERROR, the schema current (E4–E6) | yes |
+| The deletion guard serving (E7) | yes |
+| Switches closed, nothing run (E8, E9) | yes |
+| No unapplied change pending (E10) | yes, after the discard |
+| A resource baseline recorded (§2) | yes |
+| The consequence of opening, the post-switch check and the rollback written (§3–§5) | yes |
+
+**Proposed: GO for readiness.** The environment is in a state where opening the switch can be decided.
+
+**Not proposed here:**
+- opening the switch;
+- the order (a) or (b);
+- the reconciliation.
+
+Each is its own approval, by the owner, after the reviewer's decision on this document.
