@@ -361,3 +361,36 @@ audit actions: life.goal.backfill(userA), life.goal.backfill(userB), life.goal.b
 ## 8. Not in this runbook
 
 B-2, `LIFE_MEASURES_ENABLED`, making `MEASUREMENTS` grantable — each later, each its own design and approval.
+
+## 9. Step 0, and the backup evidence (1 Dec, ~17:10–17:25 GMT+2)
+
+**Step 0 — read-only, on deployment `ade4f294`** (owner, console):
+`commit=583f1d88…` (the tested code); `DUAL_WRITE=[] BACKFILL=[] MEASURES=[]`; one `node dist/main.js` (PID 72);
+`health 200`; PostgreSQL 18.6; `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`,
+`compare_audits 0`, `goals 8`; **`progress_rows 2`** (no π step since the dry run, so its answer still holds);
+**`last_pi_step 2026-10-10T10:42:43Z`**. The reviewer accepted it.
+
+**What `last_pi_step` means for W10:** no π step in about seven weeks. Any time is quiet for the 503 window, but the
+gate's «π writes on 3 of 7 days» will not happen by itself. The reviewer: only **real** use counts — no step is
+recorded to pass the gate. If there is none, B-2 stays closed, as designed.
+
+**The reviewer asked for evidence of a restorable backup before step 1.** Read-only, from the owner's screenshots and
+the repositories:
+
+| Evidence | Source | Result |
+|---|---|---|
+| Life's database | `tec-life-service` console: `DATABASE_URL`'s host and name only | `postgres-1e8b.railway.internal`, `tec_life` |
+| Which server that is | `pg_database` on it, read-only | `postgres, railway, tec_ai, tec_life, tec_platform` — exactly the five the restore check lists for **`notification-realtime`**, the only server holding `tec_life` |
+| The nightly backup | Railway, `backup-job` → Cron Runs | 01:23 UTC nightly; the last on **2026-12-01**, 46 s; every run shown succeeded |
+| What it does | `tec-core-backend/tec-backup-job` (README, code) | every database on each of the 9 servers, one `REPEATABLE READ` snapshot with exact row counts, AES-256-GCM, on Cloudflare R2 (outside Railway); 14 daily + 8 weekly kept |
+| A real restore | GitHub Actions «Backup restore check», run of **2026-11-10**, success (log read) | backup of 2026-11-10 restored into a scratch PostgreSQL 18; **`tec_life`: `ok`, 15 tables, 232 rows, no problems**. Earlier runs 10-12, 10-16, 11-03 also succeeded |
+
+**Limits, stated:**
+- The last verified restore is 3 weeks old; the nights since succeeded but were not restored.
+- The next scheduled restore check (12-03) will not run: GitHub Actions is locked (billing).
+- The goals' data (`life_goals`, `life_goal_progress`) has not changed since 10-10, before the verified backup.
+- `backup-job` has no console between runs (a cron), so its host was not printed; the server was matched by its
+  databases instead.
+
+**Open for the reviewer:** whether this suffices for step 1, and whether a manual `backup-job` **Run now** (it reads
+the databases and writes to R2) is required right before it. Nothing was changed on production.

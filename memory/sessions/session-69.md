@@ -970,3 +970,14 @@ The reviewer recommends deleting it; it waits for the owner's word.
 
 **State:** production unchanged — every `LIFE_MEASURES_*` closed, 8 goals, counts 0. Running the runbook needs the
 owner's approval for each step, starting with step 0.
+
+## 24. Step 0 done; the backup evidence (1 Dec)
+
+Step 0 (read-only, `ade4f294`): the tested commit, every switch closed, counts 0, 8 goals, `progress_rows 2`,
+`last_pi_step` 2026-10-10. The reviewer accepted it, and asked for a restorable backup before step 1.
+
+Evidence (runbook §9): Life's `tec_life` is on `notification-realtime` (matched by the server's five databases);
+`backup-job` succeeded nightly, last on 12-01; the restore check of 11-10 restored `tec_life` (15 tables, 232 rows,
+ok). Limits: the last restore is 3 weeks old, and the 12-03 check will not run while Actions is locked.
+
+**Waiting:** the reviewer's decision on step 1, and on a manual backup right before it. No production change.
