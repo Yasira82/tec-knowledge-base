@@ -430,9 +430,15 @@ PostgreSQL 16 servers (`pg_dump` 18 could not be installed here); **12 mutations
 **Condition from the reviewer:** the scratch server is not reused for concurrent restores or by other clients without
 redesigning ownership (an OID check).
 
-**After the merge, to confirm:** Railway redeploys `backup-job`; `tec-life-service` should **not** redeploy — the
-runbook's scripts require its commit to be `583f1d88…`, and a redeploy at `e2c1887` would make them stop
-(`commit mismatch`) until the runbook is updated in a reviewed change.
+**After the merge (owner's screenshots, 1 Dec ~20:02 GMT+2):** both `backup-job` **and `tec-life-service`**
+redeployed on «Merge pull request #564» — Life has no watch path limited to its folder. Consequences:
+- **The code Life runs did not change:** `git diff 583f1d88 e2c18874 -- tec-life-service shared package.json
+  package-lock.json` is **empty**; the merge touched `tec-backup-job` only.
+- **The runbook's guards now stop**: §5 and §5b require `RAILWAY_GIT_COMMIT_SHA = 583f1d88…`; Life now runs
+  `e2c1887…`. They answer `STOP: commit mismatch` and send nothing — fail closed, as designed. `EXPECTED_SHA` is
+  changed only in a reviewed change, never by hand on the day.
+- **To check, read-only, on the new deployment:** the counts command (switches closed, counts 0, 8 goals, one
+  process, health 200) and `@level:error`.
 
 **Next:** tonight's backup (2026-12-02, 01:23 UTC); the restore test in the isolated project (its steps reviewed
 first); then the decision on step 1. No production change; Production Apply not approved.

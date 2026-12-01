@@ -994,5 +994,9 @@ scratch server must be dedicated to the run. Local: 39/39, 12 mutations caught. 
 The reviewer also found that a same-day `backup-job` **Run now** overwrites `daily/<date>/` and its manifest. The
 plan uses tonight's automatic backup (12-02) instead; a per-run manual path is a later change.
 
-**Open:** confirm `tec-life-service` did not redeploy (the runbook pins `583f1d88`); the restore test of the 12-02
-backup in an isolated Railway project. No production change.
+**After the merge `tec-life-service` redeployed too** (no watch path), at `e2c1887`; its code is unchanged (the diff
+of `tec-life-service`, `shared` and the root manifests from `583f1d88` is empty). The runbook's guards pin
+`583f1d88`, so they now stop — updating `EXPECTED_SHA` is a reviewed change.
+
+**Open:** a read-only check of Life's new deployment; the `EXPECTED_SHA` update; the restore test of the 12-02 backup
+in an isolated Railway project. No production change.
