@@ -793,9 +793,25 @@ read this record. Nothing in the table was run by either of them.
 | The switches | `LIFE_MEASURES_DUAL_WRITE`, `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` are all unset. The Variables tab lists 11 service variables, none of them `LIFE_MEASURES_*` |
 | Nothing has run | `compare_rows 0`, `measurements 0`, `goals_migrated 0`, `backfill_audits 0`, `compare_audits 0`, `goals 8` |
 
-**Not covered, and an open condition:** the Deploy Logs were not read. `/health = 200` and «Deployment successful»
-do not prove alone that the deployment logged no runtime errors or restarts. Reading them is a condition before the
-switch decision.
+**The Deploy Logs (deployment `7d321b5f`, read afterwards by the owner, three more screenshots).** This closes the
+condition the first check left open: `/health = 200` and «Deployment successful» do not prove, alone, that the
+deployment logged no errors or restarts.
+- **One start.** `Nest application successfully started`, then `tec-life-service listening`, at 08:28, once, by one
+  process (PID 72). After them, `deletion ledger replayed`.
+- **No errors.** Every line in view is level `LOG`. Searching the whole log for `error` finds **no line**. That
+  search is by text; the `@level:error` filter was not run.
+- **The migration step.** Searching `migrat` finds `node scripts/migrate.cjs && node dist/main.js`, then `14 migrations
+  found in prisma/migrations`, then `[migrate] schema up to date.`: nothing pending. The compare table was applied
+  with #560.
+- **`life.consent.ungated_rows=2`** is a known `LOG` line from backend batch 1, not an error. It reports two consent
+  rows in batch 1's categories, and that a rollback past batch 1 must run its rollback script first. It has nothing to
+  do with measurements.
+
+**A staged change found, and discarded.** The deployment page showed «Apply 1 change»: a **CPU limit of 7 vCPU** on
+`tec-life-service`, from none, saved in the Railway UI but never applied. It touched no variable and no
+`LIFE_MEASURES_*`, but applying it would have redeployed the service in the middle of this check. The owner opened
+Details, then pressed **Discard**, which drops the staged change with no deploy. The service still runs with no CPU
+limit, as it did at its last successful deployment.
 
 **What «unset» means:** the three `LIFE_MEASURES_*` variables are not set in the service's environment. That says the
 switches are closed. It is not, by itself, evidence that no measuring operation ran; that evidence is the zero counts
