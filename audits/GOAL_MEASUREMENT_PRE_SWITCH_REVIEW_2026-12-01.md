@@ -238,8 +238,10 @@ access.
 **K1 / B4 on the day: met.** `localhost:$PORT` in this container reaches **PID 72**, the one process that holds
 `DeletionGuard`.
 
-**Not covered here:** `@level:error` was not run on this deployment; it was run on the one before. The part of the log
-in view is all `LOG` level.
+**No error on this deployment (added 1 Dec, 11:47).** The owner ran `@level:error` on the Deploy Logs of deployment
+`221cb90b` (header: `tec-life-service / 221cb90b`, Active, 2026-12-01 11:22). The answer: **«No logs found for this
+filter»**. The filter was applied: the box shows the clear (×) button, and an unapplied filter leaves the log lines in
+view. The window is the deployment's whole life up to 11:47, about 25 minutes from its start.
 
 **Not evidence:** a screenshot of **Vercel** runtime logs was also sent. It is another platform and another project,
 not `tec-life-service`.
