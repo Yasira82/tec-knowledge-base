@@ -1019,4 +1019,4 @@ either script runs.** Still to confirm: Life's Deployments after the Watch Path 
 `audits/BACKUP_RESTORE_TEST_ISOLATED_RAILWAY_2026-12-02.md`, for the reviewer: a new Railway project (not an
 environment), a `postgres:18` scratch server with no volume, a `restore-check` service from `tec-backup-job` with
 start command `node dist/restore-check.js`, restart Never, the R2 **read-only** token, no production variable.
-Expected: `backupDate 2026-12-02`, `ok: true`, `tec_life` ok with 20 tables. Then the project is deleted. Not run.
+Expected: `backupDate 2026-12-02`, `ok: true`, `tec_life` ok with the table count read from production first (the reviewer: not computed from migration names). The start command pins `e2c18874`; a **new** read-only R2 token, revoked after. Then the project is deleted. Not run.

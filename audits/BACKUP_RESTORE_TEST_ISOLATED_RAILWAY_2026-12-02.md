@@ -28,7 +28,7 @@ mechanism, never touching a production database.
 
 | Needed | Source | Note |
 |---|---|---|
-| R2 **read-only** token (`R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) | the read-only token made for the restore check (tec-backup-job README, setup step 2); or a **new** read-only token scoped to the bucket | **Never the read-write token** that `backup-job` holds: this test must not be able to write or delete a backup |
+| R2 **read-only** token (`R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) | a **new** token for this test (the reviewer's preference): Cloudflare → R2 → Manage API tokens → **Object Read only**, applied to **the backup bucket only**; revoked in Step E | **Never the read-write token** that `backup-job` holds. Before it goes into Railway, a screenshot of the token's **permissions** (no secret on it) shows «Object Read only» and the one bucket |
 | `BACKUP_PASSPHRASE` | the owner's password manager | typed into Railway only |
 | A PostgreSQL **18** server | the new project | the dumps come from `pg_dump` 18; the production servers run 17 and 18 |
 
@@ -54,8 +54,13 @@ mechanism, never touching a production database.
 2. Name it `restore-check`.
 3. Settings:
    - **Root Directory** `/tec-backup-job` (the same Dockerfile as `backup-job`).
-   - **Custom Start Command** `node dist/restore-check.js` (the image's default is the backup, `run-backup.js`; it
-     must not run).
+   - **Custom Start Command** — the commit is pinned in the command itself, because the service builds from `main`'s
+     newest commit and runs at once:
+     ```
+     sh -c 'if [ "$RAILWAY_GIT_COMMIT_SHA" = "e2c18874ea8c7872df0d76aadd8808862875fd43" ]; then exec node dist/restore-check.js; else echo "STOP: commit $RAILWAY_GIT_COMMIT_SHA is not the reviewed e2c18874 - nothing run"; fi'
+     ```
+     Only the reviewed code runs; a newer `main` prints `STOP` and runs nothing (the image's default, the backup
+     `run-backup.js`, never runs either). A newer commit is used only after its own review, with this line changed.
    - **Cron Schedule**: none.
    - **Restart Policy**: **Never** (a failed check exits 1; it must not repeat).
 4. Variables:
@@ -72,20 +77,21 @@ mechanism, never touching a production database.
 
 5. **Before deploying, check:**
    - its Variables tab lists exactly the eight variables above;
-   - the deployment's commit is `e2c18874…` or later (it must include #564).
+   - the start command is exactly the line above.
 6. Deploy once.
+
+**Step B2 — the expected table count (§3b), read before Step C.**
 
 **Step D — the result (owner: screenshots of the `restore-check` Deploy Logs).**
 
 The program prints one JSON report and exits. **Expected:**
 - `"backupDate": "2026-12-02"`, `"ageDays": 0` or `1`;
 - `"ok": true`, `"problems": []`;
-- in `results`: `{"server": "notification-realtime", "database": "tec_life", "ok": true, "tables": 20, "rows": <n>,
-  "problems": []}`. **20 tables:** 15 in the 11-10 report, plus five created by migrations since —
-  `20261130000000_life_batch_1` (`life_memory_answers`, `life_words_settings`, `life_words_hidden`),
-  `20261203000000_life_goal_measures` (`life_goal_measurements`), `20261204000000_life_goal_compare_days`
-  (`life_goal_compare_days`). `rows` is whatever the night held; the check itself demands that every table's count
-  equal the backup's own snapshot;
+- in `results`: `{"server": "notification-realtime", "database": "tec_life", "ok": true, "tables": N, "rows": <n>,
+  "problems": []}`, where **N is the number read from production before the test** (§3b), not computed from
+  migration names: a migration's folder name carries the date its author gave it, not the date it reached
+  production. `rows` is whatever the night held; the check itself demands that every table's count equal the
+  backup's own snapshot;
 - every other entry `"ok": true`.
 
 **Any `"ok": false`, a `problems` entry, `refusing the scratch server`, or a `backupDate` other than 2026-12-02 is a
@@ -96,6 +102,31 @@ The report holds no secret (credentials are redacted in every message); it is co
 **Step E — tear down.**
 1. Delete the project `restore-test-2026-12-02`. This removes the scratch server, the service and their variables.
 2. If a **new** R2 token was made for this test, revoke it in Cloudflare.
+
+## 3b. The expected `tec_life` table count — read from production, read-only (owner, `tec-life-service` console)
+
+```bash
+node <<'JS'
+const { PrismaClient } = require('@prisma/client');
+const p = new PrismaClient();
+p.$transaction(async (tx) => {
+  await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+  const t = await tx.$queryRawUnsafe(`SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind = 'r' AND n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg!_%' ESCAPE '!'`);
+  const m = await tx.$queryRawUnsafe(`SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name DESC LIMIT 3`);
+  return { tables: t[0].n, last_migrations: m.map((r) => r.migration_name) };
+}).then((r) => console.log(JSON.stringify(r))).catch((e) => console.error('ERR', e.message)).finally(() => p.$disconnect());
+JS
+```
+
+- `tables` is counted as the restore check's `countRows()` counts (`relkind = 'r'`, outside the system schemas,
+  `_prisma_migrations` included): the number the report must show.
+- `last_migrations` shows which migrations production has actually applied, so the number rests on what was
+  deployed, not on folder names.
+- Tried locally on a database migrated to `main` (PostgreSQL 18.6): `{"tables":20,"last_migrations":["20261204000000_life_goal_compare_days","20261203000000_life_goal_measures","20261202000000_life_c2_kept_day"]}`. That is the code's count, **not** production's: production's number is the one read here.
+- The start command's pin was tried with `sh`: the reviewed commit runs; any other commit, or none, prints `STOP … nothing run`.
+- Read **after** the 01:23 UTC backup of 12-02 and before Step C. If a deploy reached Life between the backup and
+  this query, the count is checked against that deploy's migrations before the result counts.
 
 ## 4. What this does not change
 
@@ -108,5 +139,6 @@ The report holds no secret (credentials are redacted in every message); it is co
 1. The scratch server as a `postgres:18` Docker image with no volume, rather than Railway's Postgres template (whose
    major version is not stated in the UI).
 2. Reusing the restore check's existing read-only token, or making a new one for this test and revoking it after.
-3. The «20 tables» expectation for `tec_life` (15 on 11-10 + 5 from three migrations since): any other number is
+3. The `tec_life` table count: read from production (§3b), not computed; any difference from the report is
    explained before the result counts.
+4. The commit pinned in the start command (§3 Step C).
