@@ -85,14 +85,26 @@ and the owner has chosen how the apply is invoked (B4).
   a GET, and its comparison runs in `SET TRANSACTION READ ONLY`. No person-facing path depends on it.
 - **The existing test** (`goal-backfill-db.spec.ts`, «a dry run … keeps nothing») checks goals, the old log and the
   measurements, byte for byte, plus zero audit rows for every user.
-- **Every table — tec-core-backend #563 (open, test only).** `wholeDb()` snapshots every base table of the schema:
-  its row count and an md5 of all its rows. The tables come from `information_schema`; the count must equal the
-  Prisma models (19).
+- **Every table — tec-core-backend #563, merged 1 Dec (`583f1d88`), test only.** `wholeDb()` snapshots every base
+  table of the schema: its row count and an md5 of all its rows.
+  - **The tables are checked by name.** They come from `information_schema`, and must equal `schemaTables()`,
+    which reads each model's table from `schema.prisma` (19 today).
+  - **The fingerprint is deterministic:**
+    - one `REPEATABLE READ` transaction for every table;
+    - `TimeZone`, `DateStyle`, `IntervalStyle` and `extra_float_digits` set with `SET LOCAL`;
+    - each row's full text, ordered by that text `COLLATE "C"`.
+
+    Both checks were added after the owner's reviewer read the PR.
   - **Identical after:** a clean dry run; a refused apply (`DELETION_OPEN`, `NOT_CLEAN`); a dry run on unclean data;
     an undo's dry run.
   - **The control:** a real apply changes exactly `life_goals`, `life_goal_measurements` and `life_audit_logs`.
-  - **Breakages it catches:** a dry run that keeps its writes, or that writes either audit row.
-  - **Local runs:** 202/202, 3/3. B1 is closed when #563 is reviewed and merged.
+  - **Breakages it catches:**
+    - a dry run that keeps its writes;
+    - a dry run that writes either audit row;
+    - a table left out of the snapshot.
+  - **Local runs:** 202/202, 3/3. GitHub Actions does not start for this account.
+  - **B1: closed** on the test side, with #563 reviewed and merged. On production, the §1 read-only query must still
+    show no change after the dry run itself.
 - **Side effect stated:** the dry run takes the same locks as an apply (the person keys SHARED, the goals FOR UPDATE)
   for its duration — milliseconds for 8 goals. A π tap that arrives meanwhile waits; it does not fail.
 - **On production, after the dry run:** the §1 read-only query again. `measurements`, `goals_migrated` and
