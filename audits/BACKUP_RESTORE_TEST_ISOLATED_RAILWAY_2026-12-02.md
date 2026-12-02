@@ -208,7 +208,7 @@ Reviewed on `main` at `743ba0d7`, with tec-backup-job at `e2c18874`. The four ch
 | Step | State |
 |---|---|
 | A — the project | **Approved and completed** (2 Dec; carried out with an incident — §7) |
-| B — `scratch-pg` (with B6, the network check) | **Pending approval** |
+| B — `scratch-pg` (with B6, the network check) | **Completed** (2 Dec) — deployment `d92df3be` successful, PostgreSQL 18.7 ready; B6 passed; with a procedural note (§7.6–7.8) |
 | B2 — the expected table count | **Completed** — read-only, **N = 20** (§6) |
 | C — `restore-check` configured, deployed once | **Pending its own approval** |
 | D — the result | **Pending its own approval** |
@@ -285,4 +285,22 @@ empty-server check; it is safe only together with a separate project that holds 
    this.
 5. **The lesson, now in the procedure:** the owner sends the screenshot of a screen **before** pressing anything on
    it, so each action passes the reviewer first; and a new project starts from the projects list (Step A.2).
+6. **Step B — the result (2 Dec, approved by the reviewer).** `scratch-pg` from `postgres:18`, in the separate
+   project: deployment `d92df3be` **ACTIVE**, «Deployment successful»; Deploy Logs: PostgreSQL **18.7**, data in
+   the image's default `/var/lib/postgresql/18/docker`, `database system is ready to accept connections` at
+   10:02:56 UTC. One service variable, `POSTGRES_PASSWORD` (masked); no `PGDATA`; no Railway volume. **B6 passed:**
+   Settings → Networking shows no public domain, no custom domain, no TCP Proxy (the three buttons unused), Private
+   Networking `scratch-pg.railway.internal` only, Outbound IPv6 off; the service is «Unexposed». C6 checks Networking
+   again at its own time; the B6 screenshot does not stand in for it.
+7. **Procedural note — the deploy came before the review.** Step B's approval required the pre-deploy screenshots
+   to be reviewed **before** Deploy. Deploy was pressed before that review. The technical result is sound, but this
+   is recorded as a **breach of the review order, not as an approval given after the fact**.
+8. **The first password was shown — and replaced before the first deploy.** Railway's **Details** window (the
+   staged changes) shows variable values **in clear**; a screenshot of it, asked for in this session, showed the
+   first `POSTGRES_PASSWORD`. The owner states it was replaced by a new value before the first Deploy — the value
+   `initdb` used at 10:02:53 UTC — so the exposed one was never used; no redeploy was needed for it. The screenshot
+   is not kept.
+9. **The lesson:** **no screenshot is taken of the Details window or of any screen that shows variable values** —
+   the variable form while typing included. Evidence of variables comes only from the Variables list, where values
+   are masked; the staged changes are described in words.
 
