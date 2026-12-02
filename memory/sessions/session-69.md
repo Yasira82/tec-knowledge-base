@@ -1057,7 +1057,7 @@ Recorded in the restore document §7. A first attempt created a service `restore
 `Tec-Ecosystem / production`** from GitHub; its build failed and no code ran; the owner deleted it before the
 reviewer's decision and before its variables were seen (whether shared variables reached it is not known);
 `Tec-Ecosystem` back to 31/31 online. Then the separate project `restore-test-2026-12-02`, whose automatic empty
-service (no source, no variables, no domain, offline) was renamed `restore-check` before the reviewer decided; the
+service (no source; no user-defined variables, only Railway's 7 default ones; no domain; offline) was renamed `restore-check` before the reviewer decided; the
 reviewer accepted keeping it, on conditions. Step C now starts by checking that service is still empty (else STOP)
 and sets Restart Policy to Never (it starts On Failure / 10). Step B not approved. Screenshot before any press.
 

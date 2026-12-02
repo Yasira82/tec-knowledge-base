@@ -1,7 +1,9 @@
-# The restore test of the 2026-12-02 backup — in an isolated Railway project (DRAFT)
+# The restore test of the 2026-12-02 backup — in an isolated Railway project
 
-> Truth State: **[Planned State]** · Governance State: **[Draft]** — written for the owner's reviewer; **nothing here
-> is approved to run.** · Verification: **[Documentation Verified]** against tec-core-backend `e2c18874`
+> Truth State: **[Planned State]** (Step A done, the rest planned) · Governance State: **[Governance Approved]** —
+> the reviewer approved this document as the engineering plan on 2 Dec (after #278). **That is not an approval to
+> run it:** each step has its own approval; Step A was approved and is done; **Step B and every step after it are
+> not approved** (the record is in §5). · Verification: **[Documentation Verified]** against tec-core-backend `e2c18874`
 > (`tec-backup-job`: `restore-check.ts`, `restore.ts`, `config.ts`, `Dockerfile`; `.github/workflows/restore-check.yml`).
 > Part of `GOAL_MEASUREMENT_APPLY_RUNBOOK_DRAFT_2026-12-01.md` (§9: the reviewer's conditions before step 1).
 
@@ -192,8 +194,7 @@ The report holds no secret (credentials are redacted in every message); it is co
 ## 5. The reviewer's decisions (2 Dec)
 
 Reviewed on `main` at `743ba0d7`, with tec-backup-job at `e2c18874`. The four choices once open here are
-**accepted**. Accepting them approves the design, **not its execution**: Step A needs its own approval, and so does
-each of B → E.
+**accepted**. Accepting them approves the design, **not its execution**: each step has its own approval (below).
 
 | # | Choice | Decision | Why (the reviewer) |
 |---|---|---|---|
@@ -201,6 +202,17 @@ each of B → E.
 | 2 | A **new** R2 token, Object Read only, the backup bucket only, revoked in Step E (§2) | **Accepted** | the test's rights stay apart from `backup-job`'s |
 | 3 | The `tec_life` table count read from production (Step B2: **N = 20**, §6), not computed | **Accepted** | a measured number over one inferred from migration names |
 | 4 | The commit `e2c18874` pinned in the start command (§3 Step C) | **Accepted** | no newer, unreviewed commit can run; a different SHA prints `STOP` and exits 1 |
+
+**The steps — approvals (updated as each is given):**
+
+| Step | State |
+|---|---|
+| A — the project | **Approved and completed** (2 Dec; carried out with an incident — §7) |
+| B — `scratch-pg` (with B6, the network check) | **Pending approval** |
+| B2 — the expected table count | **Completed** — read-only, **N = 20** (§6) |
+| C — `restore-check` configured, deployed once | **Pending its own approval** |
+| D — the result | **Pending its own approval** |
+| E — tear down, revoke the token | **Pending its own approval** |
 
 The reviewer's note on the guards: `RESTORE_ALLOW_REMOTE=1` lifts only the localhost condition, never the
 empty-server check; it is safe only together with a separate project that holds no production variable.
