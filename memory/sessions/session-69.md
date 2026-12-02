@@ -1061,3 +1061,11 @@ service (no source; no user-defined variables, only Railway's 7 default ones; no
 reviewer accepted keeping it, on conditions. Step C now starts by checking that service is still empty (else STOP)
 and sets Restart Policy to Never (it starts On Failure / 10). Step B not approved. Screenshot before any press.
 
+## 32. The restore test — passed, with procedural exceptions (2 Dec)
+
+The 2 Dec backup restored into the isolated project's PostgreSQL 18.7 by `restore-check.js` on `e2c18874`: `ok: true`,
+26/26 databases, **`tec_life` 20 tables (= B2's N), 379 rows**, every count equal to the backup's snapshot (restore
+document §8). Step D accepted by the reviewer as a technical pass; Step C recorded with exceptions: `fc0bf928` (Deploy
+pressed by mistake; truncated start command; nothing ran) and `b27f5dff` (deployed before the Details/C6 review). Step
+E (delete the project, revoke the token) approved, pending verification. Production Apply **not** approved by this.
+
