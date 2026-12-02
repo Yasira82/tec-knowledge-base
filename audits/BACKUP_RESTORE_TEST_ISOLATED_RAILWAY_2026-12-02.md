@@ -11,7 +11,7 @@ The reviewer's condition before the goal-measure apply (runbook §9): a **fresh*
 **restored** into a scratch PostgreSQL 18 with exact row counts and no problems, by the restore check's own
 mechanism, never touching a production database.
 
-- **The backup:** tonight's automatic run, `daily/2026-12-02/` (01:23 UTC). Not a manual Run now, which would
+- **The backup:** tonight's automatic run, `daily/2026-12-02/` (scheduled 01:23 UTC; it ran at 01:27 UTC — §6). Not a manual Run now, which would
   overwrite the day's backup and manifest (the reviewer's finding).
 - **Where:** GitHub Actions — where the restore check normally runs — is locked (billing). So the same program
   (`node dist/restore-check.js`, the same code the workflow builds) runs in a **separate Railway project** with its
@@ -77,8 +77,9 @@ JS
   `20261204000000_life_goal_compare_days`, `20261203000000_life_goal_measures`, `20261202000000_life_c2_kept_day`. That is the code's count, **not** production's: production's number is the one read here.
 - The start command's pin was tried with `sh`: the reviewed commit runs; any other commit, or none, prints
   `STOP … nothing run` and exits 1.
-- Read **after** the 01:23 UTC backup of 12-02 and before Step C.
-- **STOP if any migration's `finished_at` is later than the backup's start (2026-12-02 01:23 UTC).** The count read
+- Read **after** the backup of 12-02 (scheduled 01:23 UTC, ran 01:27 UTC) and before Step C.
+- **STOP if any migration's `finished_at` is later than the backup's scheduled time (2026-12-02 01:23 UTC).** The scheduled time is used, not the
+  actual start (01:27 UTC): it is the earlier of the two, so the check is the stricter one. The count read
   now would then not be the schema the backup holds. Nothing is assumed: the test waits until the schema at backup
   time is established (for instance from the next night's backup, taken after the change).
 
@@ -168,3 +169,47 @@ The report holds no secret (credentials are redacted in every message); it is co
 3. The `tec_life` table count: read from production (Step B2), not computed; any difference from the report is
    explained before the result counts.
 4. The commit pinned in the start command (§3 Step C).
+
+## 6. Backup Verification — 2026-12-02
+
+> Truth State: **[Current State]** · Governance State: **[Draft]** (evidence only — it approves nothing) ·
+> Verification: **[Runtime Verified]** 2026-12-02, from the owner's screenshots (Railway `backup-job` Cron Runs and
+> Deploy Logs; Cloudflare R2 bucket `tec-db-backups`; Railway `tec-life-service` Console and Deployments). Read only:
+> no code changed, no service run, no variable set, no Run now. Last verified: 2026-12-02.
+
+| Item | Result | Evidence (time in UTC) |
+|---|---|---|
+| Backup run | **SUCCESS** | `backup-job` Cron Run scheduled 01:23, ran 2026-12-02 01:27 (03:27 GMT+2), 50 s, deployment `7ce82f4d` («Merge pull request #564»); log `backup: complete … date: 2026-12-02 databases: 26 bytes: 1707372 failures: []` |
+| `backupDate` | **2026-12-02** | the log line above; R2 prefix `daily/2026-12-02/` |
+| Server folders | 9 | `auth-db` · `db-asset` · `db-commerce` · `db-identity` · `db-kyc` · `db-storage` · `notification-realtime` · `payment-db` · `wallet-db` — the same servers as the 11-10 restore check (26 databases); no `supabase/` |
+| `tec_life.dump.enc` | **178.23 kB** | `daily/2026-12-02/notification-realtime/tec_life.dump.enc`, created 01:28:07, `application/octet-stream`, Standard |
+| `notification-realtime` | 5 dumps | `postgres` 1.4 kB · `railway` 71.9 kB · `tec_ai` 9.14 kB · `tec_life` 178.23 kB · `tec_platform` 53.4 kB — the known set |
+| Manifest | **present** | `daily/2026-12-02/manifest.json` (its contents not opened) |
+| Bucket | public access Disabled | R2 bucket Settings |
+| Step B2 | **N = 20** | `tec-life-service` Console, deployment `ca5a2591`, ~03:54, the §3 Step B2 query in a READ ONLY transaction: `{"tables":20,…}` |
+| Last migration | **before the backup** | `20261204000000_life_goal_compare_days` finished `2026-12-01T04:32:12.995Z`; then `20261203000000_life_goal_measures` `2026-11-30T17:49:35.929Z`, `20261202000000_life_c2_kept_day` `2026-11-30T11:46:08.939Z` — all before the backup's scheduled time (2026-12-02 01:23) and so before its actual start (01:27); the Step B2 STOP condition is not met |
+| Active commit | **`e2c18874`** | `tec-life-service` Deployments: ACTIVE «Merge pull request #564 …», ~9 h before 03:57 |
+| Deployment | **Successful** | the same row: «Deployment successful» |
+| `BACKUP_DB_SUPABASE` | **not set — open gap** | no `supabase/` folder; 26 databases, as on 11-10 before #503 |
+
+**Engineering notes**
+
+1. `a05b5a99` (recorded in the runbook §10) and `ca5a2591` (today's Console) are two deployments of the **same
+   commit**, not two versions of the code: the Deployments history shows two «Merge pull request #564» rows — one
+   ACTIVE, one REMOVED — and nothing newer. The likely cause is a redeploy after the owner saved Watch Paths (a
+   setting change redeploys); not confirmed, and it changes nothing: the runbook's `EXPECTED_SHA` is still
+   `e2c18874`, and the apply script checks it at run time.
+2. No commit newer than #564 is in the active deployment, by the Deployments history reviewed (#563, #562 … all
+   older).
+3. **The Supabase gap is not closed by a good `tec_life` backup.** Analytics' Supabase database is not backed up:
+   tec-backup-job supports it since #503 (`BACKUP_DB_SUPABASE` = the **session pooler** URL, port 5432;
+   `BACKUP_SCOPE_SUPABASE` = `postgres:public` — tec-backup-job README), but the variable is not set on `backup-job`.
+   It stays a separate open item until the variable is set — a production change, its own approval — and a
+   following night's backup shows `daily/<date>/supabase/` and a passing restore check of it.
+
+**Gates for what comes next — unchanged by this evidence**
+
+- No restore into any production database.
+- No Production Apply: a good backup and N = 20 do not approve step 1 of the apply runbook.
+- The reviewer's approval of this document (#275) is not bypassed.
+- Step A starts only after that approval, and each of A → B → C → D → E has its own approval.
