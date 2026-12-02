@@ -49,8 +49,11 @@ mechanism, never touching a production database.
      chat, a screenshot or the KB. (`${{secret(32)}}` is not used: Railway documents it as a function evaluated when a
      *template* is deployed, not as something a hand-entered service variable is guaranteed to evaluate.) It protects a
      throwaway server reachable only on the project's private network, and is deleted with the project.
-   - `PGDATA` = `/var/lib/postgresql/data/pgdata`.
-4. **No volume**: the server is thrown away with the project.
+   - **No `PGDATA`.** The image's own default is used: from PostgreSQL 18 the official image keeps its data in
+     `/var/lib/postgresql/18/docker` and declares `VOLUME /var/lib/postgresql`. Overriding it buys nothing here.
+4. **No Railway volume**: no Railway Persistent Volume is attached to `scratch-pg`. (The `VOLUME` the image
+   declares is not one; Railway keeps nothing of it.) The server's storage is ephemeral — lost on any redeploy or
+   restart, and removed with the project in Step E.
 5. Deploy. Its logs must end with `database system is ready to accept connections`.
 
 **Step B2 — the expected `tec_life` table count, read from production (read-only; owner, `tec-life-service` console). Before Step C.**
@@ -163,7 +166,7 @@ The report holds no secret (credentials are redacted in every message); it is co
 
 ## 5. Open for the reviewer
 
-1. The scratch server as a `postgres:18` Docker image with no volume, rather than Railway's Postgres template (whose
+1. The scratch server as a `postgres:18` Docker image with no Railway volume and the image's default `PGDATA`, rather than Railway's Postgres template (whose
    major version is not stated in the UI).
 2. Reusing the restore check's existing read-only token, or making a new one for this test and revoking it after.
 3. The `tec_life` table count: read from production (Step B2), not computed; any difference from the report is

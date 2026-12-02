@@ -1032,3 +1032,13 @@ are two deployments of the same commit. **Open, separate:** `BACKUP_DB_SUPABASE`
 Supabase database is not backed up (no `supabase/` folder) — not closed by `tec_life`'s backup. Next: the
 reviewer's approval of the restore document (#275); then Step A, each step its own approval. No restore on
 production, no Production Apply.
+
+## 29. The restore document reviewed — the scratch server's storage corrected (2 Dec)
+
+The owner's reviewer read the restore document at `743ba0d7` and tec-backup-job at `e2c18874`, and accepted the
+four open choices (§5: `postgres:18`, a new read-only R2 token, N read from production, the commit pinned in the
+start command). One correction asked: from PostgreSQL 18 the official image's `PGDATA` default is
+`/var/lib/postgresql/18/docker` and it declares `VOLUME /var/lib/postgresql` — so Step B no longer sets `PGDATA`,
+and «no volume» now says what it means: no Railway Persistent Volume, ephemeral storage removed with the project.
+The reviewer's final decision on the document follows this change; approving the document is not approving Step A,
+and each of A → E keeps its own approval. No restore, no Production Apply, nothing in `Tec-Ecosystem`.
