@@ -1042,3 +1042,12 @@ start command). One correction asked: from PostgreSQL 18 the official image's `P
 and «no volume» now says what it means: no Railway Persistent Volume; nothing relied on past a redeploy, all removed with the project (whether Railway keeps the image's declared `VOLUME` is not established — the empty-server guard makes it irrelevant). §5 is now the reviewer's decisions: the four choices accepted, execution not.
 The reviewer's final decision on the document follows this change; approving the document is not approving Step A,
 and each of A → E keeps its own approval. No restore, no Production Apply, nothing in `Tec-Ecosystem`.
+
+## 30. The restore document's network guard (2 Dec)
+
+After #277 the reviewer held the final approval on one point: nothing proved `scratch-pg` private. Step B6 now
+requires a screenshot of `scratch-pg` → Settings → Networking showing no public domain and no TCP Proxy, only
+`scratch-pg.railway.internal`; Step C (checks 4 and 6) requires `RESTORE_DATABASE_URL`'s entered text to use
+`${{scratch-pg.RAILWAY_PRIVATE_DOMAIN}}` only, never a proxy, public or hand-typed host. Either not proven → STOP,
+no deploy. Documentation only; the document's final approval follows the review; no step approved.
+

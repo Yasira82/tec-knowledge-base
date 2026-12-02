@@ -57,6 +57,15 @@ mechanism, never touching a production database.
    restore check refuses a scratch server that holds any user relation (§1), so a server that kept data could only
    stop the test, never pass it.
 5. Deploy. Its logs must end with `database system is ready to accept connections`.
+6. **Network check — the scratch server is private only. Before Step C.** In `scratch-pg` → **Settings →
+   Networking** (owner: one screenshot of that section; it shows no secret):
+   - **Public Networking:** no domain (neither a Railway-generated `*.up.railway.app` nor a custom one) and **no
+     TCP Proxy**. Nothing is generated or added here, ever, during this test.
+   - **Private Networking:** `scratch-pg.railway.internal` — the only address.
+
+   **STOP if** a public domain or a TCP Proxy is present, or the section cannot be seen clearly enough to prove both
+   are absent. No Step C, no deploy: the project is deleted in Step E and the procedure is reviewed again. (A
+   server reachable from the internet with a typed password is not a throwaway server any more.)
 
 **Step B2 — the expected `tec_life` table count, read from production (read-only; owner, `tec-life-service` console). Before Step C.**
 
@@ -122,16 +131,21 @@ variables → connect the repository → review → Deploy).
 
 4. **Check, before the source is connected:** the Variables tab lists exactly the eight variables above; Settings
    show Root Directory `/tec-backup-job`, the start command exactly as above, no cron, restart **Never**.
+   **`RESTORE_DATABASE_URL` uses the private domain only:** its text, as entered (the `${{…}}` references, never the
+   resolved value, which holds the password — no screenshot of a resolved value), is exactly the line in the table:
+   the host is `${{scratch-pg.RAILWAY_PRIVATE_DOMAIN}}`, port `5432` — never `RAILWAY_TCP_PROXY_DOMAIN`,
+   `RAILWAY_PUBLIC_DOMAIN`, a `*.proxy.rlwy.net` / `*.up.railway.app` host or any address typed by hand.
 5. **Settings → Source → Connect Repo** → `Yasira82/Tec-core-backend`, branch `main`. Connecting the source
    **stages** it with the other changes; it does not deploy by itself (Railway: settings changes collect as staged
    changes, applied by Deploy).
 6. **Review the staged changes.** Root Directory `/tec-backup-job`, the start command exactly as above, the eight
-   variables, no cron, restart **Never**. If Root Directory could not be set before the source was connected, set it
+   variables (`RESTORE_DATABASE_URL` on `RAILWAY_PRIVATE_DOMAIN`), no cron, restart **Never** — and `scratch-pg`'s
+   Networking still as in Step B6: no public domain, no TCP Proxy. If Root Directory could not be set before the source was connected, set it
    **now** — still before any deploy.
 7. **Deploy once.** This is the first and only deployment. Do not press Deploy again; a STOP is reported, not retried.
 
-**If the interface will not hold every setting before the first deployment** (any of them missing at step 6, or a
-deployment that starts on its own before step 7): **STOP.** Nothing is deployed to be fixed afterwards; the project
+**If the interface will not hold every setting before the first deployment** (any of them missing at step 6, `RESTORE_DATABASE_URL` not on the private domain, `scratch-pg` with a public domain or
+a TCP Proxy, or a deployment that starts on its own before step 7): **STOP.** Nothing is deployed to be fixed afterwards; the project
 is deleted and the procedure is reviewed again.
 
 **Backstops — never a substitute for step 6:** the pinned start command runs nothing but `restore-check.js` on the
