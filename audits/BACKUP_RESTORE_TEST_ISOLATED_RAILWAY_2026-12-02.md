@@ -49,8 +49,13 @@ mechanism, never touching a production database.
      chat, a screenshot or the KB. (`${{secret(32)}}` is not used: Railway documents it as a function evaluated when a
      *template* is deployed, not as something a hand-entered service variable is guaranteed to evaluate.) It protects a
      throwaway server reachable only on the project's private network, and is deleted with the project.
-   - `PGDATA` = `/var/lib/postgresql/data/pgdata`.
-4. **No volume**: the server is thrown away with the project.
+   - **No `PGDATA`.** The image's own default is used: from PostgreSQL 18 the official image keeps its data in
+     `/var/lib/postgresql/18/docker` and declares `VOLUME /var/lib/postgresql`. Overriding it buys nothing here.
+4. **No Railway volume**: no Railway Persistent Volume is attached to `scratch-pg`. Without one, nothing the
+   server writes is relied on past a redeploy, and all of it is removed with the project in Step E. Whether Railway
+   keeps the `VOLUME` the image declares is **not established** here, and the test does not depend on it: the
+   restore check refuses a scratch server that holds any user relation (§1), so a server that kept data could only
+   stop the test, never pass it.
 5. Deploy. Its logs must end with `database system is ready to accept connections`.
 
 **Step B2 — the expected `tec_life` table count, read from production (read-only; owner, `tec-life-service` console). Before Step C.**
@@ -161,14 +166,21 @@ The report holds no secret (credentials are redacted in every message); it is co
 - No switch on `tec-life-service`; Production Apply is not approved by a passing restore. The decision on step 1 is
   separate, and the reviewer's.
 
-## 5. Open for the reviewer
+## 5. The reviewer's decisions (2 Dec)
 
-1. The scratch server as a `postgres:18` Docker image with no volume, rather than Railway's Postgres template (whose
-   major version is not stated in the UI).
-2. Reusing the restore check's existing read-only token, or making a new one for this test and revoking it after.
-3. The `tec_life` table count: read from production (Step B2), not computed; any difference from the report is
-   explained before the result counts.
-4. The commit pinned in the start command (§3 Step C).
+Reviewed on `main` at `743ba0d7`, with tec-backup-job at `e2c18874`. The four choices once open here are
+**accepted**. Accepting them approves the design, **not its execution**: Step A needs its own approval, and so does
+each of B → E.
+
+| # | Choice | Decision | Why (the reviewer) |
+|---|---|---|---|
+| 1 | The scratch server: a `postgres:18` Docker image, the image's default `PGDATA`, no Railway volume (§3 Step B) | **Accepted** | it fixes the major version at 18, instead of a template whose version the UI does not state |
+| 2 | A **new** R2 token, Object Read only, the backup bucket only, revoked in Step E (§2) | **Accepted** | the test's rights stay apart from `backup-job`'s |
+| 3 | The `tec_life` table count read from production (Step B2: **N = 20**, §6), not computed | **Accepted** | a measured number over one inferred from migration names |
+| 4 | The commit `e2c18874` pinned in the start command (§3 Step C) | **Accepted** | no newer, unreviewed commit can run; a different SHA prints `STOP` and exits 1 |
+
+The reviewer's note on the guards: `RESTORE_ALLOW_REMOTE=1` lifts only the localhost condition, never the
+empty-server check; it is safe only together with a separate project that holds no production variable.
 
 ## 6. Backup Verification — 2026-12-02
 
