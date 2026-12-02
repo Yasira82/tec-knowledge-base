@@ -1,7 +1,9 @@
-# The restore test of the 2026-12-02 backup — in an isolated Railway project (DRAFT)
+# The restore test of the 2026-12-02 backup — in an isolated Railway project
 
-> Truth State: **[Planned State]** · Governance State: **[Draft]** — written for the owner's reviewer; **nothing here
-> is approved to run.** · Verification: **[Documentation Verified]** against tec-core-backend `e2c18874`
+> Truth State: **[Planned State]** (Step A done, the rest planned) · Governance State: **[Governance Approved]** —
+> the reviewer approved this document as the engineering plan on 2 Dec (after #278). **That is not an approval to
+> run it:** each step has its own approval; Step A was approved and is done; **Step B and every step after it are
+> not approved** (the record is in §5). · Verification: **[Documentation Verified]** against tec-core-backend `e2c18874`
 > (`tec-backup-job`: `restore-check.ts`, `restore.ts`, `config.ts`, `Dockerfile`; `.github/workflows/restore-check.yml`).
 > Part of `GOAL_MEASUREMENT_APPLY_RUNBOOK_DRAFT_2026-12-01.md` (§9: the reviewer's conditions before step 1).
 
@@ -38,7 +40,10 @@ mechanism, never touching a production database.
 
 **Step A — the project.**
 1. Railway → **New Project** → **Empty Project**. Name it `restore-test-2026-12-02`.
-2. It must be a **new project**, not an environment of `Tec-Ecosystem`.
+2. It must be a **new project**, not an environment of `Tec-Ecosystem`. It is started from the **projects list**
+   (Railway's home), never from **+ Create / New** inside `Tec-Ecosystem` — that adds a service to production (§7).
+3. Railway's **Empty Project** comes with one **empty service** (no source). Done on 2 Dec: that service was
+   renamed `restore-check` and is kept, by the reviewer's decision (§7); it is configured only in Step C.
 
 **Step B — the scratch PostgreSQL 18.**
 1. In the new project: **+ Create** → **Docker Image** → `postgres:18`.
@@ -104,7 +109,12 @@ Creating a service **from a GitHub repo** starts a build and a deployment at onc
 reviewed — and only then deployed, once, by hand (Railway's own monorepo procedure: empty service → settings and
 variables → connect the repository → review → Deploy).
 
-1. **+ Create** → **Empty Service**. Name it `restore-check`. (An empty service has nothing to build or run.)
+1. **The empty service `restore-check` already exists** (Step A.3, §7) — it is not created again. **Check it first,
+   before any setting:** Settings → Source shows only «Connect Repo» / «Connect Image» (nothing connected); Root
+   Directory `/`; Networking: no public domain, no TCP Proxy; no start command, no cron; Variables: «No Environment
+   Variables» and only the variables added by Railway; Deployments: none; the service offline. **Anything else →
+   STOP**: it is reported, not fixed, and the project is deleted in Step E. (An empty service has nothing to build
+   or run.)
 2. Settings, all of them, before step 7:
    - **Root Directory** `/tec-backup-job` (the same Dockerfile as `backup-job`).
    - **Custom Start Command** — the commit is pinned in the command itself, because the service builds from `main`'s
@@ -116,7 +126,8 @@ variables → connect the repository → review → Deploy).
      never one that looks finished. The image's default command (the backup, `run-backup.js`) is replaced and never
      runs. A newer commit is used only after its own review, with this line changed.
    - **Cron Schedule**: none.
-   - **Restart Policy**: **Never** (a failed check exits 1; it must not repeat).
+   - **Restart Policy**: **Never** (a failed check exits 1; it must not repeat). An empty service starts with
+     **On Failure, 10 retries** (seen on 2 Dec): it is changed to Never here, before any deploy.
 3. Variables, all eight, before step 7:
 
    | Variable | Value |
@@ -183,8 +194,7 @@ The report holds no secret (credentials are redacted in every message); it is co
 ## 5. The reviewer's decisions (2 Dec)
 
 Reviewed on `main` at `743ba0d7`, with tec-backup-job at `e2c18874`. The four choices once open here are
-**accepted**. Accepting them approves the design, **not its execution**: Step A needs its own approval, and so does
-each of B → E.
+**accepted**. Accepting them approves the design, **not its execution**: each step has its own approval (below).
 
 | # | Choice | Decision | Why (the reviewer) |
 |---|---|---|---|
@@ -192,6 +202,17 @@ each of B → E.
 | 2 | A **new** R2 token, Object Read only, the backup bucket only, revoked in Step E (§2) | **Accepted** | the test's rights stay apart from `backup-job`'s |
 | 3 | The `tec_life` table count read from production (Step B2: **N = 20**, §6), not computed | **Accepted** | a measured number over one inferred from migration names |
 | 4 | The commit `e2c18874` pinned in the start command (§3 Step C) | **Accepted** | no newer, unreviewed commit can run; a different SHA prints `STOP` and exits 1 |
+
+**The steps — approvals (updated as each is given):**
+
+| Step | State |
+|---|---|
+| A — the project | **Approved and completed** (2 Dec; carried out with an incident — §7) |
+| B — `scratch-pg` (with B6, the network check) | **Pending approval** |
+| B2 — the expected table count | **Completed** — read-only, **N = 20** (§6) |
+| C — `restore-check` configured, deployed once | **Pending its own approval** |
+| D — the result | **Pending its own approval** |
+| E — tear down, revoke the token | **Pending its own approval** |
 
 The reviewer's note on the guards: `RESTORE_ALLOW_REMOTE=1` lifts only the localhost condition, never the
 empty-server check; it is safe only together with a separate project that holds no production variable.
@@ -239,3 +260,29 @@ empty-server check; it is safe only together with a separate project that holds 
 - No Production Apply: a good backup and N = 20 do not approve step 1 of the apply runbook.
 - The reviewer's approval of this document (#275) is not bypassed.
 - Step A starts only after that approval, and each of A → B → C → D → E has its own approval.
+
+## 7. Step A — what happened (2 Dec, ~06:43–08:53 UTC)
+
+> Truth State: **[Current State]** · Verification: **[Runtime Verified]** from the owner's screenshots. Last
+> verified: 2026-12-02. The reviewer approved Step A alone (§3); this records how it was carried out.
+
+1. **First attempt — a service inside production.** A service named `restore-test-2026-12-02` was created **inside
+   `Tec-Ecosystem / production`**, from the GitHub repository; Railway built at once from «Merge pull request #564».
+   The build **failed** (`Build › Build image`, 29 s); **Deploy** and **Post-deploy: Not started** — no code ran.
+   The owner **deleted the service before the reviewer's decision** and before its Variables tab was seen, so
+   whether it had received `Tec-Ecosystem`'s shared variables is **not known**. It changes nothing that ran: the
+   image was never built. Afterwards `Tec-Ecosystem` showed **31/31 services online** (its usual services) and
+   `backup-job` «Last run succeeded».
+2. **The project.** `restore-test-2026-12-02` was then created as a **separate project** from the projects list —
+   beside `Tec-Ecosystem`, not inside it.
+3. **An empty service came with it** (Railway's Empty Project). Checked by screenshots: no source («Connect Repo» /
+   «Connect Image» only), Root Directory `/`, no public domain, no TCP Proxy (private `….railway.internal` only),
+   no start command, no cron, Restart Policy On Failure / 10, «No Environment Variables» (7 added by Railway), no
+   deployment, offline.
+4. **Renamed `restore-check` before the reviewer's decision.** The reviewer then accepted keeping it (option b,
+   2 Dec) on conditions: no setting changed until Step C; no repository, image or variable; no `scratch-pg` without
+   Step B's own approval; this record and Step C's wording (§3) merged first. Step B is **not approved** by any of
+   this.
+5. **The lesson, now in the procedure:** the owner sends the screenshot of a screen **before** pressing anything on
+   it, so each action passes the reviewer first; and a new project starts from the projects list (Step A.2).
+
