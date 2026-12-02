@@ -1020,3 +1020,15 @@ either script runs.** Still to confirm: Life's Deployments after the Watch Path 
 environment), a `postgres:18` scratch server with no volume (its password generated in the owner's password manager, typed into Railway only — not `${{secret(32)}}`, a template-time function), a `restore-check` service from `tec-backup-job` — created empty, configured, connected to its source (staged), every staged change reviewed, then deployed once by hand; a setting that cannot be held before that deploy is a STOP — whose
 start command runs `node dist/restore-check.js` only on the reviewed commit `e2c18874` (else `STOP`, exit 1), restart Never, the R2 **read-only** token, no production variable.
 Expected: `backupDate 2026-12-02`, `ok: true`, `tec_life` ok with the table count read from production first (the reviewer: not computed from migration names). The start command pins `e2c18874`; a **new** read-only R2 token, revoked after. Then the project is deleted. Not run.
+
+## 28. Backup Verification — 2026-12-02 (2 Dec)
+
+Evidence only, read-only; recorded in `audits/BACKUP_RESTORE_TEST_ISOLATED_RAILWAY_2026-12-02.md` §6. The nightly
+backup ran 01:27 UTC (50 s, deployment `7ce82f4d`, `failures: []`, 26 databases); R2 `daily/2026-12-02/` holds
+9 server folders and `manifest.json`; `notification-realtime/tec_life.dump.enc` 178.23 kB (01:28:07). Step B2 on
+`tec-life-service` (deployment `ca5a2591`, commit `e2c18874`, #564): **N = 20** tables, the last migration
+(`life_goal_compare_days`) finished 2026-12-01 04:32 UTC, before the backup — no STOP. `a05b5a99` and `ca5a2591`
+are two deployments of the same commit. **Open, separate:** `BACKUP_DB_SUPABASE` is not set, so Analytics'
+Supabase database is not backed up (no `supabase/` folder) — not closed by `tec_life`'s backup. Next: the
+reviewer's approval of the restore document (#275); then Step A, each step its own approval. No restore on
+production, no Production Apply.
