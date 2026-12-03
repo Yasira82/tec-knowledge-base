@@ -581,8 +581,26 @@ explicit word. No `LIFE_MEASURES_*` switch is opened, nothing changes on Railway
 
 - `LIFE_MEASURES_DUAL_WRITE` **open** (B-1): π writes write both logs; the hourly comparison runs.
 - `LIFE_MEASURES_BACKFILL` closed; `LIFE_MEASURES_ENABLED` absent.
-- **Step 5 — the gate:** §5b once a day from 4 Dec (its guard checks the commit and the switches, not a deployment id).
+- **Step 5 — the gate:** §5b once a day from 4 Dec (its guard requires `RAILWAY_DEPLOYMENT_ID` to be **present**, the commit `e2c18874…` and the switches; it does not pin **which** deployment — the printed id is compared by hand with the last known one).
   W10 needs 7 clean UTC days with **real** π writes on 3 of them (§9); none is recorded to pass it. If there is no real
   use, B-2 stays closed, as designed.
 - Not approved: `LIFE_MEASURES_ENABLED`, B-2, `MEASUREMENTS` (§8) — each its own design and approval.
+
+### 13.5 The first §5b read — diagnostic, not a W10 day (3 Dec, 07:02 UTC)
+
+**Procedural exception:** run at 09:02 Cairo **before the reviewer had reviewed the script** sent for it (§5b on
+`main` at `e71064e`, sha256 `20b97322…6beb7`, identical to the one tested in §6). Read-only; nothing changed. The
+result below is the owner's Console screenshot, reported by this session; the reviewer did not run it.
+
+- First line: deployment `7fe3acad-3951-4956-b216-1f9151e4a9c8` (the last known one), commit `e2c18874…`,
+  `DUAL_WRITE=[true] BACKFILL=[] MEASURES=[]`.
+- **`now`: `{"goals":2,"rows":2,"copies_in_day":0,"mismatches":0,"mismatched":[]}`** — B-1 consistent after the apply.
+  `goals` is **2**, not 8: the comparison covers the goals measured in **π** (2 after the backfill); the 6 set to
+  `NONE` have no π log and are outside it. `rows 2` = the two copied π rows.
+- **`gate`:** `met false`, `window_start "2026-12-04"`, `streak_days 0`, `active_days 0`, `latest_mismatches 8`,
+  `days: [{2026-12-03, goals 0, rows 0, copies_in_day 0, mismatches 8}]`. The 8 is 3 Dec's row, written **once** at
+  04:44 by `runDay()` before the apply, when all 8 goals were NULL; it is not rewritten and lies before the window.
+
+**Not counted in W10.** The first W10 day is 4 Dec UTC, read on 5 Dec. No π write is made to meet «3 of 7»: if there
+is no real use, B-2 stays closed. `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` remain not approved.
 
