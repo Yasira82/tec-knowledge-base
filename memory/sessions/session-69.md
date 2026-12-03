@@ -1086,3 +1086,14 @@ night's backup is `SUCCESS` with `failures: []`, its `tec_life` dump present and
 date right, and step 0 shows the goals unchanged (`goals 8`, `progress_rows 2`, `last_pi_step` 2026-10-10) — a backup
 that exists, not one restore-verified. Runbook §12.4. Step 1 and step 2 **not approved**; every switch closed.
 
+## 35. Goal measurement — applied in production (3 Dec)
+
+Runbook §13. The day's checks met (G4 the 3 Dec backup; G6 quiet; G2+G3 step 0 at 04:05 UTC, 20 min after the agreed
+time, accepted). **Step 1** 04:42 UTC (both switches, one deploy, `6b5158b6`); **step 2** — the apply, once, at
+**04:47:11 UTC** (3 backfill audit rows); the 503 window ~3½ min. §5's script was pasted twice: the second dry run
+found the work done (`rows_already_copied 2`) and sent nothing; its «delete both switches» was rightly not followed.
+**Step 3** counts exactly §4's «after». **Step 4** `LIFE_MEASURES_BACKFILL` closed (`7fe3acad`), `DUAL_WRITE` kept
+(B-1). Exceptions recorded: Step 1 deployed without the Details screenshot; the double paste; no screenshot of the
+first `APPLY OK`; Step 4 deployed before the reviewer's answer. Next: §5b daily from 4 Dec (W10: real π use only).
+Not approved: `LIFE_MEASURES_ENABLED`, B-2. Correction: `ca5a2591` (2 Dec) was a replica id, not a deployment.
+
