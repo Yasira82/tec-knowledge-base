@@ -1069,3 +1069,12 @@ document §8). Step D accepted by the reviewer as a technical pass; Step C recor
 pressed by mistake; truncated start command; nothing ran) and `b27f5dff` (deployed before the Details/C6 review). Step
 E done 3 Dec and verified: the project deleted (Tec-Ecosystem alone, 31/31 online), the R2 token deleted (the three earlier tokens untouched); C6 photographed after the fact. Production Apply **not** approved by this.
 
+## 33. The apply runbook — readiness review drafted (3 Dec)
+
+`GOAL_MEASUREMENT_APPLY_RUNBOOK_DRAFT_2026-12-01.md` §12, for the reviewer: §9's backup condition met (the nightly
+backup instead of Run now, by the reviewer's decision; `tec_life` in it; restored with exact counts — the restore
+document §6, §8). Gates still open before step 1: G1 the reviewer's review of §11 and the §5/§5b scripts; G3 step 0
+on the day; G4 the backup on the day (a new restore test not proposed if the goals' data is unchanged — the
+reviewer's call); each of step 1 and step 2 its own approval. Supabase's backup gap named as separate, not a gate.
+Approves nothing; every `LIFE_MEASURES_*` switch closed.
+
