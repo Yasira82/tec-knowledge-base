@@ -470,3 +470,39 @@ repository no longer redeploys Life (and no longer moves its commit).
 
 **Review status of §11:** merged (KB #273, `15b04d2`) on the owner's word before the reviewer's review. **Neither
 script in §5 or §5b runs until the reviewer has reviewed this section and the edited scripts.**
+
+## 12. Readiness review after the restore test (3 Dec) — for the reviewer, approves nothing
+
+> Truth State: **[Current State]** for the evidence, **[Planned State]** for the gates · Governance State:
+> **[Draft]** — written for the reviewer's review of this runbook; **Production Apply (step 1) is not approved**, and
+> every `LIFE_MEASURES_*` switch stays closed. Last verified: 2026-12-03.
+
+### 12.1 §9's backup condition — met
+
+| §9 asked | What was done | Evidence |
+|---|---|---|
+| 1. a fresh backup — by a manual **Run now** | **Replaced by the reviewer's decision (2 Dec):** the nightly run instead, because a same-day Run now would overwrite `daily/<date>/` and its manifest | `BACKUP_RESTORE_TEST_ISOLATED_RAILWAY_2026-12-02.md` §1 |
+| 2. that backup contains `tec_life` | `daily/2026-12-02/notification-realtime/tec_life.dump.enc`, 178.23 kB, 01:28:07 UTC; `manifest.json` present; the run `failures: []` | restore document §6 |
+| 3. a restore of **that same backup** into a scratch PostgreSQL 18 — exact row counts, no problems — by the restore check's own mechanism, never connected to production | `restore-check.js` on `e2c18874`, isolated Railway project, PostgreSQL 18.7: `backupDate 2026-12-02`, `ok: true`, 26/26 databases; **`tec_life` 20 tables (= the count read from production, Step B2) / 379 rows, no problems**; then the project and its token deleted | restore document §8 (Step D passed — the reviewer, with procedural exceptions in Step C) |
+
+**What it does not prove:** that a backup taken later restores (the mechanism is proven, not every night), nor
+anything about Analytics' Supabase database, which is **not backed up** (`BACKUP_DB_SUPABASE` unset — a separate
+open item, not a gate here: this apply touches `tec_life` only).
+
+### 12.2 What still stands between the runbook and step 1 — the gates
+
+| # | Gate | State on 3 Dec |
+|---|---|---|
+| G1 | **The reviewer's review of §11 and of the scripts in §5 / §5b** at `EXPECTED_SHA = e2c18874…` | **Open** since 1 Dec — neither script runs before it (§11) |
+| G2 | Life runs the tested code | `tec-life-service`'s active deployment is «Merge pull request #564» = `e2c18874` (2 Dec, deployments `a05b5a99` → `ca5a2591`, the same commit; Watch Paths now `/tec-life-service/**`). The script re-checks `RAILWAY_GIT_COMMIT_SHA` at run time and stops on any other |
+| G3 | Step 0 **on the day** | To be re-run then: every switch `[]`, one process, `health 200`, `goals 8`, `progress_rows 2`, every other count 0. Any other value changes §4's expected body: STOP and review |
+| G4 | The backup **on the day** | Proposed: the apply is done on a day whose nightly backup succeeded and holds `notification-realtime/tec_life.dump.enc` (Cron Runs + R2, read-only). A new restore test is **not** proposed if G3 shows the goals' data unchanged (`progress_rows 2`, no π step since 2026-10-10) — **the reviewer's decision** |
+| G5 | The way back | §7's undo (its conditions unchanged) — and, now proven, a restore of the night's `tec_life` dump |
+| G6 | The 503 window | A low-traffic time; `last_pi_step` was 2026-10-10 (§9) |
+| G7 | Its own approval | Step 1 and step 2 each need the reviewer's explicit word; this review gives neither |
+
+### 12.3 After the apply — unchanged
+
+W10's gate counts **real** π use only (§9); if there is none, B-2 stays closed. `LIFE_MEASURES_ENABLED`, B-2 and
+`MEASUREMENTS` stay out of this runbook (§8).
+
