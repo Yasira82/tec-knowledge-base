@@ -212,7 +212,7 @@ Reviewed on `main` at `743ba0d7`, with tec-backup-job at `e2c18874`. The four ch
 | B2 — the expected table count | **Completed** — read-only, **N = 20** (§6) |
 | C — `restore-check` configured, deployed once | **Completed with procedural exceptions** (2 Dec) — two deployments, the second before the Details/C6 review (§8) |
 | D — the result | **Passed** (2 Dec, the reviewer) — `ok: true`, 26/26 databases; `tec_life` 20 tables, 379 rows (§8) |
-| E — tear down, revoke the token | **Approved, not yet done** — Completed only once the project's deletion and the token's revocation are verified |
+| E — tear down, revoke the token | **Completed** (3 Dec) — project deleted, token deleted, both verified (§8, Step E) |
 
 The reviewer's note on the guards: `RESTORE_ALLOW_REMOTE=1` lifts only the localhost condition, never the
 empty-server check; it is safe only together with a separate project that holds no production variable.
@@ -339,12 +339,26 @@ stopped. No secret appears in the report. Every table's row count equalled the b
    been printed), but the review order was broken; the result does not make it compliant.
 3. Before them, during configuration: the guard was first saved as the **Build** command (a staged change, caught in
    Details and removed before any deploy); the repository was selected without the picker's screenshot.
-4. **C6 after the fact:** `scratch-pg` → Settings → Networking is photographed **after** the run, as later evidence
-   only; it does not stand in for a C6 check before Deploy. (Recorded with Step E.)
+4. **C6 after the fact** (3 Dec, ~00:52 UTC, before the teardown): `scratch-pg` → Settings → Networking shows no
+   public domain, no custom domain, no TCP Proxy (the three buttons unused), Private Networking
+   `scratch-pg.railway.internal` only, Outbound IPv6 off. **Later evidence only**; it does not stand in for a C6 check
+   before Deploy.
 
 **Lessons:** paste long commands with the copy button, never by selection; check the stored command in Details (or the
 field, end to end) before any deploy; keep away from the bottom bar's **Deploy** until the reviewer says so.
 
 A passing restore **does not approve Production Apply**: no restore into production, no apply, every
 `LIFE_MEASURES_*` switch stays closed.
+
+**Step E — completed (3 Dec, verified by screenshots):**
+1. Evidence kept outside Railway first: the `b27f5dff` Deploy Logs downloaded to the owner's phone; the report is
+   transcribed in this section; the C6 photograph above.
+2. **The project `restore-test-2026-12-02` deleted** (~00:56 UTC). The projects list shows «1 Project · 1 Deleted»:
+   `Tec-Ecosystem` alone, **31/31 services online**. Nothing in `Tec-Ecosystem` was touched. (The final confirmation
+   was pressed without its screenshot being sent first; the result is as intended.)
+3. **The R2 token `restore-test-2026-12-02-readonly` deleted** (~01:00 UTC). The Account API Tokens list shows the
+   three earlier tokens only — `tec-storage-2026-10` (tec-storage), `tec-backups-2026-10` and `github-backup-read`
+   (tec-db-backups) — untouched.
+
+**The restore test is closed.** Production Apply remains a separate engineering decision, not approved by any of this.
 

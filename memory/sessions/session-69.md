@@ -1067,5 +1067,5 @@ The 2 Dec backup restored into the isolated project's PostgreSQL 18.7 by `restor
 26/26 databases, **`tec_life` 20 tables (= B2's N), 379 rows**, every count equal to the backup's snapshot (restore
 document §8). Step D accepted by the reviewer as a technical pass; Step C recorded with exceptions: `fc0bf928` (Deploy
 pressed by mistake; truncated start command; nothing ran) and `b27f5dff` (deployed before the Details/C6 review). Step
-E (delete the project, revoke the token) approved, pending verification. Production Apply **not** approved by this.
+E done 3 Dec and verified: the project deleted (Tec-Ecosystem alone, 31/31 online), the R2 token deleted (the three earlier tokens untouched); C6 photographed after the fact. Production Apply **not** approved by this.
 
