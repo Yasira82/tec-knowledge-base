@@ -1,9 +1,11 @@
 # The restore test of the 2026-12-02 backup — in an isolated Railway project
 
-> Truth State: **[Planned State]** (Step A done, the rest planned) · Governance State: **[Governance Approved]** —
-> the reviewer approved this document as the engineering plan on 2 Dec (after #278). **That is not an approval to
-> run it:** each step has its own approval; Step A was approved and is done; **Step B and every step after it are
-> not approved** (the record is in §5). · Verification: **[Documentation Verified]** against tec-core-backend `e2c18874`
+> Truth State: **[Current State]** — the test was run and is **closed** (2–3 Dec): Steps A–E completed, Step D
+> passed, Step C with procedural exceptions (§5, §7, §8). · Governance State: **[Governance Approved]** — the
+> reviewer approved this document as the engineering plan on 2 Dec (after #278), and each step under its own
+> approval. **This approves nothing further: Production Apply is not approved** by this document or by its passing
+> result; it is a separate decision under the apply runbook. · Verification: **[Runtime Verified]** 2–3 Dec (§6–§8),
+> against tec-core-backend `e2c18874`
 > (`tec-backup-job`: `restore-check.ts`, `restore.ts`, `config.ts`, `Dockerfile`; `.github/workflows/restore-check.yml`).
 > Part of `GOAL_MEASUREMENT_APPLY_RUNBOOK_DRAFT_2026-12-01.md` (§9: the reviewer's conditions before step 1).
 
@@ -210,9 +212,9 @@ Reviewed on `main` at `743ba0d7`, with tec-backup-job at `e2c18874`. The four ch
 | A — the project | **Approved and completed** (2 Dec; carried out with an incident — §7) |
 | B — `scratch-pg` (with B6, the network check) | **Completed** (2 Dec) — deployment `d92df3be` successful, PostgreSQL 18.7 ready; B6 passed; with a procedural note (§7.6–7.8) |
 | B2 — the expected table count | **Completed** — read-only, **N = 20** (§6) |
-| C — `restore-check` configured, deployed once | **Pending its own approval** |
-| D — the result | **Pending its own approval** |
-| E — tear down, revoke the token | **Pending its own approval** |
+| C — `restore-check` configured and deployed | **Completed with procedural exceptions** (2 Dec) — two deployments, the second before the Details/C6 review (§8) |
+| D — the result | **Passed** (2 Dec, the reviewer) — `ok: true`, 26/26 databases; `tec_life` 20 tables, 379 rows (§8) |
+| E — tear down, revoke the token | **Completed** (3 Dec) — project deleted, token deleted, both verified (§8, Step E) |
 
 The reviewer's note on the guards: `RESTORE_ALLOW_REMOTE=1` lifts only the localhost condition, never the
 empty-server check; it is safe only together with a separate project that holds no production variable.
@@ -303,4 +305,62 @@ empty-server check; it is safe only together with a separate project that holds 
 9. **The lesson:** **no screenshot is taken of the Details window or of any screen that shows variable values** —
    the variable form while typing included. Evidence of variables comes only from the Variables list, where values
    are masked; the staged changes are described in words.
+
+## 8. Steps C and D — the result (2 Dec)
+
+> Truth State: **[Current State]** · Verification: **[Runtime Verified]** from the owner's screenshots of the
+> `restore-check` Deploy Logs (deployment `b27f5dff`). Last verified: 2026-12-02. The reviewer accepted the technical
+> result of Step D **with a procedural exception**; Step C is not counted as carried out to plan.
+
+**The result** — `node dist/restore-check.js` on commit `e2c18874` (`main` had nothing newer), against `scratch-pg`
+(PostgreSQL 18.7), with the new read-only R2 token: `checkedAt` `2026-12-02T18:40:32.470Z`, `backupDate`
+**`2026-12-02`**, `ageDays` **0**, `ok` **true**, `problems` **[]**; the deployment ended «Completed» and the VM
+stopped. No secret appears in the report. Every table's row count equalled the backup's own snapshot.
+
+| Server | Database: tables / rows (all `ok: true`, `problems: []`) |
+|---|---|
+| auth-db | postgres 0/0 · railway 11/68 |
+| db-asset | postgres 0/0 · railway 5/558 · tec_business 7/22 · tec_nexus 9/80 · tec_search 4/3 |
+| db-commerce | postgres 0/0 · railway 14/592 |
+| db-identity | postgres 0/0 · railway 12/267 |
+| db-kyc | postgres 0/0 · railway 3/59 |
+| db-storage | postgres 0/0 · railway 4/10 · tec_connection 20/188 · tec_trust 9/99 |
+| notification-realtime | postgres 0/0 · railway 6/990 · tec_ai 3/3 · **tec_life 20/379** · tec_platform 15/376 |
+| payment-db | postgres 0/0 · railway 5/10687 |
+| wallet-db | postgres 0/0 · railway 6/2852 |
+
+**26 databases**, as the night's log (§6). **`tec_life`: 20 tables = N read from production in Step B2.**
+
+**Procedural exceptions — recorded, not approved after the fact:**
+1. **`fc0bf928` (20:30 GMT+2) — Deploy pressed by mistake**, before C6 and the staged-changes review. The build
+   succeeded; the deploy stopped at «Failed to parse start command»: the saved start command had been pasted
+   truncated (`sh -c 'if [ "$RAILWAY_GIT_COMMIT_SHA" = "e2c1887`, an unclosed quote). No container started; no code
+   ran; nothing reached R2 or `scratch-pg`. It failed closed.
+2. **`b27f5dff` (20:40 GMT+2) — deployed before the corrected start command was checked in Details and before
+   C6.** The command that ran was the guard (otherwise `restore-check.js` would not have run and `STOP` would have
+   been printed), but the review order was broken; the result does not make it compliant.
+3. Before them, during configuration: the guard was first saved as the **Build** command (a staged change, caught in
+   Details and removed before any deploy); the repository was selected without the picker's screenshot.
+4. **C6 after the fact** (3 Dec, ~00:52 UTC, before the teardown): `scratch-pg` → Settings → Networking shows no
+   public domain, no custom domain, no TCP Proxy (the three buttons unused), Private Networking
+   `scratch-pg.railway.internal` only, Outbound IPv6 off. **Later evidence only**; it does not stand in for a C6 check
+   before Deploy.
+
+**Lessons:** paste long commands with the copy button, never by selection; check the stored command in Details (or the
+field, end to end) before any deploy; keep away from the bottom bar's **Deploy** until the reviewer says so.
+
+A passing restore **does not approve Production Apply**: no restore into production, no apply, every
+`LIFE_MEASURES_*` switch stays closed.
+
+**Step E — completed (3 Dec, verified by screenshots):**
+1. Evidence kept outside Railway first: the `b27f5dff` Deploy Logs downloaded to the owner's phone; the report is
+   transcribed in this section; the C6 photograph above.
+2. **The project `restore-test-2026-12-02` deleted** (~00:56 UTC). The projects list shows «1 Project · 1 Deleted»:
+   `Tec-Ecosystem` alone, **31/31 services online**. Nothing in `Tec-Ecosystem` was touched. (The final confirmation
+   was pressed without its screenshot being sent first; the result is as intended.)
+3. **The R2 token `restore-test-2026-12-02-readonly` deleted** (~01:00 UTC). The Account API Tokens list shows the
+   three earlier tokens only — `tec-storage-2026-10` (tec-storage), `tec-backups-2026-10` and `github-backup-read`
+   (tec-db-backups) — untouched.
+
+**The restore test is closed.** Production Apply remains a separate engineering decision, not approved by any of this.
 
