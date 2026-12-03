@@ -1097,3 +1097,10 @@ found the work done (`rows_already_copied 2`) and sent nothing; its «delete bot
 first `APPLY OK`; Step 4 deployed before the reviewer's answer. Next: §5b daily from 4 Dec (W10: real π use only).
 Not approved: `LIFE_MEASURES_ENABLED`, B-2. Correction: `ca5a2591` (2 Dec) was a replica id, not a deployment.
 
+## 36. The first gate read — diagnostic (3 Dec, 07:02 UTC)
+
+Runbook §13.5: §5b run once (before the reviewer's review of the script — recorded as an exception; read-only).
+`now`: `mismatches 0`, `goals 2` (the π goals; the 6 `NONE` are outside the comparison), `rows 2`. `gate`: not met,
+window from 4 Dec, 3 Dec's row `mismatches 8` (written before the apply; outside the window). Not a W10 day; first
+W10 read 5 Dec. §13.4 corrected: the guard requires a deployment id to be present, not a specific one.
+
