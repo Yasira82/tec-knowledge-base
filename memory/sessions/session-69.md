@@ -1078,3 +1078,11 @@ on the day; G4 the backup on the day (a new restore test not proposed if the goa
 reviewer's call); each of step 1 and step 2 its own approval. Supabase's backup gap named as separate, not a gate.
 Approves nothing; every `LIFE_MEASURES_*` switch closed.
 
+## 34. G1 passed, G4 set (3 Dec)
+
+The reviewer reviewed §11 and the §5/§5b scripts at `e2c18874` against the Life code: **G1 passed** (fail closed;
+`EXPECTED_SHA` re-checked on the day). **G4 accepted with conditions:** no new restore test on the day if that
+night's backup is `SUCCESS` with `failures: []`, its `tec_life` dump present and non-empty, its manifest present, its
+date right, and step 0 shows the goals unchanged (`goals 8`, `progress_rows 2`, `last_pi_step` 2026-10-10) — a backup
+that exists, not one restore-verified. Runbook §12.4. Step 1 and step 2 **not approved**; every switch closed.
+

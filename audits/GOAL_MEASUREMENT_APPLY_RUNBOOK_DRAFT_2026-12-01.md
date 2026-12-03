@@ -468,8 +468,8 @@ guard still stops on any other commit — including a later Life deploy — unti
 **Railway, the owner's change:** `tec-life-service` → Watch Paths `/tec-life-service/**`, so a merge elsewhere in the
 repository no longer redeploys Life (and no longer moves its commit).
 
-**Review status of §11:** merged (KB #273, `15b04d2`) on the owner's word before the reviewer's review. **Neither
-script in §5 or §5b runs until the reviewer has reviewed this section and the edited scripts.**
+**Review status of §11:** merged (KB #273, `15b04d2`) on the owner's word before the reviewer's review; **reviewed
+and passed on 3 Dec** (§12.4, G1). Passing the review is not an approval to run either script.
 
 ## 12. Readiness review after the restore test (3 Dec) — for the reviewer, approves nothing
 
@@ -493,10 +493,10 @@ open item, not a gate here: this apply touches `tec_life` only).
 
 | # | Gate | State on 3 Dec |
 |---|---|---|
-| G1 | **The reviewer's review of §11 and of the scripts in §5 / §5b** at `EXPECTED_SHA = e2c18874…` | **Open** since 1 Dec — neither script runs before it (§11) |
+| G1 | **The reviewer's review of §11 and of the scripts in §5 / §5b** at `EXPECTED_SHA = e2c18874…` | **Passed** (3 Dec, §12.4) — not an approval to run |
 | G2 | Life runs the tested code | `tec-life-service`'s active deployment is «Merge pull request #564» = `e2c18874` (2 Dec, deployments `a05b5a99` → `ca5a2591`, the same commit; Watch Paths now `/tec-life-service/**`). The script re-checks `RAILWAY_GIT_COMMIT_SHA` at run time and stops on any other |
 | G3 | Step 0 **on the day** | To be re-run then: every switch `[]`, one process, `health 200`, `goals 8`, `progress_rows 2`, every other count 0. Any other value changes §4's expected body: STOP and review |
-| G4 | The backup **on the day** | Proposed: the apply is done on a day whose nightly backup succeeded and holds `notification-realtime/tec_life.dump.enc` (Cron Runs + R2, read-only). A new restore test is **not** proposed if G3 shows the goals' data unchanged (`progress_rows 2`, no π step since 2026-10-10) — **the reviewer's decision** |
+| G4 | The backup **on the day** | **Accepted with conditions** (3 Dec, §12.4) — no new restore test if all six conditions hold |
 | G5 | The way back | §7's undo (its conditions unchanged) — and, now proven, a restore of the night's `tec_life` dump |
 | G6 | The 503 window | A low-traffic time; `last_pi_step` was 2026-10-10 (§9) |
 | G7 | Its own approval | Step 1 and step 2 each need the reviewer's explicit word; this review gives neither |
@@ -505,4 +505,37 @@ open item, not a gate here: this apply touches `tec_life` only).
 
 W10's gate counts **real** π use only (§9); if there is none, B-2 stays closed. `LIFE_MEASURES_ENABLED`, B-2 and
 `MEASUREMENTS` stay out of this runbook (§8).
+
+### 12.4 The reviewer's decisions (3 Dec)
+
+**G1 — passed.** The reviewer read §11 and the full scripts of §5 and §5b at `e2c18874`, against `LifeController`,
+`IdentityClient` and `GoalCompareService` in that code:
+- **§11:** moving `EXPECTED_SHA` from `583f1d88` to `e2c18874` is justified (#564 touched `tec-backup-job` only; the
+  Life scope and the shared files unchanged; production runs `e2c18874`; both guards refuse any other commit) — on
+  condition it is checked again on the day.
+- **§5 (apply):** fail closed — secrets and environment first; `RAILWAY_GIT_COMMIT_SHA`; the three switches
+  (`BACKFILL=true`, `DUAL_WRITE=true`, `ENABLED` absent); the operator's identity and ADMIN through identity-service;
+  the break-glass token signed in-process, 120 s, never printed; the dry run first; the whole answer compared, keys
+  and values; the apply only on an exact match.
+- **§5b (the W10 gate):** the guard before any query; any other deployment or SHA refused; `DUAL_WRITE=true` with
+  `BACKFILL` and `MEASURES` closed; `gate()` in a `READ ONLY` transaction, `compareNow()` in `REPEATABLE READ READ
+  ONLY`; the backfill route is not reopened to read the gate.
+
+**G4 — accepted with conditions.** No new restore test on the day of the apply, **provided all of these hold**:
+1. that day's nightly backup is `SUCCESS`;
+2. its log shows `failures: []`;
+3. `notification-realtime/tec_life.dump.enc` exists and is not empty;
+4. `manifest.json` exists;
+5. its `backupDate` is the date of the backup being checked;
+6. step 0 shows the goals' data unchanged: `goals = 8`, `progress_rows = 2`, `last_pi_step` still
+   `2026-10-10T10:42:43Z`, every switch closed, every other count 0.
+
+Why no new restore: the restore mechanism was proven on the 2 Dec backup, and this apply's way back is §7's undo, not
+a full restore of production. **Recorded limit:** that night's backup will be a backup that **succeeded and exists —
+not a restore-verified one**; the two are not to be confused. **If any of the six fails, the decision to run stops
+and is reviewed again.**
+
+**Where the gates stand:** G1 passed · G2 matches today, re-checked on the day · G3 on the day · G4 policy set ·
+G5 documented · G6 a quiet time to be chosen · **G7: neither step 1 nor step 2 is approved** — each needs its own
+explicit word. No `LIFE_MEASURES_*` switch is opened, nothing changes on Railway, neither script runs.
 
