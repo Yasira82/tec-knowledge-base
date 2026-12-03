@@ -1104,3 +1104,51 @@ Runbook §13.5: §5b run once (before the reviewer's review of the script — re
 window from 4 Dec, 3 Dec's row `mismatches 8` (written before the apply; outside the window). Not a W10 day; first
 W10 read 5 Dec. §13.4 corrected: the guard requires a deployment id to be present, not a specific one.
 
+## 37. Me made consistent — Tec-Life #154 (3 Dec)
+
+**Why.** The owner's screenshots of Me (3 Dec, 09:10 UTC) showed mixed digits (`٩ ملخصات · ١٨ محادثات` beside
+`19 يومًا`, `85%`, `أقل من 5`), a wrong plural (`١٨ محادثات`), «delete my Life data» between the privacy switches and
+the feature switches, and the three admin readings at full length. The switches were checked in the code and are
+drawn correctly — all of them were on.
+
+**Design D1–D4**, reviewed by the engineering reviewer and corrected twice before any code:
+- **D1 — digits:**
+  - Pro's «expires» line and the three admin readings use the screen's digits.
+  - `localDigitsInCopy` converts numbers in fixed copy and leaves codes (`M6`, `(D5)`) as written.
+- **D2 — plurals:**
+  - `pluralPhrase` chooses by `Intl.PluralRules`, never a threshold: Arabic has six categories, and 100/101/102/103/111
+    do not follow «n ≤ 10».
+  - Arabic `two` keeps the number with the singular (`٢ ملخص`) — the reviewer's choice.
+  - Zero reads `لا ملخصات`; «at least» wraps the whole phrase (`٥٠٠ ملخص على الأقل`).
+  - Pro: `ينتهي اليوم` · `بعد يوم واحد` · `بعد يومين` · `بعد ١١ يومًا`.
+  - ar and en only; the other ten languages are unchanged.
+- **D3 — deletion:** `MeDeleteCard` extracted unchanged (same route, two taps, 6 s disarm) and placed last, before
+  «Log out».
+- **D4 — admin readings:**
+  - Folded in one section that draws nothing — not even its heading — until one reading is available (`onAvailable`,
+    once, from an effect); `DELETION_OPEN` counts, any other 503 does not.
+  - Still three requests and no client-side admin flag: the service's 403 decides.
+  - The reviewer asked for the rename from `onShown`: a reading inside the closed fold is available, not visible.
+- **Second review round:** the lookbehind in `localDigitsInCopy` was removed. On Safari before 16.4 a lookbehind is a
+  SyntaxError, which stops the whole module.
+
+**Verification.**
+- Local only, at `ff8655ac`: typecheck 0 · lint 0 errors · vitest 1537/1537 · build · Playwright 40/40, run with the
+  e2e workflow's env.
+- GitHub Checks were not started: the account is locked for billing (each annotation says so).
+
+**Merge and deploy.**
+- Squash `dd9570d`, by the owner, 09:54 UTC. `main` was confirmed identical to the reviewed head.
+- Merged past `main`'s ruleset:
+  - code scanning and code quality never ran;
+  - the PR's commits are unsigned;
+  - no formal approval was recorded.
+- Vercel production `dpl_CWnKFhVpuEABeMZvgYTrzYmzK7gq`: READY. Rollback target: `dpl_2Wp2EdSzCMRAqbNCBfenx6WHnNpT`
+  (`59b2377`).
+- **Runtime Verified on the owner's phone**, with screenshots at 10:01 and 12:15 UTC:
+  - `٩ ملخصات · ١٨ محادثةً`;
+  - `ينتهي بعد ١٩ يومًا`;
+  - deletion last, before «Log out»;
+  - «قراءات الإدارة» folded, then opened: Arabic digits, M1/M6 kept.
+- Closing the fold again was not photographed; it is covered by a test.
+
