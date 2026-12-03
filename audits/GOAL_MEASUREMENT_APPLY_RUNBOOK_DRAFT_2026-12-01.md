@@ -1,8 +1,6 @@
 # Goal measurement — the apply runbook (DRAFT v2, 1 Dec 2026)
 
-> Truth State: **[Planned State]** · Governance State: **[Draft]** — v2 answers the owner's reviewer's review of v1;
-> **nothing here is approved to run.** · Verification: **[Code Verified]** locally (§6) on PostgreSQL 18.6,
-> production's version. Follows `GOAL_MEASUREMENT_PRE_SWITCH_REVIEW_2026-12-01.md` (the review), §3, §3b, §10, §11.
+> Truth State: **[Current State]** for the production record, **[Planned State]** for W10 and later gates · Governance State: **[Draft]** — this runbook records the 3 Dec 2026 production execution in §13; it does not authorize `LIFE_MEASURES_ENABLED`, B-2, or any later change. Verification: **[Code Verified]** locally (§6) on PostgreSQL 18.6, production's version. Follows `GOAL_MEASUREMENT_PRE_SWITCH_REVIEW_2026-12-01.md` (the review), §3, §3b, §10, §11.
 
 ## 0. The reviewer's decisions on v1 (1 Dec)
 
@@ -539,3 +537,108 @@ and is reviewed again.**
 G5 documented · G6 a quiet time to be chosen · **G7: neither step 1 nor step 2 is approved** — each needs its own
 explicit word. No `LIFE_MEASURES_*` switch is opened, nothing changes on Railway, neither script runs.
 
+
+## 13. Production execution — steps 1–4 completed (3 Dec 2026)
+
+> Truth State: **[Current State]** for the events and read-only checks reported below · Governance State: **[Record]**.
+> This section supersedes the forward-looking production status in §12. It records owner-reported production evidence;
+> screenshots and console outputs remain the primary evidence. It does not authorize B-2 or `LIFE_MEASURES_ENABLED`.
+
+### 13.1 Readiness gates and timing
+
+The reviewer accepted G2, G3, G4 and G6 on the evidence supplied for 3 Dec. The final Step 0 read was at
+**06:05 Cairo / 04:05 UTC**, 20 minutes after the proposed 05:45 check. The reviewer accepted the actual timestamp
+because the deployment, process IDs, commit, health and expected data values matched the 03:33 read and reference
+table. The read showed:
+
+- commit `e2c18874ea8c7872df0d76aadd8808862875fd43`;
+- deployment `fbda73f9-27ff-49c3-90b2-3f538f2098ea`, unchanged from 03:33; replica
+  `ca5a2591-f089-44b7-8c53-c5ba27183128`;
+- PID 72 `node dist/main.js`, wrapper PID 14; one application process; health 200; PostgreSQL 18.6;
+- `DUAL_WRITE=[] BACKFILL=[] MEASURES=[]`;
+- `goals=8`, `progress_rows=2`, `last_pi_step=2026-10-10T10:42:43.499Z`;
+- `compare_rows`, `measurements`, `goals_migrated`, `backfill_audits`, `compare_audits` all 0.
+
+G4's six conditions were reported met for the 2026-12-03 nightly backup: `SUCCESS`, `failures: []`,
+`notification-realtime/tec_life.dump.enc` present and non-empty (178.23 kB), `manifest.json` present
+(14.39 kB), correct backup date, and Step 0 confirmed unchanged goal data. This was a successful existing backup,
+not a restore-verified backup of that same night.
+
+G6 was accepted as a low-traffic window based on the last-24-hour Metrics supplied by the owner (CPU near
+0 vCPU, memory around 100 MB, four public-network peaks no larger than 10 KB) together with unchanged
+`progress_rows` and `last_pi_step`. The alignment of small network peaks with Console sessions is circumstantial,
+not proof of their source; CPU near zero alone does not prove that no requests occurred.
+
+### 13.2 Steps 1–4 — production record
+
+| Step | Event | UTC | Result |
+|---|---|---:|---|
+| 1 | Opened `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_DUAL_WRITE` together in one deploy | 04:43:48 | Completed |
+| 2 | Dry run matched; the first run sent the Apply once | 04:47:11 | Completed |
+| 3 | Read-only post-apply counts | after 04:47:11 | All values matched §4 |
+| 4 | Deleted `LIFE_MEASURES_BACKFILL`; one deploy | ~06:14 | Completed |
+
+The 503 window ran from approximately **04:43:48 to 04:47:11 UTC** (about 3 minutes 23 seconds), ending when
+the apply completed and the goal values were no longer NULL.
+
+**Post-apply counts:**
+
+| Count | Expected | Observed |
+|---|---:|---:|
+| `goals` | 8 | 8 |
+| `goals_migrated` | 8 | 8 |
+| `measurements` | 2 | 2 |
+| `backfill_audits` | 3 | 3 |
+| `compare_rows` | 0 or 1 | 1 |
+| `compare_audits` | 0, or 1 if comparison ran before Apply | 1 |
+| `progress_rows` | 2 (unchanged) | 2 |
+
+Audit timestamps supplied:
+- 04:44:48.728 UTC — `life.goal.compare.mismatch`, before Apply; expected first comparison;
+- 04:47:11.300 UTC — `life.goal.backfill`, first person;
+- 04:47:11.307 UTC — `life.goal.backfill`, second person;
+- 04:47:11.311 UTC — `life.goal.backfill.run`, the run record.
+
+### 13.3 Duplicate paste and evidence limitations
+
+The §5 script was pasted twice in the same minute. The first execution's dry run matched the expected answer and
+sent one Apply at 04:47:11 UTC; the owner reports three audit rows, matching the two person records plus the run
+record. The second execution's dry run found `rows_already_copied: 2`, stopped, and did not send another Apply.
+The second run's `Delete both switches now` instruction was not carried out; doing so would have closed
+`LIFE_MEASURES_DUAL_WRITE` and broken the intended B-1 state.
+
+The first execution's console output was not captured. In particular, there is no screenshot of
+`APPLY OK - exactly as expected`. The counts and audit records are the reported post-execution evidence; they do
+not replace the missing console screenshot.
+
+**Procedural exceptions, recorded as they occurred:**
+1. Step 1 deploy was made without a screenshot of Deployment Details.
+2. The §5 script was pasted twice; the second dry run safely stopped at `rows_already_copied: 2` and did not
+   send a second Apply.
+3. No screenshot of the first run's `APPLY OK - exactly as expected` line is available.
+4. Step 4 deploy proceeded after the Variables list screenshot, without waiting for the reviewer's response.
+
+These are governance/evidence exceptions. The supplied resulting production checks matched the expected state;
+that does not erase the exceptions.
+
+### 13.4 Step 4 post-deploy state and W10
+
+After Step 4, the owner reports:
+- new ACTIVE deployment `7fe3acad-3951-4956-b216-1f9151e4a9c8`, replica
+  `0f68fa35-…`, commit still `e2c18874`;
+- 12 variables; `LIFE_MEASURES_DUAL_WRITE` remains present;
+  `LIFE_MEASURES_BACKFILL` is absent; `LIFE_MEASURES_ENABLED` is absent;
+- `DUAL_WRITE=[true] BACKFILL=[] MEASURES=[]`;
+- PID 72 `node dist/main.js`, wrapper PID 14; one application process; health 200;
+- unchanged counts: `goals=8`, `goals_migrated=8`, `measurements=2`,
+  `backfill_audits=3`, `progress_rows=2`.
+
+**Current state:** B-1 / `LIFE_MEASURES_DUAL_WRITE` remains open. `LIFE_MEASURES_BACKFILL` is closed.
+`LIFE_MEASURES_ENABLED` is absent and B-2 remains outside this execution.
+
+**Step 5:** starting the following day, run §5b once per day as a read-only check. W10 requires real π use on
+3 of 7 days; no synthetic or administrative step is to be created to satisfy it. If real use does not occur,
+the gate does not pass and B-2 stays closed. §5b's commit guard remains pinned to
+`e2c18874ea8c7872df0d76aadd8808862875fd43`; it is not pinned to a particular deployment ID.
+
+No further production change is authorized by this record.
