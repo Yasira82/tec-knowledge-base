@@ -1,9 +1,11 @@
 # The restore test of the 2026-12-02 backup — in an isolated Railway project
 
-> Truth State: **[Planned State]** (Step A done, the rest planned) · Governance State: **[Governance Approved]** —
-> the reviewer approved this document as the engineering plan on 2 Dec (after #278). **That is not an approval to
-> run it:** each step has its own approval; Step A was approved and is done; **Step B and every step after it are
-> not approved** (the record is in §5). · Verification: **[Documentation Verified]** against tec-core-backend `e2c18874`
+> Truth State: **[Current State]** — the test was run and is **closed** (2–3 Dec): Steps A–E completed, Step D
+> passed, Step C with procedural exceptions (§5, §7, §8). · Governance State: **[Governance Approved]** — the
+> reviewer approved this document as the engineering plan on 2 Dec (after #278), and each step under its own
+> approval. **This approves nothing further: Production Apply is not approved** by this document or by its passing
+> result; it is a separate decision under the apply runbook. · Verification: **[Runtime Verified]** 2–3 Dec (§6–§8),
+> against tec-core-backend `e2c18874`
 > (`tec-backup-job`: `restore-check.ts`, `restore.ts`, `config.ts`, `Dockerfile`; `.github/workflows/restore-check.yml`).
 > Part of `GOAL_MEASUREMENT_APPLY_RUNBOOK_DRAFT_2026-12-01.md` (§9: the reviewer's conditions before step 1).
 
@@ -210,7 +212,7 @@ Reviewed on `main` at `743ba0d7`, with tec-backup-job at `e2c18874`. The four ch
 | A — the project | **Approved and completed** (2 Dec; carried out with an incident — §7) |
 | B — `scratch-pg` (with B6, the network check) | **Completed** (2 Dec) — deployment `d92df3be` successful, PostgreSQL 18.7 ready; B6 passed; with a procedural note (§7.6–7.8) |
 | B2 — the expected table count | **Completed** — read-only, **N = 20** (§6) |
-| C — `restore-check` configured, deployed once | **Completed with procedural exceptions** (2 Dec) — two deployments, the second before the Details/C6 review (§8) |
+| C — `restore-check` configured and deployed | **Completed with procedural exceptions** (2 Dec) — two deployments, the second before the Details/C6 review (§8) |
 | D — the result | **Passed** (2 Dec, the reviewer) — `ok: true`, 26/26 databases; `tec_life` 20 tables, 379 rows (§8) |
 | E — tear down, revoke the token | **Completed** (3 Dec) — project deleted, token deleted, both verified (§8, Step E) |
 
