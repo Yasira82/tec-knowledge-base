@@ -235,7 +235,7 @@ empty-server check; it is safe only together with a separate project that holds 
 | `notification-realtime` | 5 dumps | `postgres` 1.4 kB · `railway` 71.9 kB · `tec_ai` 9.14 kB · `tec_life` 178.23 kB · `tec_platform` 53.4 kB — the known set |
 | Manifest | **present** | `daily/2026-12-02/manifest.json` (its contents not opened) |
 | Bucket | public access Disabled | R2 bucket Settings |
-| Step B2 | **N = 20** | `tec-life-service` Console, deployment `ca5a2591`, ~03:54, the §3 Step B2 query in a READ ONLY transaction: `{"tables":20,…}` |
+| Step B2 | **N = 20** | `tec-life-service` Console, replica `ca5a2591` (of deployment `fbda73f9`; corrected 3 Dec), ~03:54, the §3 Step B2 query in a READ ONLY transaction: `{"tables":20,…}` |
 | Last migration | **before the backup** | `20261204000000_life_goal_compare_days` finished `2026-12-01T04:32:12.995Z`; then `20261203000000_life_goal_measures` `2026-11-30T17:49:35.929Z`, `20261202000000_life_c2_kept_day` `2026-11-30T11:46:08.939Z` — all before the backup's scheduled time (2026-12-02 01:23) and so before its actual start (01:27); the Step B2 STOP condition is not met |
 | Active commit | **`e2c18874`** | `tec-life-service` Deployments: ACTIVE «Merge pull request #564 …», ~9 h before 03:57 |
 | Deployment | **Successful** | the same row: «Deployment successful» |
@@ -243,7 +243,7 @@ empty-server check; it is safe only together with a separate project that holds 
 
 **Engineering notes**
 
-1. `a05b5a99` (recorded in the runbook §10) and `ca5a2591` (today's Console) are two deployments of the **same
+1. *(Corrected 3 Dec: `ca5a2591` is the Console's **replica** id; the deployment is `fbda73f9-27ff-49c3-90b2-3f538f2098ea` — read with `RAILWAY_DEPLOYMENT_ID`. The conclusion stands.)* `a05b5a99` (recorded in the runbook §10) and `ca5a2591` (today's Console) are two deployments of the **same
    commit**, not two versions of the code: the Deployments history shows two «Merge pull request #564» rows — one
    ACTIVE, one REMOVED — and nothing newer. The likely cause is a redeploy after the owner saved Watch Paths (a
    setting change redeploys); not confirmed, and it changes nothing: the runbook's `EXPECTED_SHA` is still

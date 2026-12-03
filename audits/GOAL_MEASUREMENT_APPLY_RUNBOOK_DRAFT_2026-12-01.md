@@ -1,7 +1,8 @@
 # Goal measurement — the apply runbook (DRAFT v2, 1 Dec 2026)
 
-> Truth State: **[Planned State]** · Governance State: **[Draft]** — v2 answers the owner's reviewer's review of v1;
-> **nothing here is approved to run.** · Verification: **[Code Verified]** locally (§6) on PostgreSQL 18.6,
+> Truth State: **[Current State]** — **steps 1–4 carried out on 3 Dec 2026** (§13); step 5 (the gate) runs daily
+> from 4 Dec · Governance State: **[Draft]** v2, each step run under the reviewer's and the owner's own approval;
+> `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are **not approved** (§8). · Verification: **[Code Verified]** locally (§6) on PostgreSQL 18.6,
 > production's version. Follows `GOAL_MEASUREMENT_PRE_SWITCH_REVIEW_2026-12-01.md` (the review), §3, §3b, §10, §11.
 
 ## 0. The reviewer's decisions on v1 (1 Dec)
@@ -538,4 +539,49 @@ and is reviewed again.**
 **Where the gates stand:** G1 passed · G2 matches today, re-checked on the day · G3 on the day · G4 policy set ·
 G5 documented · G6 a quiet time to be chosen · **G7: neither step 1 nor step 2 is approved** — each needs its own
 explicit word. No `LIFE_MEASURES_*` switch is opened, nothing changes on Railway, neither script runs.
+
+## 13. Steps 1–4 — carried out (3 Dec 2026)
+
+> Truth State: **[Current State]** · Verification: **[Runtime Verified]** from the owner's screenshots (Railway
+> Variables, Deployments, Deploy Logs, Console). Last verified: 2026-12-03.
+
+### 13.1 The day's checks (read-only, before step 1)
+
+| Check | Evidence | The reviewer |
+|---|---|---|
+| G4 — the 3 Dec backup | Cron Run 01:23 UTC, 46 s; `backup: complete date: 2026-12-03 databases: 26 bytes: 1707375 failures: []`; R2 `daily/2026-12-03/` with `manifest.json` 14.39 kB and `notification-realtime/tec_life.dump.enc` 178.23 kB | met (a backup that exists, not one restore-verified) |
+| G6 — a quiet time | `tec-life-service` Metrics, last day: CPU ≈ 0, memory ≈ 100 MB, four small network peaks matching Console sessions (a clue, not proof); no π write since 2026-10-10 | met, on the evidence available |
+| G2 + G3 — step 0 | 01:33 UTC (early) and **04:05 UTC** (06:05 Cairo — 20 min after the agreed 05:45; accepted by the reviewer): commit `e2c18874`, deployment `fbda73f9-27ff-49c3-90b2-3f538f2098ea`, the same PIDs 14/72 both times, `health 200`, every switch `[]`, `goals 8`, `progress_rows 2`, `last_pi_step 2026-10-10T10:42:43.499Z`, every other count 0 | met |
+
+### 13.2 What ran
+
+| UTC | Step | Evidence |
+|---|---|---|
+| ~04:42 | **Step 1** — `LIFE_MEASURES_BACKFILL=true` and `LIFE_MEASURES_DUAL_WRITE=true` added (13 service variables; `LIFE_MEASURES_ENABLED` absent); one deploy | deployment `6b5158b6-d221-4d4d-82d0-e0ec4ff75c34`, «Deployment successful» |
+| 04:43:48 | `tec-life-service listening` — **the 503 window opens** | Deploy Logs |
+| 04:44:48 | the first comparison: `8 mismatched goal(s) of 0 (0 rows)` and one `life.goal.compare.mismatch` audit row — **expected before the apply** (§1) | Deploy Logs; audit |
+| **04:47:11** | **Step 2 — the apply, once**: `life.goal.backfill` ×2 (.300, .307) and `life.goal.backfill.run` (.311) — **the 503 window closes** (the goals no longer NULL): about **3½ minutes** | the audit log |
+| 04:47 | a **second** run of §5's script (pasted twice): its dry run answered `migrated 0, made_pi 0, made_none 0, rows_copied 0, rows_already_copied 2` → `STOP … NO apply sent`. **Nothing written.** Its printed advice «Delete both switches now» was **not** followed — it assumes nothing was applied; closing `DUAL_WRITE` after the apply would have broken B-1 | Console, replica `bb804453-6979-4cc8-b31e-353d17337ac5` |
+| 06:06 | **Step 3 — the counts** (read-only): `goals 8`, `goals_migrated 8`, `measurements 2`, `backfill_audits 3`, `compare_rows 1`, `compare_audits 1`, `progress_rows 2` — **exactly §4's «after»** (`compare_audits 1`: the comparison ran before the apply). Three backfill audit rows, not six: **one** apply | Console |
+| ~06:14 | **Step 4** — `LIFE_MEASURES_BACKFILL` deleted (12 service variables, `LIFE_MEASURES_DUAL_WRITE` kept); one deploy | deployment `7fe3acad-3951-4956-b216-1f9151e4a9c8`, replica `0f68fa35-8170-4c17-86c6-ad77c93f84cb` |
+| ~06:15 | the check after: commit `e2c18874`, `DUAL_WRITE=[true] BACKFILL=[] MEASURES=[]`, one `node dist/main.js` (PID 72; wrapper 14), `health 200`, `measurements 2`, `goals_migrated 8`, `backfill_audits 3`, `goals 8`, `progress_rows 2` | Console |
+
+### 13.3 Procedural exceptions — recorded as they happened
+
+1. **Step 1 deployed without the Details screenshot** of the staged changes being reviewed first.
+2. **§5's script was pasted twice.** The first run applied once; the second stopped at `rows_already_copied: 2` and sent
+   no apply — the script's design (the whole answer compared) held.
+3. **No screenshot of the first run's `APPLY OK - exactly as expected`** is available; the apply is evidenced by the
+   audit rows and the counts, not by that line.
+4. **Step 4 deployed before the reviewer's answer** to the Variables screenshot; that screenshot had already shown
+   `LIFE_MEASURES_DUAL_WRITE` kept and `LIFE_MEASURES_BACKFILL` removed.
+
+### 13.4 Where it stands
+
+- `LIFE_MEASURES_DUAL_WRITE` **open** (B-1): π writes write both logs; the hourly comparison runs.
+- `LIFE_MEASURES_BACKFILL` closed; `LIFE_MEASURES_ENABLED` absent.
+- **Step 5 — the gate:** §5b once a day from 4 Dec (its guard checks the commit and the switches, not a deployment id).
+  W10 needs 7 clean UTC days with **real** π writes on 3 of them (§9); none is recorded to pass it. If there is no real
+  use, B-2 stays closed, as designed.
+- Not approved: `LIFE_MEASURES_ENABLED`, B-2, `MEASUREMENTS` (§8) — each its own design and approval.
 
