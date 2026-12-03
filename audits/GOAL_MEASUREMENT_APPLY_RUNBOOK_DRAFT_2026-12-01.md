@@ -1,7 +1,8 @@
 # Goal measurement — the apply runbook (DRAFT v2, 1 Dec 2026)
 
 > Truth State: **[Current State]** — **steps 1–4 carried out on 3 Dec 2026** (§13); step 5 (the gate) runs daily
-> from 4 Dec · Governance State: **[Draft]** v2, each step run under the reviewer's and the owner's own approval;
+> from 4 Dec · Governance State: **[Draft]** v2 — steps 1–4 were carried out on 3 Dec; procedural exceptions are
+> recorded in §13.3. This record does not retroactively authorize those actions or approve any later step;
 > `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are **not approved** (§8). · Verification: **[Code Verified]** locally (§6) on PostgreSQL 18.6,
 > production's version. Follows `GOAL_MEASUREMENT_PRE_SWITCH_REVIEW_2026-12-01.md` (the review), §3, §3b, §10, §11.
 
