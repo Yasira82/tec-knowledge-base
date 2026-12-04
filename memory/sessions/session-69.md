@@ -1152,3 +1152,77 @@ drawn correctly — all of them were on.
   - «قراءات الإدارة» folded, then opened: Arabic digits, M1/M6 kept.
 - Closing the fold again was not photographed; it is covered by a test.
 
+## 38. «My mirror» → «عدسة» / «Lens»; the redesign for everyone designed (3–4 Dec)
+
+**Why.** The owner felt Life was missing a reason to come back. The readings show it:
+- «real use: not yet met»;
+- fewer than 5 people came back after a week.
+
+The four-tab redesign is still on for **the owner only** (`LIFE_REDESIGN_USERS`), so nobody else has seen the work
+since 28 Nov.
+
+The order agreed with the owner:
+1. open the redesign;
+2. then the «magic button» (an entry point limited to Life's own domain, not designed yet);
+3. the OR planning study stays deferred (KB #287).
+
+**Readiness review (read-only, Tec-Life `main` at `dd9570d`, 3 Dec).** The owner's conditions:
+- met: budget and cash flow moved, the 12 languages, RTL/LTR, Android/Pi Browser;
+- **iOS not tested;**
+- the old design's **Activity** tab had no place in the redesign;
+- the switch accepted only a name list.
+
+**The owner's decisions:**
+- **Everyone at once** (3 Dec), not in stages.
+- **Activity dropped** (4 Dec). Those are TEC-wide events: their place is the Hub or Analytics, and payments already
+  show in the budget and the cash flow. The old design keeps the tab until it is removed. Life never stored the events.
+- **The name «عدسة» / «Lens»** (4 Dec), with the section's function **unchanged**.
+  - The candidates were compared against the section's six tasks: numbers, money, Life Memory, patterns, learned,
+    next.
+  - Rejected:
+    - «رؤى» / Insights collides with «رؤيتك» (the vision) in My goals;
+    - PRISM's Arabic word «منشور» also means a social-media post;
+    - VAULT reads as a funds vault;
+    - TRACE reads as tracking;
+    - a «black box» that records everything is not what Life does and contradicts its consent model.
+  - Turning the section into a complete record is a separate subject.
+- **No Edge Config** (4 Dec).
+  - The owner's screenshots show `LIFE_REDESIGN_ENABLED` and `LIFE_REDESIGN_USERS` on Production, and no `EDGE_CONFIG`.
+  - «Everyone» will be the env var `LIFE_REDESIGN_EVERYONE=true` plus a redeploy.
+  - Rollback is Vercel's Instant Rollback, with no other merge to `main` in that window.
+
+**Tec-Life #155** — `docs/REDESIGN_ROLLOUT_DESIGN.md`, rev. 4. A design only; **not yet reviewed, on HOLD.** The order
+it sets:
+1. «Lens»;
+2. the `everyone` switch (PR 2);
+3. one iPhone check;
+4. the switch.
+
+**Tec-Life #156 — the rename, merged 4 Dec.**
+- What changed:
+  - the tab label in the 12 dictionaries;
+  - the budget note's «… › Month» pointer in the 12 languages;
+  - `lens-name.test.ts`, which checks the label per language and that no shown string keeps the old name;
+  - the e2e labels;
+  - a `CLAUDE.md` line on Activity.
+- Internal names are unchanged.
+- Local only: typecheck 0 · lint 0 errors · vitest 1563/1563 · build · Playwright 40/40.
+- **Merged by the owner's order before the engineering reviewer had reviewed it.** The engineering reviewer had asked
+  for HOLD. It was a squash, `cd9f733`, past `main`'s ruleset; GitHub Checks did not start (billing); `main` was
+  confirmed identical to the tested head.
+- The production deployment was not confirmed from here: the Vercel tool asked for an approval.
+- **Runtime Verified** on the owner's phone (4 Dec, 16:41 and 16:46 UTC):
+  - the tab reads «عدسة»;
+  - the budget note reads «التدفق الكامل في «عدسة › شهر»»;
+  - the rest of Me is unchanged.
+
+**Left open:**
+- the review of #155;
+- PR 2 (`everyone`);
+- the iPhone check;
+- the switch;
+- the old branch `claude/kb-apply-runbook-draft`, which this session could not delete (the proxy refuses branch
+  deletion) — the owner deletes it in GitHub's UI;
+- GitHub billing;
+- the Supabase backup gap.
+
