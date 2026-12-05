@@ -173,5 +173,6 @@ After R-050, R-052, R-047, and privacy enforcement are addressed:
 > | W10 v3 | KB **#289** opened for review. **Not merged, not run** |
 > | This baseline | Saved here, the durable Phase 0 record that §10 found missing |
 > | R-052 · R-047 · privacy · Problem State · evaluation | Not started |
+> | Production `LIFE_TALK_RESTATE` / `LIFE_TALK_MAX_RETRIES` (§3) | **Not set** on `tec-ai-service`: the owner's Variables list, names only, 5 Dec. The defaults apply: the understanding call for every Arabic message; at most 2 rewrites (the six `force=true` sites aside). No `LIFE_TALK_MODEL` either. `LIFE_TALK_FALLBACK` is set but read by no production code |
 
 **Execution rule:** Every item moves through `DISCOVER → SPECIFY → IMPLEMENT → TEST → REVIEW → APPROVE`. A PR being opened is not approval to merge; a document being approved is not approval to implement; and no production action is implied.

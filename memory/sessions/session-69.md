@@ -1294,7 +1294,15 @@ Each step is its own PR and its own approval.
 
 **Open:**
 - #566, #289 and this PR: each waits for review.
-- `LIFE_TALK_RESTATE` and `LIFE_TALK_MAX_RETRIES` from Railway (as text, from the owner).
+- ~~`LIFE_TALK_RESTATE` and `LIFE_TALK_MAX_RETRIES` from Railway~~ — answered on 5 Dec: the owner's screenshots of the
+  Variables lists show **names only**, no values. Neither variable is set on `tec-ai-service`, so the code defaults
+  apply:
+  - the understanding call runs for every Arabic message;
+  - at most **2** rewrites, outside the six `force=true` sites.
+
+  No `LIFE_TALK_MODEL` is set either. `LIFE_TALK_FALLBACK` is set but no production code reads it; it is kept, by the
+  reviewer's decision. `tec-life-service` has `LIFE_MEASURES_DUAL_WRITE`, and no `LIFE_MEASURES_BACKFILL` or
+  `LIFE_MEASURES_ENABLED`, as W10 v3 expects.
 - The reviewed scoring CSV: not received here.
 - The owner's own bad conversations, for the first blind comparison.
 - #541, #565, Tec-Life #155 and #157 stay on HOLD.
