@@ -203,74 +203,127 @@ node <<'EOF'
 EOF
 ```
 
-## 5b. Reading the gate (step 5) — read-only, no switch
+## 5b. Reading the gate (step 5) — read-only, no switch (v3, 5 Dec)
+
+v3 replaces the read used on 3 Dec (v1, §13.5). The reasons are in §13.6. **sha256 of the block below, byte for byte:
+`6a2c4bf3eb10cc66f60cca61b6fff0c6f8fb1de3f7b849a07d9c16f68eea2317`.** The reviewer checks this hash, and that the
+deployment id and the connection still match, before it runs. Approving this text is not approval to run it.
 
 ```bash
 node <<'EOF'
+// W10 gate read v3 — read only; no route, no switch, no write. Every check below runs before the first query.
 const EXPECTED_SHA = 'e2c18874ea8c7872df0d76aadd8808862875fd43';
-const { PrismaClient } = require('@prisma/client');
-const { GoalCompareService } = require('./dist/modules/life/goal-compare');
-const p = new PrismaClient();
+const EXPECTED_DEPLOYMENT = '7fe3acad-3951-4956-b216-1f9151e4a9c8';
+const EXPECTED_DB = 'tec_life';
+const EXPECTED_ROLE = 'tec_life_svc';
 (async () => {
-  // Read only from the deployment this runbook means: dual-write on, the backfill closed, the approved code.
   const env = process.env;
+  // A URL that does not parse or decode names no database: '' for both, and the check below stops.
+  let db = '', role = '';
+  try {
+    const url = new URL(env.DATABASE_URL);
+    db = decodeURIComponent(url.pathname.replace(/^\//, ''));
+    role = decodeURIComponent(url.username);
+  } catch { db = ''; role = ''; }
   console.log('deployment', env.RAILWAY_DEPLOYMENT_ID, 'commit', env.RAILWAY_GIT_COMMIT_SHA,
-    'DUAL_WRITE=[' + (env.LIFE_MEASURES_DUAL_WRITE ?? '') + '] BACKFILL=[' + (env.LIFE_MEASURES_BACKFILL ?? '') + '] MEASURES=[' + (env.LIFE_MEASURES_ENABLED ?? '') + ']');
-  if (env.LIFE_MEASURES_DUAL_WRITE !== 'true' || env.LIFE_MEASURES_BACKFILL !== undefined || env.LIFE_MEASURES_ENABLED !== undefined
-      || !env.RAILWAY_DEPLOYMENT_ID || env.RAILWAY_GIT_COMMIT_SHA !== EXPECTED_SHA) {
-    console.log('STOP: expected DUAL_WRITE=true, BACKFILL and ENABLED unset, a deployment id, and commit ' + EXPECTED_SHA + ' - nothing read');
-    return;
+    'DUAL_WRITE=[' + (env.LIFE_MEASURES_DUAL_WRITE ?? '') + '] BACKFILL=[' + (env.LIFE_MEASURES_BACKFILL ?? '') + '] MEASURES=[' + (env.LIFE_MEASURES_ENABLED ?? '') + ']',
+    'db=[' + db + '] role=[' + role + ']');
+  const stops = [];
+  if (env.LIFE_MEASURES_DUAL_WRITE !== 'true') stops.push('DUAL_WRITE is not true');
+  if (env.LIFE_MEASURES_BACKFILL !== undefined) stops.push('BACKFILL is set');
+  if (env.LIFE_MEASURES_ENABLED !== undefined) stops.push('MEASURES is set');
+  if (env.RAILWAY_GIT_COMMIT_SHA !== EXPECTED_SHA) stops.push('commit is not ' + EXPECTED_SHA);
+  if (env.RAILWAY_DEPLOYMENT_ID !== EXPECTED_DEPLOYMENT) stops.push('deployment is not ' + EXPECTED_DEPLOYMENT);
+  if (db !== EXPECTED_DB || role !== EXPECTED_ROLE) stops.push('DATABASE_URL is not ' + EXPECTED_ROLE + '@.../' + EXPECTED_DB);
+  if (stops.length) { console.log('STOP: ' + stops.join('; ') + ' - nothing read; report'); process.exitCode = 2; return; }
+
+  // Loaded only after the checks: nothing connects before them.
+  const { PrismaClient, Prisma } = require('@prisma/client');
+  const { GoalCompareService } = require('./dist/modules/life/goal-compare');
+  const p = new PrismaClient();
+  try {
+    // ONE transaction: REPEATABLE READ (one snapshot for every read) and READ ONLY (the database refuses any write).
+    const out = await p.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+      // The connection itself, before any Life table: the server's own answer, not the URL's.
+      const [who] = await tx.$queryRawUnsafe("SELECT current_database() AS db, current_user AS role, current_setting('transaction_read_only') AS ro, current_setting('transaction_isolation') AS iso");
+      if (who.db !== EXPECTED_DB || who.role !== EXPECTED_ROLE || who.ro !== 'on' || who.iso !== 'repeatable read') {
+        return { stop: 'connection is ' + who.role + '@' + who.db + ' read_only=' + who.ro + ' isolation=' + who.iso };
+      }
+      return { who, gate: await new GoalCompareService(tx).gate(new Date()) };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+    if (out.stop) { console.log('STOP: ' + out.stop + ' - gate not read; report'); process.exitCode = 2; return; }
+    console.log('connection', JSON.stringify(out.who));
+    console.log('gate', JSON.stringify(out.gate));   // counts per day only: no goal id, no user id
+  } finally {
+    await p.$disconnect();
   }
-  const now = new Date();
-  // gate() runs in the READ ONLY transaction opened here; compareNow() opens its own (REPEATABLE READ, READ ONLY) in goal-compare.ts.
-  const gate = await p.$transaction(async (tx) => {
-    await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
-    return new GoalCompareService(tx).gate(now);
-  });
-  const current = await new GoalCompareService(p).compareNow(now);
-  console.log('gate', JSON.stringify(gate));
-  console.log('now', JSON.stringify(current));
-})().catch((e) => console.error('ERR', e.message)).finally(() => p.$disconnect());
+})().catch((e) => { console.error('ERR', e && e.message ? e.message : String(e), '- no result; report'); process.exitCode = 1; });
 EOF
 ```
 
-**The guard comes first.** Before any query, the script requires `LIFE_MEASURES_DUAL_WRITE=true`,
-`LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` unset, a `RAILWAY_DEPLOYMENT_ID`, and `RAILWAY_GIT_COMMIT_SHA`
-equal to `e2c18874…` — Life's code there is identical to `583f1d88`, the code this runbook was tested on (§11). Otherwise it prints `STOP … nothing read`. **A later
-deploy of other code makes it stop:** the runbook's commit is then updated in a reviewed change, never by hand on
-the day.
+**Every check runs before the first query.** Before `@prisma/client` is loaded, the script requires all of:
+- `LIFE_MEASURES_DUAL_WRITE=true`;
+- `LIFE_MEASURES_BACKFILL` and `LIFE_MEASURES_ENABLED` unset;
+- `RAILWAY_GIT_COMMIT_SHA` = `e2c18874…`;
+- **`RAILWAY_DEPLOYMENT_ID` = `7fe3acad-…`** — v1 only required one to be present;
+- a `DATABASE_URL` that names the role `tec_life_svc` and the database `tec_life` (the placement in `schema.prisma`'s header).
 
-**Expected:** the first line names the deployment, the commit and the switches; then `gate` with `window_start` = the day after the apply, and `reasons`
-listing what is still missing; `now` with `mismatches: 0`. Any `mismatches` above 0 on a day: report it; the gate
-restarts its count by design.
+If any is missing, it prints the reason and `STOP … nothing read`. It prints the names it read, never the URL or the
+password.
 
-**Why both reads are read-only — the code, and what the database received.**
-- `gate()` (`goal-compare.ts`, `583f1d88`) runs two `findMany` reads: the `life.goal.backfill.run` audit rows, and
-  the last 30 `life_goal_compare_days` rows. The script runs it on the transaction client `tx`, after
-  `SET TRANSACTION READ ONLY`.
-- `compareNow()` does not use the script's transaction. It opens its own: `this.prisma.$transaction(…)` with
-  `isolationLevel: RepeatableRead`, whose first statement is `SET TRANSACTION READ ONLY`, then `compareGoals(tx, …)`.
-  It never writes a day's row — only the hourly `runDay()` does.
-- **Seen on PostgreSQL 18.6** with `log_statement = all`, one run of the script — every statement the database
-  received, in order (each query joined onto one line and cut at 110 characters; the last three are
-  `compareGoals`' SELECTs on the goals, the old log and the measurements):
+**A later deploy of other code, or a new deployment id, makes it stop.** The constants then change in a reviewed edit,
+never by hand on the day.
+
+**One transaction, `REPEATABLE READ` then `READ ONLY`.** Inside it:
+1. **Identity first.** The server must answer `current_database() = 'tec_life'`, `current_user = 'tec_life_svc'`,
+   `transaction_read_only = on` and `transaction_isolation = repeatable read`. Otherwise: `STOP … gate not read`.
+2. **Then `gate()`** (`goal-compare.ts` at `e2c18874`), which makes two `findMany` reads: the `life.goal.backfill.run`
+   audit rows, and the last 30 `life_goal_compare_days` rows. It writes nothing.
+
+**`compareNow()` is no longer called.** It read the goals, the π log and the measurements, and could print goal ids;
+W10 is decided by `gate()` alone. The output is counts per day only.
+
+**Exit codes:**
+- `0` — the gate was read;
+- `2` — `STOP`, nothing read (or the gate was not read);
+- `1` — `ERR`, no result.
+
+A URL that does not parse or decode is a `STOP`, not an `ERR`.
+
+**Expected:**
+1. `deployment 7fe3acad-…`, `commit e2c18874…`, `DUAL_WRITE=[true] BACKFILL=[] MEASURES=[]`, `db=[tec_life] role=[tec_life_svc]`.
+2. `connection` with `ro: on` and `iso: repeatable read`.
+3. `gate` with `window_start "2026-12-04"`.
+
+A day counts only with `mismatches: 0`, and as a day with π writes only with `copies_in_day > 0`. No π write is made
+to fill «3 of 7».
+
+**Every statement the database received from the good run** (PostgreSQL 18.6, `log_statement = all`, the service built
+at `e2c18874`; cut at 110 characters):
 
 ```
-statement: BEGIN
-exec: SET TRANSACTION READ ONLY
-exec: SELECT public.life_audit_logs.id, public.life_audit_logs.created_at, public.life_audit_logs.metadata FROM publ
-exec: SELECT public.life_goal_compare_days.day, public.life_goal_compare_days.ran_at, public.life_goal_compare_days.
-statement: COMMIT
 statement: BEGIN
 statement: SET TRANSACTION ISOLATION LEVEL REPEATABLE READ
-exec: SET TRANSACTION READ ONLY
-exec: SELECT id, measurement_type::text AS type, upper(encode(float8send(progress), 'hex')) AS p, upper(encode(float
-exec: SELECT id, goal_id, kind, upper(encode(float8send(delta), 'hex')) AS d, created_at FROM life_goal_progress
-exec: SELECT m.goal_id, m.legacy_progress_id, m.kind::text AS kind, m.value, m.recorded_at FROM life_goal_measuremen
+execute s0: SET TRANSACTION READ ONLY
+execute s1: SELECT current_database() AS db, current_user AS role, current_setting('transaction_read_only') AS ro, current
+execute s2: SELECT "public"."life_audit_logs"."id", "public"."life_audit_logs"."created_at", "public"."life_audit_logs"."m
+execute s3: SELECT "public"."life_goal_compare_days"."day", "public"."life_goal_compare_days"."ran_at", "public"."life_goa
 statement: COMMIT
 ```
 
-  Both transactions set `READ ONLY` before their first query, so the database itself would refuse a write in either.
+**Tested locally on 5 Dec, 18 runs:**
+
+| Case | Result |
+|---|---|
+| Good (×2) | exit 0 |
+| Other deployment · no deployment · other commit · `BACKFILL` set · `MEASURES` set · `DUAL_WRITE` not true · other database · other role · no `DATABASE_URL` · not a URL · bad percent-encoding in the database · bad percent-encoding in the role | each `STOP`, exit 2, **0 statements received by the database** |
+| Nothing listening · wrong password (scram) · `SELECT` revoked on the days table | each `ERR … - no result`, exit 1; the password never printed |
+| The server answers another role than the URL (a default `SET ROLE`) | `STOP … gate not read`, exit 2 |
+| Row counts before and after | the same |
+
+What these tests do not show: the production names and the deployment id are expected values, not values read from
+Railway. If they differ, v3 stops.
 
 ## 6. Tested locally (1 Dec), PostgreSQL 18.6, `main` = `583f1d88`
 
@@ -581,7 +634,9 @@ explicit word. No `LIFE_MEASURES_*` switch is opened, nothing changes on Railway
 
 - `LIFE_MEASURES_DUAL_WRITE` **open** (B-1): π writes write both logs; the hourly comparison runs.
 - `LIFE_MEASURES_BACKFILL` closed; `LIFE_MEASURES_ENABLED` absent.
-- **Step 5 — the gate:** §5b once a day from 4 Dec (its guard requires `RAILWAY_DEPLOYMENT_ID` to be **present**, the commit `e2c18874…` and the switches; it does not pin **which** deployment — the printed id is compared by hand with the last known one).
+- **Step 5 — the gate:** §5b once a day from 4 Dec. This item records the 3 Dec read (v1): its guard required
+  `RAILWAY_DEPLOYMENT_ID` to be **present**, the commit `e2c18874…` and the switches; it did not pin **which**
+  deployment. Since 5 Dec, §5b is v3, which pins the deployment id and the database (§13.6).
   W10 needs 7 clean UTC days with **real** π writes on 3 of them (§9); none is recorded to pass it. If there is no real
   use, B-2 stays closed, as designed.
 - Not approved: `LIFE_MEASURES_ENABLED`, B-2, `MEASUREMENTS` (§8) — each its own design and approval.
@@ -603,4 +658,18 @@ result below is the owner's Console screenshot, reported by this session; the re
 
 **Not counted in W10.** The first W10 day is 4 Dec UTC, read on 5 Dec. No π write is made to meet «3 of 7»: if there
 is no real use, B-2 stays closed. `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` remain not approved.
+
+### 13.6 §5b replaced by v3 — the review of the gate read (5 Dec)
+
+- **v1**, the read used on 3 Dec (§13.5): sha256 `20b97322…6beb7`.
+  - The reviewer's decision: **Changes Requested.**
+  - The blocking point: the deployment id was only checked to be present, so a new deployment would have been read.
+  - Also: `gate()` ran without `REPEATABLE READ`; `compareNow()` read more than W10 needs, and could print goal ids; nothing checked which database the connection reached.
+- **v2** (`a88d49d0…ae114`) fixed those four points.
+  - The decision: **Changes Requested** again.
+  - The cause: an unexpected error ended with exit 0, and a badly encoded URL was an `ERR` instead of a `STOP`.
+- **v3** (`6a2c4bf3…2317`) changes only the error path.
+  - The reviewer **approved submitting it for review** in this change.
+  - Approving this change does not approve running it.
+- **4 Dec's read has not run.** The W10 count does not move until v3 is merged and the reviewer approves a run.
 
