@@ -1293,7 +1293,7 @@ Each step is its own PR and its own approval.
   **KB #289 opened; the 4 Dec read has not run.**
 
 **Open:**
-- #566, #289 and this PR: each waits for review.
+- ~~#566~~ merged and deployed on 5 Dec — §40. #289 and this PR: each waits for review.
 - ~~`LIFE_TALK_RESTATE` and `LIFE_TALK_MAX_RETRIES` from Railway~~ — answered on 5 Dec: the owner's screenshots of the
   Variables lists show **names only**, no values. Neither variable is set on `tec-ai-service`, so the code defaults
   apply:
@@ -1306,3 +1306,43 @@ Each step is its own PR and its own approval.
 - The reviewed scoring CSV: not received here.
 - The owner's own bad conversations, for the first blind comparison.
 - #541, #565, Tec-Life #155 and #157 stay on HOLD.
+
+## 40. The coach's first fixes — merged, deployed, checked in production (5 Dec)
+
+Each PR: the reviewer's engineering approval on the exact head, then the owner's «ادمج». Merging tec-core-backend
+deploys `tec-ai-service` on Railway, so each merge was also the deploy approval. GitHub Actions did not run (the
+account's billing lock); every check ran locally.
+
+| PR | What | `main` | Deployment | In production |
+|---|---|---|---|---|
+| #566 · R-050 | Working notes (English and Arabic) and draft talk are never sent: a rewrite is sent only whole, a failed repair is a 503 | `e94ea431` | `7266b152` | **Not yet seen.** It needs three Life questions in a row, then a rewrite; no `streak=edited` or `draft_talk` line so far |
+| #567 · R-052 | The question trims keep every numbered step whole; a quoted question is not a follow-up | `efc68c6d` | `e64ee87c` | **Runtime Verified:** the owner's phone showed both questions of a list whole |
+| #568 | The cap's Redis is waited for, not raced: the client starts with the service; 2 s in all; one retry only after a proven drop; RESERVE and the cap unchanged | `fe067f2d` | `3cf8dee8` | **Runtime Verified** — below |
+
+**#568 — the problem.** The owner: «the first message of a conversation does not send until I press again». The old
+deployment's logs (`e64ee87c`) showed it:
+- the service started at 12:35:34;
+- the first message, at 12:39:02, got `life.understand 503 reason=cap_unavailable` and `life.talk 503 reason=cap_unavailable`;
+- the same message, sent again at 12:39:06, answered 200.
+
+The Redis client was made by the first request and, with no offline queue, the script went out while it was still
+connecting.
+
+**#568 — the check.**
+- Deployment `3cf8dee8`, Active. Its Details show #568's commit message; on `main`, `fe067f2d` is the only commit
+  with `(#568)`.
+- It started at 13:24:20–21 with no error, and no Redis error.
+- No line from 13:24:21 to 14:03:06: **39 minutes idle**.
+- The first message after that: `life.understand 200` with no `cap_unavailable` before it; the owner pressed «إرسال» once.
+- **Left:** watch for `cap_unavailable` over the next days. One idle period is not every kind of drop.
+
+**Opened, 5 Dec:** tec-core-backend **#569**. The proposal was outside the reply's cost line: `life.proposal 200 …
+tokens=1329` (12:45:59) was not in `life.talk cost calls=3 tokens=22560`. `propose()` now takes the reply's meter. It
+is a request, not a rewrite, so `LIFE_TALK_MAX_RETRIES` never skips it. The day's cap always counted it. 5 tests, 3 of
+them fail on `main`. **Not merged.**
+
+**Seen in the same logs (not acted on):** a long conversation (31–33 turns) costs about 10.6k tokens per talk call.
+That is for the Problem State work, not a fix here.
+
+**Next, by the reviewer's order:** #569 review → R-050 seen in production → R-047 (analysis first, no code) → the
+privacy read with consent off. #541, #565, Tec-Life #155 and #157 stay on HOLD.

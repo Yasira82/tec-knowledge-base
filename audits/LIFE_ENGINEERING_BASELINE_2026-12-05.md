@@ -169,10 +169,13 @@ After R-050, R-052, R-047, and privacy enforcement are addressed:
 >
 > | Work item | Status |
 > |---|---|
-> | R-050 | tec-core-backend **#566** opened for review: base `e2c18874`, head `2f500190`; working notes in English and Arabic; a failed repair is never sent (503). **Not merged** |
+> | R-050 | tec-core-backend **#566**: working notes in English and Arabic; draft talk is never cut, a rewrite is sent only whole, a failed repair is a 503. **Merged 5 Dec** (`e94ea431`, deployment `7266b152`). Not yet seen in production: no `streak=edited` / `draft_talk` line so far |
+> | R-052 | tec-core-backend **#567**: the question trims keep every numbered step whole; a quoted question is not a follow-up. **Merged 5 Dec** (`efc68c6d`, deployment `e64ee87c`). **Runtime Verified:** the owner's phone showed both questions of a list whole |
+> | First message 503 (found 5 Dec, not in the snapshot) | tec-core-backend **#568**: the cap's Redis client starts with the service and is waited for (2 s in all, one retry only after a proven drop). **Merged 5 Dec** (`fe067f2d`, deployment `3cf8dee8`). **Runtime Verified:** the first message after 39 min idle answered 200, no `cap_unavailable` |
+> | `life.proposal` outside the cost line (§3) | tec-core-backend **#569** opened for review: the proposal takes the reply's meter, never the rewrites' cap. The day's cap always counted it. **Not merged** |
 > | W10 v3 | KB **#289** opened for review. **Not merged, not run** |
 > | This baseline | Saved here, the durable Phase 0 record that §10 found missing |
-> | R-052 · R-047 · privacy · Problem State · evaluation | Not started |
+> | R-047 · privacy · Problem State · evaluation | Not started |
 > | Production `LIFE_TALK_RESTATE` / `LIFE_TALK_MAX_RETRIES` (§3) | **Not set** on `tec-ai-service`: the owner's Variables list, names only, 5 Dec. The defaults apply: the understanding call for every Arabic message; at most 2 rewrites (the six `force=true` sites aside). No `LIFE_TALK_MODEL` either. `LIFE_TALK_FALLBACK` is set but read by no production code |
 
 **Execution rule:** Every item moves through `DISCOVER → SPECIFY → IMPLEMENT → TEST → REVIEW → APPROVE`. A PR being opened is not approval to merge; a document being approved is not approval to implement; and no production action is implied.
