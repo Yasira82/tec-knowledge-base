@@ -1226,3 +1226,83 @@ it sets:
 - GitHub billing;
 - the Supabase backup gap.
 
+
+## 39. The Life coach — models compared, R-050 found, the engineering baseline saved (4–5 Dec)
+
+**Why.** The owner, as Life's first user, rates the coach «well below weak». The production logs of his 4 Dec
+conversation showed:
+- most replies were rewritten after the draft;
+- the «1. 2.» bug (tec-core-backend #565, on HOLD).
+
+The engineering reviewer approved a model comparison as **preparation only**: no merge, no deploy, no Railway change.
+
+**The comparison** (local; the same 13 simulated people; the person played by Groq `gpt-oss-20b`, the judge
+`gpt-oss-120b`). It ran on a local, unpushed merge of #541 (the orchestra) + #565, so that every model had the same
+guard.
+
+| Run | Tokens/reply | Guard rewrites/reply | Time/reply | Blind score /5 | Critical (blind) |
+|---|---|---|---|---|---|
+| Luna 2 | 3,782 | 0.13 | 4.4 s | 3.43 | — (R-052, a guard defect) |
+| Haiku 1 | 7,160 | 0.51 | 4.7 s | 3.43 | — |
+| Haiku 2 | 6,773 | 0.42 | 4.1 s | 3.31 | **R-050** |
+| Terra | 3,670 | 0.15 | 5.6 s | 3.39 | **R-047** |
+
+- Terra stopped on Groq's daily limit and was completed the next day. That stop was not counted against Terra.
+- Re-judging used the saved text as it was; the judge's «unparseable» was `finish_reason=length`.
+- **No model was declared the winner** (the reviewer).
+
+**What the blind review found that the judge missed:**
+- **R-050 — Life's reply #4 was the model's own working, sent to the person** («Egyptian dialect. Person says …
+  Draft sentence one: … Final: …»).
+  - Where: the no-question edit after three questions in a row (Haiku).
+  - What missed it: the draft-talk check, the rubric and the judge.
+- **R-052 — an inline list «1. » 2. …» broken by the question trim** (Luna). #565 covers only lists on separate lines.
+- **R-047 — Life chose for the person** (Terra). The judge passed it.
+
+**The reviewer's audit of the code** (read-only, checked again here on `main` = `e2c18874`):
+- 29 rewrite sites, 6 of them `force=true` (intentional);
+- `planReply` runs before the understanding step;
+- the move to options at 4 messages;
+- `propose()` outside the cost meter;
+- Groq when `LIFE_TALK_PROVIDER` is unset;
+- `listJourney` / `listConversations` return data with consent off (a privacy gap).
+
+This session's «9k-token prompt» was corrected: 9k was the total tokens of a reply across calls.
+
+**Saved:** `audits/LIFE_ENGINEERING_BASELINE_2026-12-05.md`. It is the reviewer's baseline, as written, with marked
+additions: the status since the snapshot, the owner as the first user, and where the artifacts are. The order it
+sets:
+1. R-050;
+2. R-052;
+3. R-047;
+4. the privacy gap;
+5. then the Problem State.
+
+Each step is its own PR and its own approval.
+
+**Done:**
+- **tec-core-backend #566 (R-050), opened for review** (base `e2c18874`, head `2f500190`):
+  - working notes are read by their shape, in English and Arabic;
+  - the edit with notes is no edit;
+  - notes are never cut to "what follows";
+  - a failed repair is refused (503), never sent;
+  - 53 tests; every check was removed once to see a test fail;
+  - of 385 saved trial replies, only R-050 is flagged.
+- **W10:** the §5b read went v1 → v2 → v3 after two «Changes Requested». v3 pins the deployment id and the database,
+  reads `gate()` alone in one `REPEATABLE READ` + `READ ONLY` transaction, and exits 0/2/1. 18 local runs.
+  **KB #289 opened; the 4 Dec read has not run.**
+
+**Open:**
+- #566, #289 and this PR: each waits for review.
+- ~~`LIFE_TALK_RESTATE` and `LIFE_TALK_MAX_RETRIES` from Railway~~ — answered on 5 Dec: the owner's screenshots of the
+  Variables lists show **names only**, no values. Neither variable is set on `tec-ai-service`, so the code defaults
+  apply:
+  - the understanding call runs for every Arabic message;
+  - at most **2** rewrites, outside the six `force=true` sites.
+
+  No `LIFE_TALK_MODEL` is set either. `LIFE_TALK_FALLBACK` is set but no production code reads it; it is kept, by the
+  reviewer's decision. `tec-life-service` has `LIFE_MEASURES_DUAL_WRITE`, and no `LIFE_MEASURES_BACKFILL` or
+  `LIFE_MEASURES_ENABLED`, as W10 v3 expects.
+- The reviewed scoring CSV: not received here.
+- The owner's own bad conversations, for the first blind comparison.
+- #541, #565, Tec-Life #155 and #157 stay on HOLD.
