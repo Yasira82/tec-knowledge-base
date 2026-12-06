@@ -1501,3 +1501,34 @@ Found while starting the Problem State (§43 was the privacy item before it).
   (`life.understand` + `life.talk`, `retries=0`). The split was analysed part by part, with no verdict, so #571 still
   holds.
 - **Not run:** the optional check with a public test card number. No real number was used.
+
+## 45. S — the production count after #572: no row survived (6 Dec)
+
+- **The question** (S, from the privacy analysis): did the write race that #572 closed ever leave a row with its
+  consent off?
+- **Approved** by the owner as **read-only**: no write, no backfill, no flag.
+  - The owner's message first described the goal-measurement backfill's dry run (§33) as S. That was corrected before
+    anything ran: S is the consent count.
+- **How it ran:** by the owner, at 17:09 Cairo time, in the Railway Console of `tec-life-service`, through the
+  service's own Prisma client. No credentials were handled.
+  - One transaction, opened with `SET TRANSACTION READ ONLY`.
+  - The query counted, per table, the rows whose owner has **no** granted consent for its category (absence counts
+    as a NO), with `count(*)` and `count(DISTINCT user_id)` only. No id, text or content was printed.
+  - The temporary script was deleted after the run.
+  - A first attempt from `/tmp` failed before connecting (`MODULE_NOT_FOUND`).
+- **Result:**
+
+| Table | Consent | Rows | People |
+|---|---|---|---|
+| `life_journey_entries` | JOURNEY | 0 | 0 |
+| `life_step_days` | JOURNEY | 0 | 0 |
+| `life_self` | JOURNEY | 0 | 0 |
+| `life_conversations` | CONVERSATIONS | 0 | 0 |
+
+- **What it shows:** in production today, no journey entry, step day, «who I am becoming» sentence or conversation
+  exists for anyone whose consent is off or absent.
+- **What it does not show:** that the race never happened before a person later turned the consent back on. A row
+  written in a race and then legitimately kept under a re-granted consent cannot be told apart. Since #572 (merged 6
+  Dec) the race cannot recur.
+- **Not changed:** nothing. The table names come from the schema in the code; the query ran without an error, so
+  they exist in production.
