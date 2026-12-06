@@ -1532,3 +1532,28 @@ Found while starting the Problem State (§43 was the privacy item before it).
   Dec) the race cannot recur.
 - **Not changed:** nothing. The table names come from the schema in the code; the query ran without an error, so
   they exist in production.
+
+## 46. The day's KB merges — #292, #291, #289 (6 Dec)
+
+Each merged by the owner's order after the reviewer's review of its head, as a merge commit pinned to that head. The
+file on `main` was checked identical to the reviewed head after each.
+
+The PRs showed `blocked` because `main`'s required checks do not start (the Actions billing hold). Each merge went
+past that. Every `preflight.sh` 24/24 was local.
+
+| PR | What | Head reviewed | Merge |
+|---|---|---|---|
+| #292 | The Problem State in a conversation — the O1 + O2 specification, Draft v0.5 (five review rounds) | `04881d35` | `7c3dd1b` |
+| #291 | Life as a Human Operating System — the product vision. §5: the Problem State (in a conversation) and Available Updates (across records) as two layers | `c211ecda` | `a0574b7` |
+| #289 | The W10 gate read v3 in the apply runbook §5b — a reviewed text | `c529ec83` | `7f42fd7` |
+
+**What these merges do not approve:**
+- **#292 and #291** record a specification and a vision. They implement nothing. O1 and O2 each need a separate
+  approval to build, after a Haiku pilot and an approved cost cap. §8 of #291 stays open: an evidenced update and its N;
+  whether a model call is needed; the scan's questions; «battery»; where the version shows; the vision and C-106,
+  which are the owner's as product owner.
+- **#289** approves no run:
+  - its constants pin deployment `7fe3acad-…` and commit `e2c18874…`, now stale. `tec-life-service` has been
+    redeployed since (#572, #573), so the script as written stops before it connects. That is its intended behaviour.
+  - Updating the constants is a separate, reviewed PR, before any run.
+  - W10 stays halted. `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved.
