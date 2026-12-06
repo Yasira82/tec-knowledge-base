@@ -4,12 +4,12 @@
 > ⚠️ **SESSION START RULE:** هذا أول ملف لازم يتقرأ في كل session جديد. لا تعتمد على الذاكرة أو الملخص.
 > Repo: `yasira82/tec-knowledge-base` | Branch: `main`
 
-**Last Updated:** 1 December 2026 (Session 69 — the goal-measure backfill built and merged, not run; Backend B designed; B-1 deployed, its switch closed; Life Intelligence: C0, the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1) merged and deployed, C1 verified on the owner's phone; goal measurement specified; backend batch 1 merged and deployed; B2 «your words return» deployed and checked on the owner's phone; C1-advanced «progress stopped» deployed; C2 «Patterns in your days» deployed and checked on the owner's phone; the step-days reading deployed)
+**Last Updated:** 6 December 2026 (Session 69 — the Life coach: R-050, R-052, the first-message 503, R-047 and the split fixed and deployed; privacy: consent applied on reads and writes under the person lock (#572), the production count 0; `minimise` no longer lets a separated number through (#573); the Human OS vision and the Problem State O1 + O2 specification merged, nothing built; the W10 read v3 merged, not run)
 
-> 🔧 **Now (30 Nov):** read §2 row 37 and `memory/sessions/session-69.md` §5 → "Left open" — C0, A1, A2, B1 (#143)
-> and C1 (#144) are merged and deployed, with C0's rename to `display_readiness` (#142); A1, A2 and C1 checked on the
-> owner's phone; then #145 (My goals: one button less) and #146 (one name, «رحلتي»), merged. **The owner's
-> order is complete: C2** «Patterns in your days» is deployed and checked on the owner's phone (tec-core-backend #553 · Tec-Life #152; session 69 §10) — too few answered days anywhere yet, so «not enough» is what shows — backend batch 1 (tec-core-backend #551, session 69 §6) and B2 «your words return» (#552 · Tec-Life #147 · #148, §7) are merged, deployed and checked on the owner's phone; C1-advanced «progress stopped» (Tec-Life #149 · #150, §8) is deployed, its «must not appear» case confirmed in production. Each merge needs the owner's word. The current Life design stays until the transition review (session 68 §6). Row 28's open items (session 67 §10) still stand.
+> 🔧 **Now (6 Dec):** read §2 row 37 and `memory/sessions/session-69.md` §39 – §46. The engineering baseline's order
+> (R-050 → R-052 → R-047 → privacy → the Problem State) is done up to the Problem State, which is **specified, not built**:
+> O1 + O2 wait for a Haiku pilot, an approved cost cap and their own approval. Open: tec-core-backend #569 (review);
+> decision A (amounts past `minimise`) waits for the data policy; W10 stays halted; `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved. Each merge and each production step needs the owner's word. The current Life design stays until the transition review (session 68 §6). Row 28's open items (session 67 §10) still stand.
 > Sessions 64–65 stay on the work branch (KB #228 must not merge).
 > GitHub Actions is on a billing hold, so **merged ≠ CI-checked ≠ deployed**.
 

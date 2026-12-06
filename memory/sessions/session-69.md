@@ -1553,7 +1553,10 @@ past that. Every `preflight.sh` 24/24 was local.
   whether a model call is needed; the scan's questions; «battery»; where the version shows; the vision and C-106,
   which are the owner's as product owner.
 - **#289** approves no run:
-  - its constants pin deployment `7fe3acad-…` and commit `e2c18874…`, now stale. `tec-life-service` has been
-    redeployed since (#572, #573), so the script as written stops before it connects. That is its intended behaviour.
+  - its constants pin deployment `7fe3acad-…` and commit `e2c18874…`, now stale. **#572** redeployed
+    `tec-life-service` (deployment `01cc7268`, commit `93bc2b1a`), so the script as written stops before it
+    connects. That is its intended behaviour. (#573 is a `tec-ai-service` change, deployment `05c37497`.)
+    `tec-life-service`'s Console later showed deployment `c1789a7f`, a later one than `01cc7268`; which merge started
+    it was not verified.
   - Updating the constants is a separate, reviewed PR, before any run.
   - W10 stays halted. `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved.
