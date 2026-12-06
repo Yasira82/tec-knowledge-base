@@ -143,7 +143,7 @@ from notifications or guilt.
 |---|---|---|
 | Four tabs: Today · My goals · Lens · Me | **Existing** | Tec-Life `src/app/app/redesign/{today,goals,mirror,me}` |
 | The conversation + an understanding step | **Existing** | tec-ai-service `modules/life-talk/understand.ts`, `life-talk.controller.ts` |
-| A step proposed at the end of a conversation, kept only if the person agrees | **Existing** | tec-ai-service `modules/life-talk/proposal.ts` («The person has just agreed to a step») |
+| After the person agrees to a step, Life may propose ONE thing to keep — a goal with its steps, or a skill; written only on the person's tap | **Existing** | tec-ai-service `modules/life-talk/proposal.ts`; Tec-Life `app/components/ProposalCard.tsx` («nothing is written without the tap») |
 | Kept summaries with memory fields (tried · helped · triggers · reason · practice · words) | **Existing** | tec-life-service `life.service.ts` `EDITABLE_FIELDS`; `LifeJourneyEntry` |
 | Feelings at the start and end (calm … tired, anxious …) | **Existing** | `prisma/schema.prisma` `enum LifeFeeling` |
 | Daily step answers (done / partly / not yet) | **Existing** | `modules/life/step-days.ts`; `LifeStepDay` |
@@ -153,7 +153,7 @@ from notifications or guilt.
 | Goal measurement beyond π | **Existing** (in production) | `modules/life/measures.ts`; session-69 §35 |
 | Skills as a ladder, never a score | **Existing** | `enum LifeSkillLevel` (LEARNING → EXPERT) |
 | C1 «progress stopped» · C2 «Patterns in your days» | **Existing** | Tec-Life `redesign/FrictionNote.tsx`, `mirror/PatternsCard.tsx`; tec-life-service `patterns.ts` |
-| «لسه مفيدة؟» on their words (B2) | **Existing** | `setMemoryAnswer`; Tec-Life `me/MeWords.tsx` |
+| «لسه مفيدة؟» on their words (B2) | **Existing** | `setMemoryAnswer`; Tec-Life `redesign/today/TodayView.tsx` (the answer) · `me/MeWords.tsx` (the settings) |
 | «أنا أتغيّر» — one sentence about who they are becoming | **Existing** | `getSelf` / `setSelf`; Tec-Life `components/Becoming.tsx`, shown in `redesign/me/MeView.tsx` |
 | Scam check · the decision card | **Existing** | tec-ai-service `life-talk/scam.ts`, `cards.ts` (`decision`) |
 | Consent applied on reads, writes under the person lock | **Existing** (6 Dec) | tec-core-backend #572 |
