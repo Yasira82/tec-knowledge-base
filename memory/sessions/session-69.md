@@ -1416,3 +1416,45 @@ the `debt` and `stocks-gamaeya` scenarios as a later widening. #569 waits for re
 - **Unknown:** when or why the variable left the two projects — this session cannot read Vercel's event log or env list.
   A read-only sweep of `/api/health` across the fleet was offered, not run.
 
+
+## 43. Privacy — a consent is applied, not only reported (6 Dec)
+
+The fourth item of the baseline (`audits/LIFE_ENGINEERING_BASELINE_2026-12-05.md` §10).
+
+- **Analysis** (read-only, approved by the reviewer, 6 Dec):
+  - **R:** four reads report the consent but do not apply it. `listJourney`, `getSelf` and `listConversations` return
+    every row the table holds; `getConversation` reads no consent at all.
+  - **W:** the writes check the consent outside the person lock, so a write racing «stop keeping» could commit after the
+    deletion. One row would then be kept with the switch off, and nothing would ever delete it. Not seen in production,
+    not reproduced against production.
+  - Today only the Tec-Life BFF (`keeping === true`) stands between such a row and TEC AI — the upstream layer.
+- **The fix**, tec-core-backend **#572**:
+  - **R:** consent off or absent → nothing is read. `getConversation` answers the 404 of an id that does not exist,
+    checked before the encryption key.
+  - **W:** seven writes go through `consentWrite` — the person key shared, the deletion guard, the consent read with
+    `tx` inside the lock, then the write; refused → 403 with the old message and no audit row. The seven:
+    `addJourneyEntry` · `setSelf` · `saveConversation` · `setStepDay` · `setJourneyMeasure` · `setJourneyFollowup` ·
+    `setJourneyOutcome`. The last was added on review: it read no consent at all.
+  - Clearing the «who I am becoming» sentence is a deletion: allowed with JOURNEY off, under `personWrite`, audited as
+    `{ set: false }` with no word of it.
+  - Deletions stay available with the consent off.
+- **Review:** changes requested on `97a6d4ec` (three items); approved on `c4d6ccfb`.
+- **Tests, local only** (GitHub Actions is on a billing hold — no CI ran; a limit, not a pass):
+  - 818 passed, 48 suites, on PostgreSQL 16; type-check and lint clean.
+  - Of them, 61 for this change: 41 unit, and 20 on a real Postgres against the real `setConsent`.
+  - Both race orders for each of the seven writes, a control showing the old order leaves a row, and the clear waiting
+    behind a held person lock.
+  - Five mutations, each failing 2–14 tests.
+- **Merged** by the owner's order: squash `93bc2b1a`, 12:15 UTC; its tree equals the reviewed head. The merge deployed:
+  - `tec-life-service`, deployment `01cc7268` — listening 12:16:41 UTC, the deletion ledger replayed (9), no error;
+  - `tec-ai-service` too, deployment `54dfe2cb` — every merge to `main` redeploys it; its code did not change.
+- **Runtime Verified** on the owner's phone, after the new deployment was serving (12:19–12:28 UTC), with the consents on:
+  - «رحلتي» lists its summaries and conversations;
+  - a conversation kept, and a summary kept (2 → 3 summaries);
+  - the sentence written («احسن»), then cleared — the card is back to «اكتب جملة واحدة…».
+- **Not verified in production:**
+  - any path with a consent **off**. Turning one off deletes that data, so it was not done; the off paths rest on the
+    tests above.
+  - **S** — did a row ever survive? A read-only production count, separate, needs the owner's approval; not run.
+- **Seen, not checked:** «Me» shows «٣٠ محادثات» while «رحلتي» showed «محادثاتي (4)» — probably two different counts;
+  not part of #572.
