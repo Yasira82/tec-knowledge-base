@@ -1,4 +1,4 @@
-# TEC Life — the Problem State inside a conversation: O1 + O2 specification — Draft v0.4 (6 Dec 2026)
+# TEC Life — the Problem State inside a conversation: O1 + O2 specification — Draft v0.5 (6 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here is built.
 >
@@ -22,7 +22,10 @@
 > English restatement with its conditions (§3); Haiku only first, with a budget cap (§6); how a verdict is recorded
 > (§8).
 >
-> **v0.4** answers the review of v0.3: a subject's **identity** (noun, purpose, entity) decides a correction (§4.5);
+> **v0.5** answers the review of v0.4: O2's **input contract** (the user turns only, as a projection made by the
+> handler) and its test (§4.1, §5); the **exact placeholder** expected for each target value (§5).
+>
+> **v0.4** answered the review of v0.3: a subject's **identity** (noun, purpose, entity) decides a correction (§4.5);
 > how «N more» is **counted** (§4.6); the key is **never** revealed before the sheet is closed (§6); the integration
 > test's assertions named place by place, with a control (§5).
 >
@@ -133,6 +136,12 @@ parseTurns → windowTurns → memory/profile/awareness
 ### 4.1 Scope
 
 - A pure function reads **every user turn** of the request (§2) and extracts the stated constraints.
+- **Its input contract:** `extractConstraints(userTexts: string[])`. The talk handler builds the argument from
+  `parseTurns`' output (so after `minimise`) as a **projection of the user turns only**, in order:
+  `turns.filter(t => t.role === 'user').map(t => t.content)`.
+  - The assistant turns are **never passed** to O2: they cannot enter the extraction even by a bug inside O2.
+  - The message index in an item's `from` is the index **among the user turns** (their 1st, 2nd … message), which is
+    what the block shows («their message 1»).
 - A short block lists them in the system prompt **on every reply**, quoting the person's words **as Life received
   them** — after `minimise` (§4.4).
 
@@ -279,7 +288,7 @@ When nothing is left out, there is no «N more» line.
 | Money cue | «معايا 2 مليون جنيه» → money; «معايا 2 إخوات» → nothing; «I have 3 children» → nothing; «معايا 2 مليون» alone → nothing (the known miss); «معايا 2 مليون … في البنك» → money; **cue scope**: «معايا 2 مليون وعندي 3 عيال، احطهم في البنك» → only «2 مليون» |
 | Not extracted | a year, a date, a phone-shaped `[PHONE]` with no money word, a count of children, «3 مرات» with no limit word |
 | Quote | equals the text after `minimise`, character for character; a hidden amount's quote is «[NUMBER] جنيه» and its `value` is absent |
-| **Integration — the path to O2** | through `LifeTalkController.talk` (the real handler; the model's HTTP call mocked). The request body's user message holds three **target** strings, «2000000» («معايا 2000000 جنيه») and «010.1234.5678» / «01012345678» («رقمي …»), and one **control**, «الإيجار 8000». Asserted, **place by place**: **(1)** O2's input (a spy on its entry) equals `parseTurns`' output for that body; **(2)** in O2's input, none of the target strings, and «[NUMBER]» in their place; **(3)** in the O2 block of the system prompt, none of the target strings; **(4)** in the request sent to the model, the `messages` user contents and the system prompt, none of the target strings; **(5)** the control «8000» **is** present in O2's input and in the `messages`, which shows the checks are not vacuous; **(6)** the block says an amount was hidden. The test asserts only these **named target strings**. It never asserts "no digits": dates, small amounts and counts may legitimately appear. Not only a unit test that calls O2 directly |
+| **Integration — the path to O2** | through `LifeTalkController.talk` (the real handler; the model's HTTP call mocked). The request holds: user message 1 «معايا 2000000 جنيه، احطهم في البنك»; user message 2 «رقمي 010.1234.5678 والتاني 01012345678»; user message 3 «الإيجار 8000 في الشهر وعمري 35 سنة» (two **controls**: «8000» is money by §4.3 rule ii, «إيجار» right before it; «35» is not money); and an **assistant** turn «ميزانيتك 9000 ومعاك 3 مليون جنيه» (as the client may send). **Expected placeholders**, the actual output of `minimise` on `main` `5cc65a55` (#573 keeps the old rules' labels): «2000000» → **`[NUMBER]`**; «010.1234.5678» → **`[NUMBER]`** (a dotted number was never matched by the old phone rule); «01012345678» → **`[PHONE]`**. Asserted, **place by place**: **(1) the source:** O2's argument (a spy on its entry) equals exactly `["معايا [NUMBER] جنيه، احطهم في البنك", "رقمي [NUMBER] والتاني [PHONE]", "الإيجار 8000 في الشهر وعمري 35 سنة"]`, the user-turn projection of `parseTurns`' output, so both the source and the replacements are proven; **(2) the user turns only:** the assistant turn's «9000» and «3 مليون» appear in O2's argument **nowhere**, and the block lists **no** budget 9000 and **no** 3 million. A twin request where the same sentence is a **user** turn does list them, which shows the exclusion is not vacuous; **(3)** none of «2000000», «010.1234.5678», «01012345678» in O2's argument, in the O2 block, or in the request sent to the model (`messages` user contents and system prompt); **(4)** the expected placeholder appears **in its place** in O2's argument and in the `messages` (`[NUMBER]` twice, `[PHONE]` once); **(5) the controls:** «8000» and «35» **are** present in O2's argument and in the `messages`, which shows the checks are not vacuous; in the block, «الإيجار 8000» **is** listed as a stated amount, a visible number kept, and «35» is **not** listed, because it is not a constraint; **(6)** the block's hidden notice states the hidden amount: «2000000» was money, while the phone placeholders carry no money cue and are not counted as hidden amounts. The test asserts only these named strings and placeholders, never "no digits". Not only a unit test that calls O2 directly |
 | Size | Four fixed sets, each with the **expected N by kind** written in the test: **(1)** only the 8-line limit binds (12 short items); **(2)** only the 600-character limit binds (5 long items); **(3)** **both** bind (12 items, long text); **(4)** 3 hidden amounts + 2 earlier values + 9 current items. Asserted in each: the hidden notice kept and stating 3 in (4); hidden amounts never counted in N; earlier values counted under their own name; drops lowest priority, oldest first; the block, the closing line included, ≤ 8 lines and ≤ 600 characters; no «N more» line when nothing is left out |
 | O1 union | a dialect message whose raw words miss the card but whose restatement matches → card selected (`meant`); raw selects, restatement silent → kept (`raw`); restatement adds a topic absent from the raw words → logged `meant` (counted in the comparison); the restatement cannot drop a raw-selected card; precedence rules unchanged (smoking, gambling, scam, opinion → decision); **negation**: «مش عايز أشتري الشقة» with a restatement «I want to buy the flat» (a wrong one, injected) → no card the raw negation rules out |
 | O1 language | Egyptian, Gulf, MSA, English, Spanish, Turkish: `understand` runs; non-Arabic restated in English; the raw text is unchanged in the prompt; the reply-language block still names the person's language |
@@ -357,8 +366,8 @@ If O1 + O2 pass but a stated total is still broken, that is the evidence for O3,
 1. **The reviewer:** this specification as a whole, or changes.
 2. ~~Non-Arabic restated in English or in its own language~~ — **decided:** English, with the two conditions of §3.1
    (the reviewer, 6 Dec).
-3. **The reviewer:** the subject identity (§4.5), the count of «N more» (§4.6), the closed key (§6) and the
-   integration test's assertions (§5).
+3. **The reviewer:** O2's input contract (§4.1) and the integration test's sources, exclusion and placeholders
+   (§5).
 4. ~~Models~~ — **decided:** Haiku only in this round (the reviewer). **The cap:** no figure now. The order is a
    Haiku pilot, then real tokens per scenario and arm, then the cost of the full comparison, then a cap approved
    before the full run, with the run stopped if it nears the cap (the reviewer, 6 Dec).
