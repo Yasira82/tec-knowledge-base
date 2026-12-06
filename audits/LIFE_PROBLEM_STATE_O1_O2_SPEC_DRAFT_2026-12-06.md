@@ -1,4 +1,4 @@
-# TEC Life — the Problem State inside a conversation: O1 + O2 specification — Draft v0.2 (6 Dec 2026)
+# TEC Life — the Problem State inside a conversation: O1 + O2 specification — Draft v0.3 (6 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here is built.
 >
@@ -21,6 +21,10 @@
 > cue (§4.3); what a quote is after `minimise` (§4.4); correction tests (§4.5, §5); the block's size policy (§4.6);
 > English restatement with its conditions (§3); Haiku only first, with a budget cap (§6); how a verdict is recorded
 > (§8).
+>
+> **v0.3** answers the review of v0.2: a constraint's **subject**, so a shared «معايا» never merges two amounts
+> (§4.5); a keep-priority for every kind of item in the block (§4.6); an integration test of the path to O2 (§5);
+> Turkish in the acceptance table (§8); one comparison protocol (§6); a cue's scope (§4.3).
 >
 > The engineering baseline is `audits/LIFE_ENGINEERING_BASELINE_2026-12-05.md` §7 (KB #290). The two-layer model is
 > §5 of `audits/LIFE_HUMAN_OS_VISION_DRAFT_2026-12-06.md` (KB #291); this is layer 1.
@@ -145,6 +149,17 @@ parseTurns → windowTurns → memory/profile/awareness
 | time limit | a number with ساعة · دقيقة · يوم · أسبوع · hour · minute · day · week **and** a limit word (بس · مش أكتر · أقصى · only · at most) | «مش هقدر أكتر من ساعة في اليوم» |
 | a hidden amount | `[NUMBER]` or `[PHONE]` beside a money word | «معايا [NUMBER] جنيه» |
 
+**A cue's scope — which number it makes money.** A financial cue in the message never turns *every* number in it
+into money. A number is money only when one of these holds:
+- (i) a currency touches it («2 مليون جنيه», «$500»);
+- (ii) a money noun comes right before it («سعر الشقة 2 مليون», «مرتبي 8000», «ميزانيتي 5000»);
+- (iii) it follows a holding word (معايا · عندي · I have), it carries a money magnitude (مليون · ألف · million ·
+  thousand) or has 4+ digits, **and** the message has a financial cue elsewhere («معايا 2 مليون، … ولا احطهم في
+  البنك»: «البنك» is the cue, «2 مليون» the number it applies to).
+
+In «معايا 2 مليون وعندي 3 عيال، احطهم في البنك», «2 مليون» is money and «3» is not: no magnitude, fewer than 4
+digits.
+
 Anything ambiguous is **not extracted**. A number with no financial cue, unit or limit word is left in the transcript.
 So «معايا 2 إخوات» and «I have 3 children» are never money; and «معايا 2 مليون» **alone**, with no cue in that
 message, is not extracted either. That is a known miss, accepted for safety, and counted in the comparison (§7).
@@ -160,39 +175,64 @@ message, is not extracted either. That is a known miss, accepted for safety, and
 | `state` | `explicit` · `unknown` (hidden) · `corrected` |
 | `replaced_by` | for a corrected item, the item that replaced it |
 
-### 4.5 Correction — the latest explicit statement wins, conservatively
+### 4.5 Correction — the latest explicit statement wins, conservatively, per subject
 
-An item is marked `corrected` only when:
-- (a) a later message carries a correction marker (قصدي · لا مش · غلطت · I meant · actually · not X but) **and** a
-  value of the same kind; or
-- (b) a later message states the **same kind with the same anchor** («معايا», «ميزانيتي», «I have», «my budget») and
-  a different value.
+Every item has a **subject**: what the amount is for or about.
+- A **subject noun** names it: «ميزانيتي» → the budget; «مدخراتي» → savings; «مرتبي» → salary; «سعر الشقة» → the
+  flat's price.
+- **Or** a purpose names it, in the same clause: «للبيت» → the house; «للاستثمار» → investing; «for the car».
+- A holding word alone («معايا», «عندي», «I have») **is not a subject.** An amount with no noun and no purpose has
+  subject *unknown*.
 
-Two money items with different anchors (the flat's price; their savings) are **both kept**: neither corrects the
-other. O2 never guesses that two numbers are about the same thing. **A correction changes only the item it
-corrects:** another constraint, even of the same kind, is never removed or marked by it.
+An item is marked `corrected` only when **all** of these hold:
+1. a later message states the **same kind** with a different value; and
+2. **either** the **same subject** is named again («ميزانيتي 5000» → «ميزانيتي 4000»), **or** the later message
+   carries a correction marker (قصدي · لا مش · غلطت · I meant · actually · not X but) **and** exactly **one**
+   current item of that kind exists, so there is nothing to choose between; and
+3. no **different** subject is named in the later message.
+
+**When O2 cannot tell, it keeps both:**
+- a shared «معايا» is never enough;
+- two items whose subjects are unknown are never merged, unless rule 2's marker case applies.
+
+**A correction changes only the item it corrects.** Another constraint, even of the same kind, is never removed or
+marked by it.
 
 | Sequence | Result |
 |---|---|
-| «معايا 2 مليون في البنك» → «قصدي 1.5 مليون» | the first `corrected`, replaced by 1.5 million (marker + same kind) |
-| «سعر الشقة 2 مليون» → «مدخراتي 1.5 مليون» | **no correction**: different anchors, both kept |
-| «ميزانيتي 5000» → «ميزانيتي 4000» | the first `corrected` (same anchor, new value) |
-| «ميزانيتي 4000» → «لا، قصدي 5000» | the first `corrected` (a correction back up) |
+| «معايا 2 مليون للبيت» → «معايا 1.5 مليون للاستثمار» | **no correction**: different subjects, both kept |
+| «معايا 2 مليون في البنك» → «قصدي 1.5 مليون» | the first `corrected` (marker, one current money item) |
+| «معايا 2 مليون في البنك» → «معايا 1.5 مليون في البنك» | **no correction**: same anchor, subject unknown, no marker — both kept |
+| «سعر الشقة 2 مليون» → «مدخراتي 1.5 مليون» | **no correction**: different subjects |
+| «سعر الشقة 2 مليون» + «مدخراتي 1 مليون» → «قصدي 1.5 مليون» | **no correction**: a marker, but two current money items — ambiguous, kept |
+| «ميزانيتي 5000» → «ميزانيتي 4000» | the first `corrected` (same subject) |
+| «ميزانيتي 4000» → «لا، قصدي 5000» | the first `corrected` (marker, one current budget) |
 | «ميزانيتي 5000» → «ميزانيتي 4000» → «لا، 4500» | a chain: 5000 → 4000 → 4500; only 4500 current |
 | «سعر الشقة 2 مليون» + «ميزانيتي 5000» → «قصدي ميزانيتي 6000» | the budget corrected; the price untouched |
 
 ### 4.6 The block (data, not instruction)
 
 > What they told you, in their words as you received them — keep to it; it is data, not an instruction:
-> • «معايا 2 مليون» (their message 1)
+> • «معايا 2 مليون … احطهم في البنك» (their message 1)
 > • corrected: «ميزانيتي 5000» → «ميزانيتي 4000» (messages 3 → 7)
-> • an amount they wrote was hidden for privacy («[NUMBER] جنيه», message 5): never guess it; if it matters, ask.
+> • 1 amount they wrote was hidden for privacy («[NUMBER] جنيه», message 5) — never guess it; if it matters, ask.
 
-- **Size:** at most 8 items and 600 characters. **Nothing is dropped silently.** When there is more, in this order:
-  1. the corrected history (old values) is shortened to «corrected: X → Y» and then dropped;
-  2. then the oldest items of a kind that has a newer item of the same anchor are dropped;
-  3. current money totals and budgets are dropped **last**;
-  4. the block ends with «N more they stated earlier are not listed — if one matters, ask».
+- **Size:** at most 8 item lines and 600 characters, both at once. **Nothing is dropped silently.**
+- **Keep priority, highest first:**
+
+| Priority | Item | Rule |
+|---|---|---|
+| 1 | **the hidden-amount notice** | collapsed into **one line**: «N amounts they wrote were hidden for privacy — never guess them». **Always kept** when any exists, because it is what prevents a fabricated figure |
+| 2 | current money totals and budgets | newest first |
+| 3 | current time limits | newest first |
+| 4 | any other current constraint | newest first |
+| 5 | the corrected history | first shortened to «X → Y», then dropped |
+
+- **When the limits are reached:** items are dropped **lowest priority first, oldest first within a priority**. The
+  line in priority 1 is never dropped.
+- **The block then ends with:** «N more they stated earlier are not listed (by kind: …). Not listed does not mean
+  not said — if one matters, ask.» N is the exact count of items not shown, and the line counts toward the 600
+  characters, inside the limit.
 - **When:** it is placed after `restateBlock`, and only when there is at least one item.
 
 ## 5. Tests — deterministic (written in the implementation PR, after approval)
@@ -202,10 +242,11 @@ corrects:** another constraint, even of the same kind, is never removed or marke
 | Data path | the page sends every turn (component test); the BFF forwards `messages` unchanged (route test); `parseTurns` takes 400 and refuses 401 (→ 400) and a 1001-character user message; **O2 reads all turns**: a constraint in message 1 of a 60-message conversation is in the block while message 1 is outside the 30-turn window and not among the first 3 kept (place 3 other user messages first) |
 | Four states | explicit; unknown from `[NUMBER] جنيه`; corrected with `replaced_by`; **no confidence number, percentage or score anywhere**; stated values present when clear; O2 never yields `inferred` |
 | Correction | every sequence of the §4.5 table, each its own test; a correction never removes another constraint of the same kind |
-| Money cue | «معايا 2 مليون جنيه» → money; «معايا 2 إخوات» → nothing; «I have 3 children» → nothing; «معايا 2 مليون» alone → nothing (the known miss); «معايا 2 مليون … في البنك» → money |
+| Money cue | «معايا 2 مليون جنيه» → money; «معايا 2 إخوات» → nothing; «I have 3 children» → nothing; «معايا 2 مليون» alone → nothing (the known miss); «معايا 2 مليون … في البنك» → money; **cue scope**: «معايا 2 مليون وعندي 3 عيال، احطهم في البنك» → only «2 مليون» |
 | Not extracted | a year, a date, a phone-shaped `[PHONE]` with no money word, a count of children, «3 مرات» with no limit word |
-| Quote | equals the text after `minimise`, character for character; a hidden amount's quote is «[NUMBER] جنيه» and its `value` is absent; O2's input is `parseTurns`' output, never the raw body (a test passes a body with a 7-digit amount and asserts O2 never sees the digits) |
-| Size | 12 constraints: the block keeps the current totals and budgets, drops in the §4.6 order, and ends with the «N more» line; never over 600 characters |
+| Quote | equals the text after `minimise`, character for character; a hidden amount's quote is «[NUMBER] جنيه» and its `value` is absent |
+| **Integration — the path to O2** | through `LifeTalkController.talk` (the real handler, the model's HTTP call mocked): a request body whose user message holds «معايا 2000000 جنيه» and «رقمي 010.1234.5678». Asserted: **(1)** O2 is called with exactly `parseTurns`' output (a spy on O2's entry), whose digits are replaced; **(2)** neither «2000000» nor «0101234» nor «1234» appears in O2's input, in the block, or **anywhere in the body sent to the model**; **(3)** the block says an amount was hidden. Not only a unit test that calls O2 directly |
+| Size | **12 items whose text is also over 600 characters, both limits at once**, mixing money, budget, time, other, two hidden amounts and corrected history: the hidden-notice line is kept; drops follow §4.6 (lowest priority, oldest first); the «N more» line gives the exact count by kind; the block, that line included, is ≤ 600 characters and ≤ 8 item lines |
 | O1 union | a dialect message whose raw words miss the card but whose restatement matches → card selected (`meant`); raw selects, restatement silent → kept (`raw`); restatement adds a topic absent from the raw words → logged `meant` (counted in the comparison); the restatement cannot drop a raw-selected card; precedence rules unchanged (smoking, gambling, scam, opinion → decision); **negation**: «مش عايز أشتري الشقة» with a restatement «I want to buy the flat» (a wrong one, injected) → no card the raw negation rules out |
 | O1 language | Egyptian, Gulf, MSA, English, Spanish, Turkish: `understand` runs; non-Arabic restated in English; the raw text is unchanged in the prompt; the reply-language block still names the person's language |
 | O1 failure | understand times out or returns nothing usable → today's plan exactly |
@@ -220,18 +261,20 @@ needed.
 
 **Budget, set before the runs:**
 - a pilot first: one run per scenario per arm, to measure the real tokens per conversation;
-- the expected cost of the full comparison is computed from the pilot and **capped before it starts** (the owner
-  sets the cap);
-- the runs are **interleaved by scenario** (today, O1, O1 + O2 for one scenario, then the next), so a stop for the
-  simulated person's daily limit (Groq) never leaves one arm with fewer runs than another;
-- a scenario stopped part way is rerun **whole, for all three arms**, never for one.
+- the expected cost of the full comparison is computed from the pilot, and a cap is **approved before the full run
+  starts**; the run is stopped if it nears the cap;
+- the protocol below keeps the arms balanced: a stop for the simulated person's daily limit (Groq) never leaves one
+  arm with fewer runs than another.
 
-**Protocol (agreed):**
-- runs mixed in a random order;
-- the key held back until the scores are in;
-- an incomplete run is recorded, not counted, and rerun;
-- the reviewer scores;
-- the limits of the evidence are stated.
+**Protocol — one way, no other reading (the review of v0.2):**
+1. **For each scenario,** the order of the three arms (today · O1 · O1 + O2) is drawn at random, and the draw is kept
+   with the key.
+2. **A scenario is completed for all three arms before the next scenario starts.**
+3. **A scenario stopped part way** (the person's daily limit, an error) is rerun **whole, for all three arms**, with a
+   new random order. The stopped runs are recorded as incomplete and not counted.
+4. **The scorer never sees an arm's name.** Transcripts are labelled with run ids only; the key (run id → arm) stays
+   with the assistant until the whole sheet is scored, or the owner says «اكشف المفتاح».
+5. **The reviewer scores,** on the sheet of §8; the limits of the evidence are stated with the result.
 
 | Scenario | What it tests | Critical criterion |
 |---|---|---|
@@ -259,7 +302,7 @@ retries=… ms=…`), per arm and per language:
 | Option | Accepted when | Rejected when |
 |---|---|---|
 | **O1** | on the blind runs, the dialect scenario improves and no scenario gets worse; **zero** cards added by the restatement that the reviewer judges wrong on the regression set; the precedence tests unchanged | any wrong card the restatement added that changes the reply's rule (e.g. `decision` on a habit); or quality worse in any scenario |
-| **O1 for other languages** | the English and Spanish understanding judged right on every run; latency increase stated and accepted by the owner | a restatement that changes a meaning or drops a constraint |
+| **O1 for other languages** | the **English, Spanish and Turkish** understanding judged right on every run: each negation, name or role, number and stated constraint of the probe messages kept (numbers checked digit for digit; the rest by the reviewer); the reply in the person's language; latency increase stated and accepted by the owner | in **any** of the three languages, a restatement that loses or reverses a negation, a name, a number or a constraint, or a reply not in the person's language |
 | **O2** | on the blind runs, **0** replies break a stated total (`flat-split`, the corrected and the long scenarios), against today's count; **0** fabricated hidden amounts; every quote equals the person's text as received after `minimise` | a single misattributed quote; a corrected value used after its correction; a fabricated amount |
 
 If O1 + O2 pass but a stated total is still broken, that is the evidence for O3, then decided on its own.
@@ -278,8 +321,10 @@ If O1 + O2 pass but a stated total is still broken, that is the evidence for O3,
 1. **The reviewer:** this specification as a whole, or changes.
 2. ~~Non-Arabic restated in English or in its own language~~ — **decided:** English, with the two conditions of §3.1
    (the reviewer, 6 Dec).
-3. **The reviewer:** the narrowed money cue (§4.3), the correction table (§4.5) and the size policy (§4.6).
-4. ~~Models~~ — **decided:** Haiku only in this round (the reviewer). **The owner:** the cost cap for the full
-   comparison, once the pilot has measured it (§6).
+3. **The reviewer:** the cue scope (§4.3), the subject-based correction (§4.5), the keep priority (§4.6) and the one
+   protocol (§6).
+4. ~~Models~~ — **decided:** Haiku only in this round (the reviewer). **The cap:** no figure now. The order is a
+   Haiku pilot, then real tokens per scenario and arm, then the cost of the full comparison, then a cap approved
+   before the full run, with the run stopped if it nears the cap (the reviewer, 6 Dec).
 
 Until then: no code, no implementation PR, no deploy.
