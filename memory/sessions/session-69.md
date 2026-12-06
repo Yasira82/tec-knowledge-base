@@ -1458,3 +1458,46 @@ The fourth item of the baseline (`audits/LIFE_ENGINEERING_BASELINE_2026-12-05.md
   - **S** — did a row ever survive? A read-only production count, separate, needs the owner's approval; not run.
 - **Seen, not checked:** «Me» shows «٣٠ محادثات» while «رحلتي» showed «محادثاتي (4)» — probably two different counts;
   not part of #572.
+
+## 44. `minimise` — separators no longer let a number past it (6 Dec)
+
+Found while starting the Problem State (§43 was the privacy item before it).
+
+- **What `minimise` does.** Before a person's words reach the model, `tec-ai-service/src/modules/life-talk/minimise.ts`
+  hides «any run of 6+ digits» (First Session Spec §5.4). It runs at 7 call sites. Probed locally with the real
+  function, on `main` `93bc2b1a`.
+- **Two findings:**
+  - **A — amounts.** 100,000+ written as plain digits never reach the model («معايا 2000000 جنيه» →
+    «[NUMBER]»), while the same amount written with separators or in words does. **Held open:** the data policy and
+    the provider's terms come first, then the spec, then the code.
+  - **B — a security gap in the tested code.** Dots, commas, the Arabic separators, «, », « - », «:», emoji, U+200F
+    and the tatweel let a card, phone, account or IBAN through in full. A «(010)» prefix stayed. In «المقدم 300000
+    جنيه ورقمي 010.1234.5678» the amount was hidden and the phone passed. **That such a number ever reached the
+    provider from production is not proven.** No production test with real numbers, by the reviewer's instruction.
+- **The analysis** (scratchpad, v1 → v2 on review): local evidence kept apart from production; B as its own fix; the
+  limits of detection (Luhn is not a test of «is a card»; unmarked accounts and foreign phones are ambiguous); the
+  classes `SENSITIVE` / `MONETARY` / `AMBIGUOUS` for a later classifier, studied and not built.
+- **The fix**, tec-core-backend **#573**:
+  - a number span is read first: digit groups joined by any run of 1–3 characters that are neither a letter nor a
+    digit, plus the tatweel, with a bracketed prefix and a leading «+»;
+  - a span with 6+ digits in all is hidden whole;
+  - a precaution, not a classifier: the labels are the old rules' ones;
+  - one strict exception: an exact, real `dd/mm/yyyy` / `dd.mm.yyyy` date.
+- **Costs accepted by the reviewer until A:**
+  - an amount with separators («2,000,000 جنيه») is hidden too;
+  - so is a list of years.
+- **Limit, stated:** a letter still splits a number.
+- **Review on GitHub:** changes requested twice — a fixed list of one-character separators let «4111, 1111, 1111,
+  1111» through; then two comments that still described the old rule. The changes were sent here: GitHub refuses
+  `REQUEST_CHANGES` from the PR's own author account.
+- **Tests, local only (Actions on a billing hold):**
+  - 140 in `life-minimise-separators.spec.ts`, including every call site, a sensitive number beside a currency word,
+    an amount and a sensitive number in one message, and the text around a number kept;
+  - the whole service 1438 passed; type-check and lint clean;
+  - seven mutations each failing 1–124 tests.
+- **Merged** by the owner's order: squash `5cc65a55`, 15:27 UTC; its tree equals the reviewed head `7b24ce05`.
+  Deployment `05c37497` of `tec-ai-service`: listening 15:28:15 UTC, schema up to date, no error.
+- **Runtime Verified** after the deployment (15:30 UTC, the owner's phone): a conversation answered 200
+  (`life.understand` + `life.talk`, `retries=0`). The split was analysed part by part, with no verdict, so #571 still
+  holds.
+- **Not run:** the optional check with a public test card number. No real number was used.
