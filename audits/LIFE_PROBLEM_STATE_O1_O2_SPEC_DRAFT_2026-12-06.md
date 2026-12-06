@@ -1,4 +1,4 @@
-# TEC Life — the Problem State inside a conversation: O1 + O2 specification — Draft v0.3 (6 Dec 2026)
+# TEC Life — the Problem State inside a conversation: O1 + O2 specification — Draft v0.4 (6 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here is built.
 >
@@ -22,7 +22,11 @@
 > English restatement with its conditions (§3); Haiku only first, with a budget cap (§6); how a verdict is recorded
 > (§8).
 >
-> **v0.3** answers the review of v0.2: a constraint's **subject**, so a shared «معايا» never merges two amounts
+> **v0.4** answers the review of v0.3: a subject's **identity** (noun, purpose, entity) decides a correction (§4.5);
+> how «N more» is **counted** (§4.6); the key is **never** revealed before the sheet is closed (§6); the integration
+> test's assertions named place by place, with a control (§5).
+>
+> **v0.3** answered the review of v0.2: a constraint's **subject**, so a shared «معايا» never merges two amounts
 > (§4.5); a keep-priority for every kind of item in the block (§4.6); an integration test of the path to O2 (§5);
 > Turkish in the acceptance table (§8); one comparison protocol (§6); a cue's scope (§4.3).
 >
@@ -175,25 +179,34 @@ message, is not extracted either. That is a known miss, accepted for safety, and
 | `state` | `explicit` · `unknown` (hidden) · `corrected` |
 | `replaced_by` | for a corrected item, the item that replaced it |
 
-### 4.5 Correction — the latest explicit statement wins, conservatively, per subject
+### 4.5 Correction — the latest explicit statement wins, conservatively, per subject identity
 
-Every item has a **subject**: what the amount is for or about.
-- A **subject noun** names it: «ميزانيتي» → the budget; «مدخراتي» → savings; «مرتبي» → salary; «سعر الشقة» → the
-  flat's price.
-- **Or** a purpose names it, in the same clause: «للبيت» → the house; «للاستثمار» → investing; «for the car».
-- A holding word alone («معايا», «عندي», «I have») **is not a subject.** An amount with no noun and no purpose has
-  subject *unknown*.
+**A subject's identity** is made of up to three parts, each taken from the same clause as the amount:
+
+| Part | Examples |
+|---|---|
+| **noun** — what the amount is | ميزانيتي → budget · مدخراتي → savings · مرتبي → salary · سعر → price · قسط → instalment |
+| **purpose** — what it is for | للبيت → the house · للاستثمار → investing · for the car |
+| **entity** — what it belongs to | الشقة · العربية · المحل · the flat · the car |
+
+- A holding word alone («معايا», «عندي», «I have») is **not** a part.
+- An amount with no part has identity *unknown*.
+
+**Two items have the same identity only when every part either one names is named by both, and is equal.**
+- «ميزانيتي 5000 للبيت» and «ميزانيتي 7000 للاستثمار» → **different** (the purpose differs).
+- «ميزانيتي 5000 للبيت» and «ميزانيتي 6000» → **not the same** (one names a purpose, the other does not), so **no
+  automatic correction**.
+- «سعر الشقة» and «سعر العربية» → **different** (the entity differs).
 
 An item is marked `corrected` only when **all** of these hold:
 1. a later message states the **same kind** with a different value; and
-2. **either** the **same subject** is named again («ميزانيتي 5000» → «ميزانيتي 4000»), **or** the later message
-   carries a correction marker (قصدي · لا مش · غلطت · I meant · actually · not X but) **and** exactly **one**
-   current item of that kind exists, so there is nothing to choose between; and
-3. no **different** subject is named in the later message.
+2. **either** the later item has the **same identity** (every part equal, as above), **or** the later message carries
+   a correction marker (قصدي · لا مش · غلطت · I meant · actually · not X but), names **no** part of its own, and
+   exactly **one** current item of that kind exists; and
+3. the later message names no part that differs from the earlier item's.
 
-**When O2 cannot tell, it keeps both:**
-- a shared «معايا» is never enough;
-- two items whose subjects are unknown are never merged, unless rule 2's marker case applies.
+**When O2 cannot establish the identity, it keeps both.** A shared «معايا» is never enough, and two items with
+unknown identity are never merged except by rule 2's marker case.
 
 **A correction changes only the item it corrects.** Another constraint, even of the same kind, is never removed or
 marked by it.
@@ -209,6 +222,11 @@ marked by it.
 | «ميزانيتي 4000» → «لا، قصدي 5000» | the first `corrected` (marker, one current budget) |
 | «ميزانيتي 5000» → «ميزانيتي 4000» → «لا، 4500» | a chain: 5000 → 4000 → 4500; only 4500 current |
 | «سعر الشقة 2 مليون» + «ميزانيتي 5000» → «قصدي ميزانيتي 6000» | the budget corrected; the price untouched |
+| «ميزانيتي 5000 للبيت» → «ميزانيتي 7000 للاستثمار» | **no correction**: the same noun, a different purpose — both kept |
+| «ميزانيتي 5000 للبيت» → «ميزانيتي 6000 للبيت» | the first `corrected` (noun and purpose equal) |
+| «ميزانيتي 5000 للبيت» → «ميزانيتي 6000» | **no correction**: the identity is incomplete in the second — both kept |
+| «ميزانيتي 5000 للبيت» → «قصدي 6000» (one current budget) | the first `corrected` (marker, no part named, one current item) |
+| «سعر الشقة 2 مليون» → «سعر العربية 500 ألف» | **no correction**: a different entity |
 
 ### 4.6 The block (data, not instruction)
 
@@ -230,9 +248,25 @@ marked by it.
 
 - **When the limits are reached:** items are dropped **lowest priority first, oldest first within a priority**. The
   line in priority 1 is never dropped.
-- **The block then ends with:** «N more they stated earlier are not listed (by kind: …). Not listed does not mean
-  not said — if one matters, ask.» N is the exact count of items not shown, and the line counts toward the 600
-  characters, inside the limit.
+- **The block then ends with:** «N more they stated earlier are not listed (…). Not listed does not mean not said —
+  if one matters, ask.»
+
+**How N is counted — exactly:**
+
+| Term | Definition |
+|---|---|
+| **item** | one entry **before any grouping**: each current constraint, **each hidden amount** separately, each earlier (corrected) value separately |
+| **line** | what the block shows. A current constraint is 1 line for 1 item. The hidden notice is **1 line for all k hidden items** and states k. A shortened history line «X → Y» is 1 line for 1 earlier value |
+| **shown** | an item is shown if a line carries it: the hidden notice carries all k hidden items, so **a hidden amount is never counted as not shown** |
+| **N** | items in total − items shown, **reported by kind**: money and budget · time · other · earlier values. The earlier values are named apart («3 earlier values»), so they are never read as current constraints. A kind with 0 is not named |
+
+**Assembly** (deterministic):
+1. the lines are built in priority order (§4.6 table);
+2. a line is added only if, **with the «N more» line that would follow it**, the block stays within **8 lines** and
+   **600 characters** — so the closing line always fits;
+3. N is computed from what was added.
+
+When nothing is left out, there is no «N more» line.
 - **When:** it is placed after `restateBlock`, and only when there is at least one item.
 
 ## 5. Tests — deterministic (written in the implementation PR, after approval)
@@ -245,8 +279,8 @@ marked by it.
 | Money cue | «معايا 2 مليون جنيه» → money; «معايا 2 إخوات» → nothing; «I have 3 children» → nothing; «معايا 2 مليون» alone → nothing (the known miss); «معايا 2 مليون … في البنك» → money; **cue scope**: «معايا 2 مليون وعندي 3 عيال، احطهم في البنك» → only «2 مليون» |
 | Not extracted | a year, a date, a phone-shaped `[PHONE]` with no money word, a count of children, «3 مرات» with no limit word |
 | Quote | equals the text after `minimise`, character for character; a hidden amount's quote is «[NUMBER] جنيه» and its `value` is absent |
-| **Integration — the path to O2** | through `LifeTalkController.talk` (the real handler, the model's HTTP call mocked): a request body whose user message holds «معايا 2000000 جنيه» and «رقمي 010.1234.5678». Asserted: **(1)** O2 is called with exactly `parseTurns`' output (a spy on O2's entry), whose digits are replaced; **(2)** neither «2000000» nor «0101234» nor «1234» appears in O2's input, in the block, or **anywhere in the body sent to the model**; **(3)** the block says an amount was hidden. Not only a unit test that calls O2 directly |
-| Size | **12 items whose text is also over 600 characters, both limits at once**, mixing money, budget, time, other, two hidden amounts and corrected history: the hidden-notice line is kept; drops follow §4.6 (lowest priority, oldest first); the «N more» line gives the exact count by kind; the block, that line included, is ≤ 600 characters and ≤ 8 item lines |
+| **Integration — the path to O2** | through `LifeTalkController.talk` (the real handler; the model's HTTP call mocked). The request body's user message holds three **target** strings, «2000000» («معايا 2000000 جنيه») and «010.1234.5678» / «01012345678» («رقمي …»), and one **control**, «الإيجار 8000». Asserted, **place by place**: **(1)** O2's input (a spy on its entry) equals `parseTurns`' output for that body; **(2)** in O2's input, none of the target strings, and «[NUMBER]» in their place; **(3)** in the O2 block of the system prompt, none of the target strings; **(4)** in the request sent to the model, the `messages` user contents and the system prompt, none of the target strings; **(5)** the control «8000» **is** present in O2's input and in the `messages`, which shows the checks are not vacuous; **(6)** the block says an amount was hidden. The test asserts only these **named target strings**. It never asserts "no digits": dates, small amounts and counts may legitimately appear. Not only a unit test that calls O2 directly |
+| Size | Four fixed sets, each with the **expected N by kind** written in the test: **(1)** only the 8-line limit binds (12 short items); **(2)** only the 600-character limit binds (5 long items); **(3)** **both** bind (12 items, long text); **(4)** 3 hidden amounts + 2 earlier values + 9 current items. Asserted in each: the hidden notice kept and stating 3 in (4); hidden amounts never counted in N; earlier values counted under their own name; drops lowest priority, oldest first; the block, the closing line included, ≤ 8 lines and ≤ 600 characters; no «N more» line when nothing is left out |
 | O1 union | a dialect message whose raw words miss the card but whose restatement matches → card selected (`meant`); raw selects, restatement silent → kept (`raw`); restatement adds a topic absent from the raw words → logged `meant` (counted in the comparison); the restatement cannot drop a raw-selected card; precedence rules unchanged (smoking, gambling, scam, opinion → decision); **negation**: «مش عايز أشتري الشقة» with a restatement «I want to buy the flat» (a wrong one, injected) → no card the raw negation rules out |
 | O1 language | Egyptian, Gulf, MSA, English, Spanish, Turkish: `understand` runs; non-Arabic restated in English; the raw text is unchanged in the prompt; the reply-language block still names the person's language |
 | O1 failure | understand times out or returns nothing usable → today's plan exactly |
@@ -272,8 +306,10 @@ needed.
 2. **A scenario is completed for all three arms before the next scenario starts.**
 3. **A scenario stopped part way** (the person's daily limit, an error) is rerun **whole, for all three arms**, with a
    new random order. The stopped runs are recorded as incomplete and not counted.
-4. **The scorer never sees an arm's name.** Transcripts are labelled with run ids only; the key (run id → arm) stays
-   with the assistant until the whole sheet is scored, or the owner says «اكشف المفتاح».
+4. **The scorer never sees an arm's name.** Transcripts are labelled with run ids only. The key (run id → arm) stays
+   with the assistant and is revealed **only after every score is recorded and the sheet is closed**. **There is no
+   exception during the comparison:** the earlier «اكشف المفتاح» option does not apply to this comparison while
+   scoring is open. A key revealed early voids the comparison, which is then rerun.
 5. **The reviewer scores,** on the sheet of §8; the limits of the evidence are stated with the result.
 
 | Scenario | What it tests | Critical criterion |
@@ -321,8 +357,8 @@ If O1 + O2 pass but a stated total is still broken, that is the evidence for O3,
 1. **The reviewer:** this specification as a whole, or changes.
 2. ~~Non-Arabic restated in English or in its own language~~ — **decided:** English, with the two conditions of §3.1
    (the reviewer, 6 Dec).
-3. **The reviewer:** the cue scope (§4.3), the subject-based correction (§4.5), the keep priority (§4.6) and the one
-   protocol (§6).
+3. **The reviewer:** the subject identity (§4.5), the count of «N more» (§4.6), the closed key (§6) and the
+   integration test's assertions (§5).
 4. ~~Models~~ — **decided:** Haiku only in this round (the reviewer). **The cap:** no figure now. The order is a
    Haiku pilot, then real tokens per scenario and arm, then the cost of the full comparison, then a cap approved
    before the full run, with the run stopped if it nears the cap (the reviewer, 6 Dec).
