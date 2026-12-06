@@ -59,7 +59,7 @@ they open Life more often. A return to Life must come from value the person feel
 | Firmware | values, the «why» | the `reason` field of a summary |
 | Battery | energy, rest, sleep | **not built**: only the feelings at the start and end of a conversation (one of them is «متعب») |
 | Bugs | patterns that keep stopping them | C2 «Patterns in your days» · the `triggers` field · C1 «progress stopped» |
-| Antivirus | protection from scams and rushed decisions | the scam check in Life's coach; the decision card (R-047) |
+| Antivirus | protection from scams and rushed decisions | the scam check in Life's coach; the decision guidance inside Life's coach (R-047) — an internal instruction, not a card shown in the app |
 
 The battery belongs in the map on purpose. A machine that runs without charging fails, so the metaphor stays
 healthy: rest is part of the update, not a pause from it.
@@ -113,7 +113,12 @@ Three things are kept apart (reviewer's note 3):
 | **Current state** | what needs work now (§5) | a verdict |
 
 **Rules:**
-- **The version never goes down.** A month away leaves v1.7. There is no streak to break and nothing taken back.
+- **The version never goes down — while the records it rests on are kept.** A month away leaves v1.7. There is no
+  streak to break and nothing taken back.
+- **Withdrawing JOURNEY is the one exception** (review of #291). Turning JOURNEY off deletes the journey, and the
+  version and the Changelog are derived from it, so they go too. Turning JOURNEY on again starts a new record at
+  v1.0. Life keeps no number derived from data it deleted: keeping one would need its own, explicit privacy decision,
+  and none is made here.
 - An update counts toward the version only when it is **evidenced**. Two candidate definitions, for the reviewer to
   choose from (§8):
   - (a) the step answered «عملتها» on ≥ N separate days;
@@ -141,22 +146,23 @@ from notifications or guilt.
 
 | Part | Status | Evidence (read 6 Dec) |
 |---|---|---|
-| Four tabs: Today · My goals · Lens · Me | **Existing** | Tec-Life `src/app/app/redesign/{today,goals,mirror,me}` |
-| The conversation + an understanding step | **Existing** | tec-ai-service `modules/life-talk/understand.ts`, `life-talk.controller.ts` |
-| After the person agrees to a step, Life may propose ONE thing to keep — a goal with its steps, or a skill; written only on the person's tap | **Existing** | tec-ai-service `modules/life-talk/proposal.ts`; Tec-Life `app/components/ProposalCard.tsx` («nothing is written without the tap») |
-| Kept summaries with memory fields (tried · helped · triggers · reason · practice · words) | **Existing** | tec-life-service `life.service.ts` `EDITABLE_FIELDS`; `LifeJourneyEntry` |
-| Feelings at the start and end (calm … tired, anxious …) | **Existing** | `prisma/schema.prisma` `enum LifeFeeling` |
-| Daily step answers (done / partly / not yet) | **Existing** | `modules/life/step-days.ts`; `LifeStepDay` |
-| A step reminder after 3 days with no answer, stale after 30 | **Existing** (CHECKIN) | `step-days.ts` `NUDGE_AFTER_DAYS = 3`, `NUDGE_MAX_AGE_DAYS = 30`; `checkin.sweeper.ts` |
-| Weekly check-in, one alert a week · monthly review | **Existing** (CHECKIN) | `modules/life/checkin.ts`, `review.ts` |
-| "Before and after" measure on a step (a value before, a follow-up later) | **Existing** | `setJourneyMeasure` / `setJourneyFollowup`; `enum LifeFollowupStatus` |
-| Goal measurement beyond π | **Existing** (in production) | `modules/life/measures.ts`; session-69 §35 |
-| Skills as a ladder, never a score | **Existing** | `enum LifeSkillLevel` (LEARNING → EXPERT) |
-| C1 «progress stopped» · C2 «Patterns in your days» | **Existing** | Tec-Life `redesign/FrictionNote.tsx`, `mirror/PatternsCard.tsx`; tec-life-service `patterns.ts` |
-| «لسه مفيدة؟» on their words (B2) | **Existing** | `setMemoryAnswer`; Tec-Life `redesign/today/TodayView.tsx` (the answer) · `me/MeWords.tsx` (the settings) |
-| «أنا أتغيّر» — one sentence about who they are becoming | **Existing** | `getSelf` / `setSelf`; Tec-Life `components/Becoming.tsx`, shown in `redesign/me/MeView.tsx` |
-| Scam check · the decision card | **Existing** | tec-ai-service `life-talk/scam.ts`, `cards.ts` (`decision`) |
-| Consent applied on reads, writes under the person lock | **Existing** (6 Dec) | tec-core-backend #572 |
+| Four tabs: Today · My goals · Lens · Me | **Existing** | `Tec-Life/src/app/app/redesign/{today,goals,mirror,me}/` |
+| The conversation + an understanding step | **Existing** | `tec-core-backend/tec-ai-service/src/modules/life-talk/understand.ts`, `…/life-talk/life-talk.controller.ts` |
+| After the person agrees to a step, Life may propose ONE thing to keep — a goal with its steps, or a skill; written only on the person's tap | **Existing** | `tec-core-backend/tec-ai-service/src/modules/life-talk/proposal.ts`; `Tec-Life/src/app/app/components/ProposalCard.tsx` («nothing is written without the tap») |
+| Kept summaries with memory fields (tried · helped · triggers · reason · practice · words) | **Existing** | `tec-core-backend/tec-life-service/src/modules/life/life.service.ts` (`EDITABLE_FIELDS`); `tec-core-backend/tec-life-service/prisma/schema.prisma` (`LifeJourneyEntry`) |
+| Feelings at the start and end (calm … tired, anxious …), chosen by the person | **Existing** | `tec-core-backend/tec-life-service/prisma/schema.prisma` (`enum LifeFeeling`) |
+| Daily step answers (done / partly / not yet) | **Existing** | `tec-core-backend/tec-life-service/src/modules/life/step-days.ts`; `…/prisma/schema.prisma` (`LifeStepDay`) |
+| A step reminder after 3 days with no answer, stale after 30 | **Existing** (CHECKIN) | `tec-core-backend/tec-life-service/src/modules/life/step-days.ts` (`NUDGE_AFTER_DAYS = 3`, `NUDGE_MAX_AGE_DAYS = 30`); `…/modules/life/checkin.sweeper.ts` |
+| Weekly check-in, one alert a week · monthly review | **Existing** (CHECKIN) | `tec-core-backend/tec-life-service/src/modules/life/checkin.ts`, `…/modules/life/review.ts` |
+| "Before and after" measure on a step (a value before, a follow-up later) — separate from the daily answer | **Existing** | `tec-core-backend/tec-life-service/src/modules/life/life.service.ts` (`setJourneyMeasure` / `setJourneyFollowup`); `…/prisma/schema.prisma` (`enum LifeFollowupStatus`) |
+| Goal measurement beyond π | **Existing** (in production) | `tec-core-backend/tec-life-service/src/modules/life/measures.ts`; session-69 §35 |
+| Skills as a ladder, never a score | **Existing** | `tec-core-backend/tec-life-service/prisma/schema.prisma` (`enum LifeSkillLevel`, LEARNING → EXPERT) |
+| C1 «progress stopped» · C2 «Patterns in your days» | **Existing** | `Tec-Life/src/lib/life/friction.ts`, `Tec-Life/src/app/app/redesign/FrictionNote.tsx`, `Tec-Life/src/app/app/redesign/mirror/PatternsCard.tsx`; `tec-core-backend/tec-life-service/src/modules/life/patterns.ts` |
+| «لسه مفيدة؟» on their words (B2) | **Existing** | `tec-core-backend/tec-life-service/src/modules/life/life.service.ts` (`setMemoryAnswer`); `Tec-Life/src/app/app/redesign/today/TodayView.tsx` (the answer) · `Tec-Life/src/app/app/redesign/me/MeWords.tsx` (the settings) |
+| «أنا أتغيّر» — one sentence about who they are becoming | **Existing** | `tec-core-backend/tec-life-service/src/modules/life/life.service.ts` (`getSelf` / `setSelf`); `Tec-Life/src/app/app/components/Becoming.tsx`, shown in `Tec-Life/src/app/app/redesign/me/MeView.tsx` |
+| The scam check in Life's coach | **Existing** | `tec-core-backend/tec-ai-service/src/modules/life-talk/scam.ts` |
+| The decision guidance (R-047): an internal instruction card that tells the coach never to choose for the person — **not** a card shown in the app | **Existing** | `tec-core-backend/tec-ai-service/src/modules/life-talk/cards.ts` (`id: 'decision'`) |
+| Consent applied on reads, writes under the person lock (JOURNEY · CONVERSATIONS) | **Existing** (6 Dec) | tec-core-backend #572; `tec-core-backend/tec-life-service/src/modules/life/life.service.ts` (`consentWrite`) |
 | The buttons «حدّث نفسك» / «كمّل» | **Proposed** | — |
 | The scan (three questions) | **Proposed** | — |
 | Available updates = **Problem State** (§5) | **Proposed — not implemented** | baseline (KB #290, not merged): the next item after privacy |
@@ -170,12 +176,18 @@ A concept in this design is **not** evidence that a function exists. Only the ro
 The baseline's next item, the **Problem State**, is the engine of screen 2. Its job: from the person's own kept
 records, find what keeps coming back and is still open, and turn it into at most three evidenced updates.
 
-**Inputs.** Each is read only while its consent is on (#572 enforces this in the service):
-- the kept summaries (`problem`, `triggers`, `tried`, `helped`) under JOURNEY;
-- the daily step answers;
-- C1 friction;
-- C2 patterns, under DISCOVERIES;
-- the goals and their progress.
+**Inputs, each with its consent and where that consent is enforced today:**
+
+| Input | Consent | Enforced by (6 Dec) |
+|---|---|---|
+| The kept summaries (`problem`, `triggers`, `tried`, `helped`) | JOURNEY | the service: `listJourney` reads nothing with JOURNEY off (tec-core-backend #572) |
+| The daily step answers | JOURNEY | the service: read with the summaries in `listJourney` (#572), or in `getPatternDays` (below) |
+| C2 patterns | DISCOVERIES **and** JOURNEY | the service: `getPatternDays` refuses unless both are on (403 `DISCOVERIES_OFF`, then `JOURNEY_OFF`), in one REPEATABLE READ transaction, never a partial list — C2's own check, not #572 |
+| C1 friction | none of its own | computed in Tec-Life (`Tec-Life/src/lib/life/friction.ts`) from the goals and the journey reads above; its journey inputs are empty with JOURNEY off |
+| The goals and their progress | **none** — goals are self-declared, not consent-gated | `listGoals` reads them for their owner only |
+
+The Problem State adds no read path of its own; if it ever does, that path needs its own consent check in the
+service.
 
 **Output, per update:** the five things of §3.3. It holds no text of a conversation that was not kept.
 
@@ -196,8 +208,8 @@ optimised plan is **not** part of this design.
 
 - **No update without the person's tap.** Life proposes; it never installs.
 - Every input respects its consent. With a consent off, the updates built on it disappear, as the reads now enforce.
-- The version and the Changelog come from kept records only. Turning JOURNEY off deletes them, as it deletes the
-  journey today.
+- The version and the Changelog come from kept records only. Turning JOURNEY off deletes them with the journey, and
+  a new record starts if it is turned on again (§3.4). No number derived from deleted data is kept.
 - Reminders only under CHECKIN, at the person's time, and they stop with one tap.
 - No religious discourse is shown, and no inner truth is measured (the Foundational Reference, §1).
 
@@ -205,7 +217,7 @@ optimised plan is **not** part of this design.
 
 | Risk | Why it matters | Mitigation in this design |
 |---|---|---|
-| "Upgrade / new version" read as "the current you is defective" | Life speaks to people in hard moments; a support message exists for a heavy load | the governing principle (§0); the version never drops; the wording is tested in Arabic and the 12 languages before launch |
+| "Upgrade / new version" read as "the current you is defective" | Life speaks to people in hard moments; a support message exists for a heavy load | the governing principle (§0); the version never drops while the journey is kept (§3.4); the wording is tested in Arabic and the 12 languages before launch |
 | The version read as a score of the person | contradicts "no score" and the Foundational Reference | a history index only (§3.4); never compared between people; never shown to others |
 | Three updates invented to fill a screen | unknown treated as evidence | at most three, fewer when thin, none when there is nothing (§3.3) |
 | The "force them back" goal drifts into dark patterns | trust; Pi Browser users; P6 | the pull is only the person's own open update; reminders consented and stoppable (§3.5) |
