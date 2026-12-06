@@ -84,7 +84,7 @@ screens:
 | Stage | Meaning | Mapped to |
 |---|---|---|
 | SCAN | where am I now | screen 1, and the conversation |
-| IDENTIFY | which update matters now | screen 2: **the Problem State** (§5) |
+| IDENTIFY | which update matters now | screen 2: **Available Updates** (§5.2), built on what the Problem State of each conversation understood (§5.1) |
 | UPGRADE | do the step | screens 3–4; the step and its daily answer |
 | VERIFY | did it really change | the "before and after" measure; step days on separate days (§3.4) |
 | EVOLVE | what is next | the weekly and monthly reviews; «لسه مفيدة؟» on their words |
@@ -110,7 +110,7 @@ Three things are kept apart (reviewer's note 3):
 |---|---|---|
 | **Version number** | the count of **completed and evidenced** updates; a history index | a rating of the person; v2.0 is not "better" than v1.7 as a human |
 | **Changelog** (سجل التحديثات) | what changed, in the person's words, dated | a performance review |
-| **Current state** | what needs work now (§5) | a verdict |
+| **Current state** | what needs work now (§5.2) | a verdict |
 
 **Rules:**
 - **The version never goes down — while the records it rests on are kept.** A month away leaves v1.7. There is no
@@ -165,16 +165,57 @@ from notifications or guilt.
 | Consent applied on reads, writes under the person lock (JOURNEY · CONVERSATIONS) | **Existing** (6 Dec) | tec-core-backend #572; `tec-core-backend/tec-life-service/src/modules/life/life.service.ts` (`consentWrite`) |
 | The buttons «حدّث نفسك» / «كمّل» | **Proposed** | — |
 | The scan (three questions) | **Proposed** | — |
-| Available updates = **Problem State** (§5) | **Proposed — not implemented** | baseline (KB #290, not merged): the next item after privacy |
+| The Problem State inside a conversation (§5.1) | **Proposed — not implemented** | baseline §7 (KB #290, not merged): the next item after privacy; today the plan is computed before the understanding step (`tec-core-backend/tec-ai-service/src/modules/life-talk/life-talk.controller.ts`, lines 389 and 408) |
+| Available Updates across a person's records (§5.2) | **Proposed — not implemented** | — |
 | Version number · Changelog view | **Proposed — not implemented** | — |
 | Battery (energy as its own signal) | **Not implemented** | only the feelings above |
 
 A concept in this design is **not** evidence that a function exists. Only the rows marked *Existing* are.
 
-## 5. Problem State = the available updates
+## 5. Two layers: the Problem State (in a conversation) and Available Updates (across a person's records)
 
-The baseline's next item, the **Problem State**, is the engine of screen 2. Its job: from the person's own kept
-records, find what keeps coming back and is still open, and turn it into at most three evidenced updates.
+**Corrected on review (6 Dec).** v0.1 made the baseline's *Problem State* the engine of screen 2. The baseline
+(`audits/LIFE_ENGINEERING_BASELINE_2026-12-05.md` §7, KB #290) defines it inside **one conversation**. They are two
+layers:
+
+```
+the current conversation
+  → Problem State: the problem · the constraints, numbers and budget · what was tried · the blockers ·
+                   what is unknown · the outcome wanted
+  → understanding that shapes the plan          (before planReply, not after it)
+  → the plan and the steps
+  → kept only on the person's tap, under its consent
+  → kept summaries
+  → Available Updates: the updates proposed across the person's records (screen 2)
+```
+
+### 5.1 Layer 1 — the Problem State, inside a conversation
+
+What Life needs to understand the problem **before** it plans the reply:
+- the problem, and the outcome the person wants;
+- the constraints, the numbers and the budget they stated;
+- what they already tried;
+- the blockers;
+- what is not known.
+
+**Today** (read 6 Dec; tec-core-backend `tec-ai-service/src/modules/life-talk/life-talk.controller.ts`), the order is
+the other way round. The plan (`planReply`, line 389) is computed **before** the understanding step (`understand`,
+line 408), so understanding cannot shape it. The baseline asks for that order to be revisited.
+
+**It must keep** what the person stated:
+- explicit constraints. The open finding: «2 million» was not kept, and a 3-million split followed;
+- no extra model call unless it is justified and measured. The baseline prefers deterministic context assembly first.
+
+**It cannot recover what never reached the model.** Before a message leaves for the model, `minimise`
+(`tec-core-backend/tec-ai-service/src/modules/life-talk/minimise.ts`) replaces any run of 6+ digits with `[NUMBER]`.
+So «معايا 2000000 جنيه» reaches the model as «معايا [NUMBER] جنيه». Whether amounts may pass is a **separate privacy
+decision**, analysed for the reviewer on its own. It is not changed by this design.
+
+### 5.2 Layer 2 — Available Updates, across a person's records
+
+The engine of screen 2. Its job: from the person's own **kept** records — the summaries that layer 1 helped
+produce, and what follows them — find what keeps coming back and is still open, and turn it into at most three
+evidenced updates.
 
 **Inputs, each with its consent and where that consent is enforced today:**
 
@@ -186,17 +227,13 @@ records, find what keeps coming back and is still open, and turn it into at most
 | C1 friction | none of its own | computed in Tec-Life (`Tec-Life/src/lib/life/friction.ts`) from the goals and the journey reads above; its journey inputs are empty with JOURNEY off |
 | The goals and their progress | **none** — goals are self-declared, not consent-gated | `listGoals` reads them for their owner only |
 
-The Problem State adds no read path of its own; if it ever does, that path needs its own consent check in the
+Available Updates add no read path of their own; if they ever do, that path needs its own consent check in the
 service.
 
 **Output, per update:** the five things of §3.3. It holds no text of a conversation that was not kept.
 
-**What it must keep** (from the baseline):
-- explicit constraints the person stated. The open finding: «2 million» was not kept, and a 3-million split
-  followed;
-- no extra model call unless it is justified and measured.
+### 5.3 What neither layer may do
 
-**What it must not do:**
 - choose for the person;
 - rank people;
 - store a conclusion the person never saw.
@@ -230,7 +267,7 @@ optimised plan is **not** part of this design.
 2. **The owner:** the wording — «حدّث نفسك» / «كمّل تحديثك» / «إنت v1.7» / «النسخة الجديدة من الإنسان» — and
    whether "Upgrade" appears in any language.
 3. **The reviewer:** what "an evidenced update" is (§3.4 a or b, and N).
-4. **The reviewer:** the Problem State inputs and output (§5); whether a model call is needed at all for screen 2.
+4. **The reviewer:** the Problem State in a conversation (§5.1) and the inputs and output of Available Updates (§5.2); whether a model call is needed at all for either.
 5. **The reviewer:** the scan's three questions, and whether «battery» becomes a recorded signal (a new consent? a new
    table?) or stays a question of the moment.
 6. **The owner:** where the version shows: only in Me («أنا أتغيّر»), or on Today too.
