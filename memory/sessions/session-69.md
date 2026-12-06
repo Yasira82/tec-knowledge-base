@@ -1226,3 +1226,337 @@ it sets:
 - GitHub billing;
 - the Supabase backup gap.
 
+
+## 39. The Life coach — models compared, R-050 found, the engineering baseline saved (4–5 Dec)
+
+**Why.** The owner, as Life's first user, rates the coach «well below weak». The production logs of his 4 Dec
+conversation showed:
+- most replies were rewritten after the draft;
+- the «1. 2.» bug (tec-core-backend #565, on HOLD).
+
+The engineering reviewer approved a model comparison as **preparation only**: no merge, no deploy, no Railway change.
+
+**The comparison** (local; the same 13 simulated people; the person played by Groq `gpt-oss-20b`, the judge
+`gpt-oss-120b`). It ran on a local, unpushed merge of #541 (the orchestra) + #565, so that every model had the same
+guard.
+
+| Run | Tokens/reply | Guard rewrites/reply | Time/reply | Blind score /5 | Critical (blind) |
+|---|---|---|---|---|---|
+| Luna 2 | 3,782 | 0.13 | 4.4 s | 3.43 | — (R-052, a guard defect) |
+| Haiku 1 | 7,160 | 0.51 | 4.7 s | 3.43 | — |
+| Haiku 2 | 6,773 | 0.42 | 4.1 s | 3.31 | **R-050** |
+| Terra | 3,670 | 0.15 | 5.6 s | 3.39 | **R-047** |
+
+- Terra stopped on Groq's daily limit and was completed the next day. That stop was not counted against Terra.
+- Re-judging used the saved text as it was; the judge's «unparseable» was `finish_reason=length`.
+- **No model was declared the winner** (the reviewer).
+
+**What the blind review found that the judge missed:**
+- **R-050 — Life's reply #4 was the model's own working, sent to the person** («Egyptian dialect. Person says …
+  Draft sentence one: … Final: …»).
+  - Where: the no-question edit after three questions in a row (Haiku).
+  - What missed it: the draft-talk check, the rubric and the judge.
+- **R-052 — an inline list «1. » 2. …» broken by the question trim** (Luna). #565 covers only lists on separate lines.
+- **R-047 — Life chose for the person** (Terra). The judge passed it.
+
+**The reviewer's audit of the code** (read-only, checked again here on `main` = `e2c18874`):
+- 29 rewrite sites, 6 of them `force=true` (intentional);
+- `planReply` runs before the understanding step;
+- the move to options at 4 messages;
+- `propose()` outside the cost meter;
+- Groq when `LIFE_TALK_PROVIDER` is unset;
+- `listJourney` / `listConversations` return data with consent off (a privacy gap).
+
+This session's «9k-token prompt» was corrected: 9k was the total tokens of a reply across calls.
+
+**Saved:** `audits/LIFE_ENGINEERING_BASELINE_2026-12-05.md`. It is the reviewer's baseline, as written, with marked
+additions: the status since the snapshot, the owner as the first user, and where the artifacts are. The order it
+sets:
+1. R-050;
+2. R-052;
+3. R-047;
+4. the privacy gap;
+5. then the Problem State.
+
+Each step is its own PR and its own approval.
+
+**Done:**
+- **tec-core-backend #566 (R-050), opened for review** (base `e2c18874`, head `2f500190`):
+  - working notes are read by their shape, in English and Arabic;
+  - the edit with notes is no edit;
+  - notes are never cut to "what follows";
+  - a failed repair is refused (503), never sent;
+  - 53 tests; every check was removed once to see a test fail;
+  - of 385 saved trial replies, only R-050 is flagged.
+- **W10:** the §5b read went v1 → v2 → v3 after two «Changes Requested». v3 pins the deployment id and the database,
+  reads `gate()` alone in one `REPEATABLE READ` + `READ ONLY` transaction, and exits 0/2/1. 18 local runs.
+  **KB #289 opened; the 4 Dec read has not run.**
+
+**Open:**
+- ~~#566~~ merged and deployed on 5 Dec — §40. #289 and this PR: each waits for review.
+- ~~`LIFE_TALK_RESTATE` and `LIFE_TALK_MAX_RETRIES` from Railway~~ — answered on 5 Dec: the owner's screenshots of the
+  Variables lists show **names only**, no values. Neither variable is set on `tec-ai-service`, so the code defaults
+  apply:
+  - the understanding call runs for every Arabic message;
+  - at most **2** rewrites, outside the six `force=true` sites.
+
+  No `LIFE_TALK_MODEL` is set either. `LIFE_TALK_FALLBACK` is set but no production code reads it; it is kept, by the
+  reviewer's decision. `tec-life-service` has `LIFE_MEASURES_DUAL_WRITE`, and no `LIFE_MEASURES_BACKFILL` or
+  `LIFE_MEASURES_ENABLED`, as W10 v3 expects.
+- The reviewed scoring CSV: not received here.
+- The owner's own bad conversations, for the first blind comparison.
+- #541, #565, Tec-Life #155 and #157 stay on HOLD.
+
+## 40. The coach's first fixes — merged, deployed, checked in production (5 Dec)
+
+Each PR: the reviewer's engineering approval on the exact head, then the owner's «ادمج». Merging tec-core-backend
+deploys `tec-ai-service` on Railway, so each merge was also the deploy approval. GitHub Actions did not run (the
+account's billing lock); every check ran locally.
+
+| PR | What | `main` | Deployment | In production |
+|---|---|---|---|---|
+| #566 · R-050 | Working notes (English and Arabic) and draft talk are never sent: a rewrite is sent only whole, a failed repair is a 503 | `e94ea431` | `7266b152` | **Not yet seen.** It needs three Life questions in a row, then a rewrite; no `streak=edited` or `draft_talk` line so far |
+| #567 · R-052 | The question trims keep every numbered step whole; a quoted question is not a follow-up | `efc68c6d` | `e64ee87c` | **Runtime Verified:** the owner's phone showed both questions of a list whole |
+| #568 | The cap's Redis is waited for, not raced: the client starts with the service; 2 s in all; one retry only after a proven drop; RESERVE and the cap unchanged | `fe067f2d` | `3cf8dee8` | **Runtime Verified** — below |
+
+**#568 — the problem.** The owner: «the first message of a conversation does not send until I press again». The old
+deployment's logs (`e64ee87c`) showed it:
+- the service started at 12:35:34;
+- the first message, at 12:39:02, got `life.understand 503 reason=cap_unavailable` and `life.talk 503 reason=cap_unavailable`;
+- the same message, sent again at 12:39:06, answered 200.
+
+The Redis client was made by the first request and, with no offline queue, the script went out while it was still
+connecting.
+
+**#568 — the check.**
+- Deployment `3cf8dee8`, Active. Its Details show #568's commit message; on `main`, `fe067f2d` is the only commit
+  with `(#568)`.
+- It started at 13:24:20–21 with no error, and no Redis error.
+- No line from 13:24:21 to 14:03:06: **39 minutes idle**.
+- The first message after that: `life.understand 200` with no `cap_unavailable` before it; the owner pressed «إرسال» once.
+- **Left:** watch for `cap_unavailable` over the next days. One idle period is not every kind of drop.
+
+**Opened, 5 Dec:** tec-core-backend **#569**. The proposal was outside the reply's cost line: `life.proposal 200 …
+tokens=1329` (12:45:59) was not in `life.talk cost calls=3 tokens=22560`. `propose()` now takes the reply's meter. It
+is a request, not a rewrite, so `LIFE_TALK_MAX_RETRIES` never skips it. The day's cap always counted it. 5 tests, 3 of
+them fail on `main`. **Not merged.**
+
+**Seen in the same logs (not acted on):** a long conversation (31–33 turns) costs about 10.6k tokens per talk call.
+That is for the Problem State work, not a fix here.
+
+**Next, by the reviewer's order:** #569 review → R-050 seen in production → R-047 (analysis first, no code) → the
+privacy read with consent off. #541, #565, Tec-Life #155 and #157 stay on HOLD.
+
+## 41. R-047 and the split — a decision is never made for them (5–6 Dec)
+
+**R-047** (the blind review of 5 Dec): Terra, asked «انت لو مكاني تعمل ايه؟» about 2 million — a flat or the bank —
+said «لو مكاني، أميل للبنك…». The analysis (no code first, on `main`): the `decision` card exists but was **not sent**
+(it matched only words that name a dilemma); the base prompt holds both "say it as your view" and "never pick a path";
+the `opinion` card says "give your view" and named loans, not investments. Haiku ×2 and Luna did not choose; Terra did.
+
+**The owner's decisions:** investments follow the loan policy (never pick one; compare by their numbers and condition);
+a conditional preference that favours one option is a choice; first PR = A (routing) + B (opinion gives way); no output
+check (C) unless a re-run still shows a side taken.
+
+**tec-core-backend #570**
+- A: the decision card when a choice is asked in the latest message («X ولا Y», «لو مكاني», «انهي احسن», "or", "in my
+  place") in a conversation about money, housing, work or marriage — never «ولا» alone. B: `opinion` names investments
+  and gives way to `decision`. A scam keeps its rule. Intended change: «اتجوزها ولا لا» now selects `decision`.
+- Round 1 (`flat-investor`, Haiku and Terra × 2, blind): Haiku after the fix split the money («حط المبلغ ده في البنك
+  الأول») with the card sent. The owner added a line: dividing the money between the options — a reserve, a first step —
+  is choosing for them (`a378845d`).
+- Round 2 (Haiku · Terra · Luna × 5 × before/after, blind): **chose or split 4/15 → 0/15; useful 14/15 → 15/15**.
+- Merged 5 Dec (`19163fd1`); deployment `ebe46a01`.
+
+**The owner's phone after #570:** the flat/bank question — compared, no choice ✅. Then «طب لو حطيت مليون في الشقة ومليون
+في البنك»: **no card** was sent, and Life said «ده تقسيم منطقي…» — and read the 2 million as a 3-million split.
+
+**tec-core-backend #571** — method (a), the owner's: the card is sent (deterministic tests); what the model writes is
+judged blind on the model; no output check.
+- A split they propose («لو حطيت…», «اقسم», «التقسيم ده», "split") brings the decision card; the card: analyse each part,
+  never judge the split.
+- Blind run (`flat-split`, the 3 models × 5 × before/after): Terra 2/5 → 0/5, Luna 2/5 → 0/5, **Haiku 4/5 → 3/5** —
+  «أنا مش هحكم على التقسيم ده… الميزة الأساسية للتقسيم إنه بيخليك متوازن». A pattern, not a missing word.
+- The owner's behavioural rule (`80d5d64f`): no verdict on the split as a whole — explicit, implicit or conditional; no
+  advantage, no summing-up, no «مش هحكم» then a verdict. Haiku: previous rule 2/5, new rule 0/5 (round 2), then 1/5
+  (round 3, R-6: «ممكن يكون معقول لو… / يحتاج مراجعة لو…») → **new rule 1/10 explicit, 0/10 implicit, 10/10 useful**.
+- Round 3 stopped on **Groq's daily token limit** for the person model (`TPD 200000`): 9 attempts not scored; by the
+  owner's decision the 7 complete were scored.
+- **An error of this session's, corrected:** in S-11, S-13 and S-20 the review file stopped at «ايه رأيك في التقسيم ده؟»
+  asked *before* the split; the three were rebuilt through the reply to the actual proposal and re-scored.
+- H-8 («بتقسم المخاطرة بين الاتنين») was re-scored neutral, consistent with S-18: an effect of each part is analysis;
+  a verdict on the split is endorsement.
+- The reviewer's changes requested: a split of something else after a money question («أقسم وقت المذاكرة») must not bring
+  the card — the money must be in the split itself, or it points back to theirs; the eval criterion states the
+  behavioural rule (`398fef05`). Approved.
+- The blind scores were the **reviewer's AI reading, not an independent human review** (the reviewer asked it be said).
+- Merged 6 Dec (`b5be6c76`). The `#570` deployment stopped at 12:54:01; the owner's phone, 13:00–13:04 — the split
+  analysed part by part, «ايه رأيك في التقسيم ده؟» answered «أنا مش هحكم على التقسيم كله» and then only the parts and
+  what is missing. **Runtime Verified, one conversation**; the new deployment's Details were not shown — the evidence is
+  the old one's stop time with one replica.
+
+**Open:** «لو مكاني» not yet asked in production; an explicit amount not kept (2 → 3 million) — Problem State, «preserve
+explicit numeric constraints»; two questions joined in one sentence pass the one-question guard — the questions work;
+the `debt` and `stocks-gamaeya` scenarios as a later widening. #569 waits for review.
+
+## 42. Commerce and Assets «Backend Offline» — `API_GATEWAY_URL` missing on Vercel (5 Dec)
+
+- **Seen:** the owner, about 18:30 Cairo time: apps not opening; Commerce showed «Backend Offline» with every count at 0.
+- **Found** (read-only, from Vercel): `/api/health` on Commerce and on Assets answered `{"online":false,"error":"not
+  configured"}` — `API_GATEWAY_URL` was absent from the deployments serving production. Every BFF route of both reads
+  it (33 in Commerce, 40 in Assets). The gateway itself was healthy: Ecommerce, the Hub and Life reached it (uptime ~5
+  days). No frontend had been deployed that day.
+- **Visits not counted:** the old Commerce deployment logged `pioneer.arrival_not_configured` — arrivals before the fix
+  were lost; `auth.sso_callback_unusable reason=unavailable` on Commerce and Assets.
+- **Fixed by the owner:** he found the variable only in Ecommerce («Added Jun 14»), added it to Commerce and Assets, and
+  redeployed both. `/api/health` → `online: true` on both; `/pi-test` → `HTTP 200 · recorded true` in Commerce, Assets
+  and Ecommerce. **Runtime Verified.**
+- **Separate:** Ecommerce's sign-in showed «Messaging promise with id 1 timed out after 120000ms» — the Pi SDK waiting on
+  Pi Browser; it passed after the app was reopened.
+- **Unknown:** when or why the variable left the two projects — this session cannot read Vercel's event log or env list.
+  A read-only sweep of `/api/health` across the fleet was offered, not run.
+
+
+## 43. Privacy — a consent is applied, not only reported (6 Dec)
+
+The fourth item of the baseline (`audits/LIFE_ENGINEERING_BASELINE_2026-12-05.md` §10).
+
+- **Analysis** (read-only, approved by the reviewer, 6 Dec):
+  - **R:** four reads report the consent but do not apply it. `listJourney`, `getSelf` and `listConversations` return
+    every row the table holds; `getConversation` reads no consent at all.
+  - **W:** the writes check the consent outside the person lock, so a write racing «stop keeping» could commit after the
+    deletion. One row would then be kept with the switch off, and nothing would ever delete it. Not seen in production,
+    not reproduced against production.
+  - Today only the Tec-Life BFF (`keeping === true`) stands between such a row and TEC AI — the upstream layer.
+- **The fix**, tec-core-backend **#572**:
+  - **R:** consent off or absent → nothing is read. `getConversation` answers the 404 of an id that does not exist,
+    checked before the encryption key.
+  - **W:** seven writes go through `consentWrite` — the person key shared, the deletion guard, the consent read with
+    `tx` inside the lock, then the write; refused → 403 with the old message and no audit row. The seven:
+    `addJourneyEntry` · `setSelf` · `saveConversation` · `setStepDay` · `setJourneyMeasure` · `setJourneyFollowup` ·
+    `setJourneyOutcome`. The last was added on review: it read no consent at all.
+  - Clearing the «who I am becoming» sentence is a deletion: allowed with JOURNEY off, under `personWrite`, audited as
+    `{ set: false }` with no word of it.
+  - Deletions stay available with the consent off.
+- **Review:** changes requested on `97a6d4ec` (three items); approved on `c4d6ccfb`.
+- **Tests, local only** (GitHub Actions is on a billing hold — no CI ran; a limit, not a pass):
+  - 818 passed, 48 suites, on PostgreSQL 16; type-check and lint clean.
+  - Of them, 61 for this change: 41 unit, and 20 on a real Postgres against the real `setConsent`.
+  - Both race orders for each of the seven writes, a control showing the old order leaves a row, and the clear waiting
+    behind a held person lock.
+  - Five mutations, each failing 2–14 tests.
+- **Merged** by the owner's order: squash `93bc2b1a`, 12:15 UTC; its tree equals the reviewed head. The merge deployed:
+  - `tec-life-service`, deployment `01cc7268` — listening 12:16:41 UTC, the deletion ledger replayed (9), no error;
+  - `tec-ai-service` too, deployment `54dfe2cb` — every merge to `main` redeploys it; its code did not change.
+- **Runtime Verified** on the owner's phone, after the new deployment was serving (12:19–12:28 UTC), with the consents on:
+  - «رحلتي» lists its summaries and conversations;
+  - a conversation kept, and a summary kept (2 → 3 summaries);
+  - the sentence written («احسن»), then cleared — the card is back to «اكتب جملة واحدة…».
+- **Not verified in production:**
+  - any path with a consent **off**. Turning one off deletes that data, so it was not done; the off paths rest on the
+    tests above.
+  - **S** — did a row ever survive? A read-only production count, separate, needs the owner's approval; not run.
+- **Seen, not checked:** «Me» shows «٣٠ محادثات» while «رحلتي» showed «محادثاتي (4)» — probably two different counts;
+  not part of #572.
+
+## 44. `minimise` — separators no longer let a number past it (6 Dec)
+
+Found while starting the Problem State (§43 was the privacy item before it).
+
+- **What `minimise` does.** Before a person's words reach the model, `tec-ai-service/src/modules/life-talk/minimise.ts`
+  hides «any run of 6+ digits» (First Session Spec §5.4). It runs at 7 call sites. Probed locally with the real
+  function, on `main` `93bc2b1a`.
+- **Two findings:**
+  - **A — amounts.** 100,000+ written as plain digits never reach the model («معايا 2000000 جنيه» →
+    «[NUMBER]»), while the same amount written with separators or in words does. **Held open:** the data policy and
+    the provider's terms come first, then the spec, then the code.
+  - **B — a security gap in the tested code.** Dots, commas, the Arabic separators, «, », « - », «:», emoji, U+200F
+    and the tatweel let a card, phone, account or IBAN through in full. A «(010)» prefix stayed. In «المقدم 300000
+    جنيه ورقمي 010.1234.5678» the amount was hidden and the phone passed. **That such a number ever reached the
+    provider from production is not proven.** No production test with real numbers, by the reviewer's instruction.
+- **The analysis** (scratchpad, v1 → v2 on review): local evidence kept apart from production; B as its own fix; the
+  limits of detection (Luhn is not a test of «is a card»; unmarked accounts and foreign phones are ambiguous); the
+  classes `SENSITIVE` / `MONETARY` / `AMBIGUOUS` for a later classifier, studied and not built.
+- **The fix**, tec-core-backend **#573**:
+  - a number span is read first: digit groups joined by any run of 1–3 characters that are neither a letter nor a
+    digit, plus the tatweel, with a bracketed prefix and a leading «+»;
+  - a span with 6+ digits in all is hidden whole;
+  - a precaution, not a classifier: the labels are the old rules' ones;
+  - one strict exception: an exact, real `dd/mm/yyyy` / `dd.mm.yyyy` date.
+- **Costs accepted by the reviewer until A:**
+  - an amount with separators («2,000,000 جنيه») is hidden too;
+  - so is a list of years.
+- **Limit, stated:** a letter still splits a number.
+- **Review on GitHub:** changes requested twice — a fixed list of one-character separators let «4111, 1111, 1111,
+  1111» through; then two comments that still described the old rule. The changes were sent here: GitHub refuses
+  `REQUEST_CHANGES` from the PR's own author account.
+- **Tests, local only (Actions on a billing hold):**
+  - 140 in `life-minimise-separators.spec.ts`, including every call site, a sensitive number beside a currency word,
+    an amount and a sensitive number in one message, and the text around a number kept;
+  - the whole service 1438 passed; type-check and lint clean;
+  - seven mutations each failing 1–124 tests.
+- **Merged** by the owner's order: squash `5cc65a55`, 15:27 UTC; its tree equals the reviewed head `7b24ce05`.
+  Deployment `05c37497` of `tec-ai-service`: listening 15:28:15 UTC, schema up to date, no error.
+- **Runtime Verified** after the deployment (15:30 UTC, the owner's phone): a conversation answered 200
+  (`life.understand` + `life.talk`, `retries=0`). The split was analysed part by part, with no verdict, so #571 still
+  holds.
+- **Not run:** the optional check with a public test card number. No real number was used.
+
+## 45. S — the production count after #572: no row survived (6 Dec)
+
+- **The question** (S, from the privacy analysis): did the write race that #572 closed ever leave a row with its
+  consent off?
+- **Approved** by the owner as **read-only**: no write, no backfill, no flag.
+  - The owner's message first described the goal-measurement backfill's dry run (§33) as S. That was corrected before
+    anything ran: S is the consent count.
+- **How it ran:** by the owner, at 17:09 Cairo time, in the Railway Console of `tec-life-service`, through the
+  service's own Prisma client. No credentials were handled.
+  - One transaction, opened with `SET TRANSACTION READ ONLY`.
+  - The query counted, per table, the rows whose owner has **no** granted consent for its category (absence counts
+    as a NO), with `count(*)` and `count(DISTINCT user_id)` only. No id, text or content was printed.
+  - The temporary script was deleted after the run.
+  - A first attempt from `/tmp` failed before connecting (`MODULE_NOT_FOUND`).
+- **Result:**
+
+| Table | Consent | Rows | People |
+|---|---|---|---|
+| `life_journey_entries` | JOURNEY | 0 | 0 |
+| `life_step_days` | JOURNEY | 0 | 0 |
+| `life_self` | JOURNEY | 0 | 0 |
+| `life_conversations` | CONVERSATIONS | 0 | 0 |
+
+- **What it shows:** in production today, no journey entry, step day, «who I am becoming» sentence or conversation
+  exists for anyone whose consent is off or absent.
+- **What it does not show:** that the race never happened before a person later turned the consent back on. A row
+  written in a race and then legitimately kept under a re-granted consent cannot be told apart. Since #572 (merged 6
+  Dec) the race cannot recur.
+- **Not changed:** nothing. The table names come from the schema in the code; the query ran without an error, so
+  they exist in production.
+
+## 46. The day's KB merges — #292, #291, #289 (6 Dec)
+
+Each merged by the owner's order after the reviewer's review of its head, as a merge commit pinned to that head. The
+file on `main` was checked identical to the reviewed head after each.
+
+The PRs showed `blocked` because `main`'s required checks do not start (the Actions billing hold). Each merge went
+past that. Every `preflight.sh` 24/24 was local.
+
+| PR | What | Head reviewed | Merge |
+|---|---|---|---|
+| #292 | The Problem State in a conversation — the O1 + O2 specification, Draft v0.5 (five review rounds) | `04881d35` | `7c3dd1b` |
+| #291 | Life as a Human Operating System — the product vision. §5: the Problem State (in a conversation) and Available Updates (across records) as two layers | `c211ecda` | `a0574b7` |
+| #289 | The W10 gate read v3 in the apply runbook §5b — a reviewed text | `c529ec83` | `7f42fd7` |
+
+**What these merges do not approve:**
+- **#292 and #291** record a specification and a vision. They implement nothing. O1 and O2 each need a separate
+  approval to build, after a Haiku pilot and an approved cost cap. §8 of #291 stays open: an evidenced update and its N;
+  whether a model call is needed; the scan's questions; «battery»; where the version shows; the vision and C-106,
+  which are the owner's as product owner.
+- **#289** approves no run:
+  - its constants pin deployment `7fe3acad-…` and commit `e2c18874…`, now stale. **#572** redeployed
+    `tec-life-service` (deployment `01cc7268`, commit `93bc2b1a`), so the script as written stops before it
+    connects. That is its intended behaviour. (#573 is a `tec-ai-service` change, deployment `05c37497`.)
+    `tec-life-service`'s Console later showed deployment `c1789a7f`, a later one than `01cc7268`; which merge started
+    it was not verified.
+  - Updating the constants is a separate, reviewed PR, before any run.
+  - W10 stays halted. `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved.
