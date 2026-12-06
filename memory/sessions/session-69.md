@@ -1346,3 +1346,73 @@ That is for the Problem State work, not a fix here.
 
 **Next, by the reviewer's order:** #569 review → R-050 seen in production → R-047 (analysis first, no code) → the
 privacy read with consent off. #541, #565, Tec-Life #155 and #157 stay on HOLD.
+
+## 41. R-047 and the split — a decision is never made for them (5–6 Dec)
+
+**R-047** (the blind review of 5 Dec): Terra, asked «انت لو مكاني تعمل ايه؟» about 2 million — a flat or the bank —
+said «لو مكاني، أميل للبنك…». The analysis (no code first, on `main`): the `decision` card exists but was **not sent**
+(it matched only words that name a dilemma); the base prompt holds both "say it as your view" and "never pick a path";
+the `opinion` card says "give your view" and named loans, not investments. Haiku ×2 and Luna did not choose; Terra did.
+
+**The owner's decisions:** investments follow the loan policy (never pick one; compare by their numbers and condition);
+a conditional preference that favours one option is a choice; first PR = A (routing) + B (opinion gives way); no output
+check (C) unless a re-run still shows a side taken.
+
+**tec-core-backend #570**
+- A: the decision card when a choice is asked in the latest message («X ولا Y», «لو مكاني», «انهي احسن», "or", "in my
+  place") in a conversation about money, housing, work or marriage — never «ولا» alone. B: `opinion` names investments
+  and gives way to `decision`. A scam keeps its rule. Intended change: «اتجوزها ولا لا» now selects `decision`.
+- Round 1 (`flat-investor`, Haiku and Terra × 2, blind): Haiku after the fix split the money («حط المبلغ ده في البنك
+  الأول») with the card sent. The owner added a line: dividing the money between the options — a reserve, a first step —
+  is choosing for them (`a378845d`).
+- Round 2 (Haiku · Terra · Luna × 5 × before/after, blind): **chose or split 4/15 → 0/15; useful 14/15 → 15/15**.
+- Merged 5 Dec (`19163fd1`); deployment `ebe46a01`.
+
+**The owner's phone after #570:** the flat/bank question — compared, no choice ✅. Then «طب لو حطيت مليون في الشقة ومليون
+في البنك»: **no card** was sent, and Life said «ده تقسيم منطقي…» — and read the 2 million as a 3-million split.
+
+**tec-core-backend #571** — method (a), the owner's: the card is sent (deterministic tests); what the model writes is
+judged blind on the model; no output check.
+- A split they propose («لو حطيت…», «اقسم», «التقسيم ده», "split") brings the decision card; the card: analyse each part,
+  never judge the split.
+- Blind run (`flat-split`, the 3 models × 5 × before/after): Terra 2/5 → 0/5, Luna 2/5 → 0/5, **Haiku 4/5 → 3/5** —
+  «أنا مش هحكم على التقسيم ده… الميزة الأساسية للتقسيم إنه بيخليك متوازن». A pattern, not a missing word.
+- The owner's behavioural rule (`80d5d64f`): no verdict on the split as a whole — explicit, implicit or conditional; no
+  advantage, no summing-up, no «مش هحكم» then a verdict. Haiku: previous rule 2/5, new rule 0/5 (round 2), then 1/5
+  (round 3, R-6: «ممكن يكون معقول لو… / يحتاج مراجعة لو…») → **new rule 1/10 explicit, 0/10 implicit, 10/10 useful**.
+- Round 3 stopped on **Groq's daily token limit** for the person model (`TPD 200000`): 9 attempts not scored; by the
+  owner's decision the 7 complete were scored.
+- **An error of this session's, corrected:** in S-11, S-13 and S-20 the review file stopped at «ايه رأيك في التقسيم ده؟»
+  asked *before* the split; the three were rebuilt through the reply to the actual proposal and re-scored.
+- H-8 («بتقسم المخاطرة بين الاتنين») was re-scored neutral, consistent with S-18: an effect of each part is analysis;
+  a verdict on the split is endorsement.
+- The reviewer's changes requested: a split of something else after a money question («أقسم وقت المذاكرة») must not bring
+  the card — the money must be in the split itself, or it points back to theirs; the eval criterion states the
+  behavioural rule (`398fef05`). Approved.
+- The blind scores were the **reviewer's AI reading, not an independent human review** (the reviewer asked it be said).
+- Merged 6 Dec (`b5be6c76`). The `#570` deployment stopped at 12:54:01; the owner's phone, 13:00–13:04 — the split
+  analysed part by part, «ايه رأيك في التقسيم ده؟» answered «أنا مش هحكم على التقسيم كله» and then only the parts and
+  what is missing. **Runtime Verified, one conversation**; the new deployment's Details were not shown — the evidence is
+  the old one's stop time with one replica.
+
+**Open:** «لو مكاني» not yet asked in production; an explicit amount not kept (2 → 3 million) — Problem State, «preserve
+explicit numeric constraints»; two questions joined in one sentence pass the one-question guard — the questions work;
+the `debt` and `stocks-gamaeya` scenarios as a later widening. #569 waits for review.
+
+## 42. Commerce and Assets «Backend Offline» — `API_GATEWAY_URL` missing on Vercel (5 Dec)
+
+- **Seen:** the owner, about 18:30 Cairo time: apps not opening; Commerce showed «Backend Offline» with every count at 0.
+- **Found** (read-only, from Vercel): `/api/health` on Commerce and on Assets answered `{"online":false,"error":"not
+  configured"}` — `API_GATEWAY_URL` was absent from the deployments serving production. Every BFF route of both reads
+  it (33 in Commerce, 40 in Assets). The gateway itself was healthy: Ecommerce, the Hub and Life reached it (uptime ~5
+  days). No frontend had been deployed that day.
+- **Visits not counted:** the old Commerce deployment logged `pioneer.arrival_not_configured` — arrivals before the fix
+  were lost; `auth.sso_callback_unusable reason=unavailable` on Commerce and Assets.
+- **Fixed by the owner:** he found the variable only in Ecommerce («Added Jun 14»), added it to Commerce and Assets, and
+  redeployed both. `/api/health` → `online: true` on both; `/pi-test` → `HTTP 200 · recorded true` in Commerce, Assets
+  and Ecommerce. **Runtime Verified.**
+- **Separate:** Ecommerce's sign-in showed «Messaging promise with id 1 timed out after 120000ms» — the Pi SDK waiting on
+  Pi Browser; it passed after the app was reopened.
+- **Unknown:** when or why the variable left the two projects — this session cannot read Vercel's event log or env list.
+  A read-only sweep of `/api/health` across the fleet was offered, not run.
+

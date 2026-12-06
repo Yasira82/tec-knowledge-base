@@ -175,7 +175,9 @@ After R-050, R-052, R-047, and privacy enforcement are addressed:
 > | `life.proposal` outside the cost line (§3) | tec-core-backend **#569** opened for review: the proposal takes the reply's meter, never the rewrites' cap. The day's cap always counted it. **Not merged** |
 > | W10 v3 | KB **#289** opened for review. **Not merged, not run** |
 > | This baseline | Saved here, the durable Phase 0 record that §10 found missing |
-> | R-047 · privacy · Problem State · evaluation | Not started |
+> | R-047 | tec-core-backend **#570** (A + B + the split line): the decision card is sent when a choice is asked about money, housing, work or marriage; investments follow the loan policy. Blind re-run, Haiku · Terra · Luna × 5: chose 4/15 before, **0/15** after; useful 14/15 → 15/15. **Merged 5 Dec** (`19163fd1`) |
+> | A split the person proposes (found on the owner's phone after #570) | tec-core-backend **#571**: the split brings the decision card when the money is in it; the card forbids any verdict on the split, implicit or conditional. Blind runs: Terra, Luna 2/5 → 0/5; Haiku 4/5 → 3/5, then with the behavioural rule **1/10** (conditional), 0/10 implicit, 10/10 useful. **Merged 6 Dec** (`b5be6c76`); the owner's phone: analysed, no verdict |
+> | Privacy · Problem State · evaluation | Not started. Found for the Problem State: an explicit amount not kept («2 million» → a 3-million split) |
 > | Production `LIFE_TALK_RESTATE` / `LIFE_TALK_MAX_RETRIES` (§3) | **Not set** on `tec-ai-service`: the owner's Variables list, names only, 5 Dec. The defaults apply: the understanding call for every Arabic message; at most 2 rewrites (the six `force=true` sites aside). No `LIFE_TALK_MODEL` either. `LIFE_TALK_FALLBACK` is set but read by no production code |
 
 **Execution rule:** Every item moves through `DISCOVER → SPECIFY → IMPLEMENT → TEST → REVIEW → APPROVE`. A PR being opened is not approval to merge; a document being approved is not approval to implement; and no production action is implied.
