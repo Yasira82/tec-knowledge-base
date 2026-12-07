@@ -1,4 +1,4 @@
-# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.8 (7 Dec 2026)
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.9 (7 Dec 2026)
 
 > Truth State: **[Planned State]**. Nothing here is built.
 > Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
@@ -55,8 +55,11 @@ O1 and O2, which are not built (§9).
 
 ### 3.1 One line per attempt
 
-Every pass through the provider branch of `ask()` writes exactly **one** line, at `log` level for an accepted answer
-and `warn` for anything else:
+**The rule:** each actual invocation of `callLifeModel` writes exactly **one** attempt line. Each `reserve()` that refuses
+an invocation that would otherwise have happened writes its own **separate** `not_sent` line. One pass can therefore
+write several lines; test 3 shows an `empty` line and two `not_sent` lines in one pass.
+
+The line is written at `log` level for an accepted answer, and at `warn` for anything else:
 
 ```
 life.attempt req=<id> seq=<s> pass=<p> step=<what> n=<k> model=<model> outcome=<o> status=<http|-> tokens=<n|na> in=<n|na> out=<n|na> stop=<reason|-> ms=<n>
@@ -104,9 +107,12 @@ Rules:
 - **Three numbers place every line** (the reviewer, seventh reading: several `ask('talk', …)` calls in one request
   each started `n` at 1, so lines with the same `step` and `n` could not be told apart):
   - **`seq`** counts every `life.attempt` line of the request, `not_sent` included, from 1. It gives the request's
-    lines one total order, whatever the log's interleaving with other requests.
+    lines one total order, whatever the log's interleaving with other requests. **When it is assigned:** once per
+    line, at the moment that line is written, from the request's counter in the `Meter`. Nothing else moves it.
   - **`pass`** counts the `ask()` calls of the request, from 1. It goes up on each call, whatever its step, so
-    `talk`'s reply, its rewrites, the edit and the proposal each get their own pass.
+    `talk`'s reply, its rewrites, the edit and the proposal each get their own pass. **When it is assigned:** once,
+    on entry to `ask()`, before `not_configured` (271) is checked. So a pass that writes only a `not_sent` line still
+    has its own number, and every line of that call carries it.
   - **`n`** counts the **invocations** within one pass, from 1, across the models of the loop and the empty-answer
     retry. It is not reset per model. `n=0` is `not_sent` only.
   - The edit and the understanding have no retry (`optional`, 282).
@@ -279,6 +285,14 @@ The reviewer's three points (7 Dec), all taken:
   second reading.
 - **The privacy test** covers every log line, and every source of text: exception messages, error bodies, the stop
   reason and the prompts, not only the conversation (§5.7).
+
+### After the eighth reading (v0.9, the reviewer on head `4208fe85`)
+
+- §3.1's opening line said each pass writes exactly one line, which v0.8's own test 3 contradicts. It now states the
+  rule: one attempt line per actual `callLifeModel` invocation, and one separate `not_sent` line per refused
+  `reserve()`.
+- When the counters move is fixed: `seq` once per line, as it is written; `pass` once, on entry to `ask()`, before
+  271.
 
 ### After the seventh reading (v0.8, the reviewer on head `72062eb7`)
 
