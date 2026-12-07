@@ -1,0 +1,191 @@
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.1 (7 Dec 2026)
+
+> Truth State: **[Planned State]**. Nothing here is built.
+> Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
+> engineering item of Life's roadmap. Choosing it covers this design only. It does not approve code, a PR, a merge,
+> a deploy or a model call. A merge to tec-core-backend redeploys `tec-ai-service`.
+> Verification: **[Code Verified]** for §2, read on tec-core-backend `main` = `a0059882191ec7a32c4f48791088a9084a7de558`
+> (Last verified on code: 2026-12-07).
+
+**Source:** `audits/LIFE_PROVIDER_USAGE_ACCOUNTING_GAP_2026-12-07.md` §5 and §7(2), as merged in KB #299 and #300. The
+reviewer set the scope on 7 Dec. The fix covers five things:
+- each attempt's outcome;
+- the provider-reported tokens;
+- one id per request;
+- no 503 for a request that goes on;
+- a step's failure kept apart from the request's.
+
+Also asked for in the engineering baseline: «Instrument every model call, including `propose()` and edit/rewrite
+calls» (`audits/LIFE_ENGINEERING_BASELINE_2026-12-05.md` §8).
+
+## 1. What it is for
+
+Today the logs cannot answer three questions:
+- **(a)** how many provider calls one reply made, and what happened to each;
+- **(b)** how many tokens the provider reported for the reply, refused answers included;
+- **(c)** whether a `503` line means the person got no reply.
+
+After this change each of the three is answered by **counting lines**, with nothing estimated. The numbers come from
+production, so they also answer part of what the Haiku pilot was to measure for today's arm (P-A). They do not cover
+O1 and O2, which are not built (§8).
+
+## 2. What the code does today (`life-talk.controller.ts` at `a0059882`)
+
+| Exit from `ask()` | Line today | Provider called? |
+|---|---|---|
+| No provider or key | `life.<what> 503 reason=not_configured` (271) | No |
+| Day's cap reached | `life.<what> 503 reason=daily_cap` (292) | No |
+| Cap unreadable | `life.<what> 503 reason=cap_unavailable` (296) | No |
+| 200, accepted | `life.<what> 200 model=… turns=… tokens=… ms=…` (337) | Yes |
+| 200, empty | `… model=… empty stop=…` (316); a second one: `… empty again …` (323) | Yes |
+| 200, text refused by `accept` | none of its own | Yes |
+| Not 200 | `… model=… skipped status=…` (344) | Yes |
+| Exception (timeout, network) | `… model=… provider_error=<name>` (350) | Unknown |
+| No model left | `life.<what> 503 provider_status=… turns=… ms=…` (356) | — |
+
+- The reply's cost line: `life.talk cost calls=… tokens=… retries=… [skipped=…] ms=…` (768). It is written only on the
+  success path.
+- `unavailable()` (181) throws the 503 from 432, 796, 843 and 882, so none of them writes a cost line.
+- `summary` has no meter at all.
+- `CallResult` carries a total `tokens` only (`providers.ts:75`). Anthropic gives input and output apart (`180`,
+  `182`) and the code adds them together.
+
+## 3. The design
+
+### 3.1 One line per attempt
+
+Every pass through the provider branch of `ask()` writes exactly **one** line, at `log` level for an accepted answer
+and `warn` for anything else:
+
+```
+life.attempt req=<id> step=<what> n=<k> model=<model> outcome=<o> status=<http|-> tokens=<n|na> in=<n|na> out=<n|na> stop=<reason|-> ms=<n>
+```
+
+| `outcome` | When | `tokens` |
+|---|---|---|
+| `accepted` | 200, non-empty, `accept` true | as reported |
+| `refused` | 200, non-empty, `accept` false. **This is new: today it leaves no line of its own** | as reported |
+| `empty` | 200, empty content (thinking only, a refusal, cut at `max_tokens`) | as reported (`providers.ts:180`) |
+| `non200` | status ≠ 200 (429, 529, 401, …) | `na` |
+| `error` | an exception; `stop=` carries the error's **name** only (`TimeoutError`, …) | `na` |
+| `not_sent` | not configured, daily cap, cap unreadable. `status=-`. **Not counted as an attempt** | `na` |
+
+Rules:
+- **Numbers and fixed words only.** No text of the conversation, no prompt, no user id, no error message. The same
+  rule as today's lines (350's comment).
+- `n` counts attempts within one `ask()`: 1, then 2 for the empty-answer retry. The edit and the understanding have no
+  retry (`optional`, 282).
+- `in` and `out` are given when the provider reports them. Today that is Anthropic only (§3.4). Elsewhere they are
+  `na`.
+
+### 3.2 One id per request
+
+`req` is 8 hex characters from `crypto.randomUUID()`, made where the request starts: `talk` (378) and `summary`. It
+travels in the `Meter`. It is random and **not derived from the person**, so it links the lines of one request and
+nothing else. It is not stored, and it is not returned to the page.
+
+### 3.3 The cost line, on every exit, for both routes
+
+The meter grows three fields:
+
+| Field | Meaning |
+|---|---|
+| `attempts` | attempt lines with an outcome other than `not_sent`. It equals today's `calls`, now with a check behind it |
+| `reported_tokens` | the sum of every numeric `tokens` on those lines, refused, empty and accepted alike |
+| `unconfirmed` | attempts with `tokens=na` (`non200`, `error`, or a 200 with no usage) |
+
+- **`talk`:** the body after the meter is made (378) runs in `try … finally`. The `finally` writes the cost line with
+  `result=ok`, or `result=503` when `unavailable()` threw.
+- **`summary`:** gets a meter of its own and writes `life.summary cost …` the same way.
+- **The line:** the existing keys keep their names and their meaning, and the new ones follow:
+
+```
+life.talk cost req=<id> calls=… tokens=… retries=… [skipped=…] attempts=… reported_tokens=… unconfirmed=… result=ok|503 ms=…
+```
+
+`tokens` stays the accepted answers only, as today. The gap between it and `reported_tokens` is the number §5.1 of
+the audit could not see.
+
+### 3.4 Input and output tokens (`providers.ts`)
+
+`CallResult` gains optional `in` and `out`. Anthropic fills them from `msg.usage.input_tokens` and `output_tokens`, and
+`tokens` stays their sum, as today. Groq and Gemini leave them unset.
+
+**Why:** Haiku prices input and output differently ($0.10 / $0.50 per MTok up to 100K-token prompts, the owner's
+Console on 7 Dec). A total cannot be priced.
+
+### 3.5 No 503 for a step that fails while the request goes on
+
+The `ask()` exhaustion line (356) becomes:
+
+```
+life.<what> no_answer provider_status=… turns=… ms=…
+```
+
+For **every** step. Whether the **request** failed is said once, by the cost line's `result=`. So:
+- `edit` and `proposal` failing → `no_answer`, and the request ends `result=ok`;
+- `summary` failing → `no_answer`, then `life.summary cost … result=503`;
+- `talk` failing → `no_answer`, then `life.talk cost … result=503`.
+
+The three not-sent lines (271, 292, 296) keep their wording `life.<what> 503 reason=…`. The owner and the tests know
+them (`usage.ts:58`, `life-cost-cap-ready.spec.ts`), and they say why nothing was sent. They also gain their own
+`life.attempt … outcome=not_sent` line. **Asked of the reviewer (§7, Q1):** should they also lose «503» when the step
+is `edit` or `proposal`?
+
+## 4. What does not change
+
+- Redis: `reserve`, `settle`, the estimate and the cap are unchanged.
+- Which answer is accepted, any guard, any retry, `MAX_RETRIES`, `force`, any prompt, any model.
+- The reply the person sees, and the HTTP status of either route.
+- TEC AI's chat path, and its use of `ANTHROPIC_API_KEY`. Separating that key is a different item.
+- The existing `life.<what> 200 …`, `empty`, `skipped` and `provider_error` lines. They stay for one release, so the
+  owner's way of reading the logs keeps working; removing them is a later PR.
+
+## 5. Tests (written first, failing on `main`)
+
+1. Each outcome of §3.1 writes exactly one `life.attempt` line with the right `outcome`, `status` and `tokens`. The
+   `refused` case is new: today it writes nothing.
+2. **The invariants, for every test reply:**
+   - the number of `life.attempt` lines with `req=X` and outcome ≠ `not_sent` equals `attempts`;
+   - the sum of their numeric `tokens` equals `reported_tokens`;
+   - the count of `tokens=na` among them equals `unconfirmed`.
+3. A `talk` that ends in `unavailable()` writes `life.talk cost … result=503`. Today it writes no cost line.
+4. A refused `proposal` and an empty `edit` write `no_answer`, never `503`, and the request ends `result=ok`.
+5. `summary` writes `life.summary cost …`, with `result=503` when it fails.
+6. Anthropic's `in` + `out` = `tokens`. Groq and Gemini give `in=na out=na`.
+7. **No text in any new line.** A test conversation carries a marker word, and no `life.attempt` or cost line contains
+   it.
+8. `req` is the same on every line of one request and different between two requests.
+9. Existing assertions updated, not weakened: `life-talk-cost.spec.ts` matches `…retries=0 ms=\d+$` at lines 50, 99
+   and 132, and the new keys sit before `ms=`. The pilot's parser (`pilot-scenarios.ts:107–111`) reads `retries=`
+   and `ms=` only, and is checked to still read them.
+
+**Run locally:** `npx jest` in `tec-ai-service`, plus `tsc` and `eslint` on the changed files. GitHub Actions is on a
+billing hold.
+
+## 6. Rollout and the check after deploy
+
+1. The PR is **review only**: Draft until the reviewer approves, merged only on the owner's word. Merging deploys
+   `tec-ai-service`.
+2. After the deploy, Deploy Logs show one start, the schema up to date, and no `ERROR`.
+3. **One conversation on the owner's phone**, with invented content and no number. For its replies, read the
+   invariants of §5.2 straight from the Deploy Logs: attempt lines against `attempts`, the tokens' sum against
+   `reported_tokens`, and `result=ok`.
+4. **Rollback:** redeploy the previous deployment. Nothing is stored, so nothing needs undoing.
+
+**Risk:** more log lines, about one more per reply. Railway's log volume is not a known limit here.
+
+## 7. Questions for the reviewer
+
+1. The three not-sent lines (§3.5): keep «503» for every step, or say `not_sent` for `edit` and `proposal`?
+2. Keep the old per-call lines for one release (§4), or replace them in the same PR?
+3. `req` as 8 hex characters: enough for reading logs, or the full UUID?
+4. Include §3.4 (`in` / `out`) in this PR, or as its own?
+
+## 8. What this does not do
+
+- It does not measure O1 or O2, which do not exist. Their cost stays derived from the specification.
+- It does not reconcile with the Anthropic invoice. The logs can now show what the provider **reported**, not what it
+  **charged**.
+- It does not separate TEC AI's use of the shared key.
+- It does not change the Haiku pilot's HOLD, or tec-core-backend #574.
