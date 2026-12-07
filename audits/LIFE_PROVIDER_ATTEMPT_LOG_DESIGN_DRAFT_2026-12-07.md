@@ -1,4 +1,4 @@
-# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.6 (7 Dec 2026)
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.7 (7 Dec 2026)
 
 > Truth State: **[Planned State]**. Nothing here is built.
 > Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
@@ -38,6 +38,7 @@ O1 and O2, which are not built (§9).
 | Cap unreadable | `life.<what> 503 reason=cap_unavailable` (296) | No |
 | 200, accepted | `life.<what> 200 model=… turns=… tokens=… ms=…` (337) | Yes |
 | 200, empty | `… model=… empty stop=…` (316); a second one: `… empty again …` (323) | Yes |
+| 200, empty, and the retry's `reserve()` refused (cap reached or unreadable; not for the optional steps) | none: the retry is skipped silently (318, 324) | No, for the retry |
 | 200, text refused by `accept` | none of its own | Yes |
 | Not 200 | `… model=… skipped status=…` (344) | Yes |
 | Exception (timeout, network) | `… model=… provider_error=<name>` (350) | Unknown |
@@ -70,9 +71,25 @@ life.attempt req=<id> step=<what> n=<k> model=<model> outcome=<o> status=<http|-
 | `error` | an exception; `stop=` carries the error's **name** only (`TimeoutError`, …) | `na` |
 | `not_sent` | not configured, daily cap, cap unreadable. `status=-`. **Not counted as an attempt** | `na` |
 
-**Where `not_sent` is written:** at the three exits that return **before** `callLifeModel` is invoked (271, 292, 296).
-No invocation happens on those paths, so neither `n` nor `attempts` grows. An attempt line with any other outcome is
-written only **after** an invocation returns or throws.
+**A `not_sent` line records a step that was not sent. It is not a provider call.** Its fields are fixed:
+
+```
+life.attempt req=<id> step=<what> n=0 model=- outcome=not_sent status=- tokens=na in=na out=na stop=- why=<w> ms=<n>
+```
+
+- **`n=0`** is reserved for `not_sent` and means «no invocation». A real attempt is numbered from 1.
+- **`why`** is one of `not_configured`, `daily_cap` or `cap_unavailable`, and appears on this outcome only.
+- **The name `life.attempt` is kept on purpose:** one search for `life.attempt req=<id>` lists everything every step
+  of a request did, sent or not. `outcome=not_sent` with `n=0` is what says that nothing was sent.
+
+**Where it is written**, always **before** an invocation that does not then happen:
+- (a) the three exits from `ask()` (271, 292, 296);
+- (b) **the empty-answer retry**, when its `reserve()` refuses (cap reached or unreadable). Today that retry is
+  skipped with no line (318, 324). It is not written for `edit` and the understanding, whose retry is skipped by
+  design (`optional`, 282). Found in the fifth reading of the code.
+
+Neither `n` nor `attempts` grows on these paths. An attempt line with any other outcome is written only **after** an
+invocation returns or throws.
 
 
 Rules:
@@ -142,7 +159,7 @@ For **every** step. Whether the **request** failed is said once, by the cost lin
 - `summary` failing → `no_answer`, then `life.summary cost … result=503`;
 - `talk` failing → `no_answer`, then `life.talk cost … result=503`.
 
-**The three not-sent paths (271, 292, 296)** (the reviewer, Q1): their record is the `life.attempt … outcome=not_sent
+**The not-sent paths (271, 292, 296, and the refused retry, §3.1)** (the reviewer, Q1): their record is the `life.attempt … outcome=not_sent
 status=-` line. It never says the provider answered 503, because no provider was called. The HTTP behaviour is kept
 as it is: the route still answers 503 (`capacity` or `Unavailable`) when the request fails. Their old lines
 `life.<what> 503 reason=…` are kept **only** for the transition of §4, with the other old lines, then removed.
@@ -158,7 +175,9 @@ as it is: the route still answers 503 (`capacity` or `Unavailable`) when the req
   - they stay **until the follow-up PR that removes them is deployed**, so the owner's way of reading the logs keeps
     working;
   - that PR is opened once this one is Runtime Verified (§6, step 3);
-  - the **14 days** count from this one's deploy, and bind the **opening** of that PR only. Its review, merge and
+  - the **14 days** count from the **deploy of the implementation PR in tec-core-backend** that adds the attempt lines.
+    They do not count from the merge of this design PR (KB #302), which deploys nothing. They bind the **opening** of
+    that PR only. Its review, merge and
     deploy each keep their own approval, so no date is promised for them;
   - until it lands, a test pins that each old line still has its `life.attempt` twin.
 
@@ -173,7 +192,11 @@ as it is: the route still answers 503 (`capacity` or `Unavailable`) when the req
 3. A `talk` that ends in `unavailable()` writes `life.talk cost … result=503`. Today it writes no cost line.
    - **The early exits:** the daily cap reached on the **first** `ask()` writes `outcome=not_sent`, then
      `life.talk cost … attempts=0 reported_tokens=0 unconfirmed=0 result=503`.
-   - The same holds for a cap left unreadable, and for no provider.
+   - The same holds for a cap left unreadable, and for no provider. The line carries `n=0 model=- why=<w>`.
+   - **The refused retry:** a non-optional step whose first answer is empty and whose retry the cap refuses writes the
+     attempt line `n=1 outcome=empty`, then `n=0 outcome=not_sent why=daily_cap`. `attempts` counts 1.
+   - An optional step (`edit`, the understanding) with an empty answer writes **no** `not_sent` line. Its retry is
+     skipped by design, not refused.
    - 401, 400 and 429 write neither line.
    - An unexpected exception writes `result=error`, and the route's response is unchanged.
    - **Every test** checks the invariant of §3.3: any `life.attempt` line ⇒ exactly one cost line with its `req`.
@@ -229,10 +252,20 @@ The reviewer's three points (7 Dec), all taken:
   `unconfirmed` is above 0, the usage is not known (§3.3).
 - **`unconfirmed`** counts attempts, one each, whatever the reason; the reasons stay on the attempt lines (§3.3).
   Added after the second reading.
-- **`not_sent`** is written only on the three paths that return before any invocation (§3.1). Added after the
+- **`not_sent`** is written only where an invocation was due and did not happen (§3.1; a fourth path added in v0.7). Added after the
   second reading.
 - **The privacy test** covers every log line, and every source of text: exception messages, error bodies, the stop
   reason and the prompts, not only the conversation (§5.7).
+
+### After the sixth reading (v0.7, the reviewer on head `aea664e1`)
+
+- **`not_sent` (§3.1):**
+  - its line is fixed: `n=0`, `model=-`, `status=-`, `tokens/in/out=na`, `stop=-`, and `why=<w>`;
+  - it is said to record a step not sent, never a provider call;
+  - the name `life.attempt` is kept, so one search lists a request's every step.
+- **Found while writing it:** a fourth not-sent path, the empty-answer retry refused by the cap (318, 324). Today it
+  is silent. It is now in §2, §3.1 and test 3.
+- **§4:** the 14 days count from the deploy of the **implementation** PR, not from this design PR.
 
 ### After the fifth reading (v0.6, the reviewer on head `dbe7515c`)
 
