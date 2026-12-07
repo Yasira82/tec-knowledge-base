@@ -1662,3 +1662,43 @@ as merged; the pilot's run is **on HOLD with no date**.
 stay unbuilt and unapproved. Restarting the pilot needs, in order: the owner's choice of an isolated key, a revised
 run request to the reviewer, the reviewer's approval, and the owner's words «شغّل التجربة». W10, decision A,
 `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` unchanged; #541, #565, Tec-Life #155 and #157 on HOLD.
+
+## 50. R-050 in production — the fix's path not exercised (7 Dec)
+
+**Aim:** see #566 (R-050, §39 onward) at work in production. R-050 was the no-question **edit** (`restEdit`) sending
+the person its working notes; it runs only when, after three replies in a row that each asked, the fourth reply's
+draft still asks.
+
+**Method:** a new conversation on the owner's phone, every message invented, no number: «مديري بيزعقلي قدام الناس في
+الاجتماع الصبح، ومضايق من الموضوع ده», then «مش عارف», «مش عارف، يمكن», «مش متأكد بصراحة». No «what should I do» and no
+danger word, so the streak was not reset.
+
+**Evidence:** `tec-ai-service` Deploy Logs, deployment `95d548bd`, Cairo time. Each cost line equals its calls' sum.
+
+| Time | Message | Log |
+|---|---|---|
+| 18:10:28 | the first | `calls=2 tokens=5030` (952 + 4078) |
+| 18:11:07 | «مش عارف» | `calls=2 tokens=5210` (1040 + 4170) |
+| 18:11:47 | «مش عارف، يمكن» | `opening=rewritten` · `calls=3 tokens=9860` (1073 + 4366 + 4421) |
+| 18:12:27 | — | `life.summary`: the owner left the conversation and came back to it |
+| 18:14:48 | «مش متأكد بصراحة» | `opening=kept` · `calls=3 tokens=10949` (1030 + 4937 + 4982) |
+
+- Replies 1–3 each ended in a question, so the streak was 3 before the fourth message.
+- The fourth reply on the phone: Arabic, no question mark, no notes, labels or JSON.
+- **No `life.talk streak=` line.** The second call at 18:14 is the opening rewrite (`opening=kept`), not the edit.
+- The Deploy Logs show the internal database host; it is not copied here.
+
+**Reading:** the rest note (`STREAK_NOTE`) reached the model and its draft asked nothing the first time; `restEdit`
+runs only on a draft that asks, so it did not run, and the path R-050 happened on was not taken.
+
+| Item | State |
+|---|---|
+| The rest note after three questions in a row | Seen working in production, **once** |
+| #566 (notes in the edit or the rewrite → refused) | **R-050: covered by local tests; the fix's path not exercised in production.** 55 local tests (#566); they cover the fix and do not show it running in production |
+| A leak in the reply sent | None in this conversation |
+
+**The reviewer's decision (7 Dec):** the recording above accepted; **no further production attempt** — reaching the
+path depends on the model disobeying the note, there is no reliable way to produce it, and each attempt costs about
+30k tokens. A `life.talk streak=` line seen in any later check is read and recorded: a signal to watch, **not a
+condition to retry**. This is not an approval of anything else: no setting or code changed; the Haiku pilot stays on
+HOLD (§49).
