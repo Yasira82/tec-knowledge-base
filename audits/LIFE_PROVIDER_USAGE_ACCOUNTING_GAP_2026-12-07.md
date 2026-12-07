@@ -8,7 +8,7 @@
 > test was run, no model was called, and neither Redis nor the Anthropic invoice was read.
 
 **Findings:** the engineering reviewer (§2–§5, §7), checked line by line against the same commit by this session, which
-added §5.3 (the shared key, confirmed in code) and §5.4 (a silent path). Every **fact** below is backed by a file and a
+added §5.3 (the shared key, confirmed in code) and §5.4 (a refused answer, recorded ambiguously; corrected after KB #299). Every **fact** below is backed by a file and a
 line. Inferences, which are not measured, are kept apart in §6.
 
 ## 1. Summary
@@ -79,22 +79,49 @@ All in `tec-ai-service/src/modules/`, at `a0059882`:
 **Consequence (fact):** the usage attributed to the shared key may include both paths, and Life's Redis counter does not
 record TEC AI's. This review does not establish that Life and TEC AI are the account's only consumers.
 
-### 5.4 A silent path (added in verification)
+### 5.4 A refused answer: recorded, but ambiguously (added in verification; corrected 7 Dec)
 
-A 200 whose text `accept()` refuses:
+**Where it can happen.** Only three callers pass a real `accept()`:
+
+| Caller | Line | `accept` |
+|---|---|---|
+| `edit`, the no-question edit | 811–812 | `editedReply(t) !== null` |
+| `proposal` | 849–850 | `isProposalAnswer` |
+| `summary` | 879–880 | `parseSummary(t) !== null` |
+
+`talk` and `understand` pass `() => true` (408, 431, 802), so their answers are never refused this way.
+
+**What the code does with a 200 whose text `accept()` refuses:**
 - adds 1 to `meter.calls` (307 or 320);
 - adds nothing to `meter.tokens`;
-- logs **no** `life.<what> 200` line (337, inside `accept`);
-- logs **no** `skipped` line (344, only when `status !== 200`).
+- logs no `life.<what> 200` line (337, inside `accept`) and no `skipped` line (344, only when `status !== 200`);
+- once no model is left, logs `life.<what> 503 provider_status=200 turns=… ms=…` (356);
+- for `edit`, its caller also logs `life.talk streak=… n=… why=…` (462).
 
-The cost line can therefore show more `calls` than the attempt lines logged. Nothing in the logs says why. A call is
-sent to the provider and its answer refused, with no attempt line of its own. Whether the provider billed it is not
-known from the code. This conflicts with C-96's Runtime Visibility Principle: «A silent runtime is an ungoverned
-runtime», and «Silent Error Handler = Invisible Failure» (`knowledge-base/C-96___PLATFORM_RUNTIME_CONSTITUTION.md`,
-§Runtime Visibility Principle and §Constitutional Rules).
+**The gap:**
+- **(a)** The line says **503** even when the reply itself succeeds. The edit is optional and has a fallback; a
+  refused proposal or summary leaves the talk request to go on.
+- **(b)** The same line follows an answer that came back empty twice (316–324), so it does not say which happened.
+- **(c)** The refused call's token count is logged nowhere. Only Redis holds it (§4).
 
-In the two production checks so far, `calls` matched the visible lines (`memory/sessions/session-69.md` §48, §50), so
-this path has **not been observed**. That is not evidence that it never happens.
+Whether the provider billed the refused call is not known from the code.
+
+This is an **ambiguous record**, not a silent failure: the attempt leaves a line, but the line misstates the outcome
+and omits the count. Measured against C-96's Runtime Visibility Principle («A failure that produces no evidence cannot
+be verified», `knowledge-base/C-96___PLATFORM_RUNTIME_CONSTITUTION.md`), the evidence exists but is not enough to
+verify what happened.
+
+No `503 provider_status=200` line appeared in the production checks so far (`memory/sessions/session-69.md` §48, §50).
+That is not evidence that the path never runs.
+
+**Correction (7 Dec, after KB #299).** The version merged in KB #299 called this «a silent path». It said a refused
+call had «no attempt line of its own», that «nothing in the logs says why», and that this conflicted with C-96 as a
+silent error handler. That was wrong:
+- it missed the `503 provider_status=200` line at the end of `ask()` (356) and the `streak` line (462);
+- it did not note that `talk` and `understand` accept every answer.
+
+The reviewer's two reviews did not catch it either. Found while scoping the fix, by reading the code again on the same
+commit.
 
 ### 5.5 No fixed ceiling on calls per reply
 
@@ -113,7 +140,8 @@ this path has **not been observed**. That is not evidence that it never happens.
   - higher or lower by the estimate kept on a 200 with no count.
 - Redis may **understate** the usage attributed to the shared key, because it does not record TEC AI's Claude calls
   (§5.3). The actual difference is not measured and depends on Life's settlements and estimates.
-- How often each path happens is **unknown**. The logs as they stand cannot answer it for §5.4.
+- How often each path happens is **unknown**. For §5.4, the logs as they stand cannot tell a refused answer from a twice-empty
+  one, and do not give the refused call's tokens.
 
 ## 7. Recommendation — not approved, no code
 
@@ -126,7 +154,8 @@ this path has **not been observed**. That is not evidence that it never happens.
    | `usage_unconfirmed` | calls with no reliable usage (timeout, error, 200 with no count) |
 
 2. Log each attempt's outcome (accepted · refused by `accept` · empty · not 200 · error) before the reply is accepted
-   or refused. This closes §5.4.
+   or refused, with its token count. This resolves §5.4's ambiguity: a refusal named as such, its tokens logged, and
+   no 503 on a request that succeeds.
 3. Write the cost line on every exit, 503 included.
 4. Do not set Life Pro's price or the daily cap from `life.talk cost` alone. Do not treat Redis as the Anthropic
    invoice until TEC AI's Claude use is separated (its own key, or its own count) and the timeout and settlement cases
