@@ -91,17 +91,29 @@ record TEC AI's. This review does not establish that Life and TEC AI are the acc
 
 `talk` and `understand` pass `() => true` (408, 431, 802), so their answers are never refused this way.
 
-**What the code does with a 200 whose text `accept()` refuses:**
-- adds 1 to `meter.calls` (307 or 320);
-- adds nothing to `meter.tokens`;
+**What the code does with a 200 whose text `accept()` refuses** (all three callers):
 - logs no `life.<what> 200` line (337, inside `accept`) and no `skipped` line (344, only when `status !== 200`);
 - once no model is left, logs `life.<what> 503 provider_status=200 turns=… ms=…` (356);
-- for `edit`, its caller also logs `life.talk streak=… n=… why=…` (462).
+- adds nothing to `meter.tokens`.
+
+**What differs by caller:**
+
+| Caller | Meter | On an empty 200 | What the `503 provider_status=200` line means for the request |
+|---|---|---|---|
+| `edit` | passed: `meter.calls` +1 (307) | optional (`optional`, 282): **no** second request; the empty answer alone ends in the same line | The step failed; the reply goes on with its fallback (`dropQuestions`, 455). The caller also logs `life.talk streak=… n=… why=…` (462). The talk request can succeed |
+| `proposal` | passed: `meter.calls` +1 per call (307, 320) | asked **once more** (316–324) | The proposal is dropped; the talk request goes on and writes its `life.talk cost` line. The talk request can succeed |
+| `summary` | **not passed** (879–880): nothing counted in a meter | asked **once more** (316–324) | The summary request fails: `unavailable(limited)` (882). The line matches a real failure |
 
 **The gap:**
-- **(a)** The line says **503** even when the reply itself succeeds. The edit is optional and has a fallback; a
-  refused proposal or summary leaves the talk request to go on.
-- **(b)** The same line follows an answer that came back empty twice (316–324), so it does not say which happened.
+
+> For `edit` and `proposal`, a refused 200 can produce a `503 provider_status=200` attempt-exhaustion log even though
+> the main talk response can still succeed. For `summary`, the same log corresponds to an unsuccessful summary
+> request. The log does not distinguish a refused non-empty answer from the relevant empty-response path, and it does
+> not expose the refused call's token count.
+
+- **(a)** For `edit` and `proposal`, the line says 503 while the talk request can still succeed.
+- **(b)** The line does not separate a refused non-empty answer from the empty-answer path: a single empty answer for
+  `edit`, and two empty answers for `proposal` and `summary`.
 - **(c)** The refused call's token count is logged nowhere. Only Redis holds it (§4).
 
 Whether the provider billed the refused call is not known from the code.
@@ -119,6 +131,10 @@ call had «no attempt line of its own», that «nothing in the logs says why», 
 silent error handler. That was wrong:
 - it missed the `503 provider_status=200` line at the end of `ask()` (356) and the `streak` line (462);
 - it did not note that `talk` and `understand` accept every answer.
+
+This PR's first version (KB #300, head `3a8a60b6`) still described the three callers as one. The reviewer pointed out that
+`summary` passes no meter and fails for real, and that `edit` does not ask again after an empty answer. The table above
+splits them.
 
 The reviewer's two reviews did not catch it either. Found while scoping the fix, by reading the code again on the same
 commit.
