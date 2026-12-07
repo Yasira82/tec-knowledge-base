@@ -1592,3 +1592,39 @@ past that. Every `preflight.sh` 24/24 was local.
     1 runs `scripts/rollback-life-batch-1.sql` first. It is not related to #569 or to S (§45).
 - **Not changed:** no flag, no variable, nothing in production. The Haiku pilot for O1/O2, decision A, W10,
   `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` stay as they were; #541, #565, Tec-Life #155 and #157 stay on HOLD.
+
+## 48. #569 Runtime Verified; the Haiku pilot plan merged; P-A chosen (7 Dec)
+
+**#569 in production — the third row of §47, now verified.** The owner's phone at 08:02–08:04 UTC, a conversation on
+the 2-million flat question, then `tec-ai-service`'s Deploy Logs (deployment `95d548bd`):
+
+| Reply | Lines | Cost line |
+|---|---|---|
+| 08:02 UTC, no proposal | `life.understand` 1194 + `life.talk` 11217 | `calls=2 tokens=12411` = 1194 + 11217 |
+| 08:03 UTC, with a proposal | `life.understand` 1278 + `life.talk` 11412 + `life.talk` 11470 (`opening=rewritten`) + **`life.proposal` 1562** | `calls=4 tokens=…5722 retries=1`; 1278 + 11412 + 11470 + 1562 = 25722 |
+
+- **`calls=4` shows the proposal was counted** on its own: before #569 the line would have read `calls=3
+  tokens=24160`. The scroll button covered the token figure's first digit; the visible `…5722` matches 25722.
+- The proposal card appeared on the phone, and the goal was added with its two steps.
+- `life.summary` (4291 tokens) came after, as its own request; it is not part of a `talk` cost line, as designed.
+- **R-050:** no working notes appeared in the replies shown. That is not counted as verification: the conversation
+  did not exercise the case.
+- The Deploy Logs show the internal database host; it is not copied here.
+- The reviewer accepted the check on the evidence passed on, without opening Railway.
+
+**The Haiku pilot plan merged.** `audits/LIFE_O1_O2_HAIKU_PILOT_PLAN_DRAFT_2026-12-07.md`, KB #294, eight review
+rounds (v0.1 → v0.8): «Shark Tank» removed by the owner (8 scenarios); the cost as two estimated scenarios, not a
+range; caching off and checked; the ceiling reserved from the provider's `count_tokens` + 10%, one call in flight, an
+operational limit with no numeric maximum on an overshoot; the guard installed by a Jest mock in the run file
+`simulate.sim.ts`, proven by a canary there; a count permit and a message permit per call. Merged by the owner's
+order as a merge commit pinned to the reviewed head `bbf4bee0`: `cc199a8`; `main`'s tree equals that head. Local
+`preflight.sh` only (Actions on a billing hold).
+
+**P-A chosen** (the reviewer, 7 Dec, passed on by the owner): the pilot runs today's arm only; O1 and O1 + O2 are
+costed from the specification's increments with a ×1.5 margin, **reported as derived, not measured**, the margin not a
+guarantee. The specification's §6 wording changed to match (spec v0.6; the plan v0.9).
+
+**Not approved by any of this:** the harness PR (its own approval; review only, never merged, since a merge redeploys
+`tec-ai-service`); token counting; any model call; the paying Anthropic account and the price check; the pilot's
+ceiling; the run. O1 and O2 stay unbuilt; W10, decision A, `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` unchanged;
+#541, #565, Tec-Life #155 and #157 on HOLD.

@@ -1,4 +1,4 @@
-# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.8 (7 Dec 2026)
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.9 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
@@ -51,6 +51,10 @@
 > that file** proves, before the first real request, that the run's own `providers.ts` got the guarded class (§4.1);
 > **two permits, one per request** — count and message — each single-use, with their own wire counters and rules, and
 > the message's budget reserved between them (§4.2).
+>
+> **v0.9** (after the merge of v0.8): **P-A is chosen** — the reviewer, 7 Dec, passed on by the owner — and the spec's
+> §6 wording is changed to match (spec v0.6). The derived figures for O1 and O1 + O2 are labelled as derived in the
+> report (§8). Nothing else changes: no harness, no run, no account and no cap is approved.
 
 ---
 
@@ -66,10 +70,9 @@
 
 The spec's arms are **today · O1 · O1 + O2**. O1 and O2 do not exist. A pilot "per arm" therefore needs code for
 the two new arms, while the agreed order puts any building of O1/O2 after the pilot, the cap and a separate
-approval. Two ways out. **The choice is a separate decision of the reviewer and the owner; this plan does not make
-it.**
+approval. Two ways out. **Decided: P-A** (the reviewer, 7 Dec, passed on by the owner).
 
-| | P-A — today's arm only (recommended, not decided) | P-B — an evaluation build of the three arms |
+| | P-A — today's arm only (**chosen**, 7 Dec) | P-B — an evaluation build of the three arms (not chosen) |
 |---|---|---|
 | What runs | the 8 scenarios on `main` as it is | the 8 scenarios × 3 arms |
 | Code for O1/O2 | none | O1 and O2 written on a local branch for evaluation only, never merged or deployed |
@@ -353,7 +356,8 @@ One table, per scenario (and per arm in P-B):
 - calls per reply: mean and p50;
 - input and output tokens per reply: mean;
 - latency of the whole reply: p50 and p90; understanding time: mean;
-- for P-A, the derived cost of O1 and O1 + O2, with the increments of §2 shown;
+- for P-A, the derived cost of O1 and O1 + O2, with the increments of §2 shown, **labelled «derived, not measured»**
+  wherever it appears; the ×1.5 is a margin, not a guarantee of any cap;
 - the wire counters of §4.2: for count and for message requests, permits issued, requests sent and refused, and
   counts that failed;
 - incomplete runs, listed and not counted;
@@ -363,7 +367,8 @@ Then the computed cost of the full comparison for 3 and for 5 runs per scenario,
 
 ## 9. Decisions needed before anything runs
 
-1. **The reviewer and the owner:** P-A or P-B (§2). Not decided; P-A is only the plan's recommendation.
+1. ~~P-A or P-B~~ — **decided: P-A** (the reviewer, 7 Dec, passed on by the owner); the spec's §6 wording changed to
+   match.
 2. **The reviewer, then the owner:** the harness changes of §4, written and opened as a PR for review only.
 3. ~~The owner: «Shark Tank»~~ — **decided** (the owner, 7 Dec): removed from the pilot; 8 scenarios.
 4. **The reviewer:** scenario 8's message, from my three candidates.
