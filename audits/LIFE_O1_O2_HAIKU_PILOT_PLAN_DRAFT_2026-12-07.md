@@ -1,4 +1,4 @@
-# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.6 (7 Dec 2026)
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.7 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
@@ -41,6 +41,11 @@
 > **v0.6** answers the review of v0.5 (§6.3 wording only): the overshoot is described exactly — one in-flight call at
 > most, limited to that call's excess, **no numeric maximum guaranteed**; the 10% is a margin, not a guarantee; inputs
 > `count_tokens` refuses fail closed; the guard covers every Haiku call, not only `talk()`.
+>
+> **v0.7** answers the review of v0.6: **how the guard reaches the client `callAnthropic` builds itself** — the SDK
+> class replaced in Jest's module registry, the SDK's `fetch` injected, the global `fetch` closed to the provider, and
+> requests counted at the wire against permits (§4.1); a self-test with no network that must pass before the pilot;
+> and the fallback if it cannot be done without `src/modules/`: a `providers.ts` change, brought back for review.
 
 ---
 
@@ -97,13 +102,69 @@ belongs in production. Each needs its own approval before it is written.
    (the probes).
 3. **Input and output tokens apart:** the meter adds them together (`providers.ts:180–182`); the spec's §7 wants
    them apart. The harness reads `usage.input_tokens` and `usage.output_tokens` of each call through a wrapper, in
-   the harness, around the Anthropic SDK's `messages.create`, with no change to the provider. The same wrapper records `cache_creation_input_tokens` and `cache_read_input_tokens`
-   (§6.2) and enforces the ceiling before each call (§6.3). If any of this is not possible without touching
-   `src/modules/`, the work stops and the reviewer is told.
+   the harness, around the Anthropic SDK's `messages.create`, with no change to the provider; how the wrapper reaches
+   the client `callAnthropic` builds is §4.1. The same wrapper records `cache_creation_input_tokens` and
+   `cache_read_input_tokens` (§6.2) and enforces the ceiling before each call (§6.3). If any of this is not possible
+   without touching `src/modules/`, the work stops and the reviewer is told.
 4. **The new people** of §5 (the existing `flat-split` is reused as it is).
 5. **The output:** one CSV row per reply — scenario, run id, reply index, calls, input tokens, output tokens,
    retries, total ms, understanding ms. Numbers only: **no transcript text leaves the container**, and none goes to
    the KB.
+6. **The guard, and its proof** — §4.1 below.
+
+### 4.1 How the guard reaches a client it does not create
+
+**The problem (the review of v0.6):** `callAnthropic` (`providers.ts`, `main` `a0059882`) builds its own client on
+every call — `const client = new Anthropic({ apiKey: key, maxRetries: 0 })` — and calls `client.messages.create`.
+The harness holds no reference to that client. A wrapper the harness puts on «a» client would not see production's.
+
+**The route, read on `main` `a0059882`:**
+- every Life model call goes `ask()` → `callLifeModel()` (`life-talk.controller.ts:308` and `:321`, its only two
+  call sites) → `callAnthropic()` (`providers.ts:100`) → `new Anthropic(...)` → `messages.create` (`providers.ts:166`,
+  the only `messages.create` in `src/modules/life-talk/`). `ask()` serves `talk`, `understand`, `edit`, `proposal` and
+  `summary`.
+- `providers.ts` gets the class by `import Anthropic from '@anthropic-ai/sdk'` (line 1); the SDK (`^1.8.0`) takes a
+  `fetch` option in its client options.
+- one other module sends to the provider: `src/modules/chat/chat.handler.ts:218` calls
+  `fetch('https://api.anthropic.com/v1/messages')` directly, outside the SDK. The pilot does not load it, but the
+  design must not depend on that.
+
+**The mechanism — two layers, both in the harness's own test file; no file under `src/modules/` changes:**
+1. **The class is replaced in the module registry.** The harness runs under Jest (`jest.sim.config.js`).
+   `jest.mock('@anthropic-ai/sdk', …)` is hoisted above every import of the test, so when `providers.ts` is loaded its
+   `import Anthropic` receives a **guarded subclass** of the real SDK class. Its constructor
+   - wraps that instance's `messages.create` with the ledger of §6.3 (count, reserve, one in flight, settle), and
+   - passes the SDK a `fetch` of the harness's own, which sends a request only while the guard holds a permit for it,
+     and refuses it otherwise.
+   Every `new Anthropic(...)` in `callAnthropic`, on every call, is therefore a guarded instance. The token-counting
+   request of §6.3 goes through a guarded instance too, on its own permit.
+2. **Every other way out is closed.** The harness replaces the process's global `fetch` with one that **refuses any
+   request to the provider's host** (`api.anthropic.com`, and the host of `ANTHROPIC_BASE_URL` if set). A direct call
+   such as `chat.handler.ts`'s, or any path that skips the SDK, fails before it reaches the network, and the run stops.
+   The guarded SDK uses its own injected `fetch`, not the global one.
+3. **Counted at the wire:** the injected `fetch` counts every request that reached the transport, by endpoint
+   (`/v1/messages`, `/v1/messages/count_tokens`), and the count is compared with the permits the guard granted. **Any
+   difference voids the run.** This runs in the real pilot as well as in the self-test.
+
+**The proof, before any real call — a self-test with no network and no model.** The transport behind the injected
+`fetch` is a fake that returns fixed responses. The self-test is written in the harness PR (§9.2), reviewed with it,
+and must pass in full before the pilot may start:
+- **identity:** a call through `callLifeModel('anthropic', …)` is seen by the guard (one permit, one request at the
+  fake transport), so `providers.ts` did receive the guarded class;
+- **every path:** `LifeTalkController.talk` and `summary`, driven with fake responses that make it ask for an
+  understanding, a reply, an edit (rewrite), a retry after an empty answer, and a proposal: each `ask()` kind is seen
+  by the guard, and **requests at the transport = permits granted**, per endpoint;
+- **a bypass is refused:** a direct `fetch` to the provider's host from the test (the shape of `chat.handler.ts`)
+  reaches nothing, and is reported;
+- **one in flight:** two `messages.create` started together — the second is refused; the transport saw one;
+- **the ceiling:** with the ledger set near it, a call that does not fit is refused; the transport saw none;
+- **no count, no call:** the fake count endpoint answers an error — the message request is not sent;
+- **the stops:** fake `usage` with a cache token above 0, or input above the reservation, stops the run.
+
+**If any of this cannot be done without changing `src/modules/`** — for example, if the SDK built `messages` in a
+way the subclass cannot wrap, or Jest's mock did not reach `providers.ts` — the work stops there. The alternative is a
+change to `providers.ts` (such as a client factory the harness can supply), and it is **brought back for review as
+its own change** before anything else. It is not made quietly.
 
 ## 5. The scenarios (the spec's §6)
 
@@ -200,11 +261,11 @@ tools**, `callAnthropic`; any part added later would be inside the same object).
 These counting requests carry the same content to the same provider and generate nothing; they are part of the run's
 approval, and are listed in the report (how many, how many failed).
 
-**One call in flight, one ledger.** The guard sits on the Anthropic SDK's `messages.create` itself, which every
-Haiku call of the controller goes through (`callAnthropic` is the only Anthropic call site in
-`src/modules/life-talk/`), so it covers the understanding call, the reply, the rewrites and retries, the proposal and
-any other path, not only `talk()`'s main line. The harness keeps `spent` (measured) and `held` (the reservation of the call in
-flight), and allows **at most one Haiku call in flight**:
+**One call in flight, one ledger.** The guard sits on the Anthropic SDK's `messages.create` of every client
+`callAnthropic` builds, installed as §4.1 describes and proven there before the pilot; every Haiku call goes through
+it — the understanding call, the reply, the rewrites and retries, the proposal and the summary — and a request that
+skips the SDK is refused at the global `fetch`. The harness keeps `spent` (measured) and `held` (the reservation of
+the call in flight), and allows **at most one Haiku call in flight**:
 - a call is let through only if nothing is in flight and `spent + its reservation ≤ ceiling − buffer`; the check and
   the setting of `held` are one synchronous step before the request is sent;
 - **if a second call arrives while one is in flight, it is not sent**, the run stops and the reviewer is told. No
