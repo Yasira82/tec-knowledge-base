@@ -46,7 +46,7 @@ All in `tec-ai-service/src/modules/`, at `a0059882`:
 | Provider outcome | What the code does | Line |
 |---|---|---|
 | A numeric usage returned | The reservation is settled to that count, **before** the content is accepted or refused («Every answered call counts, a refused or cut one too») | 302, 327 |
-| HTTP 200 with no numeric usage | The estimate is kept (`'na'`): billed by an amount nobody reported | 302 |
+| HTTP 200 with no numeric usage | Redis keeps the estimate (`'na'`). Whether the provider billed the call, and how much, is not known from the code | 302 |
 | Not 200 (e.g. 429, 529, an `APIError`) | The reservation is released (`undefined`) | 302; `providers.ts` 121, 145, 186 |
 | Timeout or network error | Released (`settleWith(…, undefined)` in the `.catch`) | 311, 322 |
 | The settlement fails | `life.<what> usage_not_recorded` is logged and the earlier reservation stays | 304 |
@@ -76,7 +76,8 @@ All in `tec-ai-service/src/modules/`, at `a0059882`:
 - Both run in the same service, `tec-ai-service`.
 - TEC AI's path does not call `reserve()`/`settle()`.
 
-**Consequence (fact):** the Anthropic account's usage is Life's plus TEC AI's. Life's Redis counter covers only Life's.
+**Consequence (fact):** the usage attributed to the shared key may include both paths, and Life's Redis counter does not
+record TEC AI's. This review does not establish that Life and TEC AI are the account's only consumers.
 
 ### 5.4 A silent path (added in verification)
 
@@ -87,7 +88,10 @@ A 200 whose text `accept()` refuses:
 - logs **no** `skipped` line (344, only when `status !== 200`).
 
 The cost line can therefore show more `calls` than the attempt lines logged. Nothing in the logs says why. A call is
-made, billed, and refused with no trace of its own, contrary to the **no silent failure** rule of C-96.
+sent to the provider and its answer refused, with no attempt line of its own. Whether the provider billed it is not
+known from the code. This conflicts with C-96's Runtime Visibility Principle: «A silent runtime is an ungoverned
+runtime», and «Silent Error Handler = Invisible Failure» (`knowledge-base/C-96___PLATFORM_RUNTIME_CONSTITUTION.md`,
+§Runtime Visibility Principle and §Constitutional Rules).
 
 In the two production checks so far, `calls` matched the visible lines (`memory/sessions/session-69.md` §48, §50), so
 this path has **not been observed**. That is not evidence that it never happens.
@@ -103,11 +107,11 @@ this path has **not been observed**. That is not evidence that it never happens.
 
 ## 6. Inferences — not measured
 
-- The cost lines in the logs can be **lower** than what the provider billed for Life: §5.1, §5.2, the summary.
+- The cost lines in the logs can be **lower** than the provider's usage for Life's calls: §5.1, §5.2, the summary.
 - Redis can be **lower or higher** than the bill for Life's calls:
-  - lower when a call that timed out or failed was billed all the same (§4, released);
+  - lower if a call that timed out or failed was billed all the same (§4, released; whether it was is not known);
   - higher or lower by the estimate kept on a 200 with no count.
-- Redis is **lower** than the account's bill whenever TEC AI used Claude (§5.3).
+- Redis can be **lower** than the usage attributed to the shared key whenever TEC AI used Claude (§5.3).
 - How often each path happens is **unknown**. The logs as they stand cannot answer it for §5.4.
 
 ## 7. Recommendation — not approved, no code
