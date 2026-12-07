@@ -1,4 +1,4 @@
-# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.5 (7 Dec 2026)
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.6 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
@@ -37,6 +37,10 @@
 > same payload **+10%**, with no byte estimate; **one call in flight**, a second one refused and the run stopped; a
 > **buffer** for one wrong call; the ceiling described as an **operational limit with a bounded overshoot**, not an
 > absolute guarantee.
+>
+> **v0.6** answers the review of v0.5 (§6.3 wording only): the overshoot is described exactly — one in-flight call at
+> most, limited to that call's excess, **no numeric maximum guaranteed**; the 10% is a margin, not a guarantee; inputs
+> `count_tokens` refuses fail closed; the guard covers every Haiku call, not only `talk()`.
 
 ---
 
@@ -188,11 +192,18 @@ tools**, `callAnthropic`; any part added later would be inside the same object).
   more output than `max_tokens`: a hard bound;
 - if the count cannot be obtained (an error, its rate limit), **the call is not sent** and the scenario stops (fail
   closed). There is no fallback to an estimate of our own.
+- **a request the endpoint cannot count is not sent either.** The provider's page lists inputs `count_tokens` refuses
+  (server tools other than the advisor tool, the MCP connector, `url` or `file` image and document sources). Today's
+  path sends none of them. If any is ever added, the count fails, and the call is refused: fail closed, never assumed
+  countable.
 
 These counting requests carry the same content to the same provider and generate nothing; they are part of the run's
 approval, and are listed in the report (how many, how many failed).
 
-**One call in flight, one ledger.** The harness keeps `spent` (measured) and `held` (the reservation of the call in
+**One call in flight, one ledger.** The guard sits on the Anthropic SDK's `messages.create` itself, which every
+Haiku call of the controller goes through (`callAnthropic` is the only Anthropic call site in
+`src/modules/life-talk/`), so it covers the understanding call, the reply, the rewrites and retries, the proposal and
+any other path, not only `talk()`'s main line. The harness keeps `spent` (measured) and `held` (the reservation of the call in
 flight), and allows **at most one Haiku call in flight**:
 - a call is let through only if nothing is in flight and `spent + its reservation ≤ ceiling − buffer`; the check and
   the setting of `held` are one synchronous step before the request is sent;
@@ -207,16 +218,14 @@ flight), and allows **at most one Haiku call in flight**:
 
 **What this guarantees, and what it does not:**
 - **Output:** a hard bound per call.
-- **Input:** bounded by the provider's own count plus 10%. **It is not a mathematical guarantee:** the provider calls
-  its count an estimate and does not state a maximum error.
-- **The worst case:** only one call is ever in flight, so **only one call can be wrong before it is seen**; it is
-  seen on its return (its measured input above its input reservation), and the run stops at once. The ceiling is
-  passed only if that one call's actual usage exceeds its reservation by more than the `buffer` — for a reply call of
-  about 10.6k input tokens (a reservation of about 11.7k), an actual input of more than about 41k, nearly four times
-  its count. Even then the spend passes the ceiling by
-  that one call's excess, never more, since no other call is in flight and none is sent after it.
-- **So the ceiling is an operational limit with a small, stated chance of a bounded overshoot, not an absolute
-  guarantee.**
+- **Input:** reserved at the provider's own count plus 10%. **The 10% is a margin, not a guarantee:** the provider
+  calls its count an estimate and states no maximum error, so no margin can be shown to be enough in every case.
+- **The ceiling is an operational limit.** At most one in-flight call can cause an overshoot before detection. The
+  overshoot is limited to that call's excess usage, but no numeric maximum can be guaranteed because the provider does
+  not specify a maximum token-count estimation error.
+- The `buffer` makes an overshoot unlikely, not impossible: it is passed only if that one call's actual usage exceeds
+  its reservation by more than the buffer. The call's excess is seen on its return (its measured input above its
+  input reservation), and the run stops at once; no other call is in flight, and none is sent after it.
 - A stopped scenario is recorded as incomplete and not counted (§7).
 
 **The full comparison's cap** is not set here. The pilot gives tokens per scenario; the cap is then
