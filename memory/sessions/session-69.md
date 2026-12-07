@@ -1628,3 +1628,33 @@ guarantee. The specification's §6 wording changed to match (spec v0.6; the plan
 `tec-ai-service`); token counting; any model call; the paying Anthropic account and the price check; the pilot's
 ceiling; the run. O1 and O2 stay unbuilt; W10, decision A, `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` unchanged;
 #541, #565, Tec-Life #155 and #157 on HOLD.
+
+## 49. The Haiku pilot not run — the owner will not create a dedicated key (7 Dec)
+
+**Decision (the owner, 7 Dec):** no Anthropic key is created in the Console for the pilot. The pilot of §48 is
+therefore **not run**, and no other way to run it is open: the reviewer rejected a run on the account key that
+production also uses, and the harness now refuses any key but the pilot's own.
+
+**Why a dedicated key was required.** The paying Anthropic account is the one production's Life coach uses. The
+reviewer rejected the run there: the Console cannot separate the pilot's usage from production's, so «unexplained
+usage → HOLD» could not be applied, and the 1.6M-token ceiling the owner proposed is an operational limit, not a
+financial guarantee (about $0.80 is a calculation, not a maximum). The reviewer's condition: a key used by nothing
+else, or proof that the overlapping use had stopped.
+
+**What was prepared, and where it stands:**
+
+| Item | State |
+|---|---|
+| Harness — tec-core-backend #574 | **Draft, not merged**, head `57157741`. The reviewer accepted it at `9a306741`; `57157741` then added the dedicated-key condition: `LIFE_PILOT_ANTHROPIC_KEY` is required, and the run refuses to start if `LIFE_EVAL_ANTHROPIC_KEY` or another `ANTHROPIC_API_KEY` is in the process. Its suite local only: 40 passed, 2 skipped (Actions on a billing hold). Never merged while it is review-only, since a merge redeploys `tec-ai-service` |
+| Anthropic workspace «Life pilot» | Created, a **$1 monthly spend limit**, **0 API keys**. When a spend limit takes effect is not documented, so the limit was never counted as the run's guarantee |
+| A first pilot key | Created, then shown in full in a screenshot in this conversation; **deleted by the owner at once**, before any use — no request was made with it. It is not quoted anywhere |
+| Cloud environment `life-pilot` | Created for the run: repository `Tec-core-backend` only; network limited to two domains (the Anthropic API and Groq), package managers on; no network secret; no setup script; one variable (`GROQ_API_KEY`). The Anthropic key was never added. «Auto» in the environment menu then pointed at it; **archiving it was recommended**, not confirmed at the time of writing |
+
+**Not done, and not approved:** no `count_tokens`, no model call, no ceiling set, no run; the production key and the
+`Default` environment unchanged. The plan (`audits/LIFE_O1_O2_HAIKU_PILOT_PLAN_DRAFT_2026-12-07.md` v0.9) and P-A stay
+as merged; the pilot's run is **on HOLD with no date**.
+
+**What follows from it:** O1 and O2 were to wait for this pilot (§48); with no pilot, they have no measured cost and
+stay unbuilt and unapproved. Restarting the pilot needs, in order: the owner's choice of an isolated key, a revised
+run request to the reviewer, the reviewer's approval, and the owner's words «شغّل التجربة». W10, decision A,
+`LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` unchanged; #541, #565, Tec-Life #155 and #157 on HOLD.
