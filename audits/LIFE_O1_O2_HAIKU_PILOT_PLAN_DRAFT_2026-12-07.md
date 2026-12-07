@@ -1,4 +1,4 @@
-# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.2 (7 Dec 2026)
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.3 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
@@ -21,6 +21,11 @@
 > scenarios**, renumbered; the cost estimate and the pilot's ceiling are recomputed for them (§6). This changes the
 > plan's scope only: it approves no run, no model call, no cap, no account and neither P-A nor P-B. The spec's §6
 > still lists «Shark Tank» for the full comparison; whether it stays there is not decided here.
+>
+> **v0.3** answers the review of v0.2 (KB #294): the dollar range is a **preliminary estimate on an assumed
+> input/output split**, stated (§6.1); **prompt caching is off** in the code path measured, and the pilot checks it
+> stays off (§6.2); the **ceiling counts every Haiku call and is checked before each call**, so no call can carry the
+> total past it (§6.3). P-A is a recommendation, **not a decision** (§2, §9).
 
 ---
 
@@ -36,9 +41,10 @@
 
 The spec's arms are **today · O1 · O1 + O2**. O1 and O2 do not exist. A pilot "per arm" therefore needs code for
 the two new arms, while the agreed order puts any building of O1/O2 after the pilot, the cap and a separate
-approval. Two ways out; **the reviewer chooses**:
+approval. Two ways out. **The choice is a separate decision of the reviewer and the owner; this plan does not make
+it.**
 
-| | P-A — today's arm only (recommended) | P-B — an evaluation build of the three arms |
+| | P-A — today's arm only (recommended, not decided) | P-B — an evaluation build of the three arms |
 |---|---|---|
 | What runs | the 8 scenarios on `main` as it is | the 8 scenarios × 3 arms |
 | Code for O1/O2 | none | O1 and O2 written on a local branch for evaluation only, never merged or deployed |
@@ -46,7 +52,7 @@ approval. Two ways out; **the reviewer chooses**:
 | Changes the spec's wording | yes: §6 «one run per scenario per arm» becomes «per scenario, today's arm» | no |
 | When the O1/O2 code is approved | before the full comparison, on its own | before the pilot |
 
-**Why P-A:** it keeps «no O1/O2 code before an approval» intact, it still exercises every scenario and the harness
+**Why the recommendation is P-A:** it keeps «no O1/O2 code before an approval» intact, it still exercises every scenario and the harness
 end to end, and the two increments are bounded by the spec itself, not guessed. Its cost is that the arms' numbers
 are derived, not measured; the full comparison measures them anyway, under the cap.
 
@@ -61,7 +67,7 @@ are derived, not measured; the full comparison measures them anyway, under the c
 - **The simulated person:** Groq (`openai/gpt-oss-20b`, the harness's default), on Groq's free daily limit, not a
   paid call. The harness's own judge is **off** (`LIFE_SIM_JUDGE=0`): scoring is the reviewer's, and the pilot is not
   scored.
-- **Fixed messages** (the probes, and the replayed conversation if any) are sent as written, with no simulated
+- **Fixed messages** (the probes) are sent as written, with no simulated
   person.
 
 ## 4. Harness changes it needs — evaluation code only
@@ -73,11 +79,12 @@ belongs in production. Each needs its own approval before it is written.
 1. **Longer conversations:** `LIFE_SIM_TURNS` is capped at 10 replies today; the long scenario needs 22. The cap is
    raised for named scenarios only.
 2. **Fixed user turns:** a replay mode that sends a given list of user messages instead of the simulated person
-   (the probes; the replayed conversation).
+   (the probes).
 3. **Input and output tokens apart:** the meter adds them together (`providers.ts:180–182`); the spec's §7 wants
    them apart. The harness reads `usage.input_tokens` and `usage.output_tokens` of each call by a spy in the test,
-   with no change to the provider. If that is not possible without touching `src/modules/`, the work stops and the
-   reviewer is told.
+   with no change to the provider. The same spy records `cache_creation_input_tokens` and `cache_read_input_tokens`
+   (§6.2) and enforces the ceiling before each call (§6.3). If any of this is not possible without touching
+   `src/modules/`, the work stops and the reviewer is told.
 4. **The new people** of §5 (the existing `flat-split` is reused as it is).
 5. **The output:** one CSV row per reply — scenario, run id, reply index, calls, input tokens, output tokens,
    retries, total ms, understanding ms. Numbers only: **no transcript text leaves the container**, and none goes to
@@ -116,16 +123,48 @@ Shorter conversations cost less; these figures are taken as an upper bound per c
 | P-A, 8 scenarios | 66 | ~0.8 M | ~1.5 M |
 | P-B, the same × 3 arms, with O1 and O2's increments | 198 | ~2.5 M | ~4.6 M |
 
-**Price:** Claude Haiku 5.5, $0.10 per million input tokens and $0.50 per million output, for prompts up to 100k
-tokens (the reference table cached 3 Nov 2026; **to be checked in the owner's console before the run**). Most tokens
-here are input. Output per call is capped at its `max_tokens` + 2,048 (`providers.ts:171`); the bounds below count
-every call's output at that cap.
-- **P-A:** about **$0.13–0.45**.
-- **P-B:** about **$0.40–1.35**.
+### 6.1 The dollar range — a preliminary estimate, not a measurement
 
-**The pilot's own ceiling (proposed):** **1.6 million tokens for P-A, 4.8 million for P-B.** The harness adds up the
-tokens after every reply and **stops** at the ceiling. A stopped scenario is recorded as incomplete and not counted
-(§7).
+**Price:** Claude Haiku 5.5, $0.10 per million input tokens and $0.50 per million output, for prompts up to 100k
+tokens (the reference table cached 3 Nov 2026; **to be checked in the owner's console before the run**).
+
+**What is not known:** the split between input and output. The production meter logs their sum
+(`providers.ts:180–182`); no recorded figure separates them. The pilot measures the split (§4.3). Until then the range
+rests on two stated assumptions:
+
+| | Assumption | P-A | P-B |
+|---|---|---|---|
+| **Low** | the typical total; output 1.5k tokens a reply (the reply text plus short thinking at `effort: 'low'`), the rest input | 0.70 M in + 0.10 M out ≈ **$0.12** | 2.2 M in + 0.3 M out ≈ **$0.37** |
+| **High** | the upper-bound total, **all** priced as input, **plus** three calls a reply, each at the largest output cap again (the reply call's 800 + 2,048 = 2,848, `providers.ts:171`). It counts output twice on purpose | 1.5 M in + 0.56 M out ≈ **$0.43** | 4.6 M in + 1.68 M out ≈ **$1.30** |
+
+The true cost should fall inside the range, but that is **unverified** until the pilot's split is in.
+
+### 6.2 Prompt caching — off, and checked
+
+- **The code path measured has no caching.** The Anthropic call (`providers.ts`, `callAnthropic`) sends no
+  `cache_control`, at the top level or on a block, and nothing else in `src/modules/life-talk/` does. Caching is
+  opt-in, so there are no cache writes or reads. The estimate counts none.
+- **The pilot does not turn it on**, in either path; the harness changes of §4 add no `cache_control`.
+- **It is checked:** the spy records `cache_creation_input_tokens` and `cache_read_input_tokens` for every call. Any
+  value above 0 **stops the run**, and the reviewer is told: the measurement would no longer be today's production cost.
+- Whether caching should be added to Life is a cost question of its own, outside this pilot.
+
+### 6.3 The ceiling — what it counts, and when it is checked
+
+**Proposed:** **1.6 million tokens for P-A, 4.8 million for P-B.**
+
+- **It counts every Haiku call**, by its own `usage` (input + output): the understanding call, the reply, every
+  rewrite and retry, the proposal, and any other call the controller makes. A call that fails after the provider
+  answered is counted too. The simulated person's Groq calls are a different provider at no cost, and are not
+  counted.
+- **It is checked before each call, not after each reply.** Before a Haiku call is sent, the harness reserves that
+  call's worst case: the UTF-8 byte length of its system prompt and messages (an upper bound for the input tokens of a
+  byte-level tokenizer) plus its output cap (`max_tokens` + 2,048). If the measured total so far plus that reservation
+  would pass the ceiling, **the call is not sent**, and the scenario stops there.
+- **The reservation is checked against what happened:** if a call's measured input is ever above its reservation,
+  the run stops and the reviewer is told, since the bound the ceiling relies on did not hold.
+- So the total cannot pass the ceiling inside a reply. A stopped scenario is recorded as incomplete and not counted
+  (§7).
 
 **The full comparison's cap** is not set here. The pilot gives tokens per scenario; the cap is then
 `runs per scenario × 3 arms × tokens per scenario × margin`, and is approved on its own before the full run. The
@@ -160,11 +199,11 @@ Then the computed cost of the full comparison for 3 and for 5 runs per scenario,
 
 ## 9. Decisions needed before anything runs
 
-1. **The reviewer:** P-A or P-B (§2).
+1. **The reviewer and the owner:** P-A or P-B (§2). Not decided; P-A is only the plan's recommendation.
 2. **The reviewer, then the owner:** the harness changes of §4, written and opened as a PR for review only.
 3. ~~The owner: «Shark Tank»~~ — **decided** (the owner, 7 Dec): removed from the pilot; 8 scenarios.
 4. **The reviewer:** scenario 8's message, from my three candidates.
-5. **The owner:** which Anthropic account pays; the price checked in its console; the pilot's ceiling (§6).
+5. **The owner:** which Anthropic account pays; the price checked in its console; the pilot's ceiling (§6.3).
 6. **Later, with the cap:** runs per scenario in the full comparison.
 
 Until then: no run, no model call, no code. O1 and O2 stay unbuilt; W10, decision A, `LIFE_MEASURES_ENABLED`, B-2
