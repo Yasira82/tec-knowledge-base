@@ -1,4 +1,4 @@
-# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.7 (7 Dec 2026)
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.8 (7 Dec 2026)
 
 > Truth State: **[Planned State]**. Nothing here is built.
 > Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
@@ -59,7 +59,7 @@ Every pass through the provider branch of `ask()` writes exactly **one** line, a
 and `warn` for anything else:
 
 ```
-life.attempt req=<id> step=<what> n=<k> model=<model> outcome=<o> status=<http|-> tokens=<n|na> in=<n|na> out=<n|na> stop=<reason|-> ms=<n>
+life.attempt req=<id> seq=<s> pass=<p> step=<what> n=<k> model=<model> outcome=<o> status=<http|-> tokens=<n|na> in=<n|na> out=<n|na> stop=<reason|-> ms=<n>
 ```
 
 | `outcome` | When | `tokens` |
@@ -74,7 +74,7 @@ life.attempt req=<id> step=<what> n=<k> model=<model> outcome=<o> status=<http|-
 **A `not_sent` line records a step that was not sent. It is not a provider call.** Its fields are fixed:
 
 ```
-life.attempt req=<id> step=<what> n=0 model=- outcome=not_sent status=- tokens=na in=na out=na stop=- why=<w> ms=<n>
+life.attempt req=<id> seq=<s> pass=<p> step=<what> n=0 model=- outcome=not_sent status=- tokens=na in=na out=na stop=- why=<w> ms=<n>
 ```
 
 - **`n=0`** is reserved for `not_sent` and means «no invocation». A real attempt is numbered from 1.
@@ -82,11 +82,17 @@ life.attempt req=<id> step=<what> n=0 model=- outcome=not_sent status=- tokens=n
 - **The name `life.attempt` is kept on purpose:** one search for `life.attempt req=<id>` lists everything every step
   of a request did, sent or not. `outcome=not_sent` with `n=0` is what says that nothing was sent.
 
-**Where it is written**, always **before** an invocation that does not then happen:
-- (a) the three exits from `ask()` (271, 292, 296);
-- (b) **the empty-answer retry**, when its `reserve()` refuses (cap reached or unreadable). Today that retry is
-  skipped with no line (318, 324). It is not written for `edit` and the understanding, whose retry is skipped by
-  design (`optional`, 282). Found in the fifth reading of the code.
+**The rule:** **every** `reserve()` that refuses an invocation the code would otherwise have made writes **its own**
+`not_sent` line. There is one line per refusal, never one per step. In `ask()` that happens at:
+- **(a) the top of the model loop** (292, 296): the cap reached or unreadable before a model's first call. `ask()`
+  **returns** there, so (a) happens at most once in a pass and is always its last line. `not_configured` (271) comes
+  before the loop, ends the pass the same way, and has no model;
+- **(b) the empty-answer retry** (318, 324): its `reserve()` refuses after a model's first answer came back empty.
+  Here `ask()` does **not** return. It goes on to the next model in the loop, whose own `reserve()` may then refuse,
+  which is (a), or let it be called (`n` goes on). So (b) can happen **once per model** in a pass, and with Groq's list
+  of models, more than once in a pass. With Anthropic the list has one model, so at most once. (b) is not written for
+  `edit` and the understanding, whose retry is skipped by design (`optional`, 282). Found in the fifth reading of the
+  code; the loop's continuation, in the reviewer's seventh reading.
 
 Neither `n` nor `attempts` grows on these paths. An attempt line with any other outcome is written only **after** an
 invocation returns or throws.
@@ -95,8 +101,15 @@ invocation returns or throws.
 Rules:
 - **Numbers and fixed words only.** No text of the conversation, no prompt, no user id, no error message. The same
   rule as today's lines (350's comment).
-- `n` counts attempts within one `ask()`: 1, then 2 for the empty-answer retry. The edit and the understanding have no
-  retry (`optional`, 282).
+- **Three numbers place every line** (the reviewer, seventh reading: several `ask('talk', …)` calls in one request
+  each started `n` at 1, so lines with the same `step` and `n` could not be told apart):
+  - **`seq`** counts every `life.attempt` line of the request, `not_sent` included, from 1. It gives the request's
+    lines one total order, whatever the log's interleaving with other requests.
+  - **`pass`** counts the `ask()` calls of the request, from 1. It goes up on each call, whatever its step, so
+    `talk`'s reply, its rewrites, the edit and the proposal each get their own pass.
+  - **`n`** counts the **invocations** within one pass, from 1, across the models of the loop and the empty-answer
+    retry. It is not reset per model. `n=0` is `not_sent` only.
+  - The edit and the understanding have no retry (`optional`, 282).
 - `in` and `out` are given when the provider reports them. Today that is Anthropic only (§3.4). Elsewhere they are
   `na`.
 
@@ -197,6 +210,12 @@ as it is: the route still answers 503 (`capacity` or `Unavailable`) when the req
      attempt line `n=1 outcome=empty`, then `n=0 outcome=not_sent why=daily_cap`. `attempts` counts 1.
    - An optional step (`edit`, the understanding) with an empty answer writes **no** `not_sent` line. Its retry is
      skipped by design, not refused.
+   - **The loop goes on after a refused retry** (a model list of two, as Groq's is), and the test reads these lines
+     in order:
+     - model 1: `seq=1 n=1 outcome=empty`, then `seq=2 n=0 outcome=not_sent why=daily_cap` (b);
+     - model 2: `seq=3 n=0 outcome=not_sent why=daily_cap` (a), and the pass ends;
+     - so two `not_sent` lines in one pass, and `attempts=1`.
+   - The same with model 2's `reserve()` open instead: model 2's call is `n=2`, and there is one `not_sent` line.
    - 401, 400 and 429 write neither line.
    - An unexpected exception writes `result=error`, and the route's response is unchanged.
    - **Every test** checks the invariant of §3.3: any `life.attempt` line ⇒ exactly one cost line with its `req`.
@@ -214,6 +233,10 @@ as it is: the route still answers 503 (`capacity` or `Unavailable`) when the req
      `^[a-z_]{1,32}$`, else `stop=other`.
    The model name and the step name are configuration and code, not text from a person, so they may appear.
 8. `req` is the same on every line of one request and different between two requests.
+   - `seq` runs 1, 2, 3 … with no gap or repeat over a request's `life.attempt` lines.
+   - `pass` goes up by one on each `ask()` call.
+   - In a request with a rewrite, the reply's pass and the rewrite's pass both have an `n=1`, and `pass` tells them
+     apart.
 9. Existing assertions updated, not weakened: `life-talk-cost.spec.ts` matches `…retries=0 ms=\d+$` at lines 50, 99
    and 132, and the new keys sit before `ms=`. The pilot's parser, `pilot-scenarios.ts`, is **not
    on `main`**: it exists only on #574's branch (Draft, HOLD). It reads `retries=` and `ms=` only (lines 107–111
@@ -256,6 +279,15 @@ The reviewer's three points (7 Dec), all taken:
   second reading.
 - **The privacy test** covers every log line, and every source of text: exception messages, error bodies, the stop
   reason and the prompts, not only the conversation (§5.7).
+
+### After the seventh reading (v0.8, the reviewer on head `72062eb7`)
+
+- **Numbering:** `n` restarted at 1 in each `ask()` call, so a request with rewrites had several `step=talk n=1`
+  lines. Every line now carries `seq` (request-wide, every line) and `pass` (per `ask()` call), and `n` counts
+  invocations within a pass across models (§3.1).
+- **The refused retry:** `ask()` does not return there; the loop goes on to the next model. The rule is now one
+  `not_sent` line **per refused `reserve()`**. (b) can repeat once per model, and (a) ends the pass. Test 3 reads the
+  two-model case line by line.
 
 ### After the sixth reading (v0.7, the reviewer on head `aea664e1`)
 
