@@ -1565,8 +1565,9 @@ past that. Every `preflight.sh` 24/24 was local.
 
 - **What it is:** the proposal call is counted in its reply's cost line. `propose()` now passes the reply's meter to
   `ask()` (opened 5 Dec, §40). The day's cap always counted the proposal; only the per-reply line under-reported.
-  - §40's figure is right: `tokens=22560` (1298 + 10626 + 10636). #569's first commit quoted it as `2256`; the PR
-    body corrected it, and the squash message is not quoted here.
+  - §40's figure is right: `tokens=22560` (1298 + 10626 + 10636). #569's first commit quoted it as `2256`, and the
+    squash message on `main` still carries that line, because it includes the first commit's message; a later line of
+    the same message, and the PR body, correct it to 22560.
 - **Merged** by the owner's order after the reviewer's approval: squash `a0059882`, 17:40 UTC (19:40 Cairo), pinned to
   the reviewed head `52552e13`. `main`'s diff from `5cc65a55` is the two files of the PR: the meter passed to
   `propose`/`ask`, and +56 lines in `life-talk-cost.spec.ts`. Tests local only (Actions on a billing hold).
@@ -1574,7 +1575,7 @@ past that. Every `preflight.sh` 24/24 was local.
 
 | Level | Result | Evidence |
 |---|---|---|
-| Deployed | ✅ | `tec-ai-service` deployment `95d548bd`, Active, «Deployment successful»; its title is #569's squash message. `95d548bd` is a deployment id, not a commit SHA: the commit SHA is added from its Details tab; until then the match to `a0059882` is by title only |
+| Deployed | ✅ | `tec-ai-service` deployment `95d548bd`, Active, «Deployment successful»; its title is #569's squash message. `95d548bd` is a deployment id, not a commit SHA. Its Details tab (7 Dec) shows «Deployed via GitHub», #569's squash message, branch `main`, path `/tec-ai-service`, and no SHA; on `main`, `a0059882` is the only commit with `(#569)` — the same method as #568 (§40). The match is by message, not by a SHA read from Railway |
 | Running correctly | ✅ in the range reviewed only — not a guarantee beyond it | Deploy Logs from «You reached the start of the range»: one «Starting Container» 17:40:58 UTC; `[migrate] schema up to date.`; `node scripts/migrate.cjs && node dist/main.js`; «Nest application successfully started»; listening 17:40:59 UTC. Every line `LOG`, no `ERROR` or `WARN`, no second start |
 | Checked in function (the proposal in `life.talk cost`) | **not verified in production** | In the log shown, no line after «listening» up to the owner's screenshot the next morning: no conversation produced a proposal card after the deployment, so the line could not appear. Needs `life.proposal … tokens=…` followed by `life.talk cost calls=… tokens=…` that includes it |
 
