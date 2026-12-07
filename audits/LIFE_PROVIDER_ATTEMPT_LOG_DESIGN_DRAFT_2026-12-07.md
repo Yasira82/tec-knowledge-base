@@ -1,4 +1,4 @@
-# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.3 (7 Dec 2026)
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.4 (7 Dec 2026)
 
 > Truth State: **[Planned State]**. Nothing here is built.
 > Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
@@ -85,8 +85,8 @@ Rules:
 
 ### 3.2 One id per request
 
-`req` is 8 hex characters from `crypto.randomUUID()`, made where the request starts: `talk` (378) and `summary`. It
-travels in the `Meter`. It is random and **not derived from the person**, so it links the lines of one request and
+`req` is a full `crypto.randomUUID()` (the reviewer, Q3: 8 hex characters are only 32 bits), made with the
+`Meter` where the request starts: `talk` (378) and `summary`. It travels in the `Meter`. It is random and **not derived from the person**, so it links the lines of one request and
 nothing else. It is not stored, and it is not returned to the page.
 
 ### 3.3 The cost line, on every exit, for both routes
@@ -99,9 +99,19 @@ The meter grows three fields:
 | `reported_tokens` | the sum of the **numeric** `tokens` the provider reported on those lines, refused, empty and accepted alike. It is a **known lower bound**, never a total: `na` is never counted as 0, and no estimate is ever added (not even Redis's estimate kept on a 200 with no usage, audit §4) |
 | `unconfirmed` | attempts with `tokens=na` (`non200`, `error`, or a 200 with no usage). While it is above 0, the reply's provider usage is **not known**, only bounded below by `reported_tokens`. **Its unit is the attempt:** each attempt counts once, whatever the reason. The reasons are not counted here; they are read from each attempt line's `outcome` and `status` |
 
-- **`talk`:** the body after the meter is made (378) runs in `try … finally`. The `finally` writes the cost line with
-  `result=ok`, or `result=503` when `unavailable()` threw.
-- **`summary`:** gets a meter of its own and writes `life.summary cost …` the same way.
+- **`talk`:** the `try` opens on the line right after the meter is made (378). Every `ask()` of the request is
+  called after that point: the understanding (408), the reply (431), the rewrites (802), the edit (811) and the
+  proposal (849). So every attempt line and every `not_sent` line of a request is written **inside** the `try`, and
+  its `finally` writes the request's one cost line:
+  - `result=ok` when the route returns;
+  - `result=503` when an `HttpException` with status 503 leaves it (`unavailable()`, 181);
+  - `result=error` for any other exception, which is then rethrown unchanged.
+- **The exits before the meter**, 401 (367), 400 (370) and 429 (373), make no provider call and write no
+  `not_sent` line, so they write **no** cost line. That is the only case with no cost line, and it is the same today.
+- **`summary`:** gets a meter of its own, made after its 429 check, with the same `try … finally` around the `ask()`
+  (879) and `unavailable()` (882). It writes `life.summary cost …`.
+- **Invariant:** a request with any `life.attempt` line (`not_sent` included) has exactly **one** cost line with the
+  same `req`.
 - **The line:** the existing keys keep their names and their meaning, and the new ones follow:
 
 ```
@@ -132,10 +142,10 @@ For **every** step. Whether the **request** failed is said once, by the cost lin
 - `summary` failing → `no_answer`, then `life.summary cost … result=503`;
 - `talk` failing → `no_answer`, then `life.talk cost … result=503`.
 
-The three not-sent lines (271, 292, 296) keep their wording `life.<what> 503 reason=…`. The owner and the tests know
-them (`usage.ts:58`, `life-cost-cap-ready.spec.ts`), and they say why nothing was sent. They also gain their own
-`life.attempt … outcome=not_sent` line. **Asked of the reviewer (§7, Q1):** should they also lose «503» when the step
-is `edit` or `proposal`?
+**The three not-sent paths (271, 292, 296)** (the reviewer, Q1): their record is the `life.attempt … outcome=not_sent
+status=-` line. It never says the provider answered 503, because no provider was called. The HTTP behaviour is kept
+as it is: the route still answers 503 (`capacity` or `Unavailable`) when the request fails. Their old lines
+`life.<what> 503 reason=…` are kept **only** for the transition of §4, with the other old lines, then removed.
 
 ## 4. What does not change
 
@@ -143,8 +153,12 @@ is `edit` or `proposal`?
 - Which answer is accepted, any guard, any retry, `MAX_RETRIES`, `force`, any prompt, any model.
 - The reply the person sees, and the HTTP status of either route.
 - TEC AI's chat path, and its use of `ANTHROPIC_API_KEY`. Separating that key is a different item.
-- The existing `life.<what> 200 …`, `empty`, `skipped` and `provider_error` lines. They stay for one release, so the
-  owner's way of reading the logs keeps working; removing them is a later PR.
+- The existing `life.<what> 200 …`, `empty`, `skipped`, `provider_error` and `503 reason=…` lines (the reviewer, Q2).
+  **The transition:**
+  - they stay for **one release**, so the owner's way of reading the logs keeps working;
+  - they are removed by **one follow-up PR**, opened once this one is Runtime Verified (§6.3);
+  - that PR is to be opened within **14 days** of this one's deploy;
+  - until it lands, a test pins that each old line still has its `life.attempt` twin.
 
 ## 5. Tests (written first, failing on `main`)
 
@@ -155,6 +169,12 @@ is `edit` or `proposal`?
    - the sum of their numeric `tokens` equals `reported_tokens`;
    - the count of `tokens=na` among them equals `unconfirmed`.
 3. A `talk` that ends in `unavailable()` writes `life.talk cost … result=503`. Today it writes no cost line.
+   - **The early exits:** the daily cap reached on the **first** `ask()` writes `outcome=not_sent`, then
+     `life.talk cost … attempts=0 reported_tokens=0 unconfirmed=0 result=503`.
+   - The same holds for a cap left unreadable, and for no provider.
+   - 401, 400 and 429 write neither line.
+   - An unexpected exception writes `result=error`, and the route's response is unchanged.
+   - **Every test** checks the invariant of §3.3: any `life.attempt` line ⇒ exactly one cost line with its `req`.
 4. A refused `proposal` and an empty `edit` write `no_answer`, never `503`, and the request ends `result=ok`.
 5. `summary` writes `life.summary cost …`, with `result=503` when it fails.
 6. Anthropic's `in` + `out` = `tokens`. Groq and Gemini give `in=na out=na`.
@@ -189,12 +209,14 @@ billing hold.
 
 **Risk:** more log lines, about one more per reply. Railway's log volume is not a known limit here.
 
-## 7. Questions for the reviewer
+## 7. The reviewer's answers (7 Dec, on head `ec1b20ef`)
 
-1. The three not-sent lines (§3.5): keep «503» for every step, or say `not_sent` for `edit` and `proposal`?
-2. Keep the old per-call lines for one release (§4), or replace them in the same PR?
-3. `req` as 8 hex characters: enough for reading logs, or the full UUID?
-4. Include §3.4 (`in` / `out`) in this PR, or as its own?
+| Question | Decision | Where |
+|---|---|---|
+| 1. «503» on the not-sent paths | `outcome=not_sent` is the record, never a provider 503; HTTP behaviour kept | §3.5 |
+| 2. The old lines | Kept for one release, with the transition stated | §4 |
+| 3. `req` | The full UUID | §3.2 |
+| 4. `in` / `out` | In this PR | §3.4 |
 
 ## 8. Changes after the first reading (v0.2)
 
@@ -209,6 +231,18 @@ The reviewer's three points (7 Dec), all taken:
   second reading.
 - **The privacy test** covers every log line, and every source of text: exception messages, error bodies, the stop
   reason and the prompts, not only the conversation (§5.7).
+
+### After the third reading (v0.4, the reviewer on head `ec1b20ef`)
+
+- **A conflict was found.** §3.3 promised a cost line on every exit, and §3.1 put `not_sent` before any invocation,
+  without showing that those paths reach the `finally`.
+- **Resolved:**
+  - the `try` opens right after the meter, before any `ask()`;
+  - `not_sent` happens only inside `ask()`, so always inside the `try`;
+  - the only exits with no cost line are 401, 400 and 429, which also write no attempt line;
+  - `result=error` was added;
+  - test 3 covers a `not_sent` on the first `ask()` (§3.3, §5.3).
+- **§7:** the four answers applied.
 
 ## 9. What this does not do
 
