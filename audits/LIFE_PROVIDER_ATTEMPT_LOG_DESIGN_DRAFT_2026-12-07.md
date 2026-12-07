@@ -1,4 +1,4 @@
-# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.4 (7 Dec 2026)
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.5 (7 Dec 2026)
 
 > Truth State: **[Planned State]**. Nothing here is built.
 > Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
@@ -115,7 +115,7 @@ The meter grows three fields:
 - **The line:** the existing keys keep their names and their meaning, and the new ones follow:
 
 ```
-life.talk cost req=<id> calls=… tokens=… retries=… [skipped=…] attempts=… reported_tokens=… unconfirmed=… result=ok|503 ms=…
+life.talk cost req=<id> calls=… tokens=… retries=… [skipped=…] attempts=… reported_tokens=… unconfirmed=… result=ok|503|error ms=…
 ```
 
 `tokens` stays the accepted answers only, as today. The gap between it and `reported_tokens` is the number §5.1 of
@@ -155,9 +155,11 @@ as it is: the route still answers 503 (`capacity` or `Unavailable`) when the req
 - TEC AI's chat path, and its use of `ANTHROPIC_API_KEY`. Separating that key is a different item.
 - The existing `life.<what> 200 …`, `empty`, `skipped`, `provider_error` and `503 reason=…` lines (the reviewer, Q2).
   **The transition:**
-  - they stay for **one release**, so the owner's way of reading the logs keeps working;
-  - they are removed by **one follow-up PR**, opened once this one is Runtime Verified (§6.3);
-  - that PR is to be opened within **14 days** of this one's deploy;
+  - they stay **until the follow-up PR that removes them is deployed**, so the owner's way of reading the logs keeps
+    working;
+  - that PR is opened once this one is Runtime Verified (§6, step 3);
+  - the **14 days** count from this one's deploy, and bind the **opening** of that PR only. Its review, merge and
+    deploy each keep their own approval, so no date is promised for them;
   - until it lands, a test pins that each old line still has its `life.attempt` twin.
 
 ## 5. Tests (written first, failing on `main`)
@@ -231,6 +233,12 @@ The reviewer's three points (7 Dec), all taken:
   second reading.
 - **The privacy test** covers every log line, and every source of text: exception messages, error bodies, the stop
   reason and the prompts, not only the conversation (§5.7).
+
+### After the fourth reading (v0.5, the reviewer on head `af63a875`)
+
+- §3.3: the line's format reads `result=ok|503|error`.
+- §4: the reference now points to §6, step 3. Before, it named a §6.3 that does not exist.
+- §4: «one release» is replaced by «until the follow-up PR is deployed». The 14 days bind its opening only.
 
 ### After the third reading (v0.4, the reviewer on head `ec1b20ef`)
 
