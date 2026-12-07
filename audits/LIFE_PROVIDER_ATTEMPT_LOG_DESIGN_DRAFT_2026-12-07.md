@@ -1,4 +1,4 @@
-# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.5 (7 Dec 2026)
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.6 (7 Dec 2026)
 
 > Truth State: **[Planned State]**. Nothing here is built.
 > Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
@@ -201,8 +201,8 @@ billing hold.
 
 ## 6. Rollout and the check after deploy
 
-1. The PR is **review only**: Draft until the reviewer approves, merged only on the owner's word. Merging deploys
-   `tec-ai-service`.
+1. **The implementation PR in tec-core-backend** (not this design PR, KB #302) is **review only**. It stays Draft until
+   the reviewer approves, and is merged only on the owner's word. Merging it deploys `tec-ai-service`.
 2. After the deploy, Deploy Logs show one start, the schema up to date, and no `ERROR`.
 3. **One conversation on the owner's phone**, with invented content and no number. For its replies, read the
    invariants of §5.2 straight from the Deploy Logs: attempt lines against `attempts`, the tokens' sum against
@@ -233,6 +233,12 @@ The reviewer's three points (7 Dec), all taken:
   second reading.
 - **The privacy test** covers every log line, and every source of text: exception messages, error bodies, the stop
   reason and the prompts, not only the conversation (§5.7).
+
+### After the fifth reading (v0.6, the reviewer on head `dbe7515c`)
+
+- §6, step 1: it now names the **implementation** PR in tec-core-backend as the one that stays Draft. This design PR is
+  a KB document; merging it deploys nothing.
+- The PR description is brought in line with the file: `result=ok|503|error`, and the privacy test over every line.
 
 ### After the fourth reading (v0.5, the reviewer on head `af63a875`)
 
