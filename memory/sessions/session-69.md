@@ -1574,10 +1574,12 @@ past that. Every `preflight.sh` 24/24 was local.
 
 | Level | Result | Evidence |
 |---|---|---|
-| Deployed | ✅ | `tec-ai-service` deployment `95d548bd`, Active, «Deployment successful»; its title is #569's squash message. The commit SHA was not read from its Details, so the match is by title |
-| Running correctly | ✅ in the range shown | Deploy Logs from «You reached the start of the range»: one «Starting Container» 17:40:58 UTC; `[migrate] schema up to date.`; `node scripts/migrate.cjs && node dist/main.js`; «Nest application successfully started»; listening 17:40:59 UTC. Every line `LOG`, no `ERROR` or `WARN`, no second start |
-| Checked in function (the proposal in `life.talk cost`) | **not verified** | No line after «listening» up to the owner's screenshot the next morning: no Life conversation reached the service, so no proposal card ran. Needs `life.proposal … tokens=…` followed by `life.talk cost calls=… tokens=…` that includes it |
+| Deployed | ✅ | `tec-ai-service` deployment `95d548bd`, Active, «Deployment successful»; its title is #569's squash message. `95d548bd` is a deployment id, not a commit SHA: the commit SHA is added from its Details tab; until then the match to `a0059882` is by title only |
+| Running correctly | ✅ in the range reviewed only — not a guarantee beyond it | Deploy Logs from «You reached the start of the range»: one «Starting Container» 17:40:58 UTC; `[migrate] schema up to date.`; `node scripts/migrate.cjs && node dist/main.js`; «Nest application successfully started»; listening 17:40:59 UTC. Every line `LOG`, no `ERROR` or `WARN`, no second start |
+| Checked in function (the proposal in `life.talk cost`) | **not verified in production** | In the log shown, no line after «listening» up to the owner's screenshot the next morning: no conversation produced a proposal card after the deployment, so the line could not appear. Needs `life.proposal … tokens=…` followed by `life.talk cost calls=… tokens=…` that includes it |
 
+- **What the check after the deployment was:** operational (it started, migrated, listened, logged no error in the range
+  reviewed). It is not a functional test of #569's change; that is the third row, still open.
 - **`tec-life-service` was not redeployed**, as expected: #569 touches only `tec-ai-service`. Its Deployments list (7
   Dec) shows `01cc7268` (#572, 6 Dec 14:15 Cairo) Active and no deployment after it.
   - So §46's `c1789a7f` is not a deployment in that list; what that id was is still not verified. W10's constants, when
