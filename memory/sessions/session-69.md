@@ -1,4 +1,4 @@
-# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone; backend batch 1 merged and deployed; B2 «your words return» built, deployed and checked on the owner's phone; the goal-measure backfill dry run on production, clean (28 Nov – 1 Dec 2026)
+# Session 69 — Life Intelligence starts: the Observation Contract (C0), the budget (A1), the cash flow (A2), Life Memory (B1) and Life Friction (C1), verified on the owner's phone; backend batch 1 merged and deployed; B2 «your words return» built, deployed and checked on the owner's phone; the goal-measure backfill dry run on production, clean (28 Nov – 7 Dec 2026)
 
 > Truth State: **[Current State]** for what is merged and deployed (§1–§3) · **[Planned State]** for §5.
 > Verification: **[Code Verified]** — type-check, lint, Vitest and the Playwright e2e run locally on every PR
