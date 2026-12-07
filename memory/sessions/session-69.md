@@ -1648,7 +1648,11 @@ else, or proof that the overlapping use had stopped.
 | Harness — tec-core-backend #574 | **Draft, not merged**, head `57157741`. The reviewer accepted it at `9a306741`; `57157741` then added the dedicated-key condition: `LIFE_PILOT_ANTHROPIC_KEY` is required, and the run refuses to start if `LIFE_EVAL_ANTHROPIC_KEY` or another `ANTHROPIC_API_KEY` is in the process. Its suite local only: 40 passed, 2 skipped (Actions on a billing hold). Never merged while it is review-only, since a merge redeploys `tec-ai-service` |
 | Anthropic workspace «Life pilot» | Created, a **$1 monthly spend limit**, **0 API keys**. When a spend limit takes effect is not documented, so the limit was never counted as the run's guarantee |
 | A first pilot key | Created, then shown in full in a screenshot in this conversation; **deleted by the owner at once**, before any use — no request was made with it. It is not quoted anywhere |
-| Cloud environment `life-pilot` | Created for the run: repository `Tec-core-backend` only; network limited to two domains (the Anthropic API and Groq), package managers on; no network secret; no setup script; one variable (`GROQ_API_KEY`). The Anthropic key was never added. «Auto» in the environment menu then pointed at it; **archiving it was recommended**, not confirmed at the time of writing |
+| Cloud environment `life-pilot` | Created for the run. **Its saved settings** (read on its edit screen before archiving, 7 Dec): repository `Tec-core-backend` only; network limited with **no domains**, package managers on; no network secret; no setup script; **no variable** — the two domains (the Anthropic API and Groq) and `GROQ_API_KEY` were entered on the edit screen but never saved, and no Anthropic key was ever added. «Auto» in the environment menu pointed at it; **archived by the owner on 7 Dec** — it is no longer in the list of active environments, and «Auto» now uses `Default` |
+
+**Correction (7 Dec, after KB #296):** that PR's version of the row above said the environment had two domains and one
+variable. That came from a screenshot of the edit screen **before** saving, not from the saved settings; the row now
+states what was saved.
 
 **Not done, and not approved:** no `count_tokens`, no model call, no ceiling set, no run; the production key and the
 `Default` environment unchanged. The plan (`audits/LIFE_O1_O2_HAIKU_PILOT_PLAN_DRAFT_2026-12-07.md` v0.9) and P-A stay
