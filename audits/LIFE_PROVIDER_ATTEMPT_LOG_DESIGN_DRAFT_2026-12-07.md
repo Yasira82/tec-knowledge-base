@@ -157,8 +157,9 @@ is `edit` or `proposal`?
    it.
 8. `req` is the same on every line of one request and different between two requests.
 9. Existing assertions updated, not weakened: `life-talk-cost.spec.ts` matches `…retries=0 ms=\d+$` at lines 50, 99
-   and 132, and the new keys sit before `ms=`. The pilot's parser (`pilot-scenarios.ts:107–111`) reads `retries=`
-   and `ms=` only, and is checked to still read them.
+   and 132, and the new keys sit before `ms=`. The pilot's parser, `pilot-scenarios.ts`, is **not
+   on `main`**: it exists only on #574's branch (Draft, HOLD). It reads `retries=` and `ms=` only (lines 107–111
+   there), so the new keys do not break it if #574 is ever merged.
 
 **Run locally:** `npx jest` in `tec-ai-service`, plus `tsc` and `eslint` on the changed files. GitHub Actions is on a
 billing hold.
