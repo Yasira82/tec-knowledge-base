@@ -1,4 +1,4 @@
-# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.1 (7 Dec 2026)
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.2 (7 Dec 2026)
 
 > Truth State: **[Planned State]**. Nothing here is built.
 > Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
@@ -27,7 +27,7 @@ Today the logs cannot answer three questions:
 
 After this change each of the three is answered by **counting lines**, with nothing estimated. The numbers come from
 production, so they also answer part of what the Haiku pilot was to measure for today's arm (P-A). They do not cover
-O1 and O2, which are not built (§8).
+O1 and O2, which are not built (§9).
 
 ## 2. What the code does today (`life-talk.controller.ts` at `a0059882`)
 
@@ -90,9 +90,9 @@ The meter grows three fields:
 
 | Field | Meaning |
 |---|---|
-| `attempts` | attempt lines with an outcome other than `not_sent`. It equals today's `calls`, now with a check behind it |
-| `reported_tokens` | the sum of every numeric `tokens` on those lines, refused, empty and accepted alike |
-| `unconfirmed` | attempts with `tokens=na` (`non200`, `error`, or a 200 with no usage) |
+| `attempts` | the times `callLifeModel` was **invoked**: attempt lines with an outcome other than `not_sent`. It equals today's `calls`, now with a check behind it. A `not_sent` line is never an attempt. An `error` attempt may not have reached the provider at all; that is why it is also `unconfirmed` |
+| `reported_tokens` | the sum of the **numeric** `tokens` the provider reported on those lines, refused, empty and accepted alike. It is a **known lower bound**, never a total: `na` is never counted as 0, and no estimate is ever added (not even Redis's estimate kept on a 200 with no usage, audit §4) |
+| `unconfirmed` | attempts with `tokens=na` (`non200`, `error`, or a 200 with no usage). While it is above 0, the reply's provider usage is **not known**, only bounded below by `reported_tokens` |
 
 - **`talk`:** the body after the meter is made (378) runs in `try … finally`. The `finally` writes the cost line with
   `result=ok`, or `result=503` when `unavailable()` threw.
@@ -153,8 +153,16 @@ is `edit` or `proposal`?
 4. A refused `proposal` and an empty `edit` write `no_answer`, never `503`, and the request ends `result=ok`.
 5. `summary` writes `life.summary cost …`, with `result=503` when it fails.
 6. Anthropic's `in` + `out` = `tokens`. Groq and Gemini give `in=na out=na`.
-7. **No text in any new line.** A test conversation carries a marker word, and no `life.attempt` or cost line contains
-   it.
+7. **No text from the conversation or the prompts in any log line**, the new ones and the existing ones alike. A
+   marker word is put in each place text could come from, and no line written during the test may contain it:
+   - the conversation (user and assistant turns);
+   - the system prompt and any block added to it;
+   - an exception the provider call throws, with the marker in its **message** (only its `name` may appear, as at
+     350 today);
+   - a non-200 answer whose body carries the marker (the body is never read into a line);
+   - a 200 whose `stop` reason is an unexpected string carrying the marker: `stop=` is written only if it matches
+     `^[a-z_]{1,32}$`, else `stop=other`.
+   The model name and the step name are configuration and code, not text from a person, so they may appear.
 8. `req` is the same on every line of one request and different between two requests.
 9. Existing assertions updated, not weakened: `life-talk-cost.spec.ts` matches `…retries=0 ms=\d+$` at lines 50, 99
    and 132, and the new keys sit before `ms=`. The pilot's parser, `pilot-scenarios.ts`, is **not
@@ -183,7 +191,17 @@ billing hold.
 3. `req` as 8 hex characters: enough for reading logs, or the full UUID?
 4. Include §3.4 (`in` / `out`) in this PR, or as its own?
 
-## 8. What this does not do
+## 8. Changes after the first reading (v0.2)
+
+The reviewer's three points (7 Dec), all taken:
+- **`attempts`** means invocations of `callLifeModel`. `not_sent` is never one. An `error` may not have reached the
+  provider (§3.3).
+- **`reported_tokens`** is a known lower bound, never a total. `na` is never 0, and no estimate is added. While
+  `unconfirmed` is above 0, the usage is not known (§3.3).
+- **The privacy test** covers every log line, and every source of text: exception messages, error bodies, the stop
+  reason and the prompts, not only the conversation (§5.7).
+
+## 9. What this does not do
 
 - It does not measure O1 or O2, which do not exist. Their cost stays derived from the specification.
 - It does not reconcile with the Anthropic invoice. The logs can now show what the provider **reported**, not what it
