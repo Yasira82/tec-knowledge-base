@@ -1842,6 +1842,20 @@ Vercel variables (7 Dec):
   - The redesign is therefore **live for iOS users unchecked on iOS**. Whether that risk is accepted is for the
     reviewer and the owner to decide.
   - If an iOS problem is reported, the rollback above applies.
+- **The owner's decision (7 Dec): option (a), the redesign stays on for everyone.** No iOS check exists, and the risk is
+  accepted on purpose:
+  - **What could break is the look only.** Both designs read the same data through the same BFF, and no payment,
+    identity or write path differs between them. P6 (fail closed) governs identity, money and permissions, not layout.
+  - **Rolling back would not reduce the risk.** The current design has not been checked on iOS either, and switching
+    back would change people's screens a second time in three days.
+  - **The rollback takes a minute** (`LIFE_REDESIGN_EVERYONE=false` + a redeploy).
+  - **The only realistic iOS check** is a real iOS user on the live design.
+- **Conditions of the decision:**
+  - Tec-Life #155 is still reviewed, now **after** the switch;
+  - an iOS complaint is the check, and triggers the rollback;
+  - the decision is recorded here as the owner's, not as an accident.
+- **The one case that would change it:** many real iOS users at once (a running Round 3 or a campaign). Then (b), back
+  to the owner only, until one of them sends screens.
 - **What this means for the current design:** it is no longer what signed-in people see. Its code stays until the
   transition review (session 68 §6), and the review now follows the switch rather than gating it.
 - **Rollback, as the design gives it:** `LIFE_REDESIGN_EVERYONE=false` and a redeploy, or Vercel's Instant Rollback to a
