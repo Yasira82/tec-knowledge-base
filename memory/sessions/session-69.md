@@ -1834,6 +1834,14 @@ Vercel variables (7 Dec):
 - **Done before the design was reviewed.** Tec-Life #155 (`docs/REDESIGN_ROLLOUT_DESIGN.md`, rev. 4) set the order
   «Lens» → PR 2 (`everyone`) → **one iPhone check** → the switch. #155 is **still not reviewed**, and the iPhone check is
   not recorded.
+- **The iPhone check cannot be done for now** (the owner, 7 Dec). The owner has no iPhone and knows no one who has one.
+  - Every check so far ran on Android, which uses Chromium. Pi Browser on iOS runs on WebKit, which can differ in the
+    bottom bar, the safe areas, fonts and RTL.
+  - A simulated iPhone here is not a substitute. The only browser available in this environment is Chromium, so it
+    would be the same engine at another size.
+  - The redesign is therefore **live for iOS users unchecked on iOS**. Whether that risk is accepted is for the
+    reviewer and the owner to decide.
+  - If an iOS problem is reported, the rollback above applies.
 - **What this means for the current design:** it is no longer what signed-in people see. Its code stays until the
   transition review (session 68 §6), and the review now follows the switch rather than gating it.
 - **Rollback, as the design gives it:** `LIFE_REDESIGN_EVERYONE=false` and a redeploy, or Vercel's Instant Rollback to a
