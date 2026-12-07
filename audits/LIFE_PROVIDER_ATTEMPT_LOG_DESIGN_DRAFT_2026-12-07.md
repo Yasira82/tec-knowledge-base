@@ -1,4 +1,4 @@
-# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.2 (7 Dec 2026)
+# TEC Life — One line per provider attempt: the design of §7(2) — Draft v0.3 (7 Dec 2026)
 
 > Truth State: **[Planned State]**. Nothing here is built.
 > Governance State: **[Draft]**, for the engineering reviewer's review. The owner chose it on 7 Dec as the first
@@ -70,6 +70,11 @@ life.attempt req=<id> step=<what> n=<k> model=<model> outcome=<o> status=<http|-
 | `error` | an exception; `stop=` carries the error's **name** only (`TimeoutError`, …) | `na` |
 | `not_sent` | not configured, daily cap, cap unreadable. `status=-`. **Not counted as an attempt** | `na` |
 
+**Where `not_sent` is written:** at the three exits that return **before** `callLifeModel` is invoked (271, 292, 296).
+No invocation happens on those paths, so neither `n` nor `attempts` grows. An attempt line with any other outcome is
+written only **after** an invocation returns or throws.
+
+
 Rules:
 - **Numbers and fixed words only.** No text of the conversation, no prompt, no user id, no error message. The same
   rule as today's lines (350's comment).
@@ -92,7 +97,7 @@ The meter grows three fields:
 |---|---|
 | `attempts` | the times `callLifeModel` was **invoked**: attempt lines with an outcome other than `not_sent`. It equals today's `calls`, now with a check behind it. A `not_sent` line is never an attempt. An `error` attempt may not have reached the provider at all; that is why it is also `unconfirmed` |
 | `reported_tokens` | the sum of the **numeric** `tokens` the provider reported on those lines, refused, empty and accepted alike. It is a **known lower bound**, never a total: `na` is never counted as 0, and no estimate is ever added (not even Redis's estimate kept on a 200 with no usage, audit §4) |
-| `unconfirmed` | attempts with `tokens=na` (`non200`, `error`, or a 200 with no usage). While it is above 0, the reply's provider usage is **not known**, only bounded below by `reported_tokens` |
+| `unconfirmed` | attempts with `tokens=na` (`non200`, `error`, or a 200 with no usage). While it is above 0, the reply's provider usage is **not known**, only bounded below by `reported_tokens`. **Its unit is the attempt:** each attempt counts once, whatever the reason. The reasons are not counted here; they are read from each attempt line's `outcome` and `status` |
 
 - **`talk`:** the body after the meter is made (378) runs in `try … finally`. The `finally` writes the cost line with
   `result=ok`, or `result=503` when `unavailable()` threw.
@@ -198,6 +203,10 @@ The reviewer's three points (7 Dec), all taken:
   provider (§3.3).
 - **`reported_tokens`** is a known lower bound, never a total. `na` is never 0, and no estimate is added. While
   `unconfirmed` is above 0, the usage is not known (§3.3).
+- **`unconfirmed`** counts attempts, one each, whatever the reason; the reasons stay on the attempt lines (§3.3).
+  Added after the second reading.
+- **`not_sent`** is written only on the three paths that return before any invocation (§3.1). Added after the
+  second reading.
 - **The privacy test** covers every log line, and every source of text: exception messages, error bodies, the stop
   reason and the prompts, not only the conversation (§5.7).
 
