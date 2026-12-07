@@ -1560,3 +1560,32 @@ past that. Every `preflight.sh` 24/24 was local.
     it was not verified.
   - Updating the constants is a separate, reviewed PR, before any run.
   - W10 stays halted. `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved.
+
+## 47. #569 — merged and deployed; the cost line not yet seen in production (6–7 Dec)
+
+- **What it is:** the proposal call is counted in its reply's cost line. `propose()` now passes the reply's meter to
+  `ask()` (opened 5 Dec, §40). The day's cap always counted the proposal; only the per-reply line under-reported.
+  - §40's figure is right: `tokens=22560` (1298 + 10626 + 10636). #569's first commit quoted it as `2256`; the PR
+    body corrected it, and the squash message is not quoted here.
+- **Merged** by the owner's order after the reviewer's approval: squash `a0059882`, 17:40 UTC (19:40 Cairo), pinned to
+  the reviewed head `52552e13`. `main`'s diff from `5cc65a55` is the two files of the PR: the meter passed to
+  `propose`/`ask`, and +56 lines in `life-talk-cost.spec.ts`. Tests local only (Actions on a billing hold).
+- **Three levels, kept apart:**
+
+| Level | Result | Evidence |
+|---|---|---|
+| Deployed | ✅ | `tec-ai-service` deployment `95d548bd`, Active, «Deployment successful»; its title is #569's squash message. The commit SHA was not read from its Details, so the match is by title |
+| Running correctly | ✅ in the range shown | Deploy Logs from «You reached the start of the range»: one «Starting Container» 17:40:58 UTC; `[migrate] schema up to date.`; `node scripts/migrate.cjs && node dist/main.js`; «Nest application successfully started»; listening 17:40:59 UTC. Every line `LOG`, no `ERROR` or `WARN`, no second start |
+| Checked in function (the proposal in `life.talk cost`) | **not verified** | No line after «listening» up to the owner's screenshot the next morning: no Life conversation reached the service, so no proposal card ran. Needs `life.proposal … tokens=…` followed by `life.talk cost calls=… tokens=…` that includes it |
+
+- **`tec-life-service` was not redeployed**, as expected: #569 touches only `tec-ai-service`. Its Deployments list (7
+  Dec) shows `01cc7268` (#572, 6 Dec 14:15 Cairo) Active and no deployment after it.
+  - So §46's `c1789a7f` is not a deployment in that list; what that id was is still not verified. W10's constants, when
+    they are updated in their own reviewed PR, are read from the Deployments list, not the Console.
+  - The same Deploy Logs show the service alive: «deletion ledger replayed (9 requests) — Life is ready», and the daily
+    goal comparison and check-in sweeper ran at 00:16 UTC on 7 Dec.
+  - `life.consent.ungated_rows=2` at start is an `INFO` line and expected since B2 (`life.service.ts`
+    `onApplicationBootstrap`): consent rows of `WORDS_RETURN`/`DISCOVERIES`. It only reminds that a rollback past batch
+    1 runs `scripts/rollback-life-batch-1.sql` first. It is not related to #569 or to S (§45).
+- **Not changed:** no flag, no variable, nothing in production. The Haiku pilot for O1/O2, decision A, W10,
+  `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` stay as they were; #541, #565, Tec-Life #155 and #157 stay on HOLD.
