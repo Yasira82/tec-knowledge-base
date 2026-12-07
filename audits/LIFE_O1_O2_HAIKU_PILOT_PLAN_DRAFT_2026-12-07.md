@@ -2,6 +2,9 @@
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
+> **Status (7 Dec):** **not run, on HOLD with no date.** The owner will not create a dedicated Anthropic key, and the
+> reviewer rejected a run on the key production uses — `memory/sessions/session-69.md` §49.
+>
 > **Governance State:** **[Draft]** — a plan for the reviewer's review. Its writing was asked for by the owner on
 > 7 Dec. **That covers the writing only.** This document does not authorise:
 > - running the pilot, or any call to a model;
