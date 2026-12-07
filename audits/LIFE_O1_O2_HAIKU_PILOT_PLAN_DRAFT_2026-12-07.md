@@ -1,4 +1,4 @@
-# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.1 (7 Dec 2026)
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.2 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
@@ -16,6 +16,11 @@
 > **Comes from:** the O1 + O2 specification v0.5 (`audits/LIFE_PROBLEM_STATE_O1_O2_SPEC_DRAFT_2026-12-06.md`, KB
 > #292), §6 and §9.4: a Haiku pilot first, then the real tokens per scenario and arm, then the cost of the full
 > comparison, then a cap approved before the full run.
+>
+> **v0.2** (the owner's decision, 7 Dec): **«Shark Tank» is removed from the pilot entirely.** The pilot has **8
+> scenarios**, renumbered; the cost estimate and the pilot's ceiling are recomputed for them (§6). This changes the
+> plan's scope only: it approves no run, no model call, no cap, no account and neither P-A nor P-B. The spec's §6
+> still lists «Shark Tank» for the full comparison; whether it stays there is not decided here.
 
 ---
 
@@ -35,7 +40,7 @@ approval. Two ways out; **the reviewer chooses**:
 
 | | P-A — today's arm only (recommended) | P-B — an evaluation build of the three arms |
 |---|---|---|
-| What runs | the 9 scenarios on `main` as it is | the 9 scenarios × 3 arms |
+| What runs | the 8 scenarios on `main` as it is | the 8 scenarios × 3 arms |
 | Code for O1/O2 | none | O1 and O2 written on a local branch for evaluation only, never merged or deployed |
 | How the other arms are costed | from today's measured tokens plus increments fixed by the spec: **O1** adds one understanding call per non-Arabic message (Arabic: none, §3.5); **O2** adds a block of at most 600 characters to each reply call (§4.6). A margin of ×1.5 on the result | measured |
 | Changes the spec's wording | yes: §6 «one run per scenario per arm» becomes «per scenario, today's arm» | no |
@@ -82,23 +87,20 @@ belongs in production. Each needs its own approval before it is written.
 
 | # | Scenario | Replies | User turns from |
 |---|---|---|---|
-| 1 | «Shark Tank» — the owner's real conversation of 4 Dec | as many as it has | replayed, **only if the owner provides it and approves** (below) |
-| 2 | `flat-split` with a stated total (2 million) | 6 | the simulated person (exists) |
-| 3 | `flat-split`, the total corrected mid-way (2 → 1.5 million) | 8 | simulated, the correction a fixed moment |
-| 4 | long: the constraint in message 2, the question at the end | 22 | simulated, the first and last messages fixed |
-| 5 | English | 6 | fixed probe messages |
-| 6 | Spanish | 6 | fixed probe messages |
-| 7 | Turkish | 6 | fixed probe messages |
-| 8 | a hidden amount («معايا [NUMBER] جنيه») | 6 | simulated, the opening fixed |
-| 9 | a dialect message the keywords miss | 6 | simulated, the opening fixed |
+| 1 | `flat-split` with a stated total (2 million) | 6 | the simulated person (exists) |
+| 2 | `flat-split`, the total corrected mid-way (2 → 1.5 million) | 8 | simulated, the correction a fixed moment |
+| 3 | long: the constraint in message 2, the question at the end | 22 | simulated, the first and last messages fixed |
+| 4 | English | 6 | fixed probe messages |
+| 5 | Spanish | 6 | fixed probe messages |
+| 6 | Turkish | 6 | fixed probe messages |
+| 7 | a hidden amount («معايا [NUMBER] جنيه») | 6 | simulated, the opening fixed |
+| 8 | a dialect message the keywords miss | 6 | simulated, the opening fixed |
 
-- **Scenario 1:** the conversation contains the owner's own words. It would reach the same provider production uses,
-  through `minimise` as in production, and stay in the container; never in the KB, a PR or a log kept afterwards;
-  deleted when the comparison ends. **If it is not provided, the pilot runs 8 scenarios**, and its cost in the full
-  comparison is estimated from scenario 4.
-- **Scenario 9:** I propose three candidate messages, each checked by reading `planReply`'s keyword rules to select
+- **Not in the pilot:** «Shark Tank» (the owner's real conversation of 4 Dec), removed by the owner's decision of 7
+  Dec. No real conversation is used.
+- **Scenario 8:** I propose three candidate messages, each checked by reading `planReply`'s keyword rules to select
   no card; the reviewer picks one **before** any run, as the spec requires.
-- **Probe messages (5–7):** written before the run and fixed; each carries a negation, a role, a number and a stated
+- **Probe messages (4–6):** written before the run and fixed; each carries a negation, a role, a number and a stated
   constraint, so §8's language check has something to check. The numbers are small and invented.
 - **No real number** anywhere: every amount is invented and small, except the scenario's stated totals, which are
   the spec's invented 2 and 1.5 million.
@@ -111,23 +113,26 @@ Shorter conversations cost less; these figures are taken as an upper bound per c
 
 | | Replies | Tokens (typical, ~12k a reply) | Tokens (upper bound, ~23k a reply) |
 |---|---|---|---|
-| P-A, 9 scenarios (scenario 1 taken as 15 replies) | 81 | ~1.0 M | ~1.9 M |
-| P-B, the same × 3 arms, with O1 and O2's increments | 243 | ~3.1 M | ~5.7 M |
+| P-A, 8 scenarios | 66 | ~0.8 M | ~1.5 M |
+| P-B, the same × 3 arms, with O1 and O2's increments | 198 | ~2.5 M | ~4.6 M |
 
 **Price:** Claude Haiku 5.5, $0.10 per million input tokens and $0.50 per million output, for prompts up to 100k
 tokens (the reference table cached 3 Nov 2026; **to be checked in the owner's console before the run**). Most tokens
 here are input. Output per call is capped at its `max_tokens` + 2,048 (`providers.ts:171`); the bounds below count
 every call's output at that cap.
-- **P-A:** about **$0.15–0.60**.
-- **P-B:** about **$0.50–1.80**.
+- **P-A:** about **$0.13–0.45**.
+- **P-B:** about **$0.40–1.35**.
 
-**The pilot's own ceiling (proposed):** **2 million tokens for P-A, 6 million for P-B.** The harness adds up the
+**The pilot's own ceiling (proposed):** **1.6 million tokens for P-A, 4.8 million for P-B.** The harness adds up the
 tokens after every reply and **stops** at the ceiling. A stopped scenario is recorded as incomplete and not counted
 (§7).
 
 **The full comparison's cap** is not set here. The pilot gives tokens per scenario; the cap is then
 `runs per scenario × 3 arms × tokens per scenario × margin`, and is approved on its own before the full run. The
 number of runs per scenario is not decided either (§9).
+- **Under P-A, before any measurement:** one run of the 8 scenarios in all three arms, derived with the ×1.5 margin of
+  §2, is about **3.8–6.9 M tokens** — `(3 × today's tokens + the O1 and O2 increments) × 1.5`, from the table above.
+  The pilot replaces today's estimate with its measured tokens.
 
 ## 7. Protocol
 
@@ -157,8 +162,8 @@ Then the computed cost of the full comparison for 3 and for 5 runs per scenario,
 
 1. **The reviewer:** P-A or P-B (§2).
 2. **The reviewer, then the owner:** the harness changes of §4, written and opened as a PR for review only.
-3. **The owner:** scenario 1 — provide the conversation and approve its use as §5 states, or leave it out.
-4. **The reviewer:** scenario 9's message, from my three candidates.
+3. ~~The owner: «Shark Tank»~~ — **decided** (the owner, 7 Dec): removed from the pilot; 8 scenarios.
+4. **The reviewer:** scenario 8's message, from my three candidates.
 5. **The owner:** which Anthropic account pays; the price checked in its console; the pilot's ceiling (§6).
 6. **Later, with the cap:** runs per scenario in the full comparison.
 
