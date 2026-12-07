@@ -94,7 +94,7 @@ record TEC AI's. This review does not establish that Life and TEC AI are the acc
 **What the code does with a 200 whose text `accept()` refuses** (all three callers):
 - logs no `life.<what> 200` line (337, inside `accept`) and no `skipped` line (344, only when `status !== 200`);
 - once no model is left, logs `life.<what> 503 provider_status=200 turns=… ms=…` (356);
-- adds nothing to `meter.tokens`.
+- for `edit` and `proposal`, adds nothing to `meter.tokens`; `summary` has no request meter.
 
 **What differs by caller:**
 
@@ -114,7 +114,8 @@ record TEC AI's. This review does not establish that Life and TEC AI are the acc
 - **(a)** For `edit` and `proposal`, the line says 503 while the talk request can still succeed.
 - **(b)** The line does not separate a refused non-empty answer from the empty-answer path: a single empty answer for
   `edit`, and two empty answers for `proposal` and `summary`.
-- **(c)** The refused call's token count is logged nowhere. Only Redis holds it (§4).
+- **(c)** The refused call's token count is logged nowhere. Redis updates an aggregate daily counter using the
+  provider-reported usage (§4), but does not preserve a per-call record that identifies this refused call.
 
 Whether the provider billed the refused call is not known from the code.
 
