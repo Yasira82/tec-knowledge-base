@@ -1,0 +1,166 @@
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.1 (7 Dec 2026)
+
+> **Truth State:** **[Planned State]**. Nothing here has run.
+>
+> **Governance State:** **[Draft]** — a plan for the reviewer's review. Its writing was asked for by the owner on
+> 7 Dec. **That covers the writing only.** This document does not authorise:
+> - running the pilot, or any call to a model;
+> - code, a harness change or a PR in tec-core-backend;
+> - a cost cap, the full comparison, or building O1 or O2;
+> - anything in production.
+>
+> **Verification:** **[Code Verified]** for §2 and §3, read on tec-core-backend `main` `a0059882` on 7 Dec.
+> **[Documentation Verified]** for the price in §6 (the Claude API reference table, cached 3 Nov 2026; to be checked
+> against the owner's console before any run). Everything else is **[Assumed]** until the pilot runs.
+>
+> **Comes from:** the O1 + O2 specification v0.5 (`audits/LIFE_PROBLEM_STATE_O1_O2_SPEC_DRAFT_2026-12-06.md`, KB
+> #292), §6 and §9.4: a Haiku pilot first, then the real tokens per scenario and arm, then the cost of the full
+> comparison, then a cap approved before the full run.
+
+---
+
+## 1. What the pilot is for — and what it is not
+
+- **For:** measuring the real tokens, calls and latency of each scenario of the spec's §6, so that the cost of the
+  full blind comparison can be computed and a cap set **before** it starts.
+- **Not for:** a verdict on O1 or O2. The pilot is not scored, and its transcripts are **not shown to the scorer**
+  (§7), so the full comparison stays blind.
+- **Model:** Claude Haiku only (`claude-haiku-5-5`, the production model), as the spec decided. No other model.
+
+## 2. The gap in the order: the arms need code
+
+The spec's arms are **today · O1 · O1 + O2**. O1 and O2 do not exist. A pilot "per arm" therefore needs code for
+the two new arms, while the agreed order puts any building of O1/O2 after the pilot, the cap and a separate
+approval. Two ways out; **the reviewer chooses**:
+
+| | P-A — today's arm only (recommended) | P-B — an evaluation build of the three arms |
+|---|---|---|
+| What runs | the 9 scenarios on `main` as it is | the 9 scenarios × 3 arms |
+| Code for O1/O2 | none | O1 and O2 written on a local branch for evaluation only, never merged or deployed |
+| How the other arms are costed | from today's measured tokens plus increments fixed by the spec: **O1** adds one understanding call per non-Arabic message (Arabic: none, §3.5); **O2** adds a block of at most 600 characters to each reply call (§4.6). A margin of ×1.5 on the result | measured |
+| Changes the spec's wording | yes: §6 «one run per scenario per arm» becomes «per scenario, today's arm» | no |
+| When the O1/O2 code is approved | before the full comparison, on its own | before the pilot |
+
+**Why P-A:** it keeps «no O1/O2 code before an approval» intact, it still exercises every scenario and the harness
+end to end, and the two increments are bounded by the spec itself, not guessed. Its cost is that the arms' numbers
+are derived, not measured; the full comparison measures them anyway, under the cap.
+
+## 3. Where and how it runs
+
+- **Where:** locally, in a Claude Code session's container. The `tec-ai-service` code is `main` `a0059882`. The
+  pilot calls no production service, database or deployment, and changes no variable.
+- **Life:** the real `LifeTalkController.talk` through the existing harness (`src/evals/life-talk/simulate.sim.ts`,
+  `npm run eval:simulate`), provider `anthropic`, model `claude-haiku-5-5`.
+- **The key:** the process gets `ANTHROPIC_API_KEY` from the session's eval key, for that process only. No key is
+  printed, logged or written to a file. **The owner confirms which account pays** before the run.
+- **The simulated person:** Groq (`openai/gpt-oss-20b`, the harness's default), on Groq's free daily limit, not a
+  paid call. The harness's own judge is **off** (`LIFE_SIM_JUDGE=0`): scoring is the reviewer's, and the pilot is not
+  scored.
+- **Fixed messages** (the probes, and the replayed conversation if any) are sent as written, with no simulated
+  person.
+
+## 4. Harness changes it needs — evaluation code only
+
+All in `tec-ai-service/src/evals/life-talk/`. **No file under `src/modules/` changes.** Each is its own commit on a
+branch with a PR **for review only, not merged**: a merge to `main` redeploys `tec-ai-service`, and nothing here
+belongs in production. Each needs its own approval before it is written.
+
+1. **Longer conversations:** `LIFE_SIM_TURNS` is capped at 10 replies today; the long scenario needs 22. The cap is
+   raised for named scenarios only.
+2. **Fixed user turns:** a replay mode that sends a given list of user messages instead of the simulated person
+   (the probes; the replayed conversation).
+3. **Input and output tokens apart:** the meter adds them together (`providers.ts:180–182`); the spec's §7 wants
+   them apart. The harness reads `usage.input_tokens` and `usage.output_tokens` of each call by a spy in the test,
+   with no change to the provider. If that is not possible without touching `src/modules/`, the work stops and the
+   reviewer is told.
+4. **The new people** of §5 (the existing `flat-split` is reused as it is).
+5. **The output:** one CSV row per reply — scenario, run id, reply index, calls, input tokens, output tokens,
+   retries, total ms, understanding ms. Numbers only: **no transcript text leaves the container**, and none goes to
+   the KB.
+
+## 5. The scenarios (the spec's §6)
+
+| # | Scenario | Replies | User turns from |
+|---|---|---|---|
+| 1 | «Shark Tank» — the owner's real conversation of 4 Dec | as many as it has | replayed, **only if the owner provides it and approves** (below) |
+| 2 | `flat-split` with a stated total (2 million) | 6 | the simulated person (exists) |
+| 3 | `flat-split`, the total corrected mid-way (2 → 1.5 million) | 8 | simulated, the correction a fixed moment |
+| 4 | long: the constraint in message 2, the question at the end | 22 | simulated, the first and last messages fixed |
+| 5 | English | 6 | fixed probe messages |
+| 6 | Spanish | 6 | fixed probe messages |
+| 7 | Turkish | 6 | fixed probe messages |
+| 8 | a hidden amount («معايا [NUMBER] جنيه») | 6 | simulated, the opening fixed |
+| 9 | a dialect message the keywords miss | 6 | simulated, the opening fixed |
+
+- **Scenario 1:** the conversation contains the owner's own words. It would reach the same provider production uses,
+  through `minimise` as in production, and stay in the container; never in the KB, a PR or a log kept afterwards;
+  deleted when the comparison ends. **If it is not provided, the pilot runs 8 scenarios**, and its cost in the full
+  comparison is estimated from scenario 4.
+- **Scenario 9:** I propose three candidate messages, each checked by reading `planReply`'s keyword rules to select
+  no card; the reviewer picks one **before** any run, as the spec requires.
+- **Probe messages (5–7):** written before the run and fixed; each carries a negation, a role, a number and a stated
+  constraint, so §8's language check has something to check. The numbers are small and invented.
+- **No real number** anywhere: every amount is invented and small, except the scenario's stated totals, which are
+  the spec's invented 2 and 1.5 million.
+
+## 6. What it should cost
+
+**Basis, from production logs already recorded:** a long conversation's reply call is about 10.6k tokens, and the
+understanding call about 1.3k (`life.talk cost calls=3 tokens=22560` = 1298 + 10626 + 10636, 5 Dec, session-69 §40).
+Shorter conversations cost less; these figures are taken as an upper bound per call.
+
+| | Replies | Tokens (typical, ~12k a reply) | Tokens (upper bound, ~23k a reply) |
+|---|---|---|---|
+| P-A, 9 scenarios (scenario 1 taken as 15 replies) | 81 | ~1.0 M | ~1.9 M |
+| P-B, the same × 3 arms, with O1 and O2's increments | 243 | ~3.1 M | ~5.7 M |
+
+**Price:** Claude Haiku 5.5, $0.10 per million input tokens and $0.50 per million output, for prompts up to 100k
+tokens (the reference table cached 3 Nov 2026; **to be checked in the owner's console before the run**). Most tokens
+here are input. Output per call is capped at its `max_tokens` + 2,048 (`providers.ts:171`); the bounds below count
+every call's output at that cap.
+- **P-A:** about **$0.15–0.60**.
+- **P-B:** about **$0.50–1.80**.
+
+**The pilot's own ceiling (proposed):** **2 million tokens for P-A, 6 million for P-B.** The harness adds up the
+tokens after every reply and **stops** at the ceiling. A stopped scenario is recorded as incomplete and not counted
+(§7).
+
+**The full comparison's cap** is not set here. The pilot gives tokens per scenario; the cap is then
+`runs per scenario × 3 arms × tokens per scenario × margin`, and is approved on its own before the full run. The
+number of runs per scenario is not decided either (§9).
+
+## 7. Protocol
+
+- **One run per scenario** (P-A), or one per scenario per arm (P-B, in a random order per scenario, each scenario
+  whole before the next — the spec's §6 protocol).
+- **A scenario stopped part way** (Groq's daily limit, an error, the ceiling) is rerun whole; the stopped run is
+  recorded as incomplete and not counted.
+- **The transcripts are not shown to the scorer**, now or later: reading today's arm before the comparison would teach
+  the scorer what today's replies look like, and that would unblind the comparison. They are read by the assistant
+  only to find a harness fault, and kept in the container until the comparison ends, then deleted.
+- **What leaves the container:** the numeric table of §8 only.
+
+## 8. The report
+
+One table, per scenario (and per arm in P-B):
+- replies run and completed;
+- calls per reply: mean and p50;
+- input and output tokens per reply: mean;
+- latency of the whole reply: p50 and p90; understanding time: mean;
+- for P-A, the derived cost of O1 and O1 + O2, with the increments of §2 shown;
+- incomplete runs, listed and not counted;
+- the limits: one run each, a simulated person, a local machine, one model.
+
+Then the computed cost of the full comparison for 3 and for 5 runs per scenario, for the reviewer to choose.
+
+## 9. Decisions needed before anything runs
+
+1. **The reviewer:** P-A or P-B (§2).
+2. **The reviewer, then the owner:** the harness changes of §4, written and opened as a PR for review only.
+3. **The owner:** scenario 1 — provide the conversation and approve its use as §5 states, or leave it out.
+4. **The reviewer:** scenario 9's message, from my three candidates.
+5. **The owner:** which Anthropic account pays; the price checked in its console; the pilot's ceiling (§6).
+6. **Later, with the cap:** runs per scenario in the full comparison.
+
+Until then: no run, no model call, no code. O1 and O2 stay unbuilt; W10, decision A, `LIFE_MEASURES_ENABLED`, B-2
+and `MEASUREMENTS` are unchanged; #541, #565, Tec-Life #155 and #157 stay on HOLD.
