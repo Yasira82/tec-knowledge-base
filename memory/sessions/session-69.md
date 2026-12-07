@@ -1702,3 +1702,45 @@ path depends on the model disobeying the note, there is no reliable way to produ
 30k tokens. A `life.talk streak=` line seen in any later check is read and recorded: a signal to watch, **not a
 condition to retry**. This is not an approval of anything else: no setting or code changed; the Haiku pilot stays on
 HOLD (§49).
+
+## 51. The KB after §50 — the usage-accounting audit and its correction; #298 merged before review (7 Dec)
+
+| KB PR | What | Review |
+|---|---|---|
+| #296 | §49: the Haiku pilot not run | Approved after one wording change to the PR body |
+| #297 | §49 corrected: `life-pilot`'s saved settings (no domains, no variable), archived | Approved |
+| #298 | §50: R-050's fix path not exercised in production | **Merged by the owner's order before the reviewer reviewed it**; reviewed after the merge (`7813fc8`) and accepted, no correction asked |
+| #299 | `audits/LIFE_PROVIDER_USAGE_ACCOUNTING_GAP_2026-12-07.md`: the reviewer's findings, checked on tec-core-backend `main` `a0059882`, with two added (the shared `ANTHROPIC_API_KEY`; §5.4) | Two rounds: no billing asserted beyond what the code shows |
+| #300 | §5.4 corrected: **an ambiguous record, not a silent path** | Three rounds: split by caller; Redis an aggregate counter; `summary` has no meter |
+
+**#299 was wrong on §5.4, and #300 corrects it.** A 200 that `accept()` refuses does leave a line:
+`life.<what> 503 provider_status=200` (356), plus `streak` for the edit (462). `talk` and `understand` accept every
+answer. Only `edit`, `proposal` and `summary` can refuse one.
+
+The real gap has three parts:
+- the line says 503 although, for `edit` and `proposal`, the talk request can still succeed;
+- it does not tell a refused answer from an empty one;
+- no refused call's token count is logged.
+
+This session found the error while scoping a code fix, by reading the code again. The reviewer's two reviews of #299
+had missed it too.
+
+**The code fix is deferred** (the reviewer, 7 Dec). It is not a partial fix of its own: it belongs to §7(2) of the
+audit, which is one scope with five parts:
+- each attempt's outcome (`accepted`, `refused`, `empty`, `non-200`, `error`);
+- `provider_reported_tokens` where the provider gives it;
+- one id per request;
+- no 503 for the request when an `edit` or `proposal` step fails and the request goes on;
+- a step's failure kept apart from the request's.
+
+It needs its own PR, review and the owner's approval. A merge redeploys `tec-ai-service`.
+
+**C-02 row 37** now points to the audit as code-verified documentation, not runtime verification or an approved
+remediation.
+
+**Not changed:** no code, setting or environment.
+- §7's recommendations are not approved.
+- The Haiku pilot, tec-core-backend #574 (Draft), O1/O2, W10, decision A, `LIFE_MEASURES_ENABLED`, B-2 and
+  `MEASUREMENTS` are as they were.
+- #541, #565, Tec-Life #155 and #157 are on HOLD.
+- Whether the Anthropic workspace «Life pilot» (0 keys) was archived in the Console is not confirmed.
