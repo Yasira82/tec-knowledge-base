@@ -1,4 +1,4 @@
-# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.3 (7 Dec 2026)
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.4 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
@@ -26,6 +26,11 @@
 > input/output split**, stated (§6.1); **prompt caching is off** in the code path measured, and the pilot checks it
 > stays off (§6.2); the **ceiling counts every Haiku call and is checked before each call**, so no call can carry the
 > total past it (§6.3). P-A is a recommendation, **not a decision** (§2, §9).
+>
+> **v0.4** answers the review of v0.3: the dollar figures are **two estimated scenarios on stated assumptions, not a
+> guaranteed range** (§6.1); the ceiling's reservation is computed from the **whole request object sent to the
+> provider**, with **one atomic ledger** for calls in flight, and what it guarantees and what it assumes is stated
+> (§6.3).
 
 ---
 
@@ -81,8 +86,8 @@ belongs in production. Each needs its own approval before it is written.
 2. **Fixed user turns:** a replay mode that sends a given list of user messages instead of the simulated person
    (the probes).
 3. **Input and output tokens apart:** the meter adds them together (`providers.ts:180–182`); the spec's §7 wants
-   them apart. The harness reads `usage.input_tokens` and `usage.output_tokens` of each call by a spy in the test,
-   with no change to the provider. The same spy records `cache_creation_input_tokens` and `cache_read_input_tokens`
+   them apart. The harness reads `usage.input_tokens` and `usage.output_tokens` of each call through a wrapper, in
+   the harness, around the Anthropic SDK's `messages.create`, with no change to the provider. The same wrapper records `cache_creation_input_tokens` and `cache_read_input_tokens`
    (§6.2) and enforces the ceiling before each call (§6.3). If any of this is not possible without touching
    `src/modules/`, the work stops and the reviewer is told.
 4. **The new people** of §5 (the existing `flat-split` is reused as it is).
@@ -123,21 +128,25 @@ Shorter conversations cost less; these figures are taken as an upper bound per c
 | P-A, 8 scenarios | 66 | ~0.8 M | ~1.5 M |
 | P-B, the same × 3 arms, with O1 and O2's increments | 198 | ~2.5 M | ~4.6 M |
 
-### 6.1 The dollar range — a preliminary estimate, not a measurement
+### 6.1 The dollar figures — two estimated scenarios, not a guaranteed range
 
 **Price:** Claude Haiku 5.5, $0.10 per million input tokens and $0.50 per million output, for prompts up to 100k
 tokens (the reference table cached 3 Nov 2026; **to be checked in the owner's console before the run**).
 
 **What is not known:** the split between input and output. The production meter logs their sum
-(`providers.ts:180–182`); no recorded figure separates them. The pilot measures the split (§4.3). Until then the range
-rests on two stated assumptions:
+(`providers.ts:180–182`); no recorded figure separates them. The pilot measures the split (§4.3).
 
-| | Assumption | P-A | P-B |
+**So the figures below are two estimated scenarios, each resting on the assumptions written in its row.** They are
+**not** a guaranteed minimum and maximum. The real cost can fall outside both, for example if a reply makes more than
+three calls (retries, rewrites, the proposal), if conversations run longer than production's long one, or if the split
+differs from either assumption. What bounds the spend is the ceiling of §6.3, not these figures.
+
+| Scenario | Assumptions | P-A | P-B |
 |---|---|---|---|
-| **Low** | the typical total; output 1.5k tokens a reply (the reply text plus short thinking at `effort: 'low'`), the rest input | 0.70 M in + 0.10 M out ≈ **$0.12** | 2.2 M in + 0.3 M out ≈ **$0.37** |
-| **High** | the upper-bound total, **all** priced as input, **plus** three calls a reply, each at the largest output cap again (the reply call's 800 + 2,048 = 2,848, `providers.ts:171`). It counts output twice on purpose | 1.5 M in + 0.56 M out ≈ **$0.43** | 4.6 M in + 1.68 M out ≈ **$1.30** |
+| **S-1, typical** | the typical total; output 1.5k tokens a reply (the reply text plus short thinking at `effort: 'low'`), the rest input | 0.70 M in + 0.10 M out ≈ **$0.12** | 2.2 M in + 0.3 M out ≈ **$0.37** |
+| **S-2, heavy** | the upper-bound total of the table above, **all** priced as input, **plus** three calls a reply each at the largest output cap again (the reply call's 800 + 2,048 = 2,848, `providers.ts:171`), so output is counted twice | 1.5 M in + 0.56 M out ≈ **$0.43** | 4.6 M in + 1.68 M out ≈ **$1.30** |
 
-The true cost should fall inside the range, but that is **unverified** until the pilot's split is in.
+The pilot replaces both with measured figures.
 
 ### 6.2 Prompt caching — off, and checked
 
@@ -145,26 +154,51 @@ The true cost should fall inside the range, but that is **unverified** until the
   `cache_control`, at the top level or on a block, and nothing else in `src/modules/life-talk/` does. Caching is
   opt-in, so there are no cache writes or reads. The estimate counts none.
 - **The pilot does not turn it on**, in either path; the harness changes of §4 add no `cache_control`.
-- **It is checked:** the spy records `cache_creation_input_tokens` and `cache_read_input_tokens` for every call. Any
+- **It is checked:** the wrapper records `cache_creation_input_tokens` and `cache_read_input_tokens` for every call. Any
   value above 0 **stops the run**, and the reviewer is told: the measurement would no longer be today's production cost.
 - Whether caching should be added to Life is a cost question of its own, outside this pilot.
 
-### 6.3 The ceiling — what it counts, and when it is checked
+### 6.3 The ceiling — what it counts, and how a call is let through
 
 **Proposed:** **1.6 million tokens for P-A, 4.8 million for P-B.**
 
-- **It counts every Haiku call**, by its own `usage` (input + output): the understanding call, the reply, every
-  rewrite and retry, the proposal, and any other call the controller makes. A call that fails after the provider
-  answered is counted too. The simulated person's Groq calls are a different provider at no cost, and are not
-  counted.
-- **It is checked before each call, not after each reply.** Before a Haiku call is sent, the harness reserves that
-  call's worst case: the UTF-8 byte length of its system prompt and messages (an upper bound for the input tokens of a
-  byte-level tokenizer) plus its output cap (`max_tokens` + 2,048). If the measured total so far plus that reservation
-  would pass the ceiling, **the call is not sent**, and the scenario stops there.
-- **The reservation is checked against what happened:** if a call's measured input is ever above its reservation,
-  the run stops and the reviewer is told, since the bound the ceiling relies on did not hold.
-- So the total cannot pass the ceiling inside a reply. A stopped scenario is recorded as incomplete and not counted
-  (§7).
+**What it counts:** every Haiku call, by the provider's own `usage` (input + output): the understanding call, the
+reply, every rewrite and retry, the proposal, and any other call the controller makes. A call that fails after the
+provider answered is counted by its `usage`; a call aborted or failed with no `usage` (a timeout, a dropped
+connection) is counted at its **full reservation**, since it may still be billed. The simulated person's Groq calls are
+another provider at no cost, and are not counted.
+
+**The reservation is computed from the request actually sent.** The harness wraps the Anthropic SDK's
+`messages.create` (§4.3), so it sees the exact parameters object the provider receives: after `alternate()`, with
+`model`, `max_tokens`, `output_config`, `system` and `messages`. A call's reservation is:
+- **input:** the UTF-8 byte length of that whole object, serialised as JSON. This covers the system prompt, every
+  message, and any other part of the request — today's path sends **no tools** (`callAnthropic`), and if one were ever
+  added it would be inside the object and so inside the count. The JSON keys, quotes and brackets are counted too,
+  which is margin, not content;
+- **output:** that request's own `max_tokens` (already the reply cap + 2,048). The provider never returns more output
+  than `max_tokens`, so this part is a hard bound.
+
+**One ledger, reserved atomically.** The harness keeps one in-process ledger: `spent` (measured) and `held`
+(reservations of calls in flight). A call is let through only if `spent + held + its reservation ≤ ceiling`; the check
+and the adding of its reservation to `held` are one synchronous step, run before the request is sent, so two calls in
+flight can never each pass a check that only one of them fits. When the call returns, its reservation leaves `held`
+and its measured `usage` (or, with none, its full reservation) goes to `spent`. Today's controller makes its calls one
+after another (no `Promise.all` or race around a model call in `life-talk.controller.ts` on `main` `a0059882`), and
+the pilot runs **one process, one scenario at a time**; the ledger holds anyway, in case a path runs calls together.
+A call refused by the ledger is **not sent**, and its scenario stops there.
+
+**What this guarantees, and what it does not:**
+- The output part is a hard bound. The input part relies on one assumption: that a request's input tokens never
+  exceed the UTF-8 bytes of its JSON — true of a tokenizer whose every token covers at least one byte, with the JSON
+  margin above for per-message framing. **The tokenizer cannot be inspected from here, so this is an assumption, not a
+  proof.**
+- **It is checked on every call:** if a call's measured input tokens are ever above its input reservation, the run
+  stops at once and the reviewer is told. The spend can then exceed the ceiling by **at most that one call's excess**,
+  never by more; the next call is not sent.
+- A stopped scenario is recorded as incomplete and not counted (§7).
+- If the reviewer wants no reliance on the assumption, the alternative is to take the input reservation from the
+  token-counting endpoint (`count_tokens`) on the same payload before each call: exact, but one more request to the
+  provider per call. Not proposed by default; a choice for the reviewer.
 
 **The full comparison's cap** is not set here. The pilot gives tokens per scenario; the cap is then
 `runs per scenario × 3 arms × tokens per scenario × margin`, and is approved on its own before the full run. The
