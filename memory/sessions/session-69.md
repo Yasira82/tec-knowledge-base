@@ -1744,3 +1744,76 @@ remediation.
   `MEASUREMENTS` are as they were.
 - #541, #565, Tec-Life #155 and #157 are on HOLD.
 - Whether the Anthropic workspace «Life pilot» (0 keys) was archived in the Console is not confirmed.
+
+## 52. #575 — one log line per provider attempt: merged, deployed, Runtime Verified for the accepted path (7 Dec)
+
+**The thread:** audit (KB #299 · #300) → design (KB #302, v0.1 → v0.9, eight readings by the reviewer) → code.
+- **The code:** tec-core-backend #575, written test-first. 19 of the first 20 new tests failed on `main`.
+- **Round 1, Request Changes on `c33932e5`:** an exception from `accept()` after a 200 was logged `status=- tokens=na`.
+  - The fix keeps the invocation's result (`answered`).
+  - A test failing on `c33932e5` pins it.
+- **Approved on `1e662c9a`.** Merged by the owner's order: squash `e3ffa1b3`, pinned to that head. `main`'s tree equals it.
+- **Tests, local only:** jest 1464 passed, 3 failed — the same 3 as on `main` (`ai-prompt-candour`, `chat-http`,
+  `life-sim-checks`). tsc and eslint clean. GitHub Actions is on a billing hold.
+
+**What it adds** (KB #302 v0.9):
+- `life.attempt req= seq= pass= step= n= model= outcome= status= tokens= in= out= stop= ms=` — one line per
+  invocation, and one `not_sent` line (`n=0`, `why=`) per refused `reserve()` or missing key;
+- the cost line on every exit past the request's checks, now on `summary` too, with `attempts`, `reported_tokens`,
+  `unconfirmed` and `result=`;
+- `no_answer` in place of `503 provider_status`;
+- Anthropic's `in` / `out`;
+- stop reasons and error names written only as plain words.
+
+Unchanged: Redis, guards, prompts, models, the reply, HTTP status.
+
+**Deployed:** `tec-ai-service` deployment `ed9b90fb`, Active, titled with #575's message.
+- Deploy Logs from «You reached the start of the range»: one «Starting Container» at 21:54:45 Cairo, then
+  `[migrate] schema up to date.`, Nest started, and listening at 21:54:47.
+- No `ERROR` in the range shown.
+- The logs show the internal database host; it is not copied here.
+
+**Runtime Verified, the accepted path only.** One conversation on the owner's phone, invented content, no number
+(«بقالي أسبوع بنام متأخر ومش عارف أظبط نومي», ten replies, a goal proposed and added, then the summary). That made
+**11 requests**, 10 `talk` and 1 `summary`. In every one:
+- the attempt lines' tokens sum to `reported_tokens`;
+- `attempts = calls` = the number of attempt lines;
+- `unconfirmed=0` and `result=ok`;
+- `in + out = tokens` on all 30 attempt lines;
+- one `req` per request, and `seq` without a gap.
+
+Examples:
+
+| `req` | Attempts | Cost line |
+|---|---|---|
+| `da4a9145` | 934 + 4978 | 5912 |
+| `7f862fa2` | 1220 + 5640 + 5667 + 5746 | 18273, `attempts=4` |
+| `82edb4f8` | 1208 + 6262 + 6347, then the proposal 1236 at `pass=4` | 15053 |
+| `8f6aaad2` | `summary`: 2772 | `life.summary cost … result=ok`, a line that did not exist before |
+
+Two more things the logs showed:
+- **`seq` was needed.** Railway sometimes lists a request's cost line above its attempt lines (`7f862fa2`, `9e1bee94`,
+  `447290e5`); `seq` gives the real order.
+- **The old lines are still there.** Each `life.talk 200` line has its `accepted` twin with the same tokens.
+
+**Not exercised in production:** `refused`, `empty`, `non200`, `error`, `not_sent`, `no_answer`, `result=503` and
+`result=error`. The conversation reached none of them. They are covered by local tests only. `tokens` equalled
+`reported_tokens` everywhere, because nothing was refused.
+
+**Dated:** the follow-up PR that removes the old lines is to be **opened** within 14 days of this deploy, by **21 Dec
+2026**. Its merge and deploy keep their own approvals.
+
+**Noted, out of scope:** the last reply asked the person to rate their confidence «من 1 لـ10».
+- C0's «no numeric confidence» governs what Life shows about the person, not a question to them.
+- Recorded for the reviewer's view; nothing is changed.
+
+**Corrections found while preparing this** (GitHub, 7 Dec):
+- **Tec-Life #157** (the `everyone` mode) was **merged on 4 Dec** with its switch off. §48 – §51 listed «#157 on
+  HOLD». What is held is the switch, not the PR.
+- **Tec-Life #118** (the privacy page: who writes the coach's replies) is **merged**. C-02 row 28 still read «Life #118
+  after a legal read». Whether that legal read was done is not recorded.
+- **C-02 §3** gave session 69 as «28–30 Nov». It runs to 7 Dec.
+
+**Not changed:** no setting or variable. The Haiku pilot, #574 (Draft), O1/O2, W10, decision A,
+`LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are as they were. #541, #565, Tec-Life #155 and the `everyone` switch
+are on HOLD.
