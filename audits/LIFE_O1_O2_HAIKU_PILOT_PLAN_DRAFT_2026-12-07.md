@@ -1,4 +1,4 @@
-# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.4 (7 Dec 2026)
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.5 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
@@ -11,7 +11,8 @@
 >
 > **Verification:** **[Code Verified]** for §2 and §3, read on tec-core-backend `main` `a0059882` on 7 Dec.
 > **[Documentation Verified]** for the price in §6 (the Claude API reference table, cached 3 Nov 2026; to be checked
-> against the owner's console before any run). Everything else is **[Assumed]** until the pilot runs.
+> against the owner's console before any run) and for the token-counting endpoint in §6.3 (the provider's
+> token-counting page, read 7 Dec 2026). Everything else is **[Assumed]** until the pilot runs.
 >
 > **Comes from:** the O1 + O2 specification v0.5 (`audits/LIFE_PROBLEM_STATE_O1_O2_SPEC_DRAFT_2026-12-06.md`, KB
 > #292), §6 and §9.4: a Haiku pilot first, then the real tokens per scenario and arm, then the cost of the full
@@ -31,6 +32,11 @@
 > guaranteed range** (§6.1); the ceiling's reservation is computed from the **whole request object sent to the
 > provider**, with **one atomic ledger** for calls in flight, and what it guarantees and what it assumes is stated
 > (§6.3).
+>
+> **v0.5** answers the review of v0.4 (§6.3 only): the input reservation is the provider's **`count_tokens`** on the
+> same payload **+10%**, with no byte estimate; **one call in flight**, a second one refused and the run stopped; a
+> **buffer** for one wrong call; the ceiling described as an **operational limit with a bounded overshoot**, not an
+> absolute guarantee.
 
 ---
 
@@ -139,7 +145,8 @@ tokens (the reference table cached 3 Nov 2026; **to be checked in the owner's co
 **So the figures below are two estimated scenarios, each resting on the assumptions written in its row.** They are
 **not** a guaranteed minimum and maximum. The real cost can fall outside both, for example if a reply makes more than
 three calls (retries, rewrites, the proposal), if conversations run longer than production's long one, or if the split
-differs from either assumption. What bounds the spend is the ceiling of §6.3, not these figures.
+differs from either assumption. What limits the spend is the ceiling of §6.3, within the limits stated there, not
+these figures.
 
 | Scenario | Assumptions | P-A | P-B |
 |---|---|---|---|
@@ -168,37 +175,49 @@ provider answered is counted by its `usage`; a call aborted or failed with no `u
 connection) is counted at its **full reservation**, since it may still be billed. The simulated person's Groq calls are
 another provider at no cost, and are not counted.
 
-**The reservation is computed from the request actually sent.** The harness wraps the Anthropic SDK's
-`messages.create` (§4.3), so it sees the exact parameters object the provider receives: after `alternate()`, with
-`model`, `max_tokens`, `output_config`, `system` and `messages`. A call's reservation is:
-- **input:** the UTF-8 byte length of that whole object, serialised as JSON. This covers the system prompt, every
-  message, and any other part of the request — today's path sends **no tools** (`callAnthropic`), and if one were ever
-  added it would be inside the object and so inside the count. The JSON keys, quotes and brackets are counted too,
-  which is margin, not content;
-- **output:** that request's own `max_tokens` (already the reply cap + 2,048). The provider never returns more output
-  than `max_tokens`, so this part is a hard bound.
+**The input reservation: the provider's own count, with a margin** (proposed after the review of v0.4, which
+recommended `count_tokens` over a byte estimate; the reviewer's to accept). The harness wraps the Anthropic SDK's `messages.create` (§4.3), so it holds the exact parameters object the
+provider is about to receive: after `alternate()`, with `model`, `system` and `messages` (today's path sends **no
+tools**, `callAnthropic`; any part added later would be inside the same object). Before each call:
+- the harness sends that object's `model`, `system`, `messages` and any `tools` to the token-counting endpoint
+  (`messages.countTokens`). Per the provider's documentation (read 7 Dec): it is **free**, has **its own rate limit**,
+  separate from message creation, and its result is **«an estimate … might differ by a small amount»** from the
+  input actually used; it may include tokens the provider adds, **which are not billed**;
+- **input reservation = that count × 1.10**, a margin for the «small amount»;
+- **output reservation = the request's own `max_tokens`** (already the reply cap + 2,048). The provider never returns
+  more output than `max_tokens`: a hard bound;
+- if the count cannot be obtained (an error, its rate limit), **the call is not sent** and the scenario stops (fail
+  closed). There is no fallback to an estimate of our own.
 
-**One ledger, reserved atomically.** The harness keeps one in-process ledger: `spent` (measured) and `held`
-(reservations of calls in flight). A call is let through only if `spent + held + its reservation ≤ ceiling`; the check
-and the adding of its reservation to `held` are one synchronous step, run before the request is sent, so two calls in
-flight can never each pass a check that only one of them fits. When the call returns, its reservation leaves `held`
-and its measured `usage` (or, with none, its full reservation) goes to `spent`. Today's controller makes its calls one
-after another (no `Promise.all` or race around a model call in `life-talk.controller.ts` on `main` `a0059882`), and
-the pilot runs **one process, one scenario at a time**; the ledger holds anyway, in case a path runs calls together.
-A call refused by the ledger is **not sent**, and its scenario stops there.
+These counting requests carry the same content to the same provider and generate nothing; they are part of the run's
+approval, and are listed in the report (how many, how many failed).
+
+**One call in flight, one ledger.** The harness keeps `spent` (measured) and `held` (the reservation of the call in
+flight), and allows **at most one Haiku call in flight**:
+- a call is let through only if nothing is in flight and `spent + its reservation ≤ ceiling − buffer`; the check and
+  the setting of `held` are one synchronous step before the request is sent;
+- **if a second call arrives while one is in flight, it is not sent**, the run stops and the reviewer is told. No
+  call waits in a queue, so no timing changes. Today's controller makes its calls one after another (no `Promise.all`
+  or race around a model call in `life-talk.controller.ts` on `main` `a0059882`), and the pilot runs one process and
+  one scenario at a time, so this is not expected to fire; if it does, it is a finding, not a pause;
+- when the call returns, `held` is cleared and its measured `usage` goes to `spent`; a call with **no** `usage` (a
+  timeout, a dropped connection) goes to `spent` at its **full reservation**, since it may still be billed;
+- **`buffer` = the largest single reservation seen so far in the run, and at least 30k tokens.** It is room for one
+  call to be wrong, so a single error does not carry the spend past the ceiling.
 
 **What this guarantees, and what it does not:**
-- The output part is a hard bound. The input part relies on one assumption: that a request's input tokens never
-  exceed the UTF-8 bytes of its JSON — true of a tokenizer whose every token covers at least one byte, with the JSON
-  margin above for per-message framing. **The tokenizer cannot be inspected from here, so this is an assumption, not a
-  proof.**
-- **It is checked on every call:** if a call's measured input tokens are ever above its input reservation, the run
-  stops at once and the reviewer is told. The spend can then exceed the ceiling by **at most that one call's excess**,
-  never by more; the next call is not sent.
+- **Output:** a hard bound per call.
+- **Input:** bounded by the provider's own count plus 10%. **It is not a mathematical guarantee:** the provider calls
+  its count an estimate and does not state a maximum error.
+- **The worst case:** only one call is ever in flight, so **only one call can be wrong before it is seen**; it is
+  seen on its return (its measured input above its input reservation), and the run stops at once. The ceiling is
+  passed only if that one call's actual usage exceeds its reservation by more than the `buffer` — for a reply call of
+  about 10.6k input tokens (a reservation of about 11.7k), an actual input of more than about 41k, nearly four times
+  its count. Even then the spend passes the ceiling by
+  that one call's excess, never more, since no other call is in flight and none is sent after it.
+- **So the ceiling is an operational limit with a small, stated chance of a bounded overshoot, not an absolute
+  guarantee.**
 - A stopped scenario is recorded as incomplete and not counted (§7).
-- If the reviewer wants no reliance on the assumption, the alternative is to take the input reservation from the
-  token-counting endpoint (`count_tokens`) on the same payload before each call: exact, but one more request to the
-  provider per call. Not proposed by default; a choice for the reviewer.
 
 **The full comparison's cap** is not set here. The pilot gives tokens per scenario; the cap is then
 `runs per scenario × 3 arms × tokens per scenario × margin`, and is approved on its own before the full run. The
