@@ -1808,12 +1808,37 @@ Two more things the logs showed:
 - Recorded for the reviewer's view; nothing is changed.
 
 **Corrections found while preparing this** (GitHub, 7 Dec):
-- **Tec-Life #157** (the `everyone` mode) was **merged on 4 Dec** with its switch off. §48 – §51 listed «#157 on
-  HOLD». What is held is the switch, not the PR.
+- **Tec-Life #157** (the `everyone` mode) was **merged on 4 Dec**. §48 – §51 listed «#157 on HOLD». That was wrong,
+  and so is C-02 row 37's «switched on for the owner only». See the next section.
 - **Tec-Life #118** (the privacy page: who writes the coach's replies) is **merged**. C-02 row 28 still read «Life #118
   after a legal read». Whether that legal read was done is not recorded.
 - **C-02 §3** gave session 69 as «28–30 Nov». It runs to 7 Dec.
 
-**Not changed:** no setting or variable. The Haiku pilot, #574 (Draft), O1/O2, W10, decision A,
-`LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are as they were. #541, #565, Tec-Life #155 and the `everyone` switch
-are on HOLD.
+**The redesign is on for everyone, and has been since 4 Dec. The KB did not know.** The owner's screens of `tec-life`'s
+Vercel variables (7 Dec):
+
+| Variable | Value | Environments | Added |
+|---|---|---|---|
+| `LIFE_REDESIGN_ENABLED` | `true` | Production | 28 Nov |
+| `LIFE_REDESIGN_USERS` | the owner's name only | Production | 28 Nov |
+| `LIFE_REDESIGN_EVERYONE` | `true`, exactly as the code requires | Production and Preview | 4 Dec |
+
+- **The last production deployment of `tec-life`** was 4 Dec 08:18 UTC: #157's merge, `f575b923`
+  (`dpl_13qMYUQp…`). It was read here from Vercel's deployment list. There has been none since.
+- The variables could not be read from here: Vercel refused both the variable list and the event log (403). So the
+  hour the variable was added is not known from this side.
+- **Runtime Verified by the owner (7 Dec):** signed in with other accounts, they get the redesign.
+  - The owner's own phone could not show this. The owner is on the list, and the list is checked before `everyone`
+    (`design-flag.ts`).
+  - The server writes no log line for `everyone`, on purpose, so the logs could not show it either.
+- **Done before the design was reviewed.** Tec-Life #155 (`docs/REDESIGN_ROLLOUT_DESIGN.md`, rev. 4) set the order
+  «Lens» → PR 2 (`everyone`) → **one iPhone check** → the switch. #155 is **still not reviewed**, and the iPhone check is
+  not recorded.
+- **What this means for the current design:** it is no longer what signed-in people see. Its code stays until the
+  transition review (session 68 §6), and the review now follows the switch rather than gating it.
+- **Rollback, as the design gives it:** `LIFE_REDESIGN_EVERYONE=false` and a redeploy, or Vercel's Instant Rollback to a
+  deployment before the change. Production has no `EDGE_CONFIG`.
+
+**Not changed by this session:** no setting or variable. The Haiku pilot, #574 (Draft), O1/O2, W10, decision A,
+`LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are as they were. #541 and #565 are on HOLD. Tec-Life #155 is not
+reviewed, although the switch it designs is already on.
