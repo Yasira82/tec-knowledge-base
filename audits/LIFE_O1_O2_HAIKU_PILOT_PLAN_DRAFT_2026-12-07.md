@@ -1,4 +1,4 @@
-# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.7 (7 Dec 2026)
+# TEC Life — O1 + O2: the Haiku pilot plan — Draft v0.8 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here has run.
 >
@@ -46,6 +46,11 @@
 > class replaced in Jest's module registry, the SDK's `fetch` injected, the global `fetch` closed to the provider, and
 > requests counted at the wire against permits (§4.1); a self-test with no network that must pass before the pilot;
 > and the fallback if it cannot be done without `src/modules/`: a `providers.ts` change, brought back for review.
+>
+> **v0.8** answers the review of v0.7: the mock sits **in the run file itself** (`simulate.sim.ts`), and a **canary in
+> that file** proves, before the first real request, that the run's own `providers.ts` got the guarded class (§4.1);
+> **two permits, one per request** — count and message — each single-use, with their own wire counters and rules, and
+> the message's budget reserved between them (§4.2).
 
 ---
 
@@ -110,7 +115,7 @@ belongs in production. Each needs its own approval before it is written.
 5. **The output:** one CSV row per reply — scenario, run id, reply index, calls, input tokens, output tokens,
    retries, total ms, understanding ms. Numbers only: **no transcript text leaves the container**, and none goes to
    the KB.
-6. **The guard, and its proof** — §4.1 below.
+6. **The guard, and its proof** — §4.1 and §4.2 below.
 
 ### 4.1 How the guard reaches a client it does not create
 
@@ -129,36 +134,70 @@ The harness holds no reference to that client. A wrapper the harness puts on «a
   `fetch('https://api.anthropic.com/v1/messages')` directly, outside the SDK. The pilot does not load it, but the
   design must not depend on that.
 
-**The mechanism — two layers, both in the harness's own test file; no file under `src/modules/` changes:**
-1. **The class is replaced in the module registry.** The harness runs under Jest (`jest.sim.config.js`).
-   `jest.mock('@anthropic-ai/sdk', …)` is hoisted above every import of the test, so when `providers.ts` is loaded its
-   `import Anthropic` receives a **guarded subclass** of the real SDK class. Its constructor
-   - wraps that instance's `messages.create` with the ledger of §6.3 (count, reserve, one in flight, settle), and
-   - passes the SDK a `fetch` of the harness's own, which sends a request only while the guard holds a permit for it,
-     and refuses it otherwise.
-   Every `new Anthropic(...)` in `callAnthropic`, on every call, is therefore a guarded instance. The token-counting
-   request of §6.3 goes through a guarded instance too, on its own permit.
-2. **Every other way out is closed.** The harness replaces the process's global `fetch` with one that **refuses any
-   request to the provider's host** (`api.anthropic.com`, and the host of `ANTHROPIC_BASE_URL` if set). A direct call
-   such as `chat.handler.ts`'s, or any path that skips the SDK, fails before it reaches the network, and the run stops.
-   The guarded SDK uses its own injected `fetch`, not the global one.
-3. **Counted at the wire:** the injected `fetch` counts every request that reached the transport, by endpoint
-   (`/v1/messages`, `/v1/messages/count_tokens`), and the count is compared with the permits the guard granted. **Any
-   difference voids the run.** This runs in the real pilot as well as in the self-test.
+**The mechanism — in the run file itself; no file under `src/modules/` changes:**
+1. **The class is replaced in the run file's own module registry.** Jest gives each test file its own registry, so a
+   mock set up in another file proves nothing about the run. The `jest.mock('@anthropic-ai/sdk', …)` call therefore
+   sits **at the top of `src/evals/life-talk/simulate.sim.ts`**, the file `npm run eval:simulate` runs
+   (`jest.sim.config.js`, `testMatch: *.sim.ts`), with the guard's code imported from a helper beside it. Jest hoists
+   it above that file's imports, so when the file's `import { LifeTalkController }` loads `providers.ts`, its
+   `import Anthropic from '@anthropic-ai/sdk'` (compiled by ts-jest to `require('@anthropic-ai/sdk').default`)
+   receives the **guarded subclass**: the mock's factory returns `{ __esModule: true, ...realSdk, default: Guarded }`.
+   Every `new Anthropic(...)` in `callAnthropic`, on every call, is a guarded instance. Its constructor
+   - forces `maxRetries: 0` (production already sets it) and passes the SDK the harness's own `fetch` (§4.2), and
+   - replaces that instance's `messages.create` and `messages.countTokens` with the guard of §4.2.
+2. **Every other way out is closed.** In the same file, before anything is loaded, the process's global `fetch` is
+   replaced with one that **refuses any request to the provider's host** (`api.anthropic.com`, and the host of
+   `ANTHROPIC_BASE_URL` if set). A direct call such as `chat.handler.ts`'s, or any path that skips the SDK, fails
+   before it reaches the network, and the run stops. The guarded SDK uses its injected `fetch`, not the global one.
+3. **Proven inside the run, before the first real call — the canary.** In `simulate.sim.ts`'s own `beforeAll`, with
+   the injected `fetch` switched to a fake transport:
+   - the module the file received for `@anthropic-ai/sdk` is checked to be the guarded class (a marker on it);
+   - one call is made through the real path, `callLifeModel('anthropic', …)` from `providers.ts`, and the guard must
+     have issued one count permit and one message permit, and the fake transport must have seen exactly one request to
+     each endpoint;
+   - only then is the injected `fetch` switched to the real transport. If any check fails, the run ends before any real
+     request. This proves the guard in the same file, the same registry and the same loaded `providers.ts` as the
+     run — not in a separate test.
 
-**The proof, before any real call — a self-test with no network and no model.** The transport behind the injected
-`fetch` is a fake that returns fixed responses. The self-test is written in the harness PR (§9.2), reviewed with it,
-and must pass in full before the pilot may start:
-- **identity:** a call through `callLifeModel('anthropic', …)` is seen by the guard (one permit, one request at the
-  fake transport), so `providers.ts` did receive the guarded class;
+### 4.2 Two permits, one per request
+
+The guard issues **permits**, each for **one** HTTP request of **one kind**, and the injected `fetch` sends a request
+only against an outstanding permit of its kind:
+
+| Step, inside the guarded `messages.create` | Permit | Ledger (§6.3) |
+|---|---|---|
+| 1. A **count permit** is issued; the guard calls the real `countTokens` on the same payload (`model`, `system`, `messages`, any `tools`) | count | none: counting is free and is not spend |
+| 2. If the count fails (an error, its rate limit, an input it refuses), **no message permit is issued**: the message is not sent; recorded as «count failed» | — | nothing held |
+| 3. The reservation is computed (count × 1.10 + `max_tokens`) and checked, in one synchronous step: nothing in flight, and `spent + reservation ≤ ceiling − buffer`. If not, refused | — | `held` set only if it passes |
+| 4. A **message permit** is issued for this one call; the guard calls the real `messages.create` | message | held |
+| 5. On return: `usage` (or, with none, the full reservation) moves from `held` to `spent`; the cache and reservation checks of §6.2 and §6.3 | — | settled |
+
+**The injected `fetch`'s rules:**
+- `POST /v1/messages/count_tokens` is sent only against an outstanding **count** permit, and `POST /v1/messages` only
+  against an outstanding **message** permit; any other path to the provider is refused;
+- a permit is **single-use**: it is consumed by the first request that matches it. A second request on it — an SDK
+  retry, a duplicate — finds none, is refused, and the run stops;
+- a request with no permit of its kind is refused, and the run stops;
+- `messages.countTokens` and `messages.create` called by anything other than the guard (the controller never calls
+  `countTokens`) carry no permit, and are refused.
+
+**The wire counters**, kept by the injected `fetch`: for each kind, permits issued, requests sent, requests refused.
+After every call and at the end of the run: **requests sent = permits issued, for each kind, and every permit
+consumed exactly once.** Any difference voids the run. The report lists both kinds (§8).
+
+**The self-test, with no network and no model**, in the harness PR (§9.2), reviewed with it and run before the
+pilot. It imports the same helper and repeats the canary, then covers what the canary cannot:
 - **every path:** `LifeTalkController.talk` and `summary`, driven with fake responses that make it ask for an
-  understanding, a reply, an edit (rewrite), a retry after an empty answer, and a proposal: each `ask()` kind is seen
-  by the guard, and **requests at the transport = permits granted**, per endpoint;
-- **a bypass is refused:** a direct `fetch` to the provider's host from the test (the shape of `chat.handler.ts`)
-  reaches nothing, and is reported;
-- **one in flight:** two `messages.create` started together — the second is refused; the transport saw one;
-- **the ceiling:** with the ledger set near it, a call that does not fit is refused; the transport saw none;
-- **no count, no call:** the fake count endpoint answers an error — the message request is not sent;
+  understanding, a reply, an edit (rewrite), a retry after an empty answer, and a proposal: each `ask()` kind passes
+  through the guard, with one count and one message permit each, and sent = issued per kind;
+- **a bypass is refused:** a direct `fetch` to the provider's host (the shape of `chat.handler.ts`), and direct calls
+  to `countTokens` and `messages.create` from outside the guard, reach nothing;
+- **single-use:** a second request on one permit (a simulated SDK retry) is refused;
+- **one in flight:** two `messages.create` started together — the second is refused; the transport saw one message
+  request;
+- **the ceiling:** with the ledger set near it, a call that does not fit is refused; the transport saw its count
+  request and no message request;
+- **no count, no call:** the fake count endpoint answers an error — no message permit, no message request;
 - **the stops:** fake `usage` with a cache token above 0, or input above the reservation, stops the run.
 
 **If any of this cannot be done without changing `src/modules/`** — for example, if the SDK built `messages` in a
@@ -262,7 +301,7 @@ These counting requests carry the same content to the same provider and generate
 approval, and are listed in the report (how many, how many failed).
 
 **One call in flight, one ledger.** The guard sits on the Anthropic SDK's `messages.create` of every client
-`callAnthropic` builds, installed as §4.1 describes and proven there before the pilot; every Haiku call goes through
+`callAnthropic` builds, installed as §4.1 and §4.2 describe and proven by the canary in the run file; every Haiku call goes through
 it — the understanding call, the reply, the rewrites and retries, the proposal and the summary — and a request that
 skips the SDK is refused at the global `fetch`. The harness keeps `spent` (measured) and `held` (the reservation of
 the call in flight), and allows **at most one Haiku call in flight**:
@@ -315,6 +354,8 @@ One table, per scenario (and per arm in P-B):
 - input and output tokens per reply: mean;
 - latency of the whole reply: p50 and p90; understanding time: mean;
 - for P-A, the derived cost of O1 and O1 + O2, with the increments of §2 shown;
+- the wire counters of §4.2: for count and for message requests, permits issued, requests sent and refused, and
+  counts that failed;
 - incomplete runs, listed and not counted;
 - the limits: one run each, a simulated person, a local machine, one model.
 
