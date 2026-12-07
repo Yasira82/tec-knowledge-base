@@ -1,4 +1,4 @@
-# TEC Life — the Problem State inside a conversation: O1 + O2 specification — Draft v0.5 (6 Dec 2026)
+# TEC Life — the Problem State inside a conversation: O1 + O2 specification — Draft v0.6 (7 Dec 2026)
 
 > **Truth State:** **[Planned State]**. Nothing here is built.
 >
@@ -21,6 +21,10 @@
 > cue (§4.3); what a quote is after `minimise` (§4.4); correction tests (§4.5, §5); the block's size policy (§4.6);
 > English restatement with its conditions (§3); Haiku only first, with a budget cap (§6); how a verdict is recorded
 > (§8).
+>
+> **v0.6** (7 Dec): §6's pilot is **one run per scenario on today's arm** (P-A), chosen by the reviewer on 7 Dec
+> under the pilot plan `audits/LIFE_O1_O2_HAIKU_PILOT_PLAN_DRAFT_2026-12-07.md` (KB #294). That wording only; nothing
+> else in this specification changes.
 >
 > **v0.5** answers the review of v0.4: O2's **input contract** (the user turns only, as a projection made by the
 > handler) and its test (§4.1, §5); the **exact placeholder** expected for each target value (§5).
@@ -303,7 +307,10 @@ of O1 and O2 is measured without a change of model mixed in. Other models are a 
 needed.
 
 **Budget, set before the runs:**
-- a pilot first: one run per scenario per arm, to measure the real tokens per conversation;
+- a pilot first: one run per scenario **on today's arm** (P-A, the reviewer, 7 Dec), to measure the real tokens per
+  conversation. The cost of O1 and O1 + O2 is then **derived** from the increments this specification fixes (§3.5,
+  §4.6) with a ×1.5 margin, and reported as derived, not measured; the pilot plan
+  (`audits/LIFE_O1_O2_HAIKU_PILOT_PLAN_DRAFT_2026-12-07.md`) holds the details;
 - the expected cost of the full comparison is computed from the pilot, and a cap is **approved before the full run
   starts**; the run is stopped if it nears the cap;
 - the protocol below keeps the arms balanced: a stop for the simulated person's daily limit (Groq) never leaves one
