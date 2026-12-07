@@ -45,7 +45,7 @@ All in `tec-ai-service/src/modules/`, at `a0059882`:
 
 | Provider outcome | What the code does | Line |
 |---|---|---|
-| A numeric usage returned | The reservation is settled to that count, **before** the content is accepted or refused («Every answered call counts, a refused or cut one too») | 302, 327 |
+| A numeric usage returned | The reservation is settled to the usage count the provider returned, **before** the content is accepted or refused. What the provider charged is not inferred from this | 302, 327 |
 | HTTP 200 with no numeric usage | Redis keeps the estimate (`'na'`). Whether the provider billed the call, and how much, is not known from the code | 302 |
 | Not 200 (e.g. 429, 529, an `APIError`) | The reservation is released (`undefined`) | 302; `providers.ts` 121, 145, 186 |
 | Timeout or network error | Released (`settleWith(…, undefined)` in the `.catch`) | 311, 322 |
@@ -111,7 +111,8 @@ this path has **not been observed**. That is not evidence that it never happens.
 - Redis can be **lower or higher** than the bill for Life's calls:
   - lower if a call that timed out or failed was billed all the same (§4, released; whether it was is not known);
   - higher or lower by the estimate kept on a 200 with no count.
-- Redis can be **lower** than the usage attributed to the shared key whenever TEC AI used Claude (§5.3).
+- Redis may **understate** the usage attributed to the shared key, because it does not record TEC AI's Claude calls
+  (§5.3). The actual difference is not measured and depends on Life's settlements and estimates.
 - How often each path happens is **unknown**. The logs as they stand cannot answer it for §5.4.
 
 ## 7. Recommendation — not approved, no code
