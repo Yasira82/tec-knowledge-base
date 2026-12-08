@@ -115,10 +115,11 @@ works on the **clause**, so it does not depend on guessing where the identifier 
 - **In the trigger's clause, from the trigger to the clause's end:**
   1. the trigger is hidden;
   2. **every token that contains a digit is hidden**, whatever its length, grouping or the words between;
-  3. **every Latin letter token** (any case, any length: «WEST», «WESTBANK», «west») is hidden, to the
-     clause's end. There is **no budget** (reviewer, #305 round 5): a long English text between the trigger
+  3. **every token that contains a Latin letter** is hidden, to the clause's end: whatever its case or length
+     («WEST», «WESTBANK», «west»), and whole when it mixes Latin with digits («BANK123»), with other Latin
+     («accountXYZ»), or with Arabic letters («حسابXYZ»: the token is hidden whole, its Arabic part included). There is **no budget** (reviewer, #305 round 5): a long English text between the trigger
      and a later letter group would otherwise let that group through;
-  4. Arabic words are never hidden by this rule. They are not part of an IBAN.
+  4. A token made **only** of Arabic letters is never hidden by this rule. It is not part of an IBAN.
 - The hidden tokens and the separators between them become one `[NUMBER]` per run.
 - **The clause is sensitive** (§3.1 step 1): none of its numbers is read as an amount.
 - **What is guaranteed, and what is not:**
@@ -165,11 +166,13 @@ that are neither letters nor digits, on one line.
 | `GB82 WEST 1234 salary 250000 EGP` | `[NUMBER]` | one clause: every Latin token and every digit token after the trigger is hidden; no range |
 | `GB82 this is the code of my old bank branch in the city centre and the rest is WEST 1234` | `[NUMBER]` | a long English text between the trigger and «WEST 1234»: every Latin and digit token to the clause's end is hidden, so no part of the identifier reaches the provider |
 | `GB82 فرع البنك WEST 1234` | `[NUMBER] فرع البنك [NUMBER]` | Arabic words stay; every Latin and digit token around them is hidden |
+| `GB82 فرع BANK123 WEST 1234` | `[NUMBER] فرع [NUMBER]` | «BANK123» mixes Latin and digits: hidden whole |
+| `GB82 فرع البنك accountXYZ 1234` | `[NUMBER] فرع البنك [NUMBER]` | «accountXYZ» is Latin: hidden whole |
+| `GB82 فرع حسابXYZ 1234` | `[NUMBER] فرع [NUMBER]` | a token mixing Arabic and Latin is hidden whole |
 | `حولت 500000 جنيه على GB82 WEST 1234` | `حولت [NUMBER] جنيه على [NUMBER]` | the 500000 is before the trigger: hidden by today's rule (6 digits), and the clause is sensitive, so no range |
 | `ABC123-456789` | `[NUMBER]` | 0b: one chain, 9 digits |
 | `X1-2345 678-Q9` | `[NUMBER]` | 0b: one maximal chain, 9 digits |
 | `4G 250000 جنيه` | `[NUMBER] جنيه` | 0b: a chain, so never an amount |
-| `حولت 500000 جنيه على GB82 WEST 1234` | `حولت [NUMBER] جنيه على [NUMBER]` | 0a, and the clause is sensitive, so no range |
 | `COVID19` | `COVID19` | no trigger (5 letters); a mixed token with 2 digits, no chain |
 
 - **This step is not behind A3's switch.** Today the letter parts of an IBAN («GB82 WEST», «EG38») pass
@@ -274,7 +277,9 @@ There is no path where the span is sent as written.
   - **no budget:** a long English text between the trigger and a later letter group («… and the rest is WEST
     1234»): the provider receives no Latin letter and no digit after the trigger in that clause, asserted on the
     request body, not only on `minimise`'s output;
-  - **Arabic between the parts:** «GB82 فرع البنك WEST 1234» keeps the Arabic words and hides the rest;
+  - **Arabic between the parts:** «GB82 فرع البنك WEST 1234», «GB82 فرع BANK123 WEST 1234», «GB82 فرع البنك
+    accountXYZ 1234» and «GB82 فرع حسابXYZ 1234». Asserted on the request body: no Latin letter and no digit
+    after the trigger reaches the provider, and the Arabic-only words are still there;
   - a clause holding an identifier: no number in it becomes a range;
   - a mixed letters-and-digits token joined to a number: `[NUMBER]`;
   - chain grouping: overlapping and adjacent pieces form one maximal chain («X1-2345 678-Q9»);
