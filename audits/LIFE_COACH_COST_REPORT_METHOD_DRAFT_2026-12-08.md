@@ -192,9 +192,18 @@ explained.
   `in + out` tokens. Its value was not read (masked, 8 Dec). What it does, from the code:
   - **What it limits:** a request is admitted only while the day's tokens are below the cap. It takes an estimate
     first, then settles to what it spent; an unreported count keeps the estimate.
-  - **It is not a hard limit.** Requests admitted just below the cap can finish above it. The overshoot depends
-    on how many requests are in flight and how much they spend.
-  - **When Redis cannot be read,** the steps that must answer are refused, so no spend happens without the check.
+  - **It is not a hard limit**, for two reasons:
+    - **The reservation itself can pass the cap.** The atomic step checks `used >= cap`, then adds the whole
+      estimate. It does not require `used + estimate <= cap`, so the day can be over the cap before any request
+      has settled.
+    - **Settling can add more.** A request that spends more than its estimate raises the day further after the
+      call.
+
+    The atomic step only stops requests running at once from all passing on a stale count.
+  - **Unset, or not a positive number:** the cap is **off**. Nothing is reserved, Redis is not used for it, and
+    nothing limits the day's tokens.
+  - **Set, and Redis cannot be read:** the steps that must answer are refused before anything is sent, so no
+    spend happens without the check.
 - **If the owner reads its value,** the report gives the money it implies in two clearly labelled forms:
   - **conservative:** cap × **$2.50 / MTok**, the highest price any Haiku 5.5 token carries (output, prompts over
     100k), for each day;
