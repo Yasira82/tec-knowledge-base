@@ -54,12 +54,22 @@ recorded before building. Production's provider is set by `LIFE_TALK_PROVIDER`. 
 | Longer periods inside those exceptions | the reviewer's reading of Anthropic's Privacy Center: content flagged under the Usage Policy kept up to **2 years**, safety classification scores up to **7 years**. **Not seen in the owner's screens**; recorded as the reviewer's reading, to be confirmed with a link before §5 wording is final | reviewer, 8 Dec |
 | Roles | «Customer is the controller and Anthropic is Customer's processor». The DPA is «incorporated into these Terms by reference» | DPA §B.1 (eff. 24 Feb 2025) · Commercial Terms §C |
 
-**Not settled (open, §6):**
-- **The account itself.** Whether TEC's Anthropic organisation has allowed any use of data has not been read.
-  This means any data-sharing or partner setting in the Console's privacy settings.
-  - The reviewer's reading of the docs is that the Development Partner Program covers Claude Code data only,
-    not standalone API calls. Even so, the setting is read on the account, not assumed.
-- **No zero-data-retention agreement exists today** (the privacy page says so).
+**The account itself — read 8 Dec 2026** (the owner's screens of Claude Console → Data controls, for the
+organisation whose key Life uses):
+
+| Setting | State | What it means for Life |
+|---|---|---|
+| Data retention | **On · 30 days** (organisation default) | inputs and outputs are kept 30 days «and may be accessed by Anthropic for safety and security purposes». Off would be zero data retention, which needs sales. **TEC has no zero-data-retention agreement** |
+| Allow user feedback | **Off** | no feedback reports, with the full prompt and response, are sent to Anthropic |
+| Allow Claude Code metrics logging | On | Claude Code usage metrics. Not Life's API content |
+| Inference geo | Allowed: Unrestricted · Default: **Global routing** | a request may be processed in any region |
+| Workspace geo | United States | the workspace stores its data in the United States |
+
+- No data-sharing or partner-program setting appears on that page.
+- The reviewer reads the docs as saying the Development Partner Program covers Claude Code data only, not
+  standalone API calls.
+- With feedback off, none of the training exceptions above applies to Life's requests, **as far as these
+  settings show**.
 - **Nothing in Life sends feedback to Anthropic.** The coach is a server-side API caller with no feedback
   button that reaches Anthropic. That shows Life sends none; it is not proof that the account allows nothing.
 
@@ -181,13 +191,17 @@ The page therefore names a provider that receives nothing, and a fallback that d
 > million pounds». Anything Life cannot be sure is an amount, and any card, account or phone number, is
 > replaced by [NUMBER].
 
+And where the data is processed, from §2: the provider may process a request in any region, and keeps it in
+the United States. That is a fact the page should state, whatever A3 becomes.
+
 And beside the provider's retention:
 - «up to 30 days, longer when needed to enforce the provider's usage policy or the law»;
 - each period exactly as the provider's page states it on the day the wording ships, with its date.
 
 ## 6. Open — before the implementation is approved
 
-1. **The Anthropic organisation's data-use settings**, read on the account. Owner.
+1. ~~**The Anthropic organisation's data-use settings**, read on the account.~~ **Done 8 Dec** (§2): retention
+   30 days, feedback off, global routing, US workspace.
 2. **The longer periods inside the exceptions** (2 years and 7 years), confirmed with the source link, or
    dropped from §5.2.
 3. **The privacy page correction (§5.1)**, its own PR.
