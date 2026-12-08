@@ -62,14 +62,16 @@ organisation whose key Life uses):
 | Data retention | **On · 30 days** (organisation default) | inputs and outputs are kept 30 days «and may be accessed by Anthropic for safety and security purposes». Off would be zero data retention, which needs sales. **TEC has no zero-data-retention agreement** |
 | Allow user feedback | **Off** | no feedback reports, with the full prompt and response, are sent to Anthropic |
 | Allow Claude Code metrics logging | On | Claude Code usage metrics. Not Life's API content |
-| Inference geo | Allowed: Unrestricted · Default: **Global routing** | a request may be processed in any region |
-| Workspace geo | United States | the workspace stores its data in the United States |
+| Inference geo | Allowed: Unrestricted · Default: **Global routing** | an API request may be **processed** in any region |
+| Workspace geo | United States | the page says: «This workspace stores data and runs processing, such as code execution, in this geo». **Whether Life's API inputs and outputs are stored there is not established by this screen** (reviewer, #305) |
 
 - No data-sharing or partner-program setting appears on that page.
 - The reviewer reads the docs as saying the Development Partner Program covers Claude Code data only, not
   standalone API calls.
 - With feedback off, none of the training exceptions above applies to Life's requests, **as far as these
   settings show**.
+- **Where API inputs and outputs are stored is open** (§6). It is stated only if an Anthropic source says it in
+  so many words. Workspace geo is not taken to answer it.
 - **Nothing in Life sends feedback to Anthropic.** The coach is a server-side API caller with no feedback
   button that reaches Anthropic. That shows Life sends none; it is not proof that the account allows nothing.
 
@@ -83,17 +85,31 @@ organisation whose key Life uses):
 To be added to §5.4's «Minimised first» item, after the existing list. The existing rule stays. This
 amendment adds one exception, and only under every condition below.
 
-### 3.1 Order: sensitive first, then amounts
+### 3.1 Order: whole identifiers, then sensitive spans, then amounts
 
-For each number span that `minimise` finds (#573: digit groups joined by 1–3 non-letter, non-digit
-characters, a bracketed prefix and a leading «+»), with 6+ digits in all:
+**Step 0 — whole identifiers, on the message, before any span** (reviewer, #305). `minimise`'s `NUMBER_SPAN`
+(#573) cannot see an IBAN. Its joiner excludes letters, so a letter splits a number:
+- «GB82 WEST 1234 5698 7654 32» becomes «82», then «1234 5698 7654 32»;
+- «EG38 0019 0005 …» becomes «38», then the rest.
 
-1. **Sensitive patterns first.** The span stays `[NUMBER]` / `[PHONE]` (today's labels) when any of these
-   holds:
+A rule about «letters inside the span» could therefore never fire. Instead, before spans are read:
+- **an IBAN-shaped identifier**, matched on the whole message: two letters, two digits, then 11–30 letters or
+  digits, optionally in groups of four separated by single spaces or hyphens. It is hidden **whole, letters
+  included**, as `[NUMBER]`.
+- **Any number span joined to a token that mixes letters and digits** (within the 1–3-character joiner) is
+  `[NUMBER]` and is never read as an amount.
+- **This step is not behind A3's switch.** Today the letter parts of an IBAN («GB82 WEST», «EG38») pass
+  through. Hiding the identifier whole tightens today's rule; it does not loosen it. It ships with the
+  implementation PR whether or not the switch is ever turned on.
+
+For each number span that is left (#573: digit groups joined by 1–3 non-letter, non-digit characters, a
+bracketed prefix and a leading «+»), with 6+ digits in all:
+
+1. **Sensitive patterns.** The span stays `[NUMBER]` / `[PHONE]` (today's labels) when any of these holds:
    - it starts with `0`, `+` or `00`, or has a bracketed prefix;
    - it has more than 12 digits;
    - it groups as a card does (four groups of four, or 13–19 digits in all);
-   - letters are inside it (IBAN-like);
+   - step 0 touched it;
    - a sensitive marker is in the same clause (from the previous `.`, `،`, `,`, `؛`, `?`, `؟` or line break to
      the next). The closed list: «رقم», «حساب», «كارت», «بطاقة», «فيزا», «ماستر», «موبايل», «تليفون», «هاتف»,
      «واتس», «IBAN», «account», «card», «phone», «number», «ID».
@@ -104,21 +120,32 @@ characters, a bracketed prefix and a leading «+»), with 6+ digits in all:
    - its value is at least 100,000 and below 10¹².
 3. **Otherwise `[NUMBER]`**, the rule today.
 
-### 3.2 Financial context: the closed list of currency markers
+### 3.2 Financial context: currency markers, strong and weak
 
-| Currency | Markers (Arabic and English, Arabic-Indic digits included) |
-|---|---|
-| EGP | جنيه · جنيهات · جنية · ج.م · ج · EGP · LE · L.E. |
-| SAR | ريال · ر.س · SAR |
-| AED | درهم · د.إ · AED |
-| USD | دولار · $ · USD |
-| EUR | يورو · € · EUR |
-| π | π · باي · Pi |
+A span is in a financial context only if a **currency marker** is directly before or after it, as a whole
+token, with only whitespace between them. Markers come in two kinds (reviewer, #305: some of them mean other
+things too).
 
-- A marker not on the list is no marker: the result is `[NUMBER]`.
-- The list grows only by amending this table.
-- A word such as «فلوس» or «تمن», without a currency marker, is context but not a marker, so the result is
-  `[NUMBER]`. The rule is meant to under-reach.
+| Currency | **Strong** markers: enough alone | **Weak** markers: need a money word too |
+|---|---|---|
+| EGP | جنيه · جنيهات · جنية · ج.م · EGP | ج · LE · L.E. |
+| SAR | ريال · SAR | ر.س |
+| AED | درهم · AED | د.إ |
+| USD | دولار · $ · USD | — |
+| EUR | يورو · € · EUR | — |
+| π | π | Pi · باي |
+
+- **A weak marker counts only with a money word** in the same clause (§3.1 step 1's clause).
+  - The closed list of money words: «سعر», «تمن», «ثمن», «مبلغ», «فلوس», «مرتب», «راتب», «دخل», «قرض», «دين»,
+    «مدخرات», «ميزانية», «أدفع», «دفعت», «اشتري», «أبيع», «price», «cost», «pay», «paid», «salary», «income»,
+    «loan», «debt», «savings», «budget».
+  - The reason: «ج» is also an abbreviation, «LE» is also an English article, and «Pi» and «باي» name an app and
+    a goodbye.
+- **A sensitive word in the clause overrides everything** (§3.1 step 1). «حولت 250000 جنيه على حساب رقم …»
+  stays `[NUMBER]` for every number in that clause, the amount included.
+- A marker not in the table is no marker, so the result is `[NUMBER]`. A money word with no marker is no
+  marker either. The rule is meant to under-reach.
+- The table and the money-word list grow only by amending this section.
 
 ### 3.3 The range: deterministic, coarse, never the figure
 
@@ -160,7 +187,24 @@ There is no path where the span is sent as written.
     in any line logged during a request;
   - a provider error's body is not logged;
   - a retry, an empty-answer retry or a refused `reserve()` resends the minimised text, never the raw text.
-- **Mutations:** removing step 1, the closed list, or the fail-closed branch each fails at least one test.
+- **Whole identifiers and ambiguous markers, explicitly** (reviewer, #305). Each case is in the no-leak
+  coverage above, at every call site:
+  - IBANs (EG, GB, SA, AE, Latin and spaced) beside a currency word: hidden whole, letters included, with no
+    range;
+  - a mixed letters-and-digits token joined to a number: `[NUMBER]`;
+  - each weak marker without a money word: `[NUMBER]`, for example «500000 ج», «Pi 123456», «باي 250000»;
+  - each weak marker with a money word: a range;
+  - a strong marker in a clause with a sensitive word: `[NUMBER]`.
+- **The raw text, before every path, not only the final output.** No path that builds model content may
+  receive the raw text:
+  - the request body;
+  - the history, memory, summary and proposal builders;
+  - the awareness reader;
+  - the logs, errors and retries above.
+  A test feeds each path a fixture and asserts the raw digits and the raw IBAN appear in none of the provider
+  request, the log lines, or a thrown error's message.
+- **Mutations:** removing step 0, step 1, the closed lists, the weak-marker rule, or the fail-closed branch
+  each fails at least one test.
 - **Off by default:** the range is behind its own switch, proposed as `LIFE_AMOUNTS_AS_RANGE`.
   - Unset means today's behaviour, `[NUMBER]`.
   - Turning it on is its own approval, after the privacy page (§5) is live.
@@ -191,8 +235,9 @@ The page therefore names a provider that receives nothing, and a fallback that d
 > million pounds». Anything Life cannot be sure is an amount, and any card, account or phone number, is
 > replaced by [NUMBER].
 
-And where the data is processed, from §2: the provider may process a request in any region, and keeps it in
-the United States. That is a fact the page should state, whatever A3 becomes.
+And where the data is processed, from §2: the provider may **process** a request in any region (global
+routing). The page should state that, whatever A3 becomes. **Where it is stored is not stated** until an
+Anthropic source says it (§6).
 
 And beside the provider's retention:
 - «up to 30 days, longer when needed to enforce the provider's usage policy or the law»;
@@ -204,6 +249,8 @@ And beside the provider's retention:
    30 days, feedback off, global routing, US workspace.
 2. **The longer periods inside the exceptions** (2 years and 7 years), confirmed with the source link, or
    dropped from §5.2.
+2a. **Where Life's API inputs and outputs are stored**, from an Anthropic source that says it. Until then the
+   page says only where they are processed.
 3. **The privacy page correction (§5.1)**, its own PR.
 4. **This amendment, reviewed.** Then the implementation PR with §4's tests. Then, separately, the switch.
 
