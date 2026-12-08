@@ -68,8 +68,11 @@ organisation whose key Life uses):
 - No data-sharing or partner-program setting appears on that page.
 - The reviewer reads the docs as saying the Development Partner Program covers Claude Code data only, not
   standalone API calls.
-- With feedback off, none of the training exceptions above applies to Life's requests, **as far as these
-  settings show**.
+- **Training exceptions, kept apart** (reviewer, #305):
+  - **feedback is Off**, read on the page, so the feedback exception does not apply to Life's requests;
+  - **any other permission to use the data** («or otherwise choose to allow us») is **not established** by
+    these screens: a setting elsewhere, a program, or an agreement. Nothing here says that all the exceptions
+    are excluded. It is open (§6 item 1a).
 - **Where API inputs and outputs are stored is open** (§6). It is stated only if an Anthropic source says it in
   so many words. Workspace geo is not taken to answer it.
 - **Nothing in Life sends feedback to Anthropic.** The coach is a server-side API caller with no feedback
@@ -77,7 +80,8 @@ organisation whose key Life uses):
 
 **What this means for A3.**
 - Whatever reaches the provider is kept **up to 30 days**, longer if flagged.
-- It is used for training **only** through the exceptions above.
+- It is not used for training unless an exception applies. Feedback is off; whether any other permission
+  exists is open (§6 item 1a).
 - So the range, not the figure, is what can be kept. That is the point of A3.
 
 ## 3. The amendment to First Session Spec §5.4 (proposed wording)
@@ -92,12 +96,46 @@ amendment adds one exception, and only under every condition below.
 - «GB82 WEST 1234 5698 7654 32» becomes «82», then «1234 5698 7654 32»;
 - «EG38 0019 0005 …» becomes «38», then the rest.
 
-A rule about «letters inside the span» could therefore never fire. Instead, before spans are read:
-- **an IBAN-shaped identifier**, matched on the whole message: two letters, two digits, then 11–30 letters or
-  digits, optionally in groups of four separated by single spaces or hyphens. It is hidden **whole, letters
-  included**, as `[NUMBER]`.
-- **Any number span joined to a token that mixes letters and digits** (within the 1–3-character joiner) is
-  `[NUMBER]` and is never read as an amount.
+A rule about «letters inside the span» could therefore never fire. Step 0 is therefore **independent of
+`NUMBER_SPAN`**. It reads the whole message as **tokens**: a token is a maximal run of letters and digits
+(`\p{L}\p{N}`, Arabic-Indic digits included), and anything else is a boundary.
+
+**0a — an IBAN-shaped identifier**, hidden **whole, letters included**, as `[NUMBER]`:
+- **Start:** at a token boundary: two Latin letters, then two digits.
+- **Body:** Latin letters and digits, either written together, or in groups separated by **exactly one** space
+  or **one** hyphen. Every group is four characters except the last, which has one to four.
+- **Length:** 15–34 characters in all, separators not counted (ISO 13616's longest is 34).
+- **End:** at a token boundary, or at the first separator that breaks the shape (two spaces, a space and a
+  hyphen, a group of five or more). The part before that point is judged alone.
+- **Incomplete** (fewer than 15 characters): not an IBAN. It falls to 0b.
+- **No checksum:** this is a conservative shape test, not validation.
+- **Over-reach, accepted:** a short word written right after an IBAN («… 7654 32 and») can be taken as its last
+  group and hidden with it. That fails closed.
+
+**0b — mixed tokens.** A *mixed token* has at least one letter and at least one digit («AB123456», «EG38»,
+«ABC123», «4G»). Mixed tokens and number groups joined by 1–3 characters that are neither letters nor digits
+form a *chain*.
+- A chain that holds a mixed token **and** 6+ digits in all is hidden **whole** as `[NUMBER]`. It is never
+  read as an amount.
+- A mixed token with fewer than 6 digits, in no such chain, stays as today. Hiding every «4G» or «COVID19»
+  would hide ordinary words.
+
+| Input | Result | Why |
+|---|---|---|
+| `AB123456` | `[NUMBER]` | one mixed token with 6 digits (today: `AB[NUMBER]`) |
+| `ABC123-456789` | `[NUMBER]` | a chain: mixed «ABC123» + «456789», 9 digits |
+| `EG38` | `EG38` | too short for 0a; 2 digits, no chain |
+| `GB82 WEST 1234 5698 7654 32` | `[NUMBER]` | 0a: 22 characters, groups of 4 then 2 |
+| `EG38 0019 0005 0000 0000 2631 8000 2` | `[NUMBER]` | 0a: 29 characters |
+| `EG38 0019` | `[NUMBER]` | not 0a (8 characters); a 0b chain: «EG38» + «0019», 6 digits |
+| `4G 250000 جنيه` | `[NUMBER] جنيه` | a 0b chain, so never an amount: fails closed |
+| `GB82  WEST 1234` (two spaces) | unchanged | the double space ends 0a at «GB82», which is too short; «GB82» has 2 digits, «WEST» none, «1234» 4. Nothing is hidden (see the note) |
+
+*Note on the last row:* «WEST» has no digit, so it is not a mixed token. After the double space nothing is
+hidden by step 0: «GB82» stays, and «WEST 1234» stays. A broken IBAN written that way leaks its parts, as it
+does today. Step 0 narrows today's leak; it does not close every malformed form. The implementation PR
+carries this row as a test, so the limit is pinned rather than assumed.
+
 - **This step is not behind A3's switch.** Today the letter parts of an IBAN («GB82 WEST», «EG38») pass
   through. Hiding the identifier whole tightens today's rule; it does not loosen it. It ships with the
   implementation PR whether or not the switch is ever turned on.
@@ -133,7 +171,7 @@ things too).
 | AED | درهم · AED | د.إ |
 | USD | دولار · $ · USD | — |
 | EUR | يورو · € · EUR | — |
-| π | π | Pi · باي |
+| PI (π) | π | Pi · باي |
 
 - **A weak marker counts only with a money word** in the same clause (§3.1 step 1's clause).
   - The closed list of money words: «سعر», «تمن», «ثمن», «مبلغ», «فلوس», «مرتب», «راتب», «دخل», «قرض», «دين»,
@@ -155,7 +193,8 @@ things too).
 - **The placeholder:** `[AMOUNT <low>–<high> <CODE>]`, for example `[AMOUNT 1M–2.5M EGP]`.
   - Written in Latin letters and digits whatever the message's language, so it cannot be read back into the
     original digits.
-  - `<CODE>` is the currency's code from §3.2.
+  - `<CODE>` is the currency's code from §3.2, in Latin capitals: `EGP`, `SAR`, `AED`, `USD`, `EUR`, and **`PI`**
+    for π. One fixed form each: never `π`, `Pi` or `pi` in the placeholder.
 - **Nothing else** of the figure is kept: no digit beyond the band, no rounding to two significant figures,
   no «about».
 - A pure function: the same input always gives the same output, with no model involved.
@@ -247,6 +286,8 @@ And beside the provider's retention:
 
 1. ~~**The Anthropic organisation's data-use settings**, read on the account.~~ **Done 8 Dec** (§2): retention
    30 days, feedback off, global routing, US workspace.
+1a. **Any permission to use the data other than feedback** («or otherwise choose to allow us»). Read on the
+   organisation's settings, agreements and programs, or stated as unknown. Owner.
 2. **The longer periods inside the exceptions** (2 years and 7 years), confirmed with the source link, or
    dropped from §5.2.
 2a. **Where Life's API inputs and outputs are stored**, from an Anthropic source that says it. Until then the
