@@ -1952,3 +1952,90 @@ reviewed, although the switch it designs is already on.
 
 **Not changed:** no setting, no variable, no script run, nothing on the database. `LIFE_MEASURES_ENABLED`, B-2 and
 `MEASUREMENTS` are not approved.
+
+## 54. The rest of 8 Dec — the privacy page, Decision A drafted, the cost method, the old log lines removed (#577), step 0 opened (#578)
+
+**Merged today after §53** (each by the owner's word, pinned to the reviewed head; GitHub's times, UTC):
+
+| PR | What | Merged | Commit |
+|---|---|---|---|
+| Tec-Life #158 | F1: one admin request for a non-admin; the expected 403 logged at info | 08:35:34 | `e848142a` |
+| Tec-Life #155 | the redesign design, rev. 6 (the rollback table §7.6) | 09:27:28 | `4a7a6c22` |
+| KB #305 | Decision A: A3 (large amounts as a range) — a **draft** policy and a proposed §5.4 amendment | 11:07:45 | `77c665ee` |
+| Tec-Life #159 | the privacy page: one provider (Anthropic), no fallback, global routing — as production is | 11:23:25 | `1489f644` |
+| KB #306 | the coach cost report: the method, fixed before the data | 11:58:46 | `6a454b51` |
+| tec-core-backend #577 | the old per-step log lines removed from `ask()`; `internal_error=` added | 12:21:47 | `b637033c` |
+| KB #307 | Decision A §6 item 5: an Arabic letter glued to a number, open before A3 | 15:29:37 | `4a92cf35` |
+
+- **KB #305 is a draft, not an approval** (reviewer, #578). The document is headed Draft and says it is not an
+  approval to change code. Its §6 is still open: 1a (any other data permission), 2 (the 2- and 7-year periods,
+  unsourced), 2a (where API data is stored), 5 (the glued Arabic letter).
+
+**#577 — the six old lines removed, one line added.**
+- Removed from `LifeTalkController.ask()` only: `life.<step> 200 …`, `empty stop=`, `empty again`, `skipped status=`,
+  `provider_error=`, `no_answer`. Each repeated a `life.attempt` line (#575).
+- **A gap the removal opened, closed in the same PR** (reviewer; the owner's separate approval). After an empty
+  answer's attempt line, nothing is pending; if `settle()` or the retry's `reserve()` threw, `catch` wrote nothing.
+  - `redis()`, `capKey()` and `dailyTokenCap()` run outside `try` in `usage.ts`, so «they never throw» is not a
+    guarantee from the code.
+  - Now `catch` writes `life.<step> internal_error=<ErrorName> model=…` when nothing is pending. The error's name
+    only, and no second attempt line.
+- `attempt()`, `notSent()`, `costLine()`, `providers.ts` and the prompts are unchanged, so the cost window is not
+  split (KB #306 §1).
+- Tests written first. Local only: 1470 passed, and the one failure is the 60-day snapshot date, which fails on
+  `main` too.
+
+**#577 deployed — Runtime Verified for the accepted path** (the owner's Railway screens of `tec-ai-service`):
+- The active deployment is shown as `9c7e7b5f`, «Deployment successful». Its title is #577's squash title.
+  `9c7e7b5f` is Railway's ID, not a commit; the full SHA was not shown.
+- «Starting Container» 12:22:48 UTC; `tec-ai-service listening` at **2026-12-08T12:22:49.739Z**.
+- The first requests after it:
+  - `904f9a47`: `understand`, `talk` and `proposal`, each `outcome=accepted` with `in`, `out` and `stop`. The cost
+    line has `calls=3 attempts=3 tokens=11086 reported_tokens=11086 unconfirmed=0 result=ok`, and
+    1320 + 8738 + 1028 = 11086.
+  - `d8ab5cd6`: `understand` and two `talk` passes (`retries=1`), 18867 in all, the sum checked.
+- None of the six old lines appears between them, and no `internal_error=`.
+- The logs show the internal database host; it is not copied here.
+
+**`tec-ai-service` deploys inside the cost window** (7 Dec 19:54:45 → 21 Dec 19:54:45 UTC), for the report (KB
+#306 §1). Neither splits it:
+- **#576** (`045f1429`). It changed only `tec-life-service`, but Railway redeploys `tec-ai-service` on any merge
+  to the monorepo. The time is not read exactly. The log range of the deployment it replaced (`ed9b90fb`) ends at
+  09:00 GMT+2, that is **about 07:00 UTC, 8 Dec**.
+- **#577** (`b637033c`): listening at 12:22:49.739 UTC, 8 Dec.
+
+**Railway's log retention — what is known.** At 13:21 UTC on 8 Dec, the owner opened `ed9b90fb`, #575's
+deployment, by then Removed.
+- Its Deploy Logs were all there, from «Starting Container» at 19:54:45 UTC on 7 Dec. That is the window's start.
+- They hold `life.attempt` and cost lines; one request's four attempts were checked against its cost line.
+- So the logs of a removed deployment are kept at least about 17.5 hours. The upper limit is **not known**.
+- The owner reports the export **done** (8 Dec). The exported files stay with the owner. The time of the export,
+  the deployments covered and the period covered are not recorded here yet.
+
+**#578 — step 0 of Decision A, open, not merged** (head `c255a991`):
+- `minimise` hides whole identifiers before any number span: 0a (a token beginning with two Latin letters and two
+  digits arms its clause) and 0b (mixed chains with 6+ digits).
+  - Not behind a switch, because it only hides more. No range and no A3.
+- Tests written first: every row of §3.1's table, the seven call sites, and the provider's request body and the
+  log lines on the wire. Removing 0a fails 43 tests, removing 0b 7, removing the join with today's spans 5.
+- **Review round 1** (reviewer):
+  - the description called KB #305 an approval; corrected;
+  - the chain gap was counted in UTF-16 units; it is now counted in Unicode characters, with a test written first;
+  - the glued Arabic letter was raised as a question; it is recorded as KB #307.
+- **The merge waits on two conditions:**
+  - the end of the cost window;
+  - **CI re-run and passing once GitHub billing is unlocked**. The billing stays postponed by the owner's decision
+    (8 Dec), and that is not a reason to relax the condition.
+
+**Open risk, kept on record until #578 is deployed:**
+- In production, an IBAN's country code, check digits and bank letters still reach the provider
+  (`GB82 WEST 1234 …` → `GB82 WEST [PHONE]`).
+- Its digits have been hidden since #573. **Hiding the digits is not full protection of an IBAN.**
+
+**CI.** Every GitHub Actions run, on every repository, ends `failure` without starting: «The job was not started
+because your account is locked due to a billing issue» (seen on KB #307 and on `main`'s `6a454b5`).
+- That `failure` says nothing about a change, for it or against it.
+- Local runs (`jest`, `tsc`, `eslint`, `preflight.sh`) are recorded as separate evidence, never as CI.
+
+**Not changed:** no setting, no variable, no switch. Nothing on a database. `LIFE_AMOUNTS_AS_RANGE`,
+`LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved.

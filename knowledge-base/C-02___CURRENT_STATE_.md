@@ -4,12 +4,12 @@
 > ⚠️ **SESSION START RULE:** هذا أول ملف لازم يتقرأ في كل session جديد. لا تعتمد على الذاكرة أو الملخص.
 > Repo: `yasira82/tec-knowledge-base` | Branch: `main`
 
-**Last Updated:** 8 December 2026 (Session 69 — the W10 π-day count fixed (#576, merged and deployed 8 Dec; its deployment's commit not yet proven by SHA); the Life coach: R-050, R-052, the first-message 503, R-047 and the split fixed and deployed; privacy: consent applied on reads and writes under the person lock (#572), the production count 0; `minimise` no longer lets a separated number through (#573); the Human OS vision and the Problem State O1 + O2 specification merged, nothing built; the W10 read v3 merged, not run; #569 deployed and Runtime Verified; the Haiku pilot plan merged, P-A chosen; the pilot not run — no dedicated key, by the owner's decision; one log line per provider attempt deployed (#575), Runtime Verified for the accepted path)
+**Last Updated:** 8 December 2026 (Session 69 — the W10 π-day count fixed (#576, merged and deployed 8 Dec; its deployment's commit not yet proven by SHA); the Life coach: R-050, R-052, the first-message 503, R-047 and the split fixed and deployed; privacy: consent applied on reads and writes under the person lock (#572), the production count 0; `minimise` no longer lets a separated number through (#573); the Human OS vision and the Problem State O1 + O2 specification merged, nothing built; the W10 read v3 merged, not run; #569 deployed and Runtime Verified; the Haiku pilot plan merged, P-A chosen; the pilot not run — no dedicated key, by the owner's decision; one log line per provider attempt deployed (#575), Runtime Verified for the accepted path; the old per-step log lines removed (#577, deployed and seen in production); Decision A drafted, not approved; step 0 opened (#578), not merged)
 
 > 🔧 **Now (8 Dec):** read §2 row 37 and `memory/sessions/session-69.md` §39 – §53. The engineering baseline's order
 > (R-050 → R-052 → R-047 → privacy → the Problem State) is done up to the Problem State, which is **specified, not built**:
 > O1 + O2 wait for a Haiku pilot (plan merged, P-A: today's arm only) that is **not run**: the owner will not create a dedicated key, and the reviewer rejected the shared one — the harness #574 stays Draft (§48, §49);
-> decision A (amounts past `minimise`) waits for the data policy; W10 waits: #576 fixed its π-day count, the gate cannot be met before 16 Dec and needs real π on 3 of 7 complete days (§53); `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved. Each merge and each production step needs the owner's word. The redesign is on for every signed-in person (variable added 4 Dec, hour unknown; seen by other accounts 7 Dec), before #155's review (§52); the current design's code stays until the transition review (session 68 §6). Row 28's open items (session 67 §10) still stand.
+> decision A: A3 (large amounts as a range) is a merged **draft**, not an approval (KB #305, #307); its step 0 (#578: whole IBANs hidden) is open, not merged — until it ships, an IBAN's country code and letters still reach the provider, its digits hidden since #573 (§54); W10 waits: #576 fixed its π-day count, the gate cannot be met before 16 Dec and needs real π on 3 of 7 complete days (§53); `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved. Each merge and each production step needs the owner's word. The redesign is on for every signed-in person (variable added 4 Dec, hour unknown; seen by other accounts 7 Dec), before #155's review (§52); the current design's code stays until the transition review (session 68 §6). Row 28's open items (session 67 §10) still stand.
 > Sessions 64–65 stay on the work branch (KB #228 must not merge).
 > GitHub Actions is on a billing hold, so **merged ≠ CI-checked ≠ deployed**.
 
@@ -90,10 +90,10 @@ Replace rows as they close — do not strike them through and keep them.
 
 ## 3. The last three sessions
 
-- **[69](../memory/sessions/session-69.md) — 28 Nov – 7 Dec.** Life Intelligence starts: the Observation Contract (C0),
+- **[69](../memory/sessions/session-69.md) — 28 Nov – 8 Dec.** Life Intelligence starts: the Observation Contract (C0),
   the budget in «Me» (A1) and the cash flow in «My mirror» (A2), checked on the owner's phone; goal measurement specified;
   backend batch 1, B2, C1-advanced and C2 deployed; B2 and C2 checked on the owner's phone; the Life coach fixed
-  (R-050 → privacy); the usage-accounting audit and #575, one log line per provider attempt, deployed.
+  (R-050 → privacy); the usage-accounting audit and #575, one log line per provider attempt, deployed; the old per-step lines removed (#577, deployed 8 Dec).
 - **[68](../memory/sessions/session-68.md) — 28 Nov.** Life's redesign merged behind a server-side switch (only
   the owner on it); digits follow the screen's language; the study of what the current design has, and the owner's
   order toward Life Intelligence (1A–1C, then 2, then 3); a mockup, design only.
