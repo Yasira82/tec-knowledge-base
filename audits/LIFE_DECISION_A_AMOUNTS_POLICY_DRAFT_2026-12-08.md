@@ -100,22 +100,40 @@ A rule about «letters inside the span» could therefore never fire. Step 0 is t
 `NUMBER_SPAN`**. It reads the whole message as **tokens**: a token is a maximal run of letters and digits
 (`\p{L}\p{N}`, Arabic-Indic digits included), and anything else is a boundary.
 
-**0a — a possible IBAN, hidden whole, failing closed** (reviewer, #305 round 3). Its shape is a trigger, not a test
-that must pass.
-- **Trigger:** a token that **begins** with two Latin letters followed by two digits, at a token boundary
-  («GB82», «EG38», «GB82WEST1234…», «AB123»).
-- **Absorption:** from the trigger, the candidate takes in each following token that either contains a digit
-  or is one to four Latin capitals («WEST»). The separators between tokens may be any run of spaces, hyphens,
-  dots or slashes, of any length, on the same line. Two spaces, a space and a hyphen, or « - » do not stop it.
-- **Stop:** at the first token that is neither (a word in lower case, an Arabic word), or at a line break, or at
-  `.`, `؟`, `?`, `!`, `،`, `,`, `؛`.
-- **Result:** the trigger and everything it absorbed is hidden **whole, letters included**, as `[NUMBER]`.
-  This holds **whatever its length or grouping**: no count of characters, no group of four, no checksum and
-  no country is checked before hiding.
-- **The clause** that holds a candidate is treated as sensitive (§3.1 step 1). No number in it is read as an
-  amount, so no part of an identifier can come back as a range.
-- **Over-reach, accepted:** a code that happens to start with two letters and two digits («UK20», «PS45»), and
-  the digits right after it, are hidden too. That fails closed.
+**0a — after a possible IBAN, every digit in its clause is hidden** (reviewer, #305 rounds 3 – 4). The rule
+works on the **clause**, so it does not depend on guessing where the identifier ends.
+
+- **Clause:** text between two clause stops. The stops are:
+  - a line break;
+  - `؟` `?` `!` `؛` `،` `,`;
+  - a `.` that is followed by whitespace or ends the text.
+
+  A `.` between two letters or digits («GB82.WEST.1234») is **not** a stop: it joins tokens like a space or a
+  hyphen. One behaviour for the dot, and it is tested both ways.
+- **Trigger:** a token that **begins** with two Latin letters followed by two digits («GB82», «EG38»,
+  «GB82WEST1234…», «AB123»), at a token boundary.
+- **In the trigger's clause, from the trigger to the clause's end:**
+  1. the trigger is hidden;
+  2. **every token that contains a digit is hidden**, whatever its length, grouping or the words between;
+  3. **Latin letter tokens** (any case, any length: «WEST», «WESTBANK», «west») are hidden **until 34 letters
+     and digits in all** have been hidden from the trigger on, the longest IBAN. The token that crosses 34 is
+     hidden whole. After that, letter tokens stay, and rule 2 still hides every token with a digit;
+  4. Arabic words are never hidden by this rule. They are not part of an IBAN.
+- The hidden tokens and the separators between them become one `[NUMBER]` per run.
+- **The clause is sensitive** (§3.1 step 1): none of its numbers is read as an amount.
+- **What is guaranteed, and what is not:**
+  - **Guaranteed:** no digit after a trigger, in its clause, reaches the provider. Neither does any Latin letter
+    within the first 34 letters and digits.
+  - **Not guaranteed:**
+    - digits written **before** the trigger in the same clause. They are hidden only by today's rule (6+
+      digits) and are never an amount;
+    - an identifier that starts without the two-letters-two-digits trigger. It falls to 0b and step 1.
+- **Over-reach, accepted and tested:**
+  - a code that happens to begin with two letters and two digits («UK20», «PS45») hides the digits after it in
+    its clause;
+  - English words right after a trigger are hidden up to the 34-character budget.
+  - Both fail closed.
+
 
 **0b — mixed chains.** A *mixed token* has at least one letter and at least one digit («ABC123», «X1», «4G»).
 A *chain* is a **maximal** run of tokens, each a mixed token or a group of digits, joined by 1–3 characters
@@ -132,14 +150,21 @@ that are neither letters nor digits, on one line.
 |---|---|---|
 | `GB82 WEST 1234 5698 7654 32` | `[NUMBER]` | 0a |
 | `EG38 0019 0005 0000 0000 2631 8000 2` | `[NUMBER]` | 0a |
-| `GB82  WEST 1234` (two spaces) | `[NUMBER]` | 0a: two spaces do not stop it |
-| `GB82 - WEST 1234` | `[NUMBER]` | 0a: « - » does not stop it |
+| `GB82  WEST 1234` (two spaces) | `[NUMBER]` | 0a: any separator |
+| `GB82 - WEST 1234` | `[NUMBER]` | 0a: any separator |
+| `GB82.WEST.1234` | `[NUMBER]` | 0a: a dot between tokens joins, it does not stop |
+| `GB82 WESTBANK 1234` | `[NUMBER]` | 0a: a letter token of any length within 34 |
+| `GB82 west 1234` | `[NUMBER]` | 0a: any case |
 | `GB82 WEST 12` (groups too short) | `[NUMBER]` | 0a: no length or group check |
-| `GB82 WEST 1234 5698 7654 3212 3456 789` (too long) | `[NUMBER]` | 0a: no length check |
+| `GB82 WEST 1234 5698 7654 3212 3456 789` (too long) | `[NUMBER]` | 0a: every digit token in the clause |
 | `EG38` | `[NUMBER]` | 0a: the trigger alone |
 | `EG38 0019` | `[NUMBER]` | 0a |
 | `AB123456` | `[NUMBER]` | 0a (begins «AB12») |
-| `AB123-456 789-XY12` | `[NUMBER]` | 0a: the trigger «AB123» absorbs «456», «789» and «XY12» |
+| `AB123-456 789-XY12` | `[NUMBER]` | 0a: every token after «AB123» holds a digit |
+| `GB82 WEST 1234. Salary 250000 EGP` | `[NUMBER]. Salary [AMOUNT 250K–500K EGP]` (switch on) · `[NUMBER]. Salary [NUMBER] EGP` (off) | «. » ends the first clause; the second is a new clause with no trigger, so its amount is read on its own |
+| `GB82 WEST 1234 salary 250000 EGP` | `[NUMBER]` | one clause: 4 + 4 + 4 + 6 + 6 + 3 = 27 characters, all within 34, so all hidden; no range |
+| `GB82 this is the code of my old bank branch in the city centre 1234` | `[NUMBER] in the city centre [NUMBER]` | the 34-character budget is reached at «branch» (4+4+2+3+4+2+2+3+4+6 = 34); the words after it stay; «1234» holds a digit and is hidden |
+| `حولت 500000 جنيه على GB82 WEST 1234` | `حولت [NUMBER] جنيه على [NUMBER]` | the 500000 is before the trigger: hidden by today's rule (6 digits), and the clause is sensitive, so no range |
 | `ABC123-456789` | `[NUMBER]` | 0b: one chain, 9 digits |
 | `X1-2345 678-Q9` | `[NUMBER]` | 0b: one maximal chain, 9 digits |
 | `4G 250000 جنيه` | `[NUMBER] جنيه` | 0b: a chain, so never an amount |
@@ -240,8 +265,13 @@ There is no path where the span is sent as written.
   coverage above, at every call site:
   - IBANs (EG, GB, SA, AE, Latin and spaced) beside a currency word: hidden whole, letters included, with no
     range;
-  - **malformed IBANs, each hidden whole:** two spaces, a space and a hyphen, « - », groups too short, groups
-    too long, the trigger alone. **Every row of §3.1's table is a test.** There is no test that pins a leak;
+  - **malformed IBANs, each hidden whole:** two spaces, a space and a hyphen, « - », a dot between tokens,
+    a letter group longer than four, lower case, groups too short, groups too long, the trigger alone.
+    **Every row of §3.1's table is a test.** There is no test that pins a leak;
+  - **the dot, both ways:** «GB82.WEST.1234» is one candidate, and «… 1234. Salary 250000 EGP» ends the clause
+    at «. », so the second clause's amount is read on its own;
+  - **the budget:** a clause where the 34 characters run out, with the words after them kept and a later digit
+    token hidden;
   - a clause holding an identifier: no number in it becomes a range;
   - a mixed letters-and-digits token joined to a number: `[NUMBER]`;
   - chain grouping: overlapping and adjacent pieces form one maximal chain («X1-2345 678-Q9»);
