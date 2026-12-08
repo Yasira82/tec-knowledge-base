@@ -1744,3 +1744,131 @@ remediation.
   `MEASUREMENTS` are as they were.
 - #541, #565, Tec-Life #155 and #157 are on HOLD.
 - Whether the Anthropic workspace «Life pilot» (0 keys) was archived in the Console is not confirmed.
+
+## 52. #575 — one log line per provider attempt: merged, deployed, Runtime Verified for the accepted path (7 Dec)
+
+**The thread:** audit (KB #299 · #300) → design (KB #302, v0.1 → v0.9, eight readings by the reviewer) → code.
+- **The code:** tec-core-backend #575, written test-first. 19 of the first 20 new tests failed on `main`.
+- **Round 1, Request Changes on `c33932e5`:** an exception from `accept()` after a 200 was logged `status=- tokens=na`.
+  - The fix keeps the invocation's result (`answered`).
+  - A test failing on `c33932e5` pins it.
+- **Approved on `1e662c9a`.** Merged by the owner's order: squash `e3ffa1b3`, pinned to that head. `main`'s tree equals it.
+- **Tests, local only:** jest 1464 passed, 3 failed — the same 3 as on `main` (`ai-prompt-candour`, `chat-http`,
+  `life-sim-checks`). tsc and eslint clean. GitHub Actions is on a billing hold.
+
+**What it adds** (KB #302 v0.9):
+- `life.attempt req= seq= pass= step= n= model= outcome= status= tokens= in= out= stop= ms=` — one line per
+  invocation, and one `not_sent` line (`n=0`, `why=`) per refused `reserve()` or missing key;
+- the cost line on every exit past the request's checks, now on `summary` too, with `attempts`, `reported_tokens`,
+  `unconfirmed` and `result=`;
+- `no_answer` in place of `503 provider_status`;
+- Anthropic's `in` / `out`;
+- stop reasons and error names written only as plain words.
+
+Unchanged: Redis, guards, prompts, models, the reply, HTTP status.
+
+**Deployed:** `tec-ai-service` deployment `ed9b90fb`, Active, titled with #575's message.
+- Deploy Logs from «You reached the start of the range»: one «Starting Container» at 21:54:45 Cairo, then
+  `[migrate] schema up to date.`, Nest started, and listening at 21:54:47.
+- No `ERROR` in the range shown.
+- The logs show the internal database host; it is not copied here.
+
+**Runtime Verified, the accepted path only.** One conversation on the owner's phone, invented content, no number
+(«بقالي أسبوع بنام متأخر ومش عارف أظبط نومي», ten replies, a goal proposed and added, then the summary). That made
+**11 requests**, 10 `talk` and 1 `summary`. In every one:
+- the attempt lines' tokens sum to `reported_tokens`;
+- `attempts = calls` = the number of attempt lines;
+- `unconfirmed=0` and `result=ok`;
+- `in + out = tokens` on all 30 attempt lines;
+- one `req` per request, and `seq` without a gap.
+
+Examples:
+
+| `req` | Attempts | Cost line |
+|---|---|---|
+| `da4a9145` | 934 + 4978 | 5912 |
+| `7f862fa2` | 1220 + 5640 + 5667 + 5746 | 18273, `attempts=4` |
+| `82edb4f8` | 1208 + 6262 + 6347, then the proposal 1236 at `pass=4` | 15053 |
+| `8f6aaad2` | `summary`: 2772 | `life.summary cost … result=ok`, a line that did not exist before |
+
+Two more things the logs showed:
+- **`seq` was needed.** Railway sometimes lists a request's cost line above its attempt lines (`7f862fa2`, `9e1bee94`,
+  `447290e5`); `seq` gives the real order.
+- **The old lines are still there.** Each `life.talk 200` line has its `accepted` twin with the same tokens.
+
+**Not exercised in production:** `refused`, `empty`, `non200`, `error`, `not_sent`, `no_answer`, `result=503` and
+`result=error`. The conversation reached none of them. They are covered by local tests only. `tokens` equalled
+`reported_tokens` everywhere, because nothing was refused.
+
+**Dated:** the follow-up PR that removes the old lines is to be **opened** within 14 days of this deploy, by **21 Dec
+2026**. Its merge and deploy keep their own approvals.
+
+**Noted, out of scope:** the last reply asked the person to rate their confidence «من 1 لـ10».
+- C0's «no numeric confidence» governs what Life shows about the person, not a question to them.
+- Recorded for the reviewer's view; nothing is changed.
+
+**Corrections found while preparing this** (GitHub, 7 Dec):
+- **Tec-Life #157** (the `everyone` mode) was **merged on 4 Dec**. §48 – §51 listed «#157 on HOLD». That was wrong,
+  and so is C-02 row 37's «switched on for the owner only». See the next section.
+- **Tec-Life #118** (the privacy page: who writes the coach's replies) is **merged**. C-02 row 28 still read «Life #118
+  after a legal read». Whether that legal read was done is not recorded.
+- **C-02 §3** gave session 69 as «28–30 Nov». It runs to 7 Dec.
+
+**The redesign is on for everyone. The KB did not know.** Three facts, kept apart (reviewer, #303). The owner's screens
+of `tec-life`'s Vercel variables (7 Dec):
+
+| Variable | Value | Environments | Added |
+|---|---|---|---|
+| `LIFE_REDESIGN_ENABLED` | `true` | Production | 28 Nov |
+| `LIFE_REDESIGN_USERS` | the owner's name only | Production | 28 Nov |
+| `LIFE_REDESIGN_EVERYONE` | `true`, exactly as the code requires | Production and Preview | 4 Dec |
+
+| Fact | When | Source |
+|---|---|---|
+| `LIFE_REDESIGN_EVERYONE` added | **4 Dec; the hour is not known** | the owner's screen of the variables («Added») |
+| The last production deployment of `tec-life` | **4 Dec 08:18 UTC** — #157's merge, `f575b923` (`dpl_13qMYUQp…`); none since | Vercel's deployment list, read here |
+| The redesign seen by other accounts | **7 Dec** — Runtime Verified by the owner | the owner, signed in with other accounts |
+
+- The variables could not be read from here: Vercel refused both the variable list and the event log (403). So the
+  hour the variable was added, and whether it was added before that deployment was built, are not known.
+- **What is established:** the redesign was on for everyone **by 7 Dec**. When it started is **not established**: it is
+  at the earliest 4 Dec, and no hour is recorded. An inference — a variable reaches only a deployment built after it, and
+  there is no later deployment, so it would have been on from 08:18 UTC — is an inference, not a record, and nothing
+  here relies on it.
+- **Runtime Verified by the owner (7 Dec):** signed in with other accounts, they get the redesign.
+  - The owner's own phone could not show this. The owner is on the list, and the list is checked before `everyone`
+    (`design-flag.ts`).
+  - The server writes no log line for `everyone`, on purpose, so the logs could not show it either.
+- **Done before the design was reviewed.** Tec-Life #155 (`docs/REDESIGN_ROLLOUT_DESIGN.md`, rev. 4) set the order
+  «Lens» → PR 2 (`everyone`) → **one iPhone check** → the switch. #155 is **still not reviewed**, and the iPhone check is
+  not recorded.
+- **The iPhone check cannot be done for now** (the owner, 7 Dec). The owner has no iPhone and knows no one who has one.
+  - Every check so far ran on Android, which uses Chromium. Pi Browser on iOS runs on WebKit, which can differ in the
+    bottom bar, the safe areas, fonts and RTL.
+  - A simulated iPhone here is not a substitute. The only browser available in this environment is Chromium, so it
+    would be the same engine at another size.
+  - The redesign is therefore **live for iOS users unchecked on iOS**. Whether that risk is accepted is for the
+    reviewer and the owner to decide.
+  - If an iOS problem is reported, the rollback above applies.
+- **The owner's decision (7 Dec): option (a), the redesign stays on for everyone.** No iOS check exists, and the risk is
+  accepted on purpose:
+  - **What could break is the look only.** Both designs read the same data through the same BFF, and no payment,
+    identity or write path differs between them. P6 (fail closed) governs identity, money and permissions, not layout.
+  - **Rolling back would not reduce the risk.** The current design has not been checked on iOS either, and switching
+    back would change people's screens a second time within days.
+  - **The rollback takes a minute** (`LIFE_REDESIGN_EVERYONE=false` + a redeploy).
+  - **The only realistic iOS check** is a real iOS user on the live design.
+- **Conditions of the decision:**
+  - Tec-Life #155 is still reviewed, now **after** the switch;
+  - an iOS complaint is the check, and triggers the rollback;
+  - the decision is recorded here as the owner's, not as an accident.
+- **The one case that would change it:** many real iOS users at once (a running Round 3 or a campaign). Then (b), back
+  to the owner only, until one of them sends screens.
+- **What this means for the current design:** it is no longer what signed-in people see. Its code stays until the
+  transition review (session 68 §6), and the review now follows the switch rather than gating it.
+- **Rollback, as the design gives it:** `LIFE_REDESIGN_EVERYONE=false` and a redeploy, or Vercel's Instant Rollback to a
+  deployment before the change. Production has no `EDGE_CONFIG`.
+
+**Not changed by this session:** no setting or variable. The Haiku pilot, #574 (Draft), O1/O2, W10, decision A,
+`LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are as they were. #541 and #565 are on HOLD. Tec-Life #155 is not
+reviewed, although the switch it designs is already on.
