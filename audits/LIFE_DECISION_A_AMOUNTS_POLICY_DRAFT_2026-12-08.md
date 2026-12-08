@@ -348,6 +348,19 @@ And beside the provider's retention:
    page says only where they are processed.
 3. **The privacy page correction (§5.1)**, its own PR.
 4. **This amendment, reviewed.** Then the implementation PR with §4's tests. Then, separately, the switch.
+5. **An Arabic letter glued to a number, in 0b** (reviewer, tec-core-backend #578, 8 Dec). Open before A3.
+   - **What step 0 does.** §3.1 defines a mixed token as one with at least one letter, of any script, and at
+     least one digit, and tec-core-backend #578 implements that wording as written.
+     - So «ب450000» is a mixed token, and it is hidden whole as `[NUMBER]`, the «ب» with it. That is the
+       preposition «ب» written against an amount, as in «اشتريتها ب450000 جنيه».
+     - This is the current behaviour of step 0, and it stays in step 0: it hides more, never less.
+   - **What it means for A3.** A token hidden by 0b is never read as an amount (§3.1). So, under the wording as
+     it stands, an amount written with a glued Arabic letter can never become a range.
+   - **The open question, not decided here.** Should A3 treat an Arabic letter joined to the front of a number as
+     part of an amount expression, so that the number can still become a range? Or should such a token keep
+     counting as mixed, and stay `[NUMBER]`?
+   - Whatever is decided is an amendment to §3.1 (0b) and to §4's tests, reviewed before A3's implementation PR.
+     Until then, step 0 keeps the wording as written.
 
 ## 7. Not changed
 
