@@ -100,44 +100,54 @@ A rule about «letters inside the span» could therefore never fire. Step 0 is t
 `NUMBER_SPAN`**. It reads the whole message as **tokens**: a token is a maximal run of letters and digits
 (`\p{L}\p{N}`, Arabic-Indic digits included), and anything else is a boundary.
 
-**0a — an IBAN-shaped identifier**, hidden **whole, letters included**, as `[NUMBER]`:
-- **Start:** at a token boundary: two Latin letters, then two digits.
-- **Body:** Latin letters and digits, either written together, or in groups separated by **exactly one** space
-  or **one** hyphen. Every group is four characters except the last, which has one to four.
-- **Length:** 15–34 characters in all, separators not counted (ISO 13616's longest is 34).
-- **End:** at a token boundary, or at the first separator that breaks the shape (two spaces, a space and a
-  hyphen, a group of five or more). The part before that point is judged alone.
-- **Incomplete** (fewer than 15 characters): not an IBAN. It falls to 0b.
-- **No checksum:** this is a conservative shape test, not validation.
-- **Over-reach, accepted:** a short word written right after an IBAN («… 7654 32 and») can be taken as its last
-  group and hidden with it. That fails closed.
+**0a — a possible IBAN, hidden whole, failing closed** (reviewer, #305 round 3). Its shape is a trigger, not a test
+that must pass.
+- **Trigger:** a token that **begins** with two Latin letters followed by two digits, at a token boundary
+  («GB82», «EG38», «GB82WEST1234…», «AB123»).
+- **Absorption:** from the trigger, the candidate takes in each following token that either contains a digit
+  or is one to four Latin capitals («WEST»). The separators between tokens may be any run of spaces, hyphens,
+  dots or slashes, of any length, on the same line. Two spaces, a space and a hyphen, or « - » do not stop it.
+- **Stop:** at the first token that is neither (a word in lower case, an Arabic word), or at a line break, or at
+  `.`, `؟`, `?`, `!`, `،`, `,`, `؛`.
+- **Result:** the trigger and everything it absorbed is hidden **whole, letters included**, as `[NUMBER]`.
+  This holds **whatever its length or grouping**: no count of characters, no group of four, no checksum and
+  no country is checked before hiding.
+- **The clause** that holds a candidate is treated as sensitive (§3.1 step 1). No number in it is read as an
+  amount, so no part of an identifier can come back as a range.
+- **Over-reach, accepted:** a code that happens to start with two letters and two digits («UK20», «PS45»), and
+  the digits right after it, are hidden too. That fails closed.
 
-**0b — mixed tokens.** A *mixed token* has at least one letter and at least one digit («AB123456», «EG38»,
-«ABC123», «4G»). Mixed tokens and number groups joined by 1–3 characters that are neither letters nor digits
-form a *chain*.
-- A chain that holds a mixed token **and** 6+ digits in all is hidden **whole** as `[NUMBER]`. It is never
+**0b — mixed chains.** A *mixed token* has at least one letter and at least one digit («ABC123», «X1», «4G»).
+A *chain* is a **maximal** run of tokens, each a mixed token or a group of digits, joined by 1–3 characters
+that are neither letters nor digits, on one line.
+- **Grouping is by maximal run:** each chain is as long as it can be; overlapping or adjacent pieces are never
+  split into separate chains. The run «X1-2345 678-Q9» is one chain.
+- A chain that holds a mixed token **and** 6+ digits in all is hidden **whole** as `[NUMBER]`, and is never
   read as an amount.
-- A mixed token with fewer than 6 digits, in no such chain, stays as today. Hiding every «4G» or «COVID19»
-  would hide ordinary words.
+- A mixed token with fewer than 6 digits in its chain stays as today. Hiding every «4G» or «COVID19» would hide
+  ordinary words.
+- **Order:** 0a runs first. Tokens 0a hid are not seen again by 0b.
 
-| Input | Result | Why |
+| Input | Result | Rule |
 |---|---|---|
-| `AB123456` | `[NUMBER]` | one mixed token with 6 digits (today: `AB[NUMBER]`) |
-| `ABC123-456789` | `[NUMBER]` | a chain: mixed «ABC123» + «456789», 9 digits |
-| `EG38` | `EG38` | too short for 0a; 2 digits, no chain |
-| `GB82 WEST 1234 5698 7654 32` | `[NUMBER]` | 0a: 22 characters, groups of 4 then 2 |
-| `EG38 0019 0005 0000 0000 2631 8000 2` | `[NUMBER]` | 0a: 29 characters |
-| `EG38 0019` | `[NUMBER]` | not 0a (8 characters); a 0b chain: «EG38» + «0019», 6 digits |
-| `4G 250000 جنيه` | `[NUMBER] جنيه` | a 0b chain, so never an amount: fails closed |
-| `GB82  WEST 1234` (two spaces) | unchanged | the double space ends 0a at «GB82», which is too short; «GB82» has 2 digits, «WEST» none, «1234» 4. Nothing is hidden (see the note) |
-
-*Note on the last row:* «WEST» has no digit, so it is not a mixed token. After the double space nothing is
-hidden by step 0: «GB82» stays, and «WEST 1234» stays. A broken IBAN written that way leaks its parts, as it
-does today. Step 0 narrows today's leak; it does not close every malformed form. The implementation PR
-carries this row as a test, so the limit is pinned rather than assumed.
+| `GB82 WEST 1234 5698 7654 32` | `[NUMBER]` | 0a |
+| `EG38 0019 0005 0000 0000 2631 8000 2` | `[NUMBER]` | 0a |
+| `GB82  WEST 1234` (two spaces) | `[NUMBER]` | 0a: two spaces do not stop it |
+| `GB82 - WEST 1234` | `[NUMBER]` | 0a: « - » does not stop it |
+| `GB82 WEST 12` (groups too short) | `[NUMBER]` | 0a: no length or group check |
+| `GB82 WEST 1234 5698 7654 3212 3456 789` (too long) | `[NUMBER]` | 0a: no length check |
+| `EG38` | `[NUMBER]` | 0a: the trigger alone |
+| `EG38 0019` | `[NUMBER]` | 0a |
+| `AB123456` | `[NUMBER]` | 0a (begins «AB12») |
+| `AB123-456 789-XY12` | `[NUMBER]` | 0a: the trigger «AB123» absorbs «456», «789» and «XY12» |
+| `ABC123-456789` | `[NUMBER]` | 0b: one chain, 9 digits |
+| `X1-2345 678-Q9` | `[NUMBER]` | 0b: one maximal chain, 9 digits |
+| `4G 250000 جنيه` | `[NUMBER] جنيه` | 0b: a chain, so never an amount |
+| `حولت 500000 جنيه على GB82 WEST 1234` | `حولت [NUMBER] جنيه على [NUMBER]` | 0a, and the clause is sensitive, so no range |
+| `COVID19` | `COVID19` | no trigger (5 letters); a mixed token with 2 digits, no chain |
 
 - **This step is not behind A3's switch.** Today the letter parts of an IBAN («GB82 WEST», «EG38») pass
-  through. Hiding the identifier whole tightens today's rule; it does not loosen it. It ships with the
+  through, malformed or not. Hiding a possible identifier whole tightens today's rule; it does not loosen it. It ships with the
   implementation PR whether or not the switch is ever turned on.
 
 For each number span that is left (#573: digit groups joined by 1–3 non-letter, non-digit characters, a
@@ -230,7 +240,11 @@ There is no path where the span is sent as written.
   coverage above, at every call site:
   - IBANs (EG, GB, SA, AE, Latin and spaced) beside a currency word: hidden whole, letters included, with no
     range;
+  - **malformed IBANs, each hidden whole:** two spaces, a space and a hyphen, « - », groups too short, groups
+    too long, the trigger alone. **Every row of §3.1's table is a test.** There is no test that pins a leak;
+  - a clause holding an identifier: no number in it becomes a range;
   - a mixed letters-and-digits token joined to a number: `[NUMBER]`;
+  - chain grouping: overlapping and adjacent pieces form one maximal chain («X1-2345 678-Q9»);
   - each weak marker without a money word: `[NUMBER]`, for example «500000 ج», «Pi 123456», «باي 250000»;
   - each weak marker with a money word: a range;
   - a strong marker in a clause with a sensitive word: `[NUMBER]`.
@@ -286,8 +300,10 @@ And beside the provider's retention:
 
 1. ~~**The Anthropic organisation's data-use settings**, read on the account.~~ **Done 8 Dec** (§2): retention
    30 days, feedback off, global routing, US workspace.
-1a. **Any permission to use the data other than feedback** («or otherwise choose to allow us»). Read on the
-   organisation's settings, agreements and programs, or stated as unknown. Owner.
+1a. **Any permission to use the data other than feedback** («or otherwise choose to allow us»):
+   **Unknown / Not verified** (8 Dec). Nothing available shows such a permission, and nothing shows its absence.
+   Feedback Off is not taken to close every training exception. To verify: the organisation's settings,
+   agreements and programs. Owner.
 2. **The longer periods inside the exceptions** (2 years and 7 years), confirmed with the source link, or
    dropped from §5.2.
 2a. **Where Life's API inputs and outputs are stored**, from an Anthropic source that says it. Until then the
