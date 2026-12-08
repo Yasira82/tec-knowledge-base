@@ -2013,8 +2013,9 @@ deployment, by then Removed.
   the deployments covered and the period covered are not recorded here yet.
 
 **#578 — step 0 of Decision A, open, not merged** (head `c255a991`):
-- `minimise` hides whole identifiers before any number span: 0a (a token beginning with two Latin letters and two
-  digits arms its clause) and 0b (mixed chains with 6+ digits).
+- **What it would change, once merged and deployed. It is not production's behaviour today.** `minimise` would hide
+  whole identifiers before any number span: 0a (a token beginning with two Latin letters and two digits arms its
+  clause) and 0b (mixed chains with 6+ digits).
   - Not behind a switch, because it only hides more. No range and no A3.
 - Tests written first: every row of §3.1's table, the seven call sites, and the provider's request body and the
   log lines on the wire. Removing 0a fails 43 tests, removing 0b 7, removing the join with today's spans 5.
