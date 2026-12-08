@@ -115,7 +115,7 @@ report. The `outcome` does not decide it.
 | Duplicate lines (same `req` and `seq`) | keep one; report the count |
 | `attempts`, `reported_tokens` and `unconfirmed` on the cost line agree with the attempt lines (§2.2) | the request is **flagged**: its cost still enters the total, but it is excluded from per-reply figures; report the count |
 | `in + out = tokens` on each priced attempt | flagged as above |
-| Attempt lines with no cost line (a request that died before its line) | **orphans**: their cost enters the total, reported apart |
+| Attempt lines with no cost line (a request that died before its line) | **orphans**: their cost enters the **total**, shown as its own line. They are **never** in per-reply or per-summary figures, which count only requests whose cost line says `ok` (§5.4) |
 | A cost line with no attempt lines in the export | the export boundary cut the request: excluded, counted |
 | `unconfirmed > 0` | reported as a count of attempts of **unknown cost**, never priced as 0 and never estimated. The measured total is then a **lower bound**, and the report says so |
 | `in` > 100,000 on an attempt | priced at the over-100k row (§6) |
@@ -141,7 +141,8 @@ and every refused or empty answer within it.
 - a **daily series** of requests, replies and cost, so a single day's spike is visible.
 
 **5.4** Totals include everything priced: failures, waste and orphans. Per-reply figures include only clean
-`ok` requests. The report gives both, never one in place of the other.
+`ok` requests, which excludes orphans, flagged requests, cut requests and failures. The report gives both,
+never one in place of the other, and shows the total split into: clean requests, failures, orphans, flagged.
 
 ## 6. The price, its source and its date
 
@@ -181,13 +182,28 @@ explained.
 | summaries per reply | measured |
 | scenario volume | **assumed**: ×1, ×10 and ×100 today's replies per day, plus one per-person illustration (stated as such) |
 
-- **Monthly projection** = replies per day × 30 × cost per reply, plus summaries at their measured ratio and
-  cost. It is shown with the mean **and** the 90th percentile, never as one number.
-- **The ceiling.** `LIFE_DAILY_TOKEN_CAP` bounds what Life can spend in a day. Its value was not read (masked,
-  8 Dec).
-  - If the owner reads it, the report states the **maximum** daily and monthly spend the cap allows. That
-    ceiling is a fact about the configuration, not a forecast.
-  - Otherwise the report says that the ceiling is unknown.
+- **Monthly scenarios** = replies per day × 30 × cost per reply, plus summaries at their measured ratio and
+  cost. Two are shown for each volume, never one number:
+  - **«a monthly scenario at the mean cost per reply»**;
+  - **«a monthly scenario at the 90th-percentile cost per reply»**.
+- **Neither is a percentile of monthly spend.** Multiplying a count by a per-reply percentile does not give the
+  90th percentile of a month (reviewer, #306). The report uses those names and no other.
+- **The daily token cap is a token threshold, not a money limit.** `LIFE_DAILY_TOKEN_CAP` (`usage.ts`) counts
+  `in + out` tokens. Its value was not read (masked, 8 Dec). What it does, from the code:
+  - **What it limits:** a request is admitted only while the day's tokens are below the cap. It takes an estimate
+    first, then settles to what it spent; an unreported count keeps the estimate.
+  - **It is not a hard limit.** Requests admitted just below the cap can finish above it. The overshoot depends
+    on how many requests are in flight and how much they spend.
+  - **When Redis cannot be read,** the steps that must answer are refused, so no spend happens without the check.
+- **If the owner reads its value,** the report gives the money it implies in two clearly labelled forms:
+  - **conservative:** cap × **$2.50 / MTok**, the highest price any Haiku 5.5 token carries (output, prompts over
+    100k), for each day;
+  - **assumed mix:** cap × the window's **measured** share of input and output tokens, at the prices that
+    applied. Labelled as an assumption.
+- **Neither is presented as a guaranteed maximum.**
+  - The report adds the largest day in the window, measured in tokens against the cap, to show how far a real
+    day went past it.
+  - If the cap is not read, the report says that the ceiling is unknown.
 
 ## 9. Open before the report is written
 
