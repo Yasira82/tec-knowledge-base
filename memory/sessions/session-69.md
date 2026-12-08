@@ -1814,8 +1814,8 @@ Two more things the logs showed:
   after a legal read». Whether that legal read was done is not recorded.
 - **C-02 §3** gave session 69 as «28–30 Nov». It runs to 7 Dec.
 
-**The redesign is on for everyone, and has been since 4 Dec. The KB did not know.** The owner's screens of `tec-life`'s
-Vercel variables (7 Dec):
+**The redesign is on for everyone. The KB did not know.** Three facts, kept apart (reviewer, #303). The owner's screens
+of `tec-life`'s Vercel variables (7 Dec):
 
 | Variable | Value | Environments | Added |
 |---|---|---|---|
@@ -1823,10 +1823,18 @@ Vercel variables (7 Dec):
 | `LIFE_REDESIGN_USERS` | the owner's name only | Production | 28 Nov |
 | `LIFE_REDESIGN_EVERYONE` | `true`, exactly as the code requires | Production and Preview | 4 Dec |
 
-- **The last production deployment of `tec-life`** was 4 Dec 08:18 UTC: #157's merge, `f575b923`
-  (`dpl_13qMYUQp…`). It was read here from Vercel's deployment list. There has been none since.
+| Fact | When | Source |
+|---|---|---|
+| `LIFE_REDESIGN_EVERYONE` added | **4 Dec; the hour is not known** | the owner's screen of the variables («Added») |
+| The last production deployment of `tec-life` | **4 Dec 08:18 UTC** — #157's merge, `f575b923` (`dpl_13qMYUQp…`); none since | Vercel's deployment list, read here |
+| The redesign seen by other accounts | **7 Dec** — Runtime Verified by the owner | the owner, signed in with other accounts |
+
 - The variables could not be read from here: Vercel refused both the variable list and the event log (403). So the
-  hour the variable was added is not known from this side.
+  hour the variable was added, and whether it was added before that deployment was built, are not known.
+- **What is established:** the redesign was on for everyone **by 7 Dec**. When it started is **not established**: it is
+  at the earliest 4 Dec, and no hour is recorded. An inference — a variable reaches only a deployment built after it, and
+  there is no later deployment, so it would have been on from 08:18 UTC — is an inference, not a record, and nothing
+  here relies on it.
 - **Runtime Verified by the owner (7 Dec):** signed in with other accounts, they get the redesign.
   - The owner's own phone could not show this. The owner is on the list, and the list is checked before `everyone`
     (`design-flag.ts`).
@@ -1847,7 +1855,7 @@ Vercel variables (7 Dec):
   - **What could break is the look only.** Both designs read the same data through the same BFF, and no payment,
     identity or write path differs between them. P6 (fail closed) governs identity, money and permissions, not layout.
   - **Rolling back would not reduce the risk.** The current design has not been checked on iOS either, and switching
-    back would change people's screens a second time in three days.
+    back would change people's screens a second time within days.
   - **The rollback takes a minute** (`LIFE_REDESIGN_EVERYONE=false` + a redeploy).
   - **The only realistic iOS check** is a real iOS user on the live design.
 - **Conditions of the decision:**
