@@ -115,15 +115,14 @@ works on the **clause**, so it does not depend on guessing where the identifier 
 - **In the trigger's clause, from the trigger to the clause's end:**
   1. the trigger is hidden;
   2. **every token that contains a digit is hidden**, whatever its length, grouping or the words between;
-  3. **Latin letter tokens** (any case, any length: «WEST», «WESTBANK», «west») are hidden **until 34 letters
-     and digits in all** have been hidden from the trigger on, the longest IBAN. The token that crosses 34 is
-     hidden whole. After that, letter tokens stay, and rule 2 still hides every token with a digit;
+  3. **every Latin letter token** (any case, any length: «WEST», «WESTBANK», «west») is hidden, to the
+     clause's end. There is **no budget** (reviewer, #305 round 5): a long English text between the trigger
+     and a later letter group would otherwise let that group through;
   4. Arabic words are never hidden by this rule. They are not part of an IBAN.
 - The hidden tokens and the separators between them become one `[NUMBER]` per run.
 - **The clause is sensitive** (§3.1 step 1): none of its numbers is read as an amount.
 - **What is guaranteed, and what is not:**
-  - **Guaranteed:** no digit after a trigger, in its clause, reaches the provider. Neither does any Latin letter
-    within the first 34 letters and digits.
+  - **Guaranteed:** no digit and no Latin letter after a trigger, in its clause, reaches the provider.
   - **Not guaranteed:**
     - digits written **before** the trigger in the same clause. They are hidden only by today's rule (6+
       digits) and are never an amount;
@@ -131,7 +130,8 @@ works on the **clause**, so it does not depend on guessing where the identifier 
 - **Over-reach, accepted and tested:**
   - a code that happens to begin with two letters and two digits («UK20», «PS45») hides the digits after it in
     its clause;
-  - English words right after a trigger are hidden up to the 34-character budget.
+  - **every English word after a trigger, to the clause's end, is hidden.** An English sentence that mentions a
+    code such as «UK20» loses the rest of its clause.
   - Both fail closed.
 
 
@@ -153,7 +153,7 @@ that are neither letters nor digits, on one line.
 | `GB82  WEST 1234` (two spaces) | `[NUMBER]` | 0a: any separator |
 | `GB82 - WEST 1234` | `[NUMBER]` | 0a: any separator |
 | `GB82.WEST.1234` | `[NUMBER]` | 0a: a dot between tokens joins, it does not stop |
-| `GB82 WESTBANK 1234` | `[NUMBER]` | 0a: a letter token of any length within 34 |
+| `GB82 WESTBANK 1234` | `[NUMBER]` | 0a: a letter token of any length |
 | `GB82 west 1234` | `[NUMBER]` | 0a: any case |
 | `GB82 WEST 12` (groups too short) | `[NUMBER]` | 0a: no length or group check |
 | `GB82 WEST 1234 5698 7654 3212 3456 789` (too long) | `[NUMBER]` | 0a: every digit token in the clause |
@@ -162,8 +162,9 @@ that are neither letters nor digits, on one line.
 | `AB123456` | `[NUMBER]` | 0a (begins «AB12») |
 | `AB123-456 789-XY12` | `[NUMBER]` | 0a: every token after «AB123» holds a digit |
 | `GB82 WEST 1234. Salary 250000 EGP` | `[NUMBER]. Salary [AMOUNT 250K–500K EGP]` (switch on) · `[NUMBER]. Salary [NUMBER] EGP` (off) | «. » ends the first clause; the second is a new clause with no trigger, so its amount is read on its own |
-| `GB82 WEST 1234 salary 250000 EGP` | `[NUMBER]` | one clause: 4 + 4 + 4 + 6 + 6 + 3 = 27 characters, all within 34, so all hidden; no range |
-| `GB82 this is the code of my old bank branch in the city centre 1234` | `[NUMBER] in the city centre [NUMBER]` | the 34-character budget is reached at «branch» (4+4+2+3+4+2+2+3+4+6 = 34); the words after it stay; «1234» holds a digit and is hidden |
+| `GB82 WEST 1234 salary 250000 EGP` | `[NUMBER]` | one clause: every Latin token and every digit token after the trigger is hidden; no range |
+| `GB82 this is the code of my old bank branch in the city centre and the rest is WEST 1234` | `[NUMBER]` | a long English text between the trigger and «WEST 1234»: every Latin and digit token to the clause's end is hidden, so no part of the identifier reaches the provider |
+| `GB82 فرع البنك WEST 1234` | `[NUMBER] فرع البنك [NUMBER]` | Arabic words stay; every Latin and digit token around them is hidden |
 | `حولت 500000 جنيه على GB82 WEST 1234` | `حولت [NUMBER] جنيه على [NUMBER]` | the 500000 is before the trigger: hidden by today's rule (6 digits), and the clause is sensitive, so no range |
 | `ABC123-456789` | `[NUMBER]` | 0b: one chain, 9 digits |
 | `X1-2345 678-Q9` | `[NUMBER]` | 0b: one maximal chain, 9 digits |
@@ -270,8 +271,10 @@ There is no path where the span is sent as written.
     **Every row of §3.1's table is a test.** There is no test that pins a leak;
   - **the dot, both ways:** «GB82.WEST.1234» is one candidate, and «… 1234. Salary 250000 EGP» ends the clause
     at «. », so the second clause's amount is read on its own;
-  - **the budget:** a clause where the 34 characters run out, with the words after them kept and a later digit
-    token hidden;
+  - **no budget:** a long English text between the trigger and a later letter group («… and the rest is WEST
+    1234»): the provider receives no Latin letter and no digit after the trigger in that clause, asserted on the
+    request body, not only on `minimise`'s output;
+  - **Arabic between the parts:** «GB82 فرع البنك WEST 1234» keeps the Arabic words and hides the rest;
   - a clause holding an identifier: no number in it becomes a range;
   - a mixed letters-and-digits token joined to a number: `[NUMBER]`;
   - chain grouping: overlapping and adjacent pieces form one maximal chain («X1-2345 678-Q9»);
