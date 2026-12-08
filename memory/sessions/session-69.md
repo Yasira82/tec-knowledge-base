@@ -1872,3 +1872,83 @@ of `tec-life`'s Vercel variables (7 Dec):
 **Not changed by this session:** no setting or variable. The Haiku pilot, #574 (Draft), O1/O2, W10, decision A,
 `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are as they were. #541 and #565 are on HOLD. Tec-Life #155 is not
 reviewed, although the switch it designs is already on.
+
+## 53. #576 — the daily comparison records the day that has ended; the W10 gate counts only complete days (8 Dec)
+
+**Why it was needed.** Production, 7 Dec: `goal comparison 2026-12-07: clean — 2 goals, 2 rows, 0 π writes today`.
+- The row for day D was written by the first hourly run **of** D, at 00:16 UTC on a service started at :16.
+- Its `copies_in_day` counted the π writes in the 16 minutes of D that had passed.
+- The row is never rewritten (`ON CONFLICT (day) DO NOTHING`).
+- So a π write after 00:16 fell in no day's row, and W10's «π writes on at least 3 of the 7 days» could not be met.
+- The mismatch condition was not affected: it compares the whole state, not one day.
+- The defect was in the design as well as the code: the design said «if today's UTC row does not exist…».
+
+**The fix** (tec-core-backend #576, `tec-life-service/src/modules/life/goal-compare.ts`):
+- `runDay(now)` records the UTC day **before** `now`. The first run of D + 1 writes D, with all of D's writes.
+- `runDay` writes `ran_at` as the run's own time, cast to UTC whatever the session time zone.
+- `gate()` counts a row only if `ran_at` is at or after 00:00 UTC of the next day, that is, written after its day
+  ended. A row written inside its day breaks the streak like a gap, and the reasons name it when it cuts the 7.
+- Each day in `gate()`'s output carries `complete`.
+- No switch-over date is pinned; the row says when it was written.
+- No migration; the table, the lock, the audit row, `compareNow` and the admin route are unchanged.
+- The design (`tec-life-service/docs/GOAL_MEASUREMENT_BACKEND_B_DESIGN.md`) has a dated amendment.
+
+**Review, three rounds** (the reviewer read the code on GitHub each time):
+
+| Head | Decision | What it found |
+|---|---|---|
+| `dca77a6d` | Request Changes | An old-rule row keeps its `mismatches` read 16 minutes into its day. «It can only under-count» was wrong: it could count as a clean day and help open the gate |
+| `02d41b67` | Request Changes | (1) the count's dependence on the session time zone was not proven; (2) the PR said the first complete day was the deploy day. Wrong: the old rule had already written the deploy day's row |
+| `36918c25` | **Approved** | — |
+
+- **The time zone:** the failure at UTC+14 in round 2 was the test's own seeding (a raw `UPDATE` with a `Date`
+  parameter). The service writes the π timestamps through Prisma as UTC instants. A test now runs the whole path on a
+  role set to UTC+14: `addProgress`, the stored `recorded_at` read back on a UTC session, `runDay`, `ran_at`, `gate()`.
+  Removing the UTC cast on `ran_at` makes it fail.
+- **The switch-over:** the first complete day is the first day with no old-rule row, normally the day after the deploy.
+
+**Tests, as reported by the session, local only** (GitHub Actions is on a billing hold, so no CI ran):
+- PostgreSQL 16 locally; production is 18.6.
+- `goal-dual-write-db`: 36 passed. The whole service: 823 passed, 48 suites. tsc and eslint clean.
+- The new tests failed before each fix.
+- The file also passed with the database's default zone set to UTC+14.
+
+**Merged** by the owner's order after the approval: squash `045f14290fa2ca2b853a2390e572ce17fa60f58e`, pinned to
+`36918c25`. `main`'s `tec-life-service` equals the reviewed head.
+
+**Deployed — kept apart from the merge.** The owner's Railway screens of `tec-life-service` (8 Dec):
+- The active deployment is shown as `800306ef`, Active, 8 Dec 09:00 GMT+2, «Deployment successful».
+- Its Details: «Deployed via GitHub», `Yasira82/Tec-core-backend`, branch `main`, folder `/tec-life-service`.
+- Healthcheck path `/health`, 1 replica, restart on failure.
+- Deploy Logs from «You reached the start of the range»:
+  - «Starting Container» at 09:01:00;
+  - `node scripts/migrate.cjs && node dist/main.js`, then «14 migrations found» (`main` has 14) and
+    `[migrate] schema up to date.`;
+  - one process, PID 72, «Nest application successfully started», then «Life is ready»;
+  - `life.consent.ungated_rows=2`: an INFO line printed at every start (`life.service.ts`), not a fault.
+  - No `ERROR` in the range shown.
+  - The logs show the internal database host; it is not copied here.
+
+**What links the deployment to the merge, and what does not:**
+- **Not shown:** the commit SHA. No screen gave the full SHA, and none gave the full deployment ID.
+- **`800306ef` is not a commit.** GitHub answers «No commit found» for it, and it is on no branch. Railway shows it
+  beside the service's name. It is read here as the start of the deployment ID, which is how `01cc7268` was shown
+  before. That reading is not confirmed.
+- **The evidence for the link:**
+  - the commit message in Details is #576's squash message, including its first line and the PR's opening text;
+  - the deployment was made at 09:00 GMT+2, and the merge commit is dated 09:00:12 GMT+2;
+  - `main` has no later commit.
+- **Therefore:** that the active deployment runs `045f1429` is **strongly indicated but not proven by a SHA**.
+- **Runtime evidence will settle it.** From 00:16 UTC on 10 Dec, a line
+  `goal comparison 2026-12-09 (complete day): …` can only come from #576's code.
+
+**W10, after #576:**
+- The rows up to 8 Dec were written by the old rule and are never counted. 9 Dec should be the first complete day.
+- The gate cannot be met before seven complete days, 9 – 15 Dec, read from 00:16 UTC on 16 Dec.
+- It also needs real π writes on 3 of those 7 days. None has been logged since 3 Dec.
+- Runbook §5b's pinned commit and deployment are stale since this deploy. Their update waits for the read day, with
+  the full deployment ID taken from Railway then (a later deploy would change it again). Read with the old constants,
+  the script stops (`STOP`, exit 2) and reads nothing.
+
+**Not changed:** no setting, no variable, no script run, nothing on the database. `LIFE_MEASURES_ENABLED`, B-2 and
+`MEASUREMENTS` are not approved.
