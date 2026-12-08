@@ -389,6 +389,10 @@ Only with both grants, and only for S4 (and the classifier call of §4 rule 6):
   no model involved): email addresses, phone numbers, URLs, @handles, Pi wallet addresses, and any
   run of 6+ digits (ids, account and card numbers) are replaced by placeholders (`[EMAIL]`,
   `[PHONE]`, …) — in Arabic and English text, Arabic-Indic digits included.
+  *Amendment proposed (Decision A, A3, 8 Dec 2026 — Draft, not approved):* a large amount with a known
+  currency marker may reach the provider as a range, never as written, sensitive patterns first and every
+  doubt `[NUMBER]` — `audits/LIFE_DECISION_A_AMOUNTS_POLICY_DRAFT_2026-12-08.md` §3. Until it is approved and
+  built, the rule above stands.
 - **Names of people** cannot be found reliably by a pattern, so the spec does not pretend to: S3
   asks the person to use roles instead of names, and a name they still type may be sent.
 - **Tested:** fixtures in Arabic and English for each placeholder kind (asserted replaced), and a
