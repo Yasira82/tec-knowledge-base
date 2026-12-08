@@ -183,8 +183,8 @@ bracketed prefix and a leading «+»), with 6+ digits in all:
    - it has more than 12 digits;
    - it groups as a card does (four groups of four, or 13–19 digits in all);
    - step 0 touched it;
-   - a sensitive marker is in the same clause (from the previous `.`, `،`, `,`, `؛`, `?`, `؟` or line break to
-     the next). The closed list: «رقم», «حساب», «كارت», «بطاقة», «فيزا», «ماستر», «موبايل», «تليفون», «هاتف»,
+   - a sensitive marker is in the same clause (a clause as 0a defines it: the same stops, and a `.` is a stop
+     only when followed by whitespace or the end; **one definition for the whole document**). The closed list: «رقم», «حساب», «كارت», «بطاقة», «فيزا», «ماستر», «موبايل», «تليفون», «هاتف»,
      «واتس», «IBAN», «account», «card», «phone», «number», «ID».
 2. **Only then, amounts.** A span not caught by step 1 becomes a range (§3.3) only when all of these hold:
    - it parses to **one** integer under **one** reading: plain digits, or groups of exactly three after the
