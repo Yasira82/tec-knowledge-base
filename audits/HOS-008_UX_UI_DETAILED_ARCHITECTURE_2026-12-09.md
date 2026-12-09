@@ -498,7 +498,7 @@ HOS-008 is ready for owner review only when:
 | HOS-007 — Operations Research | Mathematical result statuses, assumptions, and trade-offs |
 | HOS-009 — Privacy, Consent & Governance | Permission wording, withdrawal, deletion, retention, and user rights |
 | HOS-010 — System Integration & API Contracts | Loading, pending, timeout, cancellation, reconciliation, and error states |
-| HOS-011 — Validation, Testing & Acceptance | UX acceptance tests, accessibility evidence, and usability validation |
+| HOS-011 — Architecture Decision Records | Records material UX architecture decisions; HOS-008 owns UX acceptance criteria and usability methods, while HOS-012 governs release evidence |
 
 ## 19. Unresolved decisions
 
@@ -543,6 +543,6 @@ HOS-008 is ready for owner review only when:
 - [ ] OR result-state presentation accepted.
 - [ ] Accessibility, responsive, localization, and usability requirements accepted.
 - [ ] Screen inventory and open decisions reviewed.
-- [ ] HOS-011 validation handoff accepted.
+- [ ] HOS-011 decision-record handoff and HOS-012 verification-evidence handoff accepted.
 
 **Authorization boundary:** Approval of HOS-008 accepts a detailed UX/UI architecture specification only. It does not authorize visual implementation, frontend changes, new navigation, backend/API/schema changes, provider changes, deployment, or TECO changes. Any implementation requires separate design approval, technical specification, and explicit authorization.
