@@ -198,7 +198,13 @@ Where no revision token exists, record only stable identity and available timest
 | Reproducibility | The exact input state and method/configuration can be reconstructed and re-executed under a defined environment. | “This result can be reproduced from the preserved inputs and method.” |
 | Historical Display | The prior result and its recorded manifest can be shown as a historical artifact, although the original input state cannot be reconstructed. | “This is the result recorded at that time; exact re-execution is unavailable.” |
 
-These are independent properties, not synonyms. A source ID plus timestamps may provide traceability but does not establish reproducibility. If no immutable revision, permitted snapshot, or equivalent reconstructable input is available, label the run **Not Reproducible — input state unavailable**. Historical display is allowed only if HOS-009 permits it and the UI states the limitation. Never describe a historical result as reproducible merely because its source identifiers remain known.
+These are independent properties, not mutually exclusive run states. Record them as separate dimensions:
+
+- **Traceability:** `TRACEABLE`, `PARTIAL`, or `UNTRACEABLE`, describing whether the lineage identifies the logical sources, their roles, and the method involved.
+- **Reproducibility:** `REPRODUCIBLE`, `NOT_REPRODUCIBLE`, or `NOT_ASSESSED`, describing whether the exact input state and execution basis can be reconstructed to the level promised by the method.
+- **Historical display eligibility:** `ALLOWED`, `NOT_ALLOWED`, or `NOT_ASSESSED`, determined separately under HOS-009 and the applicable source/retention rules. This is a permission to display a prior result as history, not a claim that the result is reproducible or currently valid.
+
+A run may therefore be traceable but not reproducible; it may also be eligible for historical display while not reproducible, if HOS-009 permits that display and the UI states the limitation. A source ID plus timestamps may provide traceability but does not establish reproducibility. If no immutable revision, permitted snapshot, or equivalent reconstructable input is available, set reproducibility to `NOT_REPRODUCIBLE`. Never describe a historical result as reproducible merely because its source identifiers remain known. `UNTRACEABLE` lineage must not be presented as a fully traceable conclusion.
 
 **When a source changes after an analysis:**
 1. Preserve the historical analysis manifest as a record of what identity/revision (or weaker timestamp basis) was evaluated; do not silently rewrite provenance.
@@ -220,9 +226,9 @@ Evidence relationships must describe the role of a source relative to a specific
 | QUALIFIES | Source limits, narrows, or adds conditions to the statement | The source invalidates every part of the statement |
 | DOES_NOT_ESTABLISH | Source was considered but does not establish the statement | The source proves the opposite |
 | CONTEXTUALIZES | Source supplies context needed to interpret other evidence | The source independently supports the claim |
-| DERIVED_FROM | A result was computed using another record or result | Causation |
-
 Relationships are scoped to a particular statement, analysis, time period, and context. The same source may support one narrowly scoped claim and contradict another.
+
+`DERIVED_FROM` is intentionally not an Evidence Relationship in this table. It belongs to provenance lineage: use **Output Derivation** (`Analysis Run → Derived Statement`) for a produced result, and **Derived Dependency** (`Derived Statement → later Analysis Run`) when a later run consumes an earlier result. Do not use `DERIVED_FROM` as a substitute for Input Evidence, or as a reverse edge from an input Evidence Reference to an output. If the term is retained in an implementation vocabulary for compatibility, it must be explicitly typed as provenance lineage and must preserve these direction and non-circularity rules.
 
 ### 6.1 Contradiction handling
 
@@ -395,13 +401,13 @@ A check performed only at request start is insufficient. A check performed immed
 Required technology-neutral contract:
 1. The authority maintains a monotonically changing permission version / eligibility epoch (or an equivalent fencing value) for the relevant user, purpose, and data scope.
 2. An analysis/read obtains an eligibility decision bound to the current version and carries that decision as a fencing token through processing.
-3. At the response boundary, the system must atomically establish that the token is still current and that withdrawal has not been accepted. The validation and authorization to release the result must share a defined linearization point with withdrawal acceptance.
+3. At the response boundary, the system must atomically establish that the token is still current and that withdrawal has not been accepted. The validation and server-side authorization to release the protected result must share a defined linearization point with withdrawal acceptance. **Response Release Linearization Point** means the atomic commit/decision at the authoritative release gate that orders permission validation and authorization against withdrawal acceptance; it is not the later arrival of response bytes at the user's device.
 4. If the token is stale, the authority is unavailable, ordering cannot be established, or the result cannot be fenced against a concurrent withdrawal, fail closed: do not return the result as eligible.
-5. Work already in progress at withdrawal acceptance is treated as ineligible for response unless it has crossed the defined authorized-release linearization point before withdrawal acceptance. The precise boundary must be documented and tested.
+5. Work already in progress at withdrawal acceptance is treated as ineligible for release unless it crossed the defined authorized-release linearization point before withdrawal acceptance. If withdrawal acceptance linearizes first, no later release authorization may succeed for that permission scope. If release authorization linearizes first, that release is ordered before withdrawal even if network delivery completes later. The system cannot guarantee when already-authorized bytes physically arrive over an external network, nor can it retract data already transmitted or received; the contract must not claim otherwise. The precise server-side ordering boundary and this transport limitation must be documented and tested.
 
 A monotonically increasing epoch is one possible mechanism, not a mandated technology. A transaction, serialized authority, fencing protocol, or equivalent may be selected later if it proves the same guarantee. HOS-004 does not select the database or transport mechanism.
 
-**Concurrency acceptance test:** Pause a result read after its initial eligibility check; accept and commit withdrawal; resume the read. The read must not release the protected result as eligible. Also test the inverse ordering: if authorized release linearizes before withdrawal acceptance, the system's documented ordering must be deterministic and auditable. Test concurrent requests, delayed events, retries, stale tokens, and authority timeout.
+**Concurrency acceptance tests:** (a) Pause a result read after its initial eligibility check; accept and commit withdrawal; resume the read. The read must not obtain release authorization or return the protected result as eligible. (b) Pause immediately before the release gate; allow release authorization to linearize; then accept withdrawal. The audit ordering must show release authorization before withdrawal, even if network delivery completes later. (c) Race withdrawal acceptance and release authorization repeatedly; exactly one ordering must win at the shared linearization point, with no ambiguous success. Also test concurrent requests, delayed invalidation events, retries, stale tokens, authority timeout, and a release gate that cannot establish ordering (which must fail closed).
 
 ### 10.4 Governance handoff
 
@@ -490,7 +496,7 @@ A model name alone is not a method specification. Where an AI model participates
 
 A method version change may alter results even when sources remain unchanged. The system must be able to distinguish a source-driven change from a method-driven change. Record the trigger category for reassessment (for example, source revision/change, permission/lifecycle change, time-window advancement, or method-version change) so the reason for a new result is auditable.
 
-Each run must state its historical fidelity status: `TRACEABLE_ONLY`, `REPRODUCIBLE`, or `HISTORICAL_DISPLAY_ONLY`, with a reason when not reproducible. `REPRODUCIBLE` is permitted only when the exact input state (including source revisions or approved immutable snapshots), method/version, relevant configuration, and execution dependencies can be reconstructed to the level promised by the method. If any required source revision or input snapshot is missing, downgrade to `TRACEABLE_ONLY` or `HISTORICAL_DISPLAY_ONLY`; never infer reproducibility from a manifest of mutable source IDs.
+Each run must record the three independent dimensions defined in §5.3: traceability status, reproducibility status, and historical display eligibility. Do not compress them into one mutually exclusive `historical fidelity status`. `REPRODUCIBLE` is permitted only when the exact input state (including source revisions or approved immutable snapshots), method/version, relevant configuration, and execution dependencies can be reconstructed to the level promised by the method. If any required source revision or input snapshot is missing, set reproducibility to `NOT_REPRODUCIBLE`; traceability may remain `TRACEABLE` or `PARTIAL`, and historical display eligibility must be evaluated separately under HOS-009. Never infer reproducibility from a manifest of mutable source IDs.
 
 ## 13. Existing TEC Life implementation relationship
 
