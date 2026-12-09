@@ -374,3 +374,51 @@ The next internal remediation pass added **67 atomic rows** to the main RTM tabl
 - Current RTM blob SHA: `b06e73507f76217443aa46e3d02f01a6453704de`.
 
 **Disposition:** HOS-COV-002 and HOS-COV-003 have received substantial RTM decomposition, but are **not closed**. The new rows do not by themselves prove complete clause-to-row coverage of every HOS-009/HOS-010 approval criterion, open-decision record, or independently verifiable sub-obligation. A further internal crosswalk is required before either finding can be marked remediated. No authority, provider, retention period, API schema, event ordering model, or implementation option was selected by this expansion.
+
+
+### 7.5 Twelve-document internal readiness register — first comprehensive pass — 2026-12-09
+
+This register records the current internal review state of the twelve normative HOS documents. “Reviewed” means the current PR-branch document was fetched and inspected for scope, source basis, normative rules, handoffs, open decisions, acceptance criteria, and cross-document consistency. It does not mean the document is approved or that every requirement has been verified.
+
+| Document | Current version | Internal review state | Principal outstanding work |
+|---|---:|---|---|
+| HOS-001 — Human OS Master Architecture | 0.2 | Reviewed / findings open | Reconcile unresolved authorities and confirm that subordinate-document readiness, RTM coverage, and approval gates are represented consistently. |
+| HOS-002 — System Inventory, Gap Analysis & UX Requirements | 0.5 | Reviewed / findings open | Reconcile inventory evidence and exact source revisions; complete journey/state/deliverable traceability; UX and accessibility validation remain future evidence, not claims. |
+| HOS-003 — Domain Model & Ontology | 0.3 | Reviewed / findings open | Complete concept-level definition/non-example, relationship, context/provenance, non-linear lifecycle, and acceptance-criterion traceability. |
+| HOS-004 — Evidence & Provenance Architecture | 0.6 | Remediation mapped / internal verification pending | RTM v0.6 contains 240 rows, including individual concurrency and acceptance-scenario rows. Complete the internal clause-to-row check; external independent review is deferred until all twelve documents reach internal readiness. |
+| HOS-005 — Human Development Model & Lifecycle | 0.2 | Reviewed / findings open | Trace each transition's preconditions, required evidence, prohibited shortcuts, correction/reassessment, and uncertainty behavior. |
+| HOS-006 — Human OS Engines Architecture | 0.2 | Reviewed / findings open | Complete capability-specific invocation/failure/invalidation traceability and AI/provider fallback boundaries; confirm no engine ownership is inferred as a service boundary. |
+| HOS-007 — Operations Research Architecture | 0.2 | Reviewed / findings open | Complete model/solver validation and outcome traceability, PoC evidence criteria, and bounded first-use-case decision handoff. |
+| HOS-008 — UX/UI Detailed Architecture | 0.2 | Reviewed / findings open | Complete journey-by-journey and state-by-state acceptance mapping; usability, localization, responsive, and accessibility evidence remains pending. |
+| HOS-009 — Privacy, Consent & Governance | 0.2 | RTM expanded / findings open | RTM v0.6 adds 35 rows (51 total). Finish criterion-level coverage, open-decision traceability, and authority/processor/retention evidence boundaries. |
+| HOS-010 — System Integration & API Contracts | 0.2 | RTM expanded / findings open | RTM v0.6 adds 32 rows (54 total). Finish contract-by-contract acceptance and open-decision traceability; exact wire schemas and adapter behavior remain intentionally deferred. |
+| HOS-011 — Architecture Decision Records | 0.2 | Reviewed / findings open | Complete ADR lifecycle/record-field traceability and map material open decisions without inventing authorities or accepting proposed ADRs. |
+| HOS-012 — Change Control & Release Policy | 0.2 | Reviewed / findings open | Complete change/release record-field and acceptance-gate traceability; policy authority, independent amendment reviewer, and release authorities remain unassigned. |
+
+**Internal readiness candidate: 0/12.** No document is yet recorded as an internal-readiness candidate in this first pass. This is a review-state result, not a judgment that the documents lack value; it means the listed coverage and governance work remains before the complete bundle can be presented for final external review.
+
+#### Cross-document consistency checks
+
+The first pass found the following core invariants consistently expressed across their owning and dependent documents:
+
+- TEC Life Human OS remains separate from TECO Decision Core; no shared runtime, database, or decision engine is implied.
+- A proposal, human review, explicit human decision, selected step, action, outcome, and reflection remain distinct.
+- Unknown, insufficient, stale, conflicting, unavailable, and failed states must not be collapsed into positive evidence or successful outcomes.
+- Withdrawal becomes effective when the authoritative fence is committed; reconciliation of a prior ambiguous egress attempt remains separate and must not delay withdrawal.
+- Source deletion/withdrawal/restriction must propagate through lineage and serving-time eligibility; derived records must not become source-content copies.
+- AI output cannot grant consent, verify itself, make a human decision, or authorize consequential action.
+- Mathematical solver output remains distinct from AI-generated suggestions and from a human decision.
+- HOS-011 records architecture decisions; domain documents own their acceptance criteria; HOS-012 governs change/release evidence.
+
+#### Cross-document issues requiring explicit resolution or clarification
+
+1. **Permission authority versus egress-ordering authority:** HOS-009 and HOS-010 require an authoritative permission decision and a logical ordering authority for withdrawal/final handoff, while ADR-HOS-001 leaves Identity/LifeConsent write ownership open and ADR-HOS-003 leaves event-order representation open. The relationship between these authority responsibilities must be stated explicitly by the authorized decision-makers; this review does not assume they are the same authority or separate authorities.
+2. **Decision register completeness:** HOS-005, HOS-006, HOS-007, HOS-008, HOS-009, and HOS-010 each contain open decisions. HOS-011 has three proposed ADRs and a candidate list, but the final mapping from every material open decision to an ADR, owner/authority, affected artifact, and resolution gate remains to be checked.
+3. **Approval-state vocabulary:** HOS-002 labels itself “DRAFT — FINAL APPROVAL CANDIDATE,” while the other specifications use variants of “DRAFT — FOR ARCHITECTURAL REVIEW.” Its governance state is still pending explicit owner approval and its checklist is unchecked. This is not an approval, but the status vocabulary should be harmonized or explicitly defined to prevent a false maturity signal.
+4. **Evidence maturity:** HOS-002 records source evidence anchors but explicitly disclaims a fresh full-repository audit and notes missing per-file SHAs. HOS-002's implementation inventory must therefore remain source-inspected/partially evidenced, not runtime verified. HOS-008 usability/accessibility and HOS-007 solver effectiveness also remain untested.
+
+#### Version-reference correction
+
+The current source-version references were aligned in HOS-005, HOS-007, HOS-008, HOS-009, HOS-010, and the master dependency map. The aligned versions are HOS-002 v0.5, HOS-003 v0.3, HOS-004 v0.6, and HOS-005 through HOS-010 v0.2. This correction does not change document authority or approval status.
+
+**Overall disposition remains NOT READY for the final twelve-document external review.** Internal work continues. The independent third-party review is pending and will be requested only after the internal readiness register reaches 12/12. All requirements remain Proposed, all owners remain TBD, all acceptance evidence remains Pending, all three HOS-011 ADRs remain Proposed/open, and implementation/release authorization remains None.
