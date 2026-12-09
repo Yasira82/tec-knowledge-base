@@ -1,0 +1,237 @@
+# TEC Life Human OS — RTM Coverage Review
+
+> **Review ID:** HOS-RTM-COV-2026-12-09-01  
+> **Review date:** 2026-12-09  
+> **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, version 0.3  
+> **RTM inventory:** 219 atomic rows; 36 parent lineage groups  
+> **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
+> **Implementation authorization:** None
+
+## 1. Executive conclusion
+
+The review compared the 219 RTM atomic rows against the normative architecture content, transition contracts, failure tables, and acceptance criteria in HOS-001 through HOS-012.
+
+The RTM has a sounder structural baseline than version 0.2: identifiers are unique, source sections are recorded, parent lineage is retained, and owner/evidence/status fields are present. Those structural properties do **not** establish complete normative coverage.
+
+The current RTM still uses broad section ranges and several umbrella requirements where the source documents define independently verifiable obligations. Several high-consequence requirements are not separately traceable. The strongest gaps are in HOS-004 provenance and claim-assessment semantics, HOS-009 privacy/consent controls, and HOS-010 integration/event/idempotency contracts.
+
+**Decision:** Do not mark RTM coverage complete, do not advance rows to Approved/Verified, and do not use this review as an implementation authorization. The 219-row count is an inventory count, not a completeness metric.
+
+## 2. Review method and limits
+
+The review used the current contents of all twelve HOS documents and the RTM from the PR #310 head. It compared:
+- normative principles and invariants;
+- logical contracts and ownership boundaries;
+- lifecycle transition preconditions and prohibited shortcuts;
+- failure and uncertainty tables;
+- document-specific acceptance criteria;
+- cross-document handoffs and open ADR gates.
+
+A requirement was considered adequately traceable only when an independently reviewable obligation could be located in the RTM with a sufficiently precise source reference. A general umbrella statement was not treated as proof that all detailed source obligations were covered.
+
+This was a **document-content review**, not a formal automated semantic-equivalence proof. No tests, preflight, CI, runtime behavior, deployed configuration, UX study, accessibility audit, solver PoC, or transport-adapter behavior were executed.
+
+## 3. Findings
+
+### HOS-COV-001 — HOS-004 provenance and claim-assessment coverage
+**Severity: BLOCKER**
+
+**Source areas:** HOS-004 §§4–6, 9, 11–12, 14–16.
+
+The current HOS-004 rows cover lineage, evidence quality, contradiction, independence, freshness, permission, invalidation, method/version traceability, and broad egress failure handling. They do not yet provide separately traceable requirements for several distinct source obligations:
+
+1. The logical distinction between Source Reference, Evidence Reference, Analysis Run, Derived Statement, and run-produced claim assessment.
+2. Claim-assessment cardinality and semantics: assessment identity must bind the run, one output statement, one input Evidence Reference, relationship, scope/time/context, and method rationale/limitation.
+3. Missing assessment means NOT_ASSESSED, not a negative relationship; excluded/unavailable inputs are eligibility outcomes, not negative claim relationships.
+4. Failed runs must not leave apparently completed claim assessments; retained partial state must be marked incomplete.
+5. Source Identity versus Source Revision, and the explicit prohibition on inventing revision tokens or immutable snapshots.
+6. Reproducibility states and the required treatment when an exact input state cannot be reconstructed.
+7. Distinct source time, event time, observation period, analysis time, and validity/review horizon; missing timestamps must remain unknown rather than being replaced with ingestion time.
+8. Serving-time eligibility/freshness checks and the prescribed behavior when source equivalence or revision impact cannot be established.
+9. Minimum method/result metadata, including source manifest, eligibility, result type, limitations, and recomputation/invalidation state.
+10. User-facing explanation obligations and the scenario-level validation requirements in §16.
+
+**Required correction:** Expand the HOS-004 RTM coverage into independently testable requirements, preserving the logical input-lineage and output-assessment paths. Do not collapse these into one generic provenance requirement.
+
+### HOS-COV-002 — HOS-009 privacy, consent, and governance detail
+**Severity: BLOCKER**
+
+**Source areas:** HOS-009 §§5–14 and §17.
+
+The current rows state broad requirements for classification, minimization, purpose limitation, permission, withdrawal, deletion, audit, processors, roles, and fail-closed behavior. They do not separately trace all the specified control obligations, including:
+
+1. Required fields for each processing-purpose/data-use inventory record.
+2. Classification by actual content/context, treatment of unclassified data, and restrictions on sensitive content in logs/traces/analytics/provider metadata.
+3. Opaque/purpose-scoped identifiers and the prohibition on collecting context dimensions without purpose/retention basis.
+4. Purpose-specific permission scope and the required grant/change attribution and version metadata.
+5. Tombstone/residual-metadata constraints and partial-dependency behavior.
+6. Retention, export, erasure, backups, and audit access/retention requirements.
+7. Provider due-diligence evidence: legal entity/product, DPA/terms, training/product-improvement use, retention/ZDR, abuse monitoring/legal exceptions, region/subprocessors, endpoint-specific differences, and age/eligibility restrictions.
+8. Operator-role prohibitions, separation of duties, recovery/escalation ownership, and the handling of an unavailable audit sink.
+
+**Required correction:** Decompose the privacy inventory, permission lifecycle, retention/erasure, processor assessment, operator authority, and fail-closed cases into separate RTM rows. Do not infer current provider settings or assign authorities.
+
+### HOS-COV-003 — HOS-010 interface and event contract coverage
+**Severity: BLOCKER**
+
+**Source areas:** HOS-010 §§5–17 and §21.
+
+The current rows cover ownership, contract inventory, common request/response context, versioning, permission, lifecycle handoffs, idempotency, retries, timeouts, protected egress, and unknown outcomes at a broad level. Detailed obligations still need separate traceability:
+
+1. Every interface's producer, consumer, owner, purpose, and data classification.
+2. Event contract fields: stable type/schema version, producer/owner, event/correlation identity, subject scope, occurrence versus publication time, source revision/permission epoch, causation references, delivery and duplicate semantics.
+3. Permission decision binding to subject, purpose, data categories, operation, version/fencing epoch, authority/time, and expiry/refresh.
+4. Lifecycle event validation, monotonic state update, dependency discovery, serving-time checks, and late/duplicate/out-of-order replay protections.
+5. Idempotency request identity versus attempt identity, operation scope, canonical request fingerprint, key retention/expiry, same-key conflict behavior, and outcome persistence before completion acknowledgement.
+6. Asynchronous accepted-versus-completed state, timeout, cancellation point-of-no-return, retry/backoff owner, terminal reconciliation, duplicate delivery, escalation, and user-visible status.
+7. Egress ordering authority, durable permission epoch, final adapter fence, receipt binding to release attempt and permission epoch, and inability-to-enforce behavior.
+8. Authentication versus authorization, producer authenticity, least privilege, and prohibition on direct cross-service database reads.
+9. Compatibility window, unknown-version behavior, schema/contract tests, and rollout evidence.
+10. Verification-level distinctions and failure table coverage.
+
+**Required correction:** Add atomic requirements for the interface/event contract fields and each distinct idempotency, lifecycle, authorization, and protected-egress control. Keep ADR-HOS-001/003 unresolved until the authorized decisions are made.
+
+### HOS-COV-004 — HOS-002 UX and system-inventory detail
+**Severity: MAJOR**
+
+**Source areas:** HOS-002 §§5–17 and §18.2–§18.13.
+
+The RTM has broad UX rows, but the source defines independently reviewable user journeys, states, acceptance criteria, and deliverables. Coverage needs explicit rows for:
+- the seven journey contracts (A–G) and their individual decision/consent/action boundaries;
+- the Lens dated-evidence gate and the distinction between recorded activity and interpretation;
+- the Pattern/Friction constraints and the specific unknown-data behavior;
+- all specified UX states, including conflicting, insufficient, pending review, completed, and consent withdrawn;
+- responsive behavior beyond a generic breakpoint statement;
+- usability task/metric/threshold definition and remediation;
+- the full UX deliverable set and approval gate.
+
+The current reference range §18–§22 is too broad to establish which journey or acceptance criterion each row covers.
+
+### HOS-COV-005 — HOS-003 ontology acceptance detail
+**Severity: MAJOR**
+
+**Source areas:** HOS-003 §§3–13 and §15.
+
+The current rows cover conceptual distinctions and epistemic states, but do not separately demonstrate:
+- a distinct definition **and non-example** for every canonical concept;
+- distinction between declared, observed, inferred, and externally sourced information;
+- explicit non-linear lifecycle and the fact that transitions are possible dependencies, not automatic progression;
+- context and provenance requirements on individual concepts;
+- all concept-specific invariants and relationship constraints;
+- acceptance criterion that unresolved decisions are assigned to later specifications.
+
+The RTM should trace the ontology's acceptance criteria at the granularity needed to review each concept family, not merely assert that concepts are distinct.
+
+### HOS-COV-006 — HOS-005 lifecycle transition coverage
+**Severity: MAJOR**
+
+**Source areas:** HOS-005 §§5–11 and §15.
+
+The current rows do not independently trace every transition contract's preconditions, required evidence/record, and prohibited shortcut. The transition matrix includes distinct controls for source eligibility, declaration versus external fact, independent observations, interpretation, proposal, human review, explicit decision, selected step, action, and outcome.
+
+Additional separately traceable obligations are needed for:
+- non-linear/interrupted lifecycle behavior;
+- preserving historical origin when a source or declaration is corrected;
+- downstream reassessment after correction;
+- distinct withdrawal versus deletion handoffs;
+- temporal, associative, and causal claims;
+- failure/uncertainty behavior for missing source, permission, stale/conflicting evidence, missing method/version, and selected step without action evidence.
+
+### HOS-COV-007 — HOS-006 engine and AI boundary coverage
+**Severity: MAJOR**
+
+**Source areas:** HOS-006 §§7–13 and §16.
+
+The current rows cover capability boundaries, AI/deterministic separation, failure behavior, privacy, and reuse. They do not separately trace all acceptance obligations, especially:
+- AI must not verify itself, grant consent, make Human Decisions, or authorize actions;
+- each invocation's actor, purpose, source manifest, permission/fencing context, method/version, time/context, completeness, and output semantic type;
+- approved-equivalent provider fallback only, with no privacy downgrade;
+- no mathematical solution claim if the solver was not executed;
+- capability-specific failure and invalidation behavior;
+- explicit handoffs to HOS-007/008/010/011.
+
+### HOS-COV-008 — HOS-007 OR model and solver outcome coverage
+**Severity: MAJOR**
+
+**Source areas:** HOS-007 §§6–15 and §20.
+
+The current RTM covers formulation, variables, objectives, hard/soft constraints, provenance, solver outcomes, and PoC. It does not yet trace every required solver/model condition separately:
+- valid variable domains, units, scope, and sensitive-attribute restriction;
+- model validation before execution;
+- unknown required inputs are never treated as satisfied;
+- distinct optimal, feasible, infeasible, unbounded, insufficient, invalid, timeout, and error states;
+- result validation, explanation, and no automatic external action;
+- PoC test cases for feasible/infeasible, missing-input, boundary, and failure cases;
+- synthetic correctness versus real-world effectiveness.
+
+### HOS-COV-009 — HOS-008 UX acceptance coverage
+**Severity: MAJOR**
+
+**Source areas:** HOS-008 §§5–17.
+
+The current rows cover journeys, evidence display, consent, OR, accessibility, responsive behavior, localization, and usability in broad form. The following need individually traceable acceptance:
+- journeys A–G and corresponding screen/task inventory;
+- all result states: unknown, insufficient, stale, conflicting, unavailable, invalidated, partial, and failed;
+- evidence method/eligibility presentation and prohibition on unsupported numerical confidence;
+- rejection/deferral without shame or negative identity framing;
+- withdrawal acknowledgement after authoritative fence commitment and separation from prior-egress reconciliation;
+- localization testability and concrete usability metrics/remediation.
+
+### HOS-COV-010 — HOS-011 ADR lifecycle completeness
+**Severity: MAJOR**
+
+**Source areas:** HOS-011 §§3–9.
+
+The current rows cover ADR identifiers, status, context, alternatives, rationale, authority, review, and supersession. A final traceability pass must verify separate coverage of the full required ADR record structure, including decision drivers, affected artifacts, consequences, verification approach, exact governed document versions/implementation artifacts, and lifecycle transitions. Open ADR candidates must remain Proposed until the authority and evidence gates are satisfied.
+
+### HOS-COV-011 — HOS-012 change and release control detail
+**Severity: MAJOR**
+
+**Source areas:** HOS-012 §§4–10.
+
+The current rows cover change scope, impact, approvals, evidence, rollout, and self-amendment. They do not yet separately demonstrate all required change/release record fields:
+- unique change identity, author/date/status, problem/outcome, classification/rationale;
+- affected documents/ADRs/repos/paths/APIs/schemas/data/users/operations;
+- compatibility, migration, privacy, security, reliability, UX, and cost impact;
+- alternatives, risks, dependencies, test owner, approvers, and release authority;
+- release record commit/build/environment/configuration/migration/approvals/monitoring/stop triggers/operator/post-release verification;
+- safe/destructive/compensating migration rollback classification;
+- emergency authority, minimum scope, retrospective review, and HOS reconciliation.
+
+## 4. Cross-document traceability issues
+
+1. **Broad source ranges:** Many RTM rows cite ranges such as HOS-004 §§3–9 or HOS-009 §§11–18. A range may be acceptable for a true cross-cutting invariant, but it is not sufficient where the row maps to a specific contract, table, transition, or acceptance criterion. Prefer exact section/subsection references.
+2. **Umbrella rows:** Several rows still contain multiple independently verifiable clauses. The word "atomic" in the ID does not make a compound statement atomic. Further split requirements where separate pass/fail evidence is possible.
+3. **Acceptance criteria are not a substitute for implementation tests:** A source acceptance criterion must be traceable to one or more RTM IDs; the presence of a generic "meet acceptance criteria" row does not prove criterion-level coverage.
+4. **Cross-document duplicates:** Shared invariants (especially consent withdrawal, evidence uncertainty, and implementation authorization) appear in multiple documents. The RTM should distinguish the owning normative requirement from dependent restatements, with explicit trace links rather than treating all copies as independent requirements.
+5. **Decision-dependent rows:** Requirements that depend on ADR-HOS-001/002/003 must remain Proposed or blocked until the relevant authority decision is accepted and all dependent specifications are reconciled.
+6. **Verification fields:** A planned verification method is not execution evidence. No row may be marked Verified until a dated, scoped, retrievable result is attached.
+
+## 5. Required remediation sequence
+
+1. Expand HOS-004, HOS-009, and HOS-010 first because they contain the highest-consequence provenance, privacy, authorization, event, and egress controls.
+2. Decompose the document-specific acceptance criteria in HOS-002, HOS-003, HOS-005, HOS-006, HOS-007, and HOS-008 into individually traceable obligations.
+3. Complete HOS-011 ADR-record and HOS-012 change/release-record field coverage.
+4. Replace broad section ranges with exact section/subsection references where a specific source obligation is mapped.
+5. Run a second independent coverage review against every normative source item and every acceptance criterion.
+6. Only after coverage is demonstrated, assign accountable owners and define evidence artifacts with the authorized owners. Do not infer either.
+
+## 6. Current disposition
+
+| Control | Review disposition |
+|---|---|
+| RTM structure and unique IDs | Structurally checked |
+| Parent/child lineage | Structurally checked |
+| Exact source traceability | Partial; broad ranges require refinement |
+| Normative coverage HOS-001–HOS-012 | Not demonstrated complete |
+| Acceptance-criterion coverage | Incomplete / not demonstrated |
+| Requirement owner assignment | TBD |
+| Acceptance evidence | Pending |
+| Requirement approval | 0 approved |
+| Requirement verification | 0 verified |
+| Implementation authorization | None |
+
+**Final review decision: NOT READY FOR FINAL APPROVAL.**
+
+This report records coverage gaps; it does not choose unresolved authorities, accept ADRs, certify compliance, or authorize implementation.
