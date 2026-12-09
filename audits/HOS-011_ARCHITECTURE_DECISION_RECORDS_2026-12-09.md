@@ -106,6 +106,15 @@ The following records are intentionally **PROPOSED**. They preserve unresolved a
 - **Affected artifacts:** HOS-002, HOS-004, HOS-009, HOS-010, C-17, and any later implementation contract.
 - **Implementation gate:** Permission evaluation, consent mutation, withdrawal enforcement, and protected egress remain blocked until the authorized decision is recorded and the affected specifications are reconciled.
 - **Required evidence:** Explicit decision by the authorized platform owner, documented write authority and relationship semantics, and consistent updates to affected specifications.
+- **Created / updated:** 2026-12-09.
+- **Decision authority:** TBD — authorized platform/Identity-Life authority must be explicitly named; no contributor or reviewer is presumed to hold this authority.
+- **Required reviewers:** TBD — accountable Identity, Life, privacy, and platform reviewers, as designated by the authority.
+- **Decision drivers:** C-17 source-of-truth constraints; existing LifeConsent capability; single-write-authority integrity; consistent permission reads and revocation propagation; fail-closed behavior.
+- **Options considered:** Not yet assessed. The authorized decision authority must document viable alternatives, including no change, before selecting an option.
+- **Rationale:** No option is selected because the accountable authority and verified ownership model have not been established.
+- **Consequences:** Consent-dependent permission evaluation, mutation, withdrawal enforcement, and protected egress remain blocked from implementation authorization.
+- **Verification:** Review the approved authority decision and reconcile HOS-002, HOS-004, HOS-009, HOS-010, and applicable implementation contracts; evidence pending.
+- **Related decisions:** ADR-HOS-002; C-17; any superseding consent-authority ADR.
 
 ### ADR-HOS-002 — Recovery and escalation ownership for EGRESS_OUTCOME_UNKNOWN
 
@@ -116,6 +125,15 @@ The following records are intentionally **PROPOSED**. They preserve unresolved a
 - **Affected artifacts:** HOS-004, HOS-009, HOS-010, operational runbooks, and any protected transport adapter contract.
 - **Implementation gate:** Production protected-egress enablement remains blocked until recovery ownership, escalation, retry/reconciliation controls, and resume authority are explicitly assigned and verified. Withdrawal fencing must remain independently effective.
 - **Required evidence:** Named accountable role, escalation/on-call path, reconciliation and retry criteria, resume authorization, and test evidence for ambiguous outcomes and concurrent withdrawal.
+- **Created / updated:** 2026-12-09.
+- **Decision authority:** TBD — authorized operations/security and platform authority must be explicitly named.
+- **Required reviewers:** TBD — accountable privacy, security, integration, and service-operations reviewers, as designated by the authority.
+- **Decision drivers:** Immediate withdrawal fencing; no fabricated transport ordering; durable and idempotent reconciliation; fail-closed protected release; explicit recovery and resume authority.
+- **Options considered:** Not yet assessed. The authorized operations/platform authority must document viable ownership and recovery models, including escalation and unresolved-outcome handling, before selection.
+- **Rationale:** No owner or recovery model is selected because the accountable operational authority and service responsibility have not been assigned.
+- **Consequences:** Production protected-egress enablement remains blocked; unresolved outcomes must remain unknown and subsequent protected handoffs remain blocked for the affected scope. Withdrawal fencing must remain independently effective.
+- **Verification:** Verify named accountability, escalation/on-call path, reconciliation/retry criteria, resume authorization, and scenario evidence for ambiguous outcomes and concurrent withdrawal; evidence pending.
+- **Related decisions:** ADR-HOS-001; HOS-004 egress/withdrawal ordering contract; HOS-009 withdrawal policy; HOS-010 adapter contract.
 
 These proposed records are not accepted decisions. Their status may change only through the authority and review process in §§3–5 and the change controls in HOS-012.
 ## 10. Approval record
