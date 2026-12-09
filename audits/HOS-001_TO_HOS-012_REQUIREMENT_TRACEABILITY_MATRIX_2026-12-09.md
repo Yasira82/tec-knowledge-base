@@ -1,7 +1,7 @@
 # TEC Life — HOS-001 to HOS-012 Requirement Traceability Matrix
 
 > **Artifact type:** Governance companion register (not an additional HOS specification)  
-> **Version:** 0.1  
+> **Version:** 0.2  
 > **Status:** DRAFT — BASELINE TRACEABILITY  
 > **Date:** 2026-12-09  
 > **Implementation Authorization:** None
