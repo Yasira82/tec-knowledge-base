@@ -27,8 +27,8 @@ The working branch used for this map contains the following HOS architecture bas
 | Source | Current document version | Role | Governance state |
 |---|---:|---|---|
 | HOS-002 — System Inventory, Gap Analysis & UX Architecture Requirements | 0.5 | Product/system boundaries, inspected capability inventory, gaps, UX requirements, approval gates | Draft; explicit owner approval pending |
-| HOS-003 — Domain Model & Ontology | 0.2 | Canonical semantic vocabulary, conceptual relationships, lifecycle distinctions, unresolved ontology decisions | Draft; explicit owner approval pending |
-| HOS-004 — Evidence & Provenance Architecture | 0.5 | Evidence lineage, derived-result assessment, invalidation, egress and withdrawal reliability | Draft; explicit owner approval pending |
+| HOS-003 — Domain Model & Ontology | 0.3 | Canonical semantic vocabulary, conceptual relationships, lifecycle distinctions, unresolved ontology decisions | Draft; explicit owner approval pending |
+| HOS-004 — Evidence & Provenance Architecture | 0.6 | Evidence lineage, derived-result assessment, invalidation, egress and withdrawal reliability | Draft; explicit owner approval pending |
 
 HOS-001 is the master architecture authority. HOS-011 is Architecture Decision Records. HOS-012 is Change Control & Release Policy. Neither HOS-011 nor HOS-012 is a validation-document substitute; validation evidence is required by the relevant domain specifications and release gates in HOS-012.
 
