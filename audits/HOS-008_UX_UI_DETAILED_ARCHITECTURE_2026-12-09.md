@@ -1,7 +1,7 @@
 # TEC Life — UX/UI Detailed Architecture
 
 > **Document ID:** HOS-008  
-> **Version:** 0.2  
+> **Version:** 0.3  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -38,11 +38,11 @@ This document is a UX architecture specification. It is not a final visual desig
 | Source | UX responsibility |
 |---|---|
 | HOS-002 v0.5 | Existing capability inventory, product boundaries, UX principles, journeys, and baseline acceptance requirements |
-| HOS-003 v0.3 | Distinction among declarations, evidence, observations, patterns, interpretations, proposals, decisions, actions, outcomes, and reflections |
+| HOS-003 v0.4 | Distinction among declarations, evidence, observations, patterns, interpretations, proposals, decisions, actions, outcomes, and reflections |
 | HOS-004 v0.6 | Provenance, eligibility, uncertainty, invalidation, and withdrawal/egress pending state |
-| HOS-005 v0.2 | Lifecycle transitions and explicit human-choice boundary |
+| HOS-005 v0.3 | Lifecycle transitions and explicit human-choice boundary |
 | HOS-006 v0.2 | Logical capability and engine boundaries |
-| HOS-007 v0.2 | OR problem/result semantics and solver status |
+| HOS-007 v0.3 | OR problem/result semantics and solver status |
 | HOS-009 v0.2 | Permission, withdrawal, deletion, retention, processor, and governance policy |
 | HOS-010 v0.2 | Interface states, pending/timeout/reconciliation, and integration failure semantics |
 
@@ -532,7 +532,7 @@ HOS-008 is ready for owner review only when:
 ## 21. Approval record
 
 **Document:** HOS-008  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
