@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.4  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2225 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.5  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2232 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -1048,3 +1048,34 @@ All three ADRs remain **PROPOSED**. No consent authority, recovery owner, orderi
 **Remaining bundle blockers:** Independent owner review/approval across all 12 documents; closure/evidence for HOS-COV-001..011; resolution of ADR-HOS-001/002/003 and named decision authorities; owner/evidence completion for every RTM row; and separate implementation/release authorization after HOS-012 gates. Internal readiness remains **0/12** pending that evidence.
 
 **Structural re-fetch:** RTM main register contains 2225 rows, 2225 unique IDs, 37 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. There are 37 parent groups: 36 original anchors plus HOS-011-RQ-003. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, solver, UX, accessibility, deployment, or implementation verification is claimed.
+
+
+### HOS-COV-001 — HOS-004 complete source-clause reconciliation, RTM v2.5 (2026-12-09)
+
+**Source inspected:** HOS-004 v0.6 §§1–19 (701 lines) on PR #309 base branch. **RTM baseline:** v2.4, 2,225 rows. **Remediation:** seven additional claim-register rows; HOS-004 now has 247 atomic rows; RTM v2.5 has 2,232 rows total.
+
+| Source area | Current RTM v2.5 trace path | Current source-level disposition |
+|---|---|---|
+| §§1–3 — purpose, scope, principles | HOS-004-AR-001-01..06 | Purpose, boundaries, 12 principles, and no physical schema/implementation authority are represented. |
+| §4 — logical components and metadata | HOS-004-AR-001-07..10, -29..48 | Source Record authority, Source Reference, Evidence Reference, Derived Statement, Analysis Run, source identity/revision/timestamps/ownership/availability, safe field reference, input role/time/context/eligibility, and run metadata have atomic rows. |
+| §5 — provenance/non-circular lineage | HOS-004-AR-001-11..22, -49..50 | Input Evidence, Output Derivation, Derived Dependency, non-circularity, provenance questions, endorsement boundary, reproducibility, historical display, and source-change reassessment are mapped. |
+| §6 — claim-assessment semantics | HOS-004-AR-001-23..28; HOS-004-AR-002-21..35 | Assessment identity/cardinality/order, NOT_ASSESSED, exclusion versus negative relationship, failed/partial run, all five relationship meanings, scope, contradiction, no majority/recency-only resolution, and absence/non-support classes are separately traced. |
+| §7 — evidence quality/confidence | HOS-004-AR-002-36..41 | Descriptive quality dimensions, no universal aggregate, separate confidence meaning/validation, no uncalibrated probability, qualitative uncertainty, and source limitation versus interpretation uncertainty are mapped. |
+| §8 — independence/duplicates | HOS-004-AR-002-42..46 | Duplicate classes, method-scoped independence groups, required origin/derivation metadata, UNKNOWN independence, and no HOS-004 Pattern threshold change are mapped. |
+| §9 — time/freshness/staleness | HOS-004-AR-002-06..09, -47..51 | Distinct temporal dimensions, missing-time handling, no universal freshness window, method-specific timestamp/window/staleness/user-notice, stale-not-false, and reassessment triggers are traced. |
+| §10 — permission/eligibility/withdrawal/egress | HOS-004-AR-002-01..16, -52..73 | Pre-analysis permission, fail-closed behavior, minimization, durable immediate withdrawal fence, acknowledgement, actual Server Egress Boundary, verifiable receipt, ambiguous outcome, ordering authority, chronology separation, same-attempt reconciliation, retry identity hold, adapter eligibility, and audit metadata are individually traced. |
+| §11 — deletion/invalidation/partial dependency | HOS-004-AR-002-17..20, -74..80 | Serving-time eligibility, authority-unavailable fail-closed, tombstone safeguards, method-specific partial dependency, lifecycle propagation, dependency discovery, invalidate/recompute, stop current display, minimum audit, and withdrawal/deletion distinction are mapped. |
+| §12 — method/version traceability | HOS-004-AR-003-08..12, -45..48 | Method/version, run metadata, result/limitations/reassessment trigger, model/provider/configuration where permitted, reproducibility limits, and trigger categories are mapped. |
+| §13.1 — claim-level implementation source register | HOS-004-AR-003-111..117 | All six claim areas (Observation, Pattern, Friction, Lens/Mirror, LifeConsent, Life source records/audit) and the exact-revision/inspection-date rule now have individual rows. Captured SHAs remain historical because inspection dates were not recorded; no current Code Verified or Runtime Verified claim is made. |
+| §14 — user-facing explanation | HOS-004-AR-003-13..17 | Derived-vs-declaration, records/period/relationship, uncertainty, permitted source inspection/correction/rejection, and no unsupported confidence/identity/causality are mapped. |
+| §15 — failure modes | HOS-004-AR-003-49..58 | Source unavailable, permission unverifiable, duplicate origin, unknown independence, conflict, missing timestamp, stale evidence, missing method version, incomplete lineage, and non-recomputable result are individually traced. |
+| §16 — validation scenarios | HOS-004-AR-003-18..31, -32..44, -86..110 | All 25 acceptance scenarios have individual rows; all 13 concurrency cases (a–m) have individual rows. No scenario is marked tested or passed. |
+| §17 — 11 open decisions | HOS-004-AR-003-59..69 | E-01..E-11 have individual traces and remain unresolved where their owner documents/ADR require later decisions. |
+| §18 — dependencies | HOS-004-AR-003-05, -59..69; cross-document handoff references in dependent HOS documents | HOS-009 owns policy, HOS-010 interface/adapter, HOS-006 methods, HOS-008 UX, HOS-011 ADR, and HOS-012 verification handoffs remain explicit. |
+| §19 — approval/authorization boundary | HOS-004-AR-003-70..85 | Provenance, relationships, quality/confidence, independence, freshness, permission/invalidation, claim assessments, egress/receipt, historical fidelity, source register, tombstone, method traceability, open-decision assignment, and no schema/implementation authorization are individually mapped. |
+
+**Current HOS-COV-001 disposition:** The 17-gap list in the earlier second-pass note is now addressed at the RTM traceability level. The 25 §16 scenarios and 13 concurrency cases are individually represented. The six §13.1 claim-register entries and historical-SHA limitation were the final additional rows in v2.5. The earlier 280-row remediation snapshot and its gap list are historical and superseded by the current 247-row HOS-004 mapping.
+
+**Remaining blockers:** (1) genuinely independent reviewer must inspect every HOS-004 normative clause and the 25 acceptance/13 concurrency scenarios; the same authoring/review workflow cannot satisfy independence; (2) ADR-HOS-003 remains PROPOSED and event-order versus reconciliation-commit representation remains unresolved; (3) HOS-009/HOS-010 ownership/contract acceptance remains pending; (4) all 247 rows remain Proposed with owner TBD and evidence Pending; (5) no tests, preflight, CI, runtime transport, serving-time gate, UX, or implementation verification were executed. HOS-COV-001 remains **OPEN/BLOCKER — SOURCE TRACEABILITY REMEDIATED; INDEPENDENT REVIEW, ADR-HOS-003, CROSS-DOCUMENT AUTHORITY AND ACCEPTANCE EVIDENCE PENDING**.
+
+**Structural re-fetch:** RTM main register contains 2232 rows, 2232 unique IDs, 37 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No approval, implementation authorization, or runtime verification is implied.
