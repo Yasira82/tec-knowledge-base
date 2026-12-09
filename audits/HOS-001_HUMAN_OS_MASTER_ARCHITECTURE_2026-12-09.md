@@ -81,7 +81,7 @@ The dependency map is maintained in the HOS delivery-map artifact. It is a speci
 
 ## 8. Architecture governance
 
-Every normative requirement must have a stable identifier, owner, source, verification method, and status. Every unresolved decision must identify its decision authority, affected documents, downstream consequences, and resolution gate.
+Every normative requirement must have a stable identifier, owner, source, verification method, and status. The companion register `audits/HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md` provides the initial cross-document traceability baseline; its grouped rows must be decomposed into atomic requirements before implementation authorization. Every unresolved decision must identify its decision authority, affected documents, downstream consequences, and resolution gate.
 
 Architecture Decision Records in HOS-011 must capture material choices, including alternatives, rationale, consequences, status, and supersession links.
 
