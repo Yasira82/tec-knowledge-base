@@ -385,6 +385,6 @@ HOS-007 is ready for owner review only when:
 - [ ] Human review and execution boundary accepted.
 - [ ] First use case selected or explicitly deferred.
 - [ ] PoC and validation requirements accepted.
-- [ ] HOS-008/HOS-010/HOS-011 handoffs accepted.
+- [ ] HOS-008 UX, HOS-010 integration, HOS-011 decision-record, and HOS-012 verification-evidence handoffs accepted.
 
 **Authorization boundary:** Approval of HOS-007 accepts a bounded OR architecture and specification approach only. It does not authorize solver deployment, new services, APIs, database/schema changes, AI-provider changes, frontend implementation, production use, or TECO changes. Any implementation requires a separate mathematical specification, technical design, and explicit authorization.
