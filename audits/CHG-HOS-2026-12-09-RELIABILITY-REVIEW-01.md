@@ -150,3 +150,17 @@ Until the required approvals and evidence are recorded, this change remains **PR
 
 
 **RTM v0.7 final content reference:** `8e38595ca5492e52ee5eb8d4c92a35460ae2df55`. HOS-002's inconsistent “FINAL APPROVAL CANDIDATE” label was normalized in both status locations to “DRAFT — FOR ARCHITECTURAL REVIEW”; explicit owner approval remains pending.
+
+
+### Concept-, transition-, and state-level RTM refinement — v0.8 — 2026-12-09
+
+- Added 51 atomic rows to RTM v0.8: HOS-003 +13; HOS-005 +12; HOS-006 +6; HOS-007 +5; HOS-008 +8; HOS-011 +2; HOS-012 +5.
+- RTM now contains 621 atomic rows across 36 parent groups. Per-document counts: HOS-001 18; HOS-002 39; HOS-003 40; HOS-004 240; HOS-005 36; HOS-006 26; HOS-007 29; HOS-008 34; HOS-009 51; HOS-010 54; HOS-011 17; HOS-012 37.
+- Rebuilt all parent-child lists from the actual register and re-fetched for structural verification: 621 unique IDs; no duplicates; 36 parent groups; all child lists exact; eight columns per row; no out-of-table rows; Proposed-only; owners TBD; evidence Pending.
+- Added separate trace rows for canonical concept semantics, all twelve HOS-005 lifecycle transitions, capability responsibilities, OR PoC test classes, all eight UX uncertainty/failure states, ADR status/version links, and release-record fields.
+- Normalized HOS-002's draft status label to match the rest of the bundle; explicit owner approval remains pending.
+- HOS-COV-004 through HOS-COV-011 remain open pending exhaustive source-item crosswalk and evidence sufficiency review. Internal readiness remains 0/12.
+- External independent review remains deferred until all twelve documents reach internal readiness. No open ADR was accepted and no authority was assigned.
+- No implementation, test execution, CI, preflight, runtime, usability, accessibility, solver, or release verification is claimed.
+
+RTM v0.8 content blob: `ceec5d4098e0719eed89689c82060ee2ca3b60c7`.
