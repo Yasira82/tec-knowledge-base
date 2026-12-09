@@ -666,7 +666,7 @@ These are acceptance scenarios for a later test specification, not evidence that
 | HOS-008 — UX/UI Detailed Architecture | Presents provenance, uncertainty, contradiction, and correction clearly |
 | HOS-009 — Privacy, Consent & Governance | Owns permission, withdrawal, deletion, retention, and derived-data policy |
 | HOS-010 — System Integration & API Contracts | Defines source resolution, eligibility, lifecycle events, and dependency interfaces |
-| HOS-011 — Validation, Testing & Acceptance | Defines measurable validation and calibration procedures |
+| HOS-011 — Architecture Decision Records | Records material evidence/provenance architecture decisions; HOS-004 owns evidence acceptance criteria and method-specific verification, while HOS-012 governs change/release evidence gates |
 
 ## 19. Approval and authorization boundary
 
