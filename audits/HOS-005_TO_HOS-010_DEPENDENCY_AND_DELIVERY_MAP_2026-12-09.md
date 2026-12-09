@@ -32,7 +32,7 @@ The working branch used for this map contains the following HOS architecture bas
 
 The source documents explicitly identify HOS-005 through HOS-011 as downstream specifications. HOS-011 is referenced as Validation, Testing & Acceptance; it is not part of the six-document HOS-005–010 scope in this map.
 
-The repository tree at the inspected revision contains no HOS-005 through HOS-011 files and no HOS-001 file. This is a statement about the inspected branch tree, not a claim that no such material exists outside this repository revision.
+The baseline tree at commit `c91f40770e5555005fb282284ab2b00fe6b44847` (the HOS-002/003/004 branch head inspected for this map) contains no HOS-005 through HOS-011 files and no HOS-001 file. The new HOS-005–HOS-010 documents in this delivery branch are subsequent work; this baseline statement is not a claim that no such material exists elsewhere.
 
 Historical inputs include:
 
