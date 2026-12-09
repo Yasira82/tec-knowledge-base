@@ -286,3 +286,47 @@ The current rows cover change scope, impact, approvals, evidence, rollout, and s
 **Final review decision: NOT READY FOR FINAL APPROVAL.**
 
 This report records coverage gaps; it does not choose unresolved authorities, accept ADRs, certify compliance, or authorize implementation.
+
+## 7. HOS-004 second-pass remediation mapping — 2026-12-09
+
+**RTM revision:** v0.5  
+**RTM inventory:** 441 atomic rows across the 36 preserved parent groups.  
+**HOS-004 decomposition:** 240 rows across the three existing HOS-004 parent groups (50 / 80 / 110). The 161-row increase from the prior 280-row baseline addresses the 17 additional clause-to-row gaps and decomposes the §10.3 concurrency cases and all 25 §16 acceptance scenarios individually.
+
+| Second-pass gap | RTM trace added in v0.5 | Disposition |
+|---|---|---|
+| 1. §4.1 source-record authority boundary | HOS-004-AR-001-29 | Mapped to owning-module authority, source identity, ownership, access, lifecycle, and authoritative-content boundary. |
+| 2. §§4.2–4.5 reference/run metadata | HOS-004-AR-001-30–48 | Mapped to Source Reference attributes, Evidence Reference role/scope/eligibility, and Analysis Run metadata. |
+| 3. §6 relationship vocabulary | HOS-004-AR-002-21–26 | Each of the five relationship types and claim-assessment scope has explicit traceability. |
+| 4. §§6.1–6.2 conflict and absence | HOS-004-AR-002-27–35 | Contradiction preservation, no majority/recency-only resolution, and distinct absence/access/permission/incomplete/non-support states. |
+| 5. §7 quality and confidence | HOS-004-AR-002-36–41 | Descriptive quality dimensions, no universal weights/aggregate, calibrated confidence boundary, and separate source/interpretation uncertainty. |
+| 6. §8 independence semantics | HOS-004-AR-002-42–47 | Duplicate/dependency classes, method-scoped groups, UNKNOWN handling, conservative rule, and Pattern Engine threshold boundary. |
+| 7. §9 freshness/staleness | HOS-004-AR-002-48–52 | No universal freshness period, method-defined timestamp/window/outcome/disclosure, stale-not-false, and review_at limitation. |
+| 8. §10 pre-analysis eligibility | HOS-004-AR-002-53–56 | Ownership/access, availability/lifecycle, purpose/data-category and HOS-009 permission conditions, and method-specific eligibility. |
+| 9. §10.3 withdrawal/egress contract | HOS-004-AR-002-57–73 | Shared logical ordering authority, epoch/token, final-handoff revalidation, receipt binding, serialized terminal outcome, separate event/commit chronology, crash recovery, retry identity, fail-closed adapter/authority, audit minimization, and immediate withdrawal acknowledgement. |
+| 10. §10.3(a)–(m) concurrency tests | HOS-004-AR-003-32–44 | All 13 cases individually traceable; no aggregate concurrency row is used as the only test mapping. |
+| 11. §§11.1–11.4 invalidation lifecycle | HOS-004-AR-002-74–80 | Lifecycle propagation, dependency discovery, invalidate/recompute policy, current-use stop, deletion minimization, tombstone safeguards, and withdrawal/deletion distinction. |
+| 12. §12 AI/model execution traceability | HOS-004-AR-003-45–48 | Provider/model and configuration metadata limits, model-name insufficiency, reproducibility limits, and reassessment-trigger distinction. |
+| 13. §14 user-facing inspection/explanation | HOS-004-AR-003-13–17 (existing rows) | Existing rows trace derived-vs-declared status, source/period and relationship disclosure, uncertainty/permission limits, permitted underlying-record inspection/correction, and prohibited unsupported claims. |
+| 14. §15 failure table | HOS-004-AR-003-49–58 | Each failure/required-handling entry is individually traceable. |
+| 15. §16 acceptance scenarios | HOS-004-AR-003-86–110 | All 25 acceptance scenarios have separate rows with their own expected outcome and scenario reference. Earlier grouped scenario rows remain for lineage continuity; they are not a substitute for these individual scenario rows. |
+| 16. §17 open decisions E-01–E-11 | HOS-004-AR-003-59–69 | Every open decision has an explicit row and remains unresolved; E-11 remains under ADR-HOS-003. |
+| 17. §19 approval boundary | HOS-004-AR-003-70–85 | All 16 approval checklist items are separately traceable, including no-schema/no-implementation authorization. |
+
+### 7.1 Structural validation of RTM v0.5
+
+- 441 atomic requirement rows.
+- 441 unique atomic IDs; no duplicate IDs.
+- 36 parent lineage anchors retained.
+- HOS-004 rows: 240, distributed as HOS-004-RQ-001 = 50, HOS-004-RQ-002 = 80, HOS-004-RQ-003 = 110.
+- All atomic rows remain Proposed; owner remains TBD; acceptance evidence remains Pending.
+- Each atomic row retains eight data columns; no malformed row was found in the structural check.
+- The 13 §10.3 concurrency cases and 25 §16 acceptance scenarios are individually represented.
+
+### 7.2 Current disposition — independent review remains outstanding
+
+The 17 second-pass coverage gaps have been mapped into RTM v0.5. This is a **documentation decomposition/remediation result**, not independent acceptance of HOS-004 and not evidence that any test has run or passed.
+
+**HOS-COV-001 remains BLOCKER / NOT CLOSED** until an independent third-party reviewer checks HOS-004 v0.6 clause-by-clause against RTM v0.5, verifies the row mappings and acceptance scenario outcomes, and records a review disposition. The prior two passes were performed by the same assistant/review workflow and do not satisfy that gate.
+
+No ADR is resolved by this update. ADR-HOS-001/002/003 remain open. In particular, no event-occurrence versus reconciliation-commit chronology is selected. No owner assignments, approval, implementation authorization, runtime behavior, transport test, CI, or preflight result is claimed.
