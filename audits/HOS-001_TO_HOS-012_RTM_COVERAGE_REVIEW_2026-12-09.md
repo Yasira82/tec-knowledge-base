@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.5  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 851 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.6  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 1048 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -782,3 +782,32 @@ No schema, API, service, runtime, solver, UX, or implementation verification is 
 - The matching HOS-003 RTM rows AR-001-36..54 remain Proposed and evidence Pending until the source correction is independently reviewed and accepted by the accountable owner.
 - HOS-COV-005 remains OPEN. Remaining blockers: independent semantic sufficiency review of the 19 non-examples; exact field-level source/revision evidence for the 15 Life capability mappings; final review of relationship endpoints/temporal/deletion semantics and HOS-004 alignment; owner approval and decision-authority assignment; and evidence for all acceptance criteria.
 - No schema, API, service, runtime, implementation, or release authorization is inferred from the document edit.
+
+
+### HOS-COV-006 — HOS-005 source-clause audit and RTM v1.6 (2026-12-09)
+
+**Source inspected:** HOS-005 v0.2 §§1–16 (516 lines) on PR #310 branch, followed by the v0.3 source correction on the same branch. **RTM baseline:** v1.5, 851 rows. **Remediation:** 197 new atomic rows; HOS-005 now has 237 rows; RTM v1.6 has 1,048 rows total.
+
+| Source area | RTM v1.6 coverage | Source-level disposition |
+|---|---|---|
+| §§1–3 — purpose, scope, authority, source basis | HOS-005-AR-001-26..37 | Explicit conceptual-only boundary, scope exclusions, source-version dependencies, and historical-model non-adoption are individually traceable. HOS-003 reference corrected from v0.3 to v0.4 in HOS-005 v0.3. |
+| §4 — twelve governing principles | HOS-005-AR-001-38..49 | Twelve principles have individual rows covering person authority, provenance, semantic separation, uncertainty, independent evidence, revisability, proposal/decision, selection/execution, causality, permission, derived-copy controls, and non-persistence. |
+| §5 — non-linear lifecycle | HOS-005-AR-001-50..58 | Nine stopping/branching paths are individually traceable, including user-authored actions without system proposals, unknown outcomes, competing interpretations, and absent follow-up. |
+| §§6.1–6.11 — concept contracts | HOS-005-AR-001-59..69 | Each concept subsection has an individual row covering entry/required behavior/exit semantics. These are source-contract traces, not implementation verification. |
+| §6.12 — explicit non-examples | HOS-005-AR-001-70..85 | HOS-005 v0.3 adds 16 explicit non-examples, including Source Record, Declaration, Event, Context, Evidence Reference, Observation, Pattern, Interpretation, Proposal, Review, Decision, Selected Step, Action, Outcome, Reflection, and Follow-up Reference. |
+| §7 — twelve transition contracts | HOS-005-AR-001-86..121 | Each of the 12 transitions now has separate precondition, required evidence/record, and prohibited-shortcut rows (36 rows total). The matrix itself is explicit and no longer relies on a single compound row per transition. |
+| §9 — temporal, associative, causal, and developmental claims | HOS-005-AR-001-122..126 | Temporal/associative/causal distinctions, method ownership, and non-permanent developmental narrative constraints are individually traced. |
+| §8 — correction, withdrawal, invalidation, method change, follow-up | HOS-005-AR-002-09..32 | 24 obligations individually trace correction origin/version, downstream reassessment, permission and invalidation ownership, fail-closed serving eligibility, immediate withdrawal fence, ambiguous egress, communication, method revision, and absent follow-up. |
+| §11 — failure and uncertainty table | HOS-005-AR-002-33..46 | All 14 listed conditions have individual rows and expected non-overclaiming behavior. |
+| §10 — existing TEC Life capability mapping | HOS-005-AR-003-08..18 | All 11 capability rows have individual traces and preserve the source's conceptual-only caution. Exact-revision field-level mapping and runtime enforcement evidence remain pending. |
+| §12 — downstream responsibilities | HOS-005-AR-003-19..24 | Six document handoffs are individually traceable. Accountable people/roles and acceptance of the handoffs remain TBD. |
+| §13 — unresolved decisions | HOS-005-AR-003-25..34 | All ten HD-01..HD-10 decisions have separate rows. No persistence model, threshold, freshness window, UX choice, notification rule, retention policy, execution authority, causal method, reflection provenance design, or field mapping is silently selected. |
+| §14 — risks and mitigations | HOS-005-AR-003-35..43 | All nine risk/mitigation pairs have individual traces. The existence of a mitigation statement is not evidence that the mitigation is implemented or tested. |
+| §15 — 16 acceptance criteria | HOS-005-AR-003-44..59 | All 16 criteria have individual RTM rows. Criterion traceability does not prove satisfaction or acceptance. |
+| §16 — six approval checks and authorization boundary | HOS-005-AR-003-60..65; HOS-005-AR-001-34 | Six approval checks have individual rows; the conceptual-only and no-implementation-authorization boundary is separately traced. No owner approval exists. |
+
+**HOS-COV-006 disposition:** The previously identified traceability gaps for transition preconditions/evidence/prohibited shortcuts, lifecycle interruption, correction history, downstream reassessment, withdrawal versus deletion, temporal/causal distinctions, and failure/uncertainty conditions are addressed at the documentation traceability level in RTM v1.6. The source's missing explicit non-examples were addressed in HOS-005 v0.3 §6.12. This does **not** close the finding.
+
+**Remaining blockers:** (1) independent semantic sufficiency review of all 12 transition contracts and 16 non-examples; (2) exact-revision, field-level evidence for the 11 existing Life capability mappings; (3) acceptance of HOS-004/HOS-009/HOS-010 boundary and handoff semantics; (4) named accountable owners and authority for HD-01..HD-10 and downstream handoffs; (5) acceptance evidence for all 16 criteria and six approval checks; (6) explicit owner approval. HOS-COV-006 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; INDEPENDENT REVIEW, FIELD EVIDENCE, OWNERSHIP AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
+
+**Structural re-fetch:** RTM main register contains 1,048 rows, 1,048 unique IDs, 36 parent lineage groups, zero malformed/status/owner/evidence rows, and zero parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, schema/API/service, implementation, UX, accessibility, solver, or release verification is claimed.
