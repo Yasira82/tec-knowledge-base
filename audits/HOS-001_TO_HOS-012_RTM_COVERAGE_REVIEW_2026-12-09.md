@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, version 0.4  
-> **RTM inventory:** 280 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.1  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 691 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -710,3 +710,23 @@ The mappings below establish criterion-level traceability only. A mapped criteri
 - Internal readiness remains **0/12**. Independent third-party review remains deferred until all twelve documents reach internal readiness, as agreed.
 
 **Disposition:** Criterion-level traceability is demonstrated for the nine documents reviewed in this pass. This is not acceptance, approval, verification, or closure of their coverage blockers. Continue with a clause-by-clause source audit and evidence sufficiency review before updating any document's internal-readiness state.
+
+
+### HOS-002 source-clause-to-RTM audit — 2026-12-09
+
+**Source inspected:** `HOS-002_HUMAN_OS_SYSTEM_INVENTORY_UX_ARCHITECTURE_2026-12-09.md` v0.5, complete §§1–22. **RTM baseline:** v1.0, 638 rows. **Remediation:** 53 additional HOS-002 atomic rows; v1.1 total 691. **Disposition:** HOS-COV-004 remains OPEN / NOT CLOSED.
+
+| Source area | RTM trace after v1.1 | Audit result |
+|---|---|---|
+| §§1–3 — scope, system boundaries, domains/layers | HOS-002-AR-001-01..07 | Conceptual domains and operational layers are explicitly separated from clinical classifications, LifeArea, physical entities/services, and navigation. |
+| §4 — ontology, lifecycle, epistemic rules | HOS-002-AR-002-01..03, -09..21 | Core concept semantics, lifecycle/schema distinction, unknown/absence, inspectability, and correction are separately traced. Detailed terminology alignment with HOS-003 remains open. |
+| §§5–6 — inventory and Observation | HOS-002-AR-001-02..04; HOS-002-AR-002-22..24, -37..38 | Source truth-state, application-layer contract, metadata, review_at/display_readiness semantics, and runtime evidence distinctions mapped. No fresh runtime verification claimed. |
+| §§7–9 — Pattern, Friction, Lens | HOS-002-AR-002-15, -25..29; HOS-002-AR-003-20, -24 | Narrow Pattern method, contextual Friction, unknown behavior, exact Lens 5-record/3-day/14-day gate, and undated-record exclusion mapped. Real-world efficacy/runtime parity remain unverified. |
+| §§10–13 — historical graph, Problem State/Updates, OR, privacy | HOS-002-AR-002-04..08, -30..36; HOS-002-AR-003-06, -13, -15 | Concept disposition, session/longitudinal distinction, no silent decision, AI versus solver, candidate technologies, HumanProfile and OR scope mapped. HOS-009 owns detailed privacy contracts; ADRs remain open. |
+| §§14–17 — cross-system and engineering governance | HOS-002-AR-002-06..12, -20, -32..41 | TEC Life/TECO separation, evidence limits, no unsupported test/runtime claims, schema approval, integration proof, and irreversible-action confirmation mapped. §16 remains a proposed roadmap. |
+| §18.1–18.6 — UX principles, IA, journeys, evidence, review | HOS-002-AR-003-01..20, -24..29 | Journey-specific boundaries and review consequences expanded; screen/IA obligations retained. |
+| §18.7 — interaction states | HOS-002-AR-003-21, -30..39 | All ten states now have individual atomic rows; umbrella row retained as summary trace. |
+| §§18.8–18.11 — OR visualization/accessibility/responsive/usability | HOS-002-AR-003-06..09, -22, -40..44 | Distinct outcome states, accessibility test dimensions, responsive device behavior, usability tasks/metrics, pre-test thresholds, and remediation mapped. No study or audit executed. |
+| §§18.12–18.13, §§19–22 — criteria, deliverables, gates, approval | HOS-002-AR-003-10, -19..23, -45..46; HOS-002-AR-001-08 | Deliverable and gate requirements are traceable; no artifact or approval is presumed to exist. |
+
+**Remaining blockers:** acceptance artifacts for research, prototypes, accessibility review, usability evaluation and gate outcomes are not attached; accountable owners/approval authorities remain TBD; independent source-completeness review remains pending; cross-document semantics and open ADR dependencies remain unresolved. HOS-COV-004 therefore remains **OPEN — REMEDIATION EXPANDED; EVIDENCE AND INDEPENDENT REVIEW REQUIRED**. Internal readiness remains 0/12. This audit did not execute preflight, CI, tests, runtime, solver, accessibility, or usability verification.
