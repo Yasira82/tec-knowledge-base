@@ -1124,7 +1124,7 @@ HOS-004 requires the ordering authority to retain serialization across final fen
 
 The RTM v2.5 rows HOS-010-AR-002-26..49 cover ordering authority, epoch, final fence, receipt binding, ambiguity, retry identity, and chronology, but do not separately state all three obligations above. Therefore the current HOS-010 clause-to-row crosswalk is not yet complete against HOS-004 §10.3.
 
-**Required disposition:** Propose a technology-neutral HOS-010 v0.4 clarification and corresponding atomic RTM rows for the three obligations. Preserve the distinction between actual boundary-event ordering proof and later reconciliation-commit chronology; do not select a database, lock, distributed transaction, broker, adapter, or service topology. Process the normative amendment under HOS-012 with a change record, affected-owner review, independent review, and explicit policy/domain approval. Keep the relevant RTM rows Proposed, owner TBD, and evidence Pending until accepted and evidenced.
+**Required disposition:** Propose a technology-neutral HOS-010 v0.5 clarification and corresponding atomic RTM rows for the three obligations. Preserve the distinction between actual boundary-event ordering proof and later reconciliation-commit chronology; do not select a database, lock, distributed transaction, broker, adapter, or service topology. Process the normative amendment under HOS-012 with a change record, affected-owner review, independent review, and explicit policy/domain approval. Keep the relevant RTM rows Proposed, owner TBD, and evidence Pending until accepted and evidenced.
 
 ### HOS-012 control check
 
@@ -1157,7 +1157,7 @@ This snapshot supersedes the earlier first-pass table for current review disposi
 | HOS-007 — Operations Research Architecture | 0.3 | Source-clause pass recorded; not ready | HOS-COV-008 independent OR review, Product Owner first-use-case decision, approved formulation/reference cases, solver/PoC evidence, permission-safe inputs, accountable owners. |
 | HOS-008 — UX/UI Detailed Architecture | 0.3 | Source-clause pass recorded; not ready | HOS-COV-009 independent UX/content review, existing-screen audit, accessibility/assistive-technology evidence, responsive/localization tests, representative-user usability evidence. |
 | HOS-009 — Privacy, Consent & Governance | 0.3 | Cross-document review completed with HOS-XDOC-001 open; not ready | HOS-COV-002 authority and C-17 reconciliation, ADR-HOS-001, purpose inventory/classification, provider/retention/erasure evidence, named privacy/operator/recovery owners, independent privacy/legal review, owner acceptance. |
-| HOS-010 — System Integration & API Contracts | 0.4 | Draft reliability-contract amendment completed; cross-document findings remain open; not ready | HOS-COV-003 C-69/C-17 and ADR reconciliation, named producer/consumer/operations owners, HOS-004 terminal-outcome/receipt contract clarification, adapter proof, contract/negative-path tests, independent security/integration review, owner acceptance. |
+| HOS-010 — System Integration & API Contracts | 0.5 | Draft reliability-contract amendment completed; cross-document findings remain open; not ready | HOS-COV-003 C-69/C-17 and ADR reconciliation, named producer/consumer/operations owners, independent cross-document review, selected-adapter feasibility proof, contract/negative-path tests, independent security/integration review, owner acceptance. |
 | HOS-011 — Architecture Decision Records | 0.2 | Source-clause pass recorded; not ready | HOS-COV-010 authorized decision authorities/reviewers, viable alternatives and rationale, decision evidence, accepted ADRs, HOS-012 reconciliation. ADR-HOS-001/002/003 remain PROPOSED. |
 | HOS-012 — Change Control & Release Policy | 0.2 | Source-clause pass recorded; not ready | HOS-COV-011 named architecture/domain/release/emergency/policy authorities, evidence thresholds, environment controls, separation of duties, evidence retention, independent self-amendment review, explicit policy-owner approval. |
 
@@ -1261,3 +1261,38 @@ The v0.4 amendment closes the specific terminal-commit / durable-receipt / same-
 - **Twelve-document internal readiness:** 0/12. The independent third-party review remains deferred until all twelve documents reach internal readiness, as agreed.
 
 No implementation, adapter, runtime, contract test, preflight, CI, deployment, owner approval, ADR acceptance, or release verification is claimed.
+
+
+---
+
+## HOS-010 v0.5 second-pass remediation and cross-document reconciliation — 2026-12-09
+
+**Review scope:** HOS-010 v0.5 §§13.1–13.11, 17, 21–22; HOS-004 v0.6 §10.3 including metadata and concurrency cases (a)–(m); HOS-009 v0.3 §§8.3–8.4; HOS-011 ADR-HOS-001/002/003; RTM v2.7 rows HOS-010-AR-002-58..73; and CR-HOS-010-2026-12-09-001 follow-on amendment.
+
+**Review type and limitation:** Internal source-to-source reconciliation by the same workflow. It is not independent sign-off, adapter feasibility proof, test execution, or owner acceptance.
+
+### Remediation recorded in draft
+
+1. **Audit/recovery metadata:** HOS-010 §13.9 now explicitly defines the full HOS-004 logical metadata contract: purpose/scope reference, permission epoch, six event kinds, four reconciliation states, durable ordering-authority commit sequence, separate boundary-event order proof, opaque analysis-run/release-attempt references, and receipt or unresolved-outcome reference. It preserves the privacy prohibition on source content, direct identifiers, and free-text reasons.
+2. **Provisional token lifecycle:** HOS-010 §13.10 now states that initial eligibility is provisional, binds the token to subject/scope/purpose/data categories/operation/authority version, propagates it through processing, and requires revalidation at the final Server Egress Boundary by the same logical ordering authority.
+3. **Withdrawal-first race:** If the fence commits before transport acceptance, the token is stale, application/server-controlled queued work is cancelled or suppressed, and no protected bytes may cross the boundary. This is an explicit negative assertion, not merely a generic fail-closed statement.
+4. **Transport-first race:** Verifiable boundary acceptance may establish EGRESS_CROSSED before WITHDRAWAL_ACCEPTED; later receipt reconciliation and durable commit chronology remain separate facts. Unknown order remains unknown.
+5. **HOS-009 in-flight states:** HOS-010 §13.11 maps not-yet-released, processing-in-progress, verifiably handed-off, ambiguous, authority-unavailable, adapter-unavailable, and cancellation-failure states to explicit integration outcomes and evidence boundaries.
+6. **Concurrency acceptance:** HOS-010 §13.8 now contains thirteen cases A–M corresponding to HOS-004 §10.3 (a)–(m), each with an injected race/fault, expected outcome, and minimum independent evidence.
+7. **Traceability:** RTM v2.7 adds HOS-010-AR-002-62..73; HOS-010-RQ-002 now has 73 children. Structural recount: 2,248 atomic rows, 2,248 unique IDs, 37 parent lineage groups, zero duplicate IDs in the current register recount. All rows remain Proposed; owners TBD; evidence Pending.
+
+### Updated cross-document findings
+
+- **HOS-XDOC-002-R1 — draft-text omission:** The identified omissions (provisional token lifecycle, final-boundary revalidation, stale-token/queue suppression, HOS-009 in-flight-state mapping, full audit metadata, and thirteen concurrency cases) are now addressed in HOS-010 v0.5 and RTM v2.7. This is a draft remediation only.
+- **HOS-XDOC-002 — overall finding:** Remains OPEN/BLOCKER until an independent reviewer confirms semantic alignment, the selected adapter demonstrates final-fence/cancellation/receipt/recovery feasibility, required negative-path/contract tests pass, and authorized owners accept the contract. No adapter is selected or evidenced in this change.
+- **HOS-XDOC-001:** Remains OPEN/BLOCKER. Identity/LifeConsent authority and the relationship to the Egress/Withdrawal Ordering Authority remain unresolved under ADR-HOS-001/003.
+- **HOS-COV-003:** Remains OPEN/BLOCKER. C-69/C-17 reconciliation, named interface/operations owners, adapter feasibility, contract/negative-path tests, independent security/integration review, and owner acceptance remain outstanding.
+- **ADR-HOS-001/002/003:** Remain PROPOSED. No consent authority, recovery/escalation owner, or event-order representation is inferred or selected.
+
+### Readiness and verification boundary
+
+HOS-010 v0.5 remains DRAFT — FOR ARCHITECTURAL REVIEW and is not internally ready. Twelve-document internal readiness remains **0/12**. The third-party review remains deferred until all twelve documents reach internal readiness, as agreed.
+
+No tests, adapter tests, CI, preflight, runtime, provider, deployment, migration, or production behavior were executed or verified. No owner approval, ADR acceptance, implementation authorization, or release authorization is granted.
+
+**Disposition:** The previously recorded HOS-XDOC-002-R1 text gap is remediated in the current draft and traceability matrix; the overall HOS-XDOC-002 finding remains OPEN pending independent and implementation-feasibility evidence. HOS-XDOC-001 and HOS-COV-003 remain OPEN/BLOCKER.
