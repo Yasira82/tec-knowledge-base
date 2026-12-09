@@ -101,7 +101,7 @@ It is not an editorial-only clarification. The stricter material-change controls
 
 ## 8. Rollback / containment
 
-This change currently modifies documentation and traceability artifacts only. If rejected, restore the prior HOS-010 v0.3 and RTM v2.5 content through a traceable follow-up commit while preserving this change record and review history. No production rollback, data migration, runtime containment, or service change is applicable because none is authorized or performed.
+This change currently modifies documentation and traceability artifacts only. If rejected, restore the pre-change baseline (HOS-010 v0.3 and RTM v2.5) through a traceable follow-up commit while preserving this change record and review history. No production rollback, data migration, runtime containment, or service change is applicable because none is authorized or performed.
 
 Until the contract is accepted and any later implementation is separately authorized and verified, protected release must remain blocked wherever the HOS-004 receipt, ordering, or recovery guarantees cannot be demonstrated. Withdrawal must not be delayed by that block.
 
@@ -111,8 +111,8 @@ Until the contract is accepted and any later implementation is separately author
 - ADR-HOS-003: actual boundary-event order versus later reconciliation-commit chronology representation remains open.
 - Named recovery/operations owner and escalation route remain TBD.
 - Selected transport adapter/provider and its evidence capabilities remain unselected.
-- HOS-010 v0.4 remains draft pending explicit owner approval.
-- RTM rows 58–61 remain Proposed; owners TBD; evidence Pending.
+- HOS-010 v0.5 is the current affected-document draft and remains pending explicit owner approval.
+- HOS-010-AR-002-58..86 remain Proposed; owners TBD; evidence Pending. The current RTM v2.9 register retains Proposed status, TBD owners, and Pending acceptance evidence; no approval state is inferred.
 - HOS-XDOC-002 remains open pending independent cross-document review and acceptance; this amendment is not self-approval.
 - HOS-XDOC-001 remains open and blocks affected protected processing/release implementation.
 - Internal readiness remains 0/12; third-party review remains deferred until all twelve documents are internally ready.
