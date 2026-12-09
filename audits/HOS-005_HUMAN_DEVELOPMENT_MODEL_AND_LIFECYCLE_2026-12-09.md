@@ -1,7 +1,7 @@
 # TEC Life — Human Development Model & Lifecycle
 
 > **Document ID:** HOS-005  
-> **Version:** 0.1  
+> **Version:** 0.2  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -500,7 +500,7 @@ HOS-005 is ready for owner review only when:
 ## 16. Approval record
 
 **Document:** HOS-005  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
