@@ -366,7 +366,7 @@ HOS-009 requires a role/authority matrix before implementation. The following ar
 | Security/audit reviewer | Review authorized control evidence and privileged operations | Use audit access for product profiling |
 | Incident/recovery owner | Reconcile unresolved operational outcomes and escalate failures | Delay withdrawal acceptance while reconciling a prior egress attempt |
 
-The named people/teams, escalation contacts, service-level targets, and on-call schedules remain open and must be assigned before production operations. HOS-010 defines integration/receipt contracts; HOS-011 defines validation evidence.
+The named people/teams, escalation contacts, service-level targets, and on-call schedules remain open and must be assigned before production operations. HOS-010 defines integration/receipt contracts; HOS-009 owns the applicable policy acceptance criteria; HOS-012 governs verification and release evidence.
 
 ## 14. Failure and fail-closed behavior
 
@@ -385,7 +385,7 @@ The named people/teams, escalation contacts, service-level targets, and on-call 
 | Retention period unknown | Do not invent a period; escalate to governance owner |
 | Operator authority unclear | Deny privileged operation until authority is verified |
 
-For each operation, HOS-010 must define technical failure semantics and HOS-011 must define testable acceptance cases. Fail-closed behavior must not create a false statement that a user right has been completed when the authoritative control has not been committed.
+For each operation, HOS-010 must define technical failure semantics and HOS-009 must define policy acceptance criteria. HOS-012 governs the evidence required to verify those criteria before release. Fail-closed behavior must not create a false statement that a user right has been completed when the authoritative control has not been committed.
 
 ## 15. Unresolved decisions
 
