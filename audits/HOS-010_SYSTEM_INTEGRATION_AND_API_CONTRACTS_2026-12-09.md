@@ -44,7 +44,7 @@ This document does not select service topology, endpoint paths, message broker, 
 | HOS-004 v0.6 | Evidence lineage, eligibility, invalidation, release/withdrawal ordering, transport receipts |
 | HOS-005 v0.3 | Lifecycle transitions and human-choice semantics |
 | HOS-006 v0.2 | Logical engine responsibilities and input/output boundaries |
-| HOS-007 v0.3 | OR run/result and solver-status semantics |
+| HOS-007 v0.4 | OR run/result and solver-status semantics |
 | HOS-009 v0.3 | Permission, withdrawal, deletion, retention, audit, and operator-governance policy |
 
 All HOS sources remain drafts pending explicit owner approval. Where HOS-010 and C-69 appear to conflict, C-69 or the applicable higher-authority platform rule prevails until an authorized change is approved.
@@ -569,3 +569,7 @@ HOS-010 is ready for owner review only when:
 - [ ] HOS-008 UX and HOS-011 decision-record handoffs accepted; HOS-012 verification-evidence gate acknowledged.
 
 **Authorization boundary:** Approval of HOS-010 accepts a technology-neutral integration contract architecture only. It does not authorize endpoint creation, event broker changes, service/database changes, transport adapter implementation, frontend changes, deployment, or TECO integration. Any implementation requires separate wire-level specifications, security review, and explicit authorization.
+
+## Source baseline correction — 2026-12-09
+
+The HOS-007 source baseline reference is corrected from v0.3 to current v0.4. This is a non-normative source-reference correction only; no OR formulation, solver semantics, or integration contract is changed. It does not approve HOS-007 or authorize implementation.
