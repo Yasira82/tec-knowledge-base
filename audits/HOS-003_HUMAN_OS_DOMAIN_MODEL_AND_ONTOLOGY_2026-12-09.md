@@ -1,7 +1,7 @@
 # TEC Life — Human OS Domain Model & Ontology
 
 **Document ID:** HOS-003  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2026-12-09  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
@@ -507,12 +507,12 @@ HOS-003 is ready for owner approval only when:
 | HOS-008 — UX/UI Detailed Architecture | Presents declaration, evidence, uncertainty, interpretation, proposal, and choice distinctly |
 | HOS-009 — Privacy, Consent & Governance | Defines permission, withdrawal, deletion, and derived-data invalidation |
 | HOS-010 — System Integration & API Contracts | Depends on approved semantic boundaries and later interface decisions |
-| HOS-011 — Validation, Testing & Acceptance | Tests ontology invariants and evidence/decision behavior |
+| HOS-011 — Architecture Decision Records | Records material decisions affecting canonical concepts, ontology boundaries, and unresolved semantic dependencies |
 
 ## 17. Approval record
 
 **Document:** HOS-003  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None

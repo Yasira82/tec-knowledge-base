@@ -1,7 +1,7 @@
 # TEC Life — Evidence & Provenance Architecture
 
 **Document ID:** HOS-004  
-**Version:** 0.5  
+**Version:** 0.6  
 **Date:** 2026-12-09  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
@@ -449,7 +449,9 @@ A monotonically increasing epoch is one possible fencing mechanism, not a mandat
 (h) Force a crash after transport acceptance but before audit outcome commit. Recovery must resolve the same release attempt from a durable receipt. If withdrawal is requested while resolution is pending, its fence must commit immediately and be acknowledged; the prior attempt remains EGRESS_OUTCOME_UNKNOWN until evidence resolves it. Record EGRESS_CROSSED only if the receipt establishes the actual ordering; otherwise preserve unresolved ordering and emit no false egress/suppression event.
 (i) Force a crash before transport acceptance and before outcome commit. Recovery must establish whether acceptance occurred before recording suppression. A concurrent withdrawal must still be fenced and acknowledged immediately; an unresolvable prior outcome remains unknown and blocks subsequent protected handoffs, not withdrawal acceptance.
 (j) Deliver duplicate, delayed, reordered, or replayed adapter callbacks/receipts. Idempotent reconciliation must bind them to the original release attempt and must not create duplicate egress events or transfer a receipt to another attempt.
-(k) Verify that a retry cannot use a new release identity while an earlier attempt has an unresolved transport outcome.\n(l) Trigger withdrawal during EGRESS_OUTCOME_UNKNOWN. Verify immediate durable fencing, denial of all subsequent protected handoffs, and user acknowledgement that clearly states withdrawal is effective while prior-egress audit reconciliation remains pending.\n(m) Verify that reconciliation timeout, adapter unavailability, or a missing receipt never delays withdrawal acceptance, never converts UNKNOWN into SUPPRESSED, and invokes the documented owner/escalation path.
+(k) Verify that a retry cannot use a new release identity while an earlier attempt has an unresolved transport outcome.
+(l) Trigger withdrawal during EGRESS_OUTCOME_UNKNOWN. Verify immediate durable fencing, denial of all subsequent protected handoffs, and user acknowledgement that clearly states withdrawal is effective while prior-egress audit reconciliation remains pending.
+(m) Verify that reconciliation timeout, adapter unavailability, or a missing receipt never delays withdrawal acceptance, never converts UNKNOWN into SUPPRESSED, and invokes the documented owner/escalation path.
 
 ### 10.4 Governance handoff
 
@@ -635,7 +637,7 @@ Before implementation approval, the design must be testable against at least the
 21. Claim-level assessments identify a specific Analysis Run output and input Evidence Reference without making the input reference point to a future output or creating circular lineage.
 22. A missing claim assessment remains not assessed; excluded/unavailable evidence is not mislabeled as `DOES_NOT_ESTABLISH`.
 23. A release authorization or queued response is not treated as egress; withdrawal accepted before final transport handoff suppresses the response, and egress is audited only after verifiable transport acceptance under the shared ordering authority.
-24. A crash or timeout between transport acceptance and terminal audit commit is reconciled against a durable receipt for the same release attempt; a competing withdrawal cannot commit ahead of the resolved egress outcome.
+24. A crash or timeout between transport acceptance and terminal audit commit is reconciled against a durable receipt for the same release attempt. If withdrawal is requested while resolution is pending, the withdrawal fence must commit and be acknowledged immediately; the prior attempt remains EGRESS_OUTCOME_UNKNOWN until evidence establishes the outcome and any provable ordering. No withdrawal may be delayed to wait for egress reconciliation, and no total order may be fabricated.
 25. An ambiguous transport outcome remains EGRESS_OUTCOME_UNKNOWN and fails closed; retries cannot create a new release identity until the prior attempt is reconciled, and duplicate/replayed receipts cannot create duplicate egress events.
 
 These are acceptance scenarios for a later test specification, not evidence that tests currently exist or pass.
@@ -647,8 +649,8 @@ These are acceptance scenarios for a later test specification, not evidence that
 | E-01 | Canonical source revision strategy | Existing source modules may not expose immutable revisions | HOS-010 / implementation design |
 | E-02 | Exact independence taxonomy | Depends on source types and analytical methods | HOS-006 / method specifications |
 | E-03 | Freshness windows per source type | Domain-specific and use-case-dependent | HOS-006 / method specifications |
-| E-04 | Whether any evidence-quality rubric is needed | No validated universal weighting exists | HOS-011 |
-| E-05 | Confidence representation and calibration | Requires empirical validation | HOS-011 |
+| E-04 | Whether any evidence-quality rubric is needed | No validated universal weighting exists | HOS-004 method-specific specification; material architecture decision recorded in HOS-011 |
+| E-05 | Confidence representation and calibration | Requires empirical validation | HOS-004 method-specific specification and calibration criteria; HOS-012 verification-evidence gate |
 | E-06 | Event/eligibility notification contract | Depends on source ownership and service boundaries | HOS-010 |
 | E-07 | Derived-result retention and deletion details | Policy and legal requirements are not settled here | HOS-009 |
 | E-08 | Partial dependency loss behavior per method | Different methods have different assumptions | HOS-006 |
@@ -666,12 +668,12 @@ These are acceptance scenarios for a later test specification, not evidence that
 | HOS-008 — UX/UI Detailed Architecture | Presents provenance, uncertainty, contradiction, and correction clearly |
 | HOS-009 — Privacy, Consent & Governance | Owns permission, withdrawal, deletion, retention, and derived-data policy |
 | HOS-010 — System Integration & API Contracts | Defines source resolution, eligibility, lifecycle events, and dependency interfaces |
-| HOS-011 — Validation, Testing & Acceptance | Defines measurable validation and calibration procedures |
+| HOS-011 — Architecture Decision Records | Records material evidence/provenance architecture decisions; HOS-004 owns evidence acceptance criteria and method-specific verification, while HOS-012 governs change/release evidence gates |
 
 ## 19. Approval and authorization boundary
 
 **Document:** HOS-004  
-**Version:** 0.5  
+**Version:** 0.6  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
