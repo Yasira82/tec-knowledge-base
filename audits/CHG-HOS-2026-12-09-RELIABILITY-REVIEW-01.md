@@ -50,7 +50,7 @@ No application code, database schema, API implementation, service configuration,
 - **Integration:** Clarifies contract/adapter ownership; no wire contract or transport implementation is selected.
 - **UX:** Clarifies the distinction between effective withdrawal and pending reconciliation; no UI implementation or usability validation is claimed.
 - **Operations:** Named recovery/on-call ownership, escalation path, service levels, and resume authority remain TBD.
-- **Traceability:** RTM version 0.3 contains 204 atomic requirement rows derived from 36 preserved parent-group IDs; owner assignment and acceptance-evidence attachment remain pending.
+- **Traceability:** RTM version 0.3 contains 219 atomic requirement rows derived from 36 preserved parent-group IDs; owner assignment and acceptance-evidence attachment remain pending.
 - **Compatibility/data/migration:** No schema, data, API, or runtime compatibility impact is introduced by this documentation-only change.
 
 ## 5. Verification plan and evidence
@@ -60,7 +60,7 @@ Completed documentation checks:
 - Scanned HOS-001 through HOS-012 for legacy assignments of validation/testing ownership to HOS-011.
 - Checked the corrected HOS-004 withdrawal/egress acceptance scenario and concurrency-scenario formatting.
 - Checked HOS-012 self-scope/self-amendment language and explicit initial predecessor/approval state.
-- Re-fetched the RTM after decomposition and checked 204 atomic rows, 36 parent lineage anchors, source-section references, and Proposed-only status distribution.
+- Re-fetched the RTM after decomposition and checked 219 atomic rows, 36 parent lineage anchors, source-section references, and Proposed-only status distribution.
 - Checked PR state, base/head relationships, and changed-file inventories.
 
 Evidence references:
