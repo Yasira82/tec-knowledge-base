@@ -21,7 +21,7 @@ It translates the HOS-003 ontology, HOS-004 evidence/provenance rules, HOS-005 l
 - Inputs, outputs, preconditions, provenance, and failure behavior.
 - Reuse boundaries for existing TEC Life capabilities.
 - Cross-cutting privacy, consent, invalidation, and observability requirements.
-- Handoffs to HOS-007 OR, HOS-008 UX, HOS-010 integration, and HOS-011 validation.
+- Handoffs to HOS-007 OR, HOS-008 UX, HOS-010 integration, HOS-011 architecture decisions, and HOS-012 change/release verification.
 
 ### Out of scope
 - Physical microservice topology, deployment, queues, databases, and API endpoints.
@@ -317,7 +317,7 @@ Before any implementation decision, re-fetch exact source revisions and record S
 | HOS-008 — UX/UI Detailed Architecture | Provides user-facing capability/state descriptions without internal service assumptions |
 | HOS-009 — Privacy, Consent & Governance | Enforces permission, retention, deletion, audit, and operator policy |
 | HOS-010 — System Integration & API Contracts | Provides component ownership and logical input/output contracts |
-| HOS-011 — Validation, Testing & Acceptance | Provides testable engine invariants and failure cases |
+| HOS-011 — Architecture Decision Records | Records material engine-boundary, method, and unresolved-ownership decisions |
 
 ## 14. Unresolved decisions
 
@@ -325,14 +325,14 @@ Before any implementation decision, re-fetch exact source revisions and record S
 |---|---|---|---|
 | EN-01 | Which logical capabilities should remain in existing modules versus new packages? | Requires current code ownership audit and runtime constraints | Architecture review after approval |
 | EN-02 | Whether any engine output must be persisted | Depends on product purpose, retention, and user value | HOS-009 and data-owner review |
-| EN-03 | Method-specific independence rules | Different sources and questions require different rules | Method owner and HOS-011 validation |
+| EN-03 | Method-specific independence rules | Different sources and questions require different rules | HOS-006 method specification owner; verification evidence under HOS-012 |
 | EN-04 | Pattern lifecycle and freshness rules | No universal thresholds adopted | Per-method specification and validation |
 | EN-05 | Which interpretation tasks require AI | Must justify necessity, privacy, cost, and user value | Product/AI architecture review |
 | EN-06 | Exact OR solver integration boundary | Mathematical model and solver are not selected | HOS-007 |
 | EN-07 | Retry/idempotency boundaries for asynchronous work | Depends on interfaces and side effects | HOS-010 |
 | EN-08 | Authoritative permission service for Life | C-17 and current Life inventory require reconciliation | HOS-009 and platform owner |
 | EN-09 | Which results are retained versus transient | Retention and deletion consequences unresolved | HOS-009 |
-| EN-10 | Operational SLOs and recovery ownership | Requires operations decision and evidence | HOS-010/HOS-011 and service owners |
+| EN-10 | Operational SLOs and recovery ownership | Requires operations decision and evidence | HOS-010, accountable operations owner (TBD), and HOS-011 ADR where architecture changes |
 
 ## 15. Risks and mitigations
 
