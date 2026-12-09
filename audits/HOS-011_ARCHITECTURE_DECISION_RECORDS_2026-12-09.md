@@ -93,7 +93,32 @@ The following are candidates for ADRs, not accepted decisions:
 
 Each candidate requires context, alternatives, an identified decision authority, and evidence before acceptance.
 
-## 9. Approval record
+## 9. Proposed ADR records — unresolved implementation blockers
+
+The following records are intentionally **PROPOSED**. They preserve unresolved authority questions; they do not select an option, assign an accountable owner, or authorize implementation.
+
+### ADR-HOS-001 — Life consent-state authority and LifeConsent relationship
+
+- **Status:** PROPOSED — decision authority not yet identified.
+- **Context:** C-17 identifies Identity as the consent-state owner, while the inspected TEC Life inventory includes the LifeConsent capability. The authoritative relationship, write authority, and projection/replication semantics are not established by the current documentation.
+- **Decision:** OPEN — no authority model is selected in this ADR.
+- **Options:** To be assessed by the authorized platform and Identity/Life owners; no option is presumed.
+- **Affected artifacts:** HOS-002, HOS-004, HOS-009, HOS-010, C-17, and any later implementation contract.
+- **Implementation gate:** Permission evaluation, consent mutation, withdrawal enforcement, and protected egress remain blocked until the authorized decision is recorded and the affected specifications are reconciled.
+- **Required evidence:** Explicit decision by the authorized platform owner, documented write authority and relationship semantics, and consistent updates to affected specifications.
+
+### ADR-HOS-002 — Recovery and escalation ownership for EGRESS_OUTCOME_UNKNOWN
+
+- **Status:** PROPOSED — operational authority not yet identified.
+- **Context:** HOS-004/HOS-010 require unresolved egress outcomes to remain unknown until reconciled by verifiable evidence. HOS-009 requires immediate withdrawal fencing independent of that reconciliation. The accountable recovery owner, escalation path, service levels, and resume criteria are not assigned.
+- **Decision:** OPEN — no recovery owner, retry policy, or resume authority is selected in this ADR.
+- **Options:** To be assessed by the authorized operations/security and platform authorities; no option is presumed.
+- **Affected artifacts:** HOS-004, HOS-009, HOS-010, operational runbooks, and any protected transport adapter contract.
+- **Implementation gate:** Production protected-egress enablement remains blocked until recovery ownership, escalation, retry/reconciliation controls, and resume authority are explicitly assigned and verified. Withdrawal fencing must remain independently effective.
+- **Required evidence:** Named accountable role, escalation/on-call path, reconciliation and retry criteria, resume authorization, and test evidence for ambiguous outcomes and concurrent withdrawal.
+
+These proposed records are not accepted decisions. Their status may change only through the authority and review process in §§3–5 and the change controls in HOS-012.
+## 10. Approval record
 
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
