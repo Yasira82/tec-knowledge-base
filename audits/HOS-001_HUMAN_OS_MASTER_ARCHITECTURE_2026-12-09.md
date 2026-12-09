@@ -1,7 +1,7 @@
 # TEC Life — Human OS Master Architecture
 
 > **Document ID:** HOS-001  
-> **Version:** 0.1  
+> **Version:** 0.2  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
