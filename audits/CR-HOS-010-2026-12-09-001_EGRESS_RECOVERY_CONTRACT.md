@@ -12,11 +12,11 @@
 
 The HOS-004 v0.6 §10.3 reliability contract requires the Egress/Withdrawal Ordering Authority to retain serialization across final fencing validation, transport-boundary acceptance/rejection, and durable terminal-outcome commit. It also requires durable, queryable, idempotently correlatable receipt or equivalent recovery evidence and recovery of the original attempt under the same authority.
 
-HOS-010 v0.3 §13 described receipt binding, ambiguity, and idempotent reconciliation, but did not state these three obligations with sufficient explicitness as integration-contract requirements. This created a specification-to-specification completeness gap recorded as HOS-XDOC-002.
+HOS-010 v0.3/v0.4 §13 described receipt binding, ambiguity, and idempotent reconciliation, but did not state these three obligations with sufficient explicitness as integration-contract requirements. This created a specification-to-specification completeness gap recorded as HOS-XDOC-002.
 
 ## 2. Expected outcome
 
-Amend HOS-010 to v0.4 with technology-neutral normative clauses that:
+Amend HOS-010 to v0.5 with technology-neutral normative clauses that:
 1. require serialized final-fence, boundary-outcome, and durable terminal-outcome commitment for resolved handoffs;
 2. require durable, queryable, verifiable, idempotently correlatable receipt or equivalent recovery evidence bound to the original attempt, scope, epoch, and defined boundary;
 3. require same-attempt recovery and idempotent reconciliation under the same logical ordering authority;
@@ -29,12 +29,12 @@ Add atomic RTM rows without changing any owner, evidence, or approval status.
 
 | Artifact | Change |
 |---|---|
-| HOS-010 — System Integration & API Contracts | v0.3 → v0.4; §§13.5–13.8, failure semantics, acceptance criteria, approval checklist |
+| HOS-010 — System Integration & API Contracts | v0.3 → v0.4 → v0.5; §§13.5–13.11, audit metadata, provisional fencing-token lifecycle, thirteen concurrency cases, failure semantics, acceptance criteria, approval checklist |
 | HOS-004 — Evidence & Provenance Architecture | Reference baseline only; no modification in this change |
 | HOS-009 — Privacy, Consent & Governance | Affected policy dependency; no modification in this change |
 | HOS-011 — Architecture Decision Records | ADR-HOS-003 remains open; no decision made |
 | HOS-012 — Change Control & Release Policy | Governing change-control baseline; no amendment |
-| RTM | v2.5 → v2.6; four new HOS-010 atomic requirements, parent lineage updated |
+| RTM | v2.5 → v2.6 → v2.7; 16 new HOS-010 atomic requirements across both controlled amendments, parent lineage updated |
 | HOS-001–HOS-012 coverage review | Must be updated after independent cross-document review |
 
 ## 4. Change classification and rationale
@@ -88,10 +88,10 @@ It is not an editorial-only clarification. The stricter material-change controls
 
 **Planned verification only; no tests have been run by this change.**
 
-- Clause-by-clause comparison of HOS-010 v0.4 §§13.5–13.8 against HOS-004 v0.6 §10.3.
-- RTM source-clause and parent-child lineage check for HOS-010-AR-002-58..61.
+- Clause-by-clause comparison of HOS-010 v0.5 §§13.5–13.11 against HOS-004 v0.6 §10.3 and HOS-009 v0.3 §8.4.
+- RTM source-clause and parent-child lineage check for HOS-010-AR-002-58..73; v2.7 structural recount confirms 2,248 atomic rows, 2,248 unique IDs, and 73 children under HOS-010-RQ-002.
 - Independent architecture/security review of the revised contract.
-- Later adapter-level contract tests: crash after acceptance before commit; crash before acceptance; receipt replay; receipt absence/conflict; same-attempt recovery; concurrent withdrawal; unresolved outcome blocking; event-order proof versus commit chronology.
+- Later adapter-level contract tests for all HOS-004 §10.3 cases (a)–(m): initial-check/withdrawal race; queued-response suppression; transport-first order; delayed queue; repeated race; buffering/cancellation/authority faults; no-egress-without-receipt; crash after acceptance; crash before acceptance; receipt replay; retry identity; withdrawal during unknown; timeout/outage/escalation.
 - Review HOS-009 implications for receipt metadata, audit retention, user-facing withdrawal acknowledgement, and escalation ownership.
 - Confirm HOS-011 ADR-HOS-003 remains open until an authorized decision is made.
 
@@ -126,3 +126,22 @@ This change does not:
 - select a database, transaction, lock, lease, broker, queue, provider, adapter, or service topology;
 - authorize code, schema, API, service, adapter, migration, tests, deployment, or release implementation;
 - claim that any adapter, runtime, test, CI, preflight, or production behavior has been verified.
+
+
+## 11. Follow-on controlled amendment — HOS-010 v0.5 and RTM v2.7
+
+**Status:** PROPOSED — pending affected-owner, ADR, security/privacy, and independent review. This follow-on does not replace or self-approve the original change record.
+
+The second-pass review identified that HOS-010 v0.4 still did not explicitly translate the provisional eligibility-token lifecycle, final-boundary revalidation, stale-token queue race, HOS-009 §8.4 in-flight states, or the full HOS-004 §10.3 audit metadata and concurrency acceptance obligations. HOS-010 was therefore advanced to v0.5 with:
+
+1. §13.8 expanded into thirteen explicit acceptance cases (A–M), each with a race/fault, expected integration outcome, and minimum independently reviewable evidence.
+2. §13.9 added the complete technology-neutral audit/recovery metadata vocabulary: six event kinds, four reconciliation states, durable ordering-authority commit sequence, separate boundary-event order proof, opaque run/attempt references, and receipt/unresolved-outcome reference.
+3. §13.10 defined the provisional, scope-bound eligibility/fencing token lifecycle and mandatory final-boundary revalidation by the same logical ordering authority. Withdrawal-first invalidates the token and suppresses queued work; transport-first requires verifiable event-order evidence.
+4. §13.11 mapped HOS-009 §8.4 in-flight states and authority/adapter/cancellation failures to explicit integration outcomes and evidence.
+5. The HOS-010 acceptance checklist was extended. No storage, transaction, lock, broker, provider, adapter, or topology was selected.
+
+RTM v2.7 adds `HOS-010-AR-002-62..73`, bringing `HOS-010-RQ-002` to 73 child obligations. The register was structurally recounted at 2,248 atomic rows and 2,248 unique IDs across 37 parent lineage groups. All rows remain Proposed, owners TBD, and acceptance evidence Pending.
+
+**Updated disposition:** The specific HOS-XDOC-002-R1 specification omission is addressed in the current draft text and traceability mapping. HOS-XDOC-002 itself remains OPEN pending an independent cross-document review, selected-adapter feasibility evidence, contract/negative-path tests, and explicit owner acceptance. HOS-XDOC-001 and HOS-COV-003 remain OPEN/BLOCKER. ADR-HOS-001/002/003 remain PROPOSED. Internal readiness remains 0/12; third-party review remains deferred.
+
+No tests, CI, preflight, runtime, adapter, deployment, or production behavior were executed or verified. No owner approval, ADR acceptance, implementation authorization, or release authorization is granted.
