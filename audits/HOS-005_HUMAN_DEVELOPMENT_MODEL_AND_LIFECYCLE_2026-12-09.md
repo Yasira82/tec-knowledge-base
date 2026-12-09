@@ -23,7 +23,7 @@ This is a logical product and domain lifecycle. It is not a workflow-engine spec
 - Correction, rejection, withdrawal, invalidation, and follow-up behavior.
 - The distinction between sequence, association, and causal inference.
 - Human agency and explicit decision boundaries.
-- Handoffs to HOS-006 through HOS-011.
+- Handoffs to HOS-006 through HOS-012, with HOS-011 recording material decisions and HOS-012 governing change and release evidence.
 
 ### Out of scope
 
@@ -304,7 +304,7 @@ An Action is an execution record or occurrence associated with a Selected Step. 
 
 **Exit / handoff**
 - An Outcome may inform Reflection or a later Observation.
-- Any causal evaluation requires a separate validated method and must remain within HOS-006/HOS-007 and HOS-011 boundaries.
+- Any causal evaluation requires a separately specified and validated method within HOS-006/HOS-007; material method decisions are recorded in HOS-011, and validation evidence is controlled through HOS-012.
 
 ### 6.11 Reflection
 
@@ -393,7 +393,7 @@ Human OS must distinguish three different statements:
 2. **Associative:** A and B varied together or were observed together under a defined method.
 3. **Causal:** A contributed to B under a method capable of supporting a causal conclusion.
 
-Temporal ordering alone supports only a temporal statement. Association does not establish causation. A causal claim requires a method specification, assumptions, confounder treatment, limitations, and validation appropriate to the question. HOS-006 and HOS-011 must define method governance; HOS-007 owns mathematical optimization boundaries, not universal causal inference.
+Temporal ordering alone supports only a temporal statement. Association does not establish causation. A causal claim requires a method specification, assumptions, confounder treatment, limitations, and validation appropriate to the question. HOS-006 owns method governance; HOS-011 records material architecture decisions; HOS-012 governs the required validation evidence. HOS-007 owns mathematical optimization boundaries, not universal causal inference.
 
 A developmental narrative must not convert a short-lived observation or one outcome into a permanent identity statement. It must remain scoped, revisable, and open to counter-evidence.
 
@@ -445,20 +445,20 @@ This is a conceptual mapping. It does not establish current schema ownership, de
 | HOS-008 — UX/UI Detailed Architecture | Distinct presentation of declaration, evidence, uncertainty, interpretation, proposal, review, choice, action, and outcome |
 | HOS-009 — Privacy, Consent & Governance | Permission requirements, withdrawal, deletion, retention, correction, and derived-data invalidation policy |
 | HOS-010 — System Integration & API Contracts | Interface ownership, lifecycle events, eligibility checks, idempotency, ordering, and failure contracts |
-| HOS-011 — Validation, Testing & Acceptance | Testable lifecycle invariants, transition cases, evidence limitations, and acceptance criteria |
+| HOS-011 — Architecture Decision Records | Records material decisions affecting lifecycle semantics, method governance, and unresolved dependencies |
 
 ## 13. Unresolved decisions
 
 | ID | Decision | Why unresolved | Required owner / next step |
 |---|---|---|---|
 | HD-01 | Which lifecycle concepts need durable records versus transient computation? | HOS-002/003 define concepts, not persistence | HOS-006 maps responsibility; later data design requires separate approval |
-| HD-02 | What constitutes sufficient independence for each Pattern method? | Source types and analytical methods differ | HOS-004/HOS-006 method-specific criteria; HOS-011 validation |
-| HD-03 | Which freshness windows apply to which source types and questions? | No universal window is defensible | HOS-006 method specifications; HOS-011 validation |
+| HD-02 | What constitutes sufficient independence for each Pattern method? | Source types and analytical methods differ | HOS-004/HOS-006 method-specific criteria; acceptance evidence governed by HOS-012 |
+| HD-03 | Which freshness windows apply to which source types and questions? | No universal window is defensible | HOS-006 method specifications; acceptance evidence governed by HOS-012 |
 | HD-04 | What user choices are available for each proposal class? | Product-specific consequence and UX differences | HOS-008 and product owner |
 | HD-05 | Which lifecycle changes require explicit user notification? | Depends on purpose, risk, and product surface | HOS-008/HOS-009 |
 | HD-06 | What retention and correction behavior applies to lifecycle records? | Policy and legal requirements are not settled here | HOS-009 |
 | HD-07 | Which lifecycle transitions require external execution authorization? | Depends on action consequence and integration boundary | HOS-009/HOS-010 and product owner |
-| HD-08 | What method is sufficient for a causal claim in any specific use case? | No general causal method is adopted | HOS-006/HOS-011; use-case-specific review |
+| HD-08 | What method is sufficient for a causal claim in any specific use case? | No general causal method is adopted | HOS-006 method specification; HOS-012 verification gate; use-case-specific review |
 | HD-09 | How should a person-authored reflection be distinguished from a confirmed AI-assisted edit? | Requires UX and data provenance decisions | HOS-008/HOS-010 |
 | HD-10 | Which existing Life fields combine multiple semantic concepts? | Requires exact-revision field-level source inspection | Implementation audit only after separate authorization |
 
@@ -494,7 +494,7 @@ HOS-005 is ready for owner review only when:
 - [ ] Immediate withdrawal is not blocked by reconciliation of a prior ambiguous egress attempt.
 - [ ] Historical thresholds, state machines, and formulas are not silently adopted.
 - [ ] Existing Life capability mappings are explicitly conceptual and bounded by verification evidence.
-- [ ] Dependencies on HOS-006 through HOS-011 are explicit.
+- [ ] Dependencies on HOS-006 through HOS-012 are explicit.
 - [ ] No schema, API, service, frontend, AI-provider, deployment, or TECO implementation authorization is implied.
 
 ## 16. Approval record
@@ -510,6 +510,6 @@ HOS-005 is ready for owner review only when:
 - [ ] Uncertainty, correction, withdrawal, and invalidation behavior accepted.
 - [ ] Existing Life capability mapping and limitations accepted.
 - [ ] Open decisions and downstream handoffs accepted.
-- [ ] HOS-006 through HOS-011 dependencies acknowledged.
+- [ ] HOS-006 through HOS-012 dependencies acknowledged.
 
 **Authorization boundary:** Approval of HOS-005 accepts a conceptual lifecycle specification only. It does not authorize database/schema changes, API or service implementation, AI behavior changes, frontend implementation, deployment, or TECO changes. Any implementation requires separate technical specifications and explicit authorization.
