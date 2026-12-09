@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.2  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 734 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.3  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 804 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -756,3 +756,12 @@ The mappings below establish criterion-level traceability only. A mapped criteri
 **Remaining HOS-COV-005 blockers:** (1) explicit non-examples are not consistently present for every canonical concept despite the §15 acceptance criterion; (2) the 17 historical concepts, historical relationship vocabulary, current relationship catalogue, 15 Life capability mappings, 16 invariants, and eight risks still need item-level splitting where their outcomes/evidence are independently reviewable; (3) field-level mapping and exact source-revision evidence are pending; (4) owner approval and decision authority remain TBD; (5) no independent sufficiency review or implementation/runtime evidence exists. Therefore HOS-COV-005 remains **OPEN — INITIAL SOURCE PASS COMPLETE; ITEM-LEVEL DECOMPOSITION, SOURCE CORRECTION, EVIDENCE AND INDEPENDENT REVIEW REQUIRED**. Internal readiness remains 0/12.
 
 No schema, API, service, runtime, solver, UX, or implementation verification is claimed. All RTM rows remain Proposed; owners TBD; acceptance evidence Pending.
+
+
+### HOS-003 item-level crosswalk expansion — RTM v1.3 (2026-12-09)
+
+- Added 70 HOS-003 atomic rows: 19 canonical-concept non-example obligations; 17 historical Human DNA Graph concept dispositions; 19 current proposed relationship-catalogue entries; and 15 existing TEC Life capability mappings.
+- RTM v1.3 contains 804 atomic rows; HOS-003 now has 153. The 17 historical concepts and 19 current relationship entries now have individual trace paths; the 15 Life capability mappings have individual trace paths with their source/ownership limitations preserved.
+- The earlier grouped HOS-003 rows remain as lineage/summary anchors; no duplicate IDs were introduced. All rows remain Proposed, owners TBD, and acceptance evidence Pending.
+- HOS-COV-005 remains OPEN. Remaining source-level work includes the 22 historical relationship names in §9.2, the 16 ontology invariants in §12, the eight risks in §14, and explicit non-example content in §5 for each canonical concept. No source text is deemed compliant merely because a requirement row was added. Field-level code mappings, owner approval, independent review, and evidence remain pending.
+- Structural re-fetch: 804 atomic rows; 804 unique IDs; 36 parent lineage groups; 0 malformed/status/owner/evidence rows; 0 parent-child mismatches.
