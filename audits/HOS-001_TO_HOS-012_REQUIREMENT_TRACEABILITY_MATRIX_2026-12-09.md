@@ -642,11 +642,11 @@ The following 36 IDs are preserved from version 0.2 as lineage anchors. Their no
 
 ## 4. Current traceability status
 
-- **Atomic requirement rows:** 441.
+- **Atomic requirement rows:** 570.
 - **Parent lineage anchors:** 36.
 - **Approved:** 0.
 - **Verified:** 0.
-- **Proposed:** 441.
+- **Proposed:** 570.
 - **Owner assignment:** all atomic rows remain TBD pending explicit accountable-role assignment.
 - **Acceptance evidence:** Pending for all atomic rows; no verification execution is claimed.
 - **Source coverage:** HOS-001 through HOS-012, with document/section references retained on every atomic row.
@@ -667,4 +667,4 @@ A document-content coverage review is recorded in `HOS-001_TO_HOS-012_RTM_COVERA
 
 The review found material traceability gaps, especially in HOS-004 provenance and claim-assessment semantics, HOS-009 privacy/consent governance, and HOS-010 interface/event/idempotency contracts. Additional criterion-level decomposition is required across HOS-002/003/005/006/007/008/011/012. The report identifies source sections and remediation actions.
 
-The 565-row count is an inventory count, not a completeness metric. RTM v0.6 contains 240 HOS-004 rows, 51 HOS-009 rows, and 54 HOS-010 rows, with the latest HOS-009/HOS-010 expansion recorded in the coverage review. HOS-004's second clause-to-row decomposition covers source authority/reference metadata, relationship vocabulary, conflict/absence, quality/confidence, independence, freshness, eligibility, §10.3 fencing/receipt/recovery, all 13 concurrency cases, invalidation, AI/model traceability, all 25 §16 scenarios, failure handling, E-01 through E-11, and all §19 approval gates. HOS-009 and HOS-010 have received substantial but not yet closed coverage expansion; further criterion-level crosswalk remains. The independent third-party review of HOS-COV-001 is pending and is deferred until all twelve HOS documents reach internal readiness. No requirement may be marked Approved or Verified on the basis of decomposition alone. Owners remain TBD, acceptance evidence remains Pending, and no implementation authorization is granted.
+The 570-row count is an inventory count, not a completeness metric. RTM v0.7 contains 240 HOS-004 rows, 51 HOS-009 rows, 54 HOS-010 rows, and expanded acceptance traceability for HOS-002 (39), HOS-003 (27), HOS-005 (24), HOS-006 (20), HOS-007 (24), HOS-008 (26), HOS-011 (15), and HOS-012 (32). HOS-004's second clause-to-row decomposition covers source authority/reference metadata, relationship vocabulary, conflict/absence, quality/confidence, independence, freshness, eligibility, §10.3 fencing/receipt/recovery, all 13 concurrency cases, invalidation, AI/model traceability, all 25 §16 scenarios, failure handling, E-01 through E-11, and all §19 approval gates. HOS-009 and HOS-010 have received substantial but not yet closed coverage expansion; HOS-002/003/005/006/007/008/011/012 have now received a further acceptance-level decomposition pass, but their findings remain open pending source-item crosswalk and evidence review. The independent third-party review of HOS-COV-001 is pending and is deferred until all twelve HOS documents reach internal readiness. No requirement may be marked Approved or Verified on the basis of decomposition alone. Owners remain TBD, acceptance evidence remains Pending, and no implementation authorization is granted.
