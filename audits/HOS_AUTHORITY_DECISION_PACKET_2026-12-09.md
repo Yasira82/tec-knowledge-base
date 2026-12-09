@@ -10,9 +10,11 @@
 
 ## 0. Governance nomination authority — user-confirmed
 
-**Nominating authority:** Product Owner.
+**Nominating authority and product-level acceptance authority:** Product Owner.
 
-The Product Owner is the authority designated to nominate and formally identify the accountable decision-owner roles and required reviewers listed in this packet. This designation does **not** automatically make the Product Owner the technical, privacy, security, identity, operations, or policy decision-maker for every subject area. Each nominated role must have an explicit mandate and scope recorded by the Product Owner before its decisions can be treated as authoritative.
+The Product Owner nominates and formally identifies accountable decision-owner roles and required reviewers. The Product Owner also retains final product-level acceptance authority, subject to mandatory specialist review and independent verification for decisions with technical, privacy, security, identity, operational, or policy implications. This product-level authority does **not** replace specialist decision ownership, waive mandatory controls, or permit the Product Owner to act as the independent reviewer of their own decision. Each delegated role must have an explicit mandate, scope, boundaries, and escalation path recorded before its decisions can be treated as authoritative.
+
+The Product Owner's self-nomination as Identity and Consent Decision Owner is recorded separately and remains subject to specialist review and independent verification.
 
 Required nomination record:
 - Product Owner's identity/role and the source of their mandate: TBD in the project governance record.
@@ -147,4 +149,6 @@ For each decision above, the record is incomplete until all applicable items are
 
 ## 7. Current disposition
 
-This packet is a decision-preparation aid only. It does not assign authorities, select alternatives, change ADR status, close HOS-XDOC/HOS-COV findings, approve HOS-012, or authorize implementation or release. All ADR-HOS-001/002/003 remain PROPOSED until the authorized decision-makers complete the required process.
+The Product Owner approved the proposed governance model on 2026-12-09: final product-level acceptance remains with the Product Owner; specialist decision owners retain decisions within their delegated domains; mandatory independent review is required for material technical, privacy, security, identity, operational, and policy decisions. This approval establishes the governance model direction only. It does not appoint the still-TBD specialist roles, constitute independent review, select ADR alternatives, or approve HOS-012.
+
+This packet remains a decision-preparation aid. It does not close HOS-XDOC/HOS-COV findings or authorize implementation or release. ADR-HOS-001/002/003 remain PROPOSED until their decision records, specialist reviews, independent verification, and acceptance evidence are complete.
