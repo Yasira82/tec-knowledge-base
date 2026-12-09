@@ -304,3 +304,14 @@ The following 36 IDs are preserved from version 0.2 as lineage anchors. Their no
 ## 5. Change control
 
 Changes to this matrix follow HOS-012. Atomic IDs must not be silently reused. Any further split, merge, retirement, or supersession must preserve parent/child lineage and record its rationale. Owner, approval, and evidence fields may be advanced only when supported by explicit authority and retrievable evidence.
+
+
+## 6. Normative coverage review
+
+A document-content coverage review is recorded in `HOS-001_TO_HOS-012_RTM_COVERAGE_REVIEW_2026-12-09.md` (Review ID: `HOS-RTM-COV-2026-12-09-01`).
+
+**Disposition: NOT READY — normative coverage is incomplete / not yet demonstrated.**
+
+The review found material traceability gaps, especially in HOS-004 provenance and claim-assessment semantics, HOS-009 privacy/consent governance, and HOS-010 interface/event/idempotency contracts. Additional criterion-level decomposition is required across HOS-002/003/005/006/007/008/011/012. The report identifies source sections and remediation actions.
+
+The 219-row count is an inventory count, not a completeness metric. Broad source ranges and umbrella rows remain under review. No requirement may be marked Approved or Verified on the basis of this review. Owners remain TBD, acceptance evidence remains Pending, and no implementation authorization is granted.
