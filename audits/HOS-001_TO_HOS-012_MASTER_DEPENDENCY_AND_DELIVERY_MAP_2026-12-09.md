@@ -189,18 +189,30 @@ The dependency graph is a specification dependency graph, not a runtime call gra
 
 ```mermaid
 flowchart TD
+    H1[HOS-001 Master Architecture]
     H2[HOS-002 System Inventory & UX Requirements]
     H3[HOS-003 Domain Model & Ontology]
     H4[HOS-004 Evidence & Provenance]
     H5[HOS-005 Human Development Lifecycle]
-    H9[HOS-009 Privacy, Consent & Governance]
     H6[HOS-006 Engines Architecture]
     H7[HOS-007 Operations Research]
-    H10[HOS-010 Integration & API Contracts]
     H8[HOS-008 UX/UI Detailed Architecture]
+    H9[HOS-009 Privacy, Consent & Governance]
+    H10[HOS-010 Integration & API Contracts]
     H11[HOS-011 Architecture Decision Records]
     H12[HOS-012 Change Control & Release Policy]
-    H1[HOS-001 Master Architecture]
+
+    H1 --> H2
+    H1 --> H3
+    H1 --> H4
+    H1 --> H5
+    H1 --> H6
+    H1 --> H7
+    H1 --> H8
+    H1 --> H9
+    H1 --> H10
+    H1 --> H11
+    H1 --> H12
 
     H2 --> H5
     H3 --> H5
@@ -233,12 +245,26 @@ flowchart TD
     H10 --> H8
     H2 --> H8
 
+    H2 --> H11
+    H3 --> H11
+    H4 --> H11
     H5 --> H11
     H6 --> H11
     H7 --> H11
     H8 --> H11
     H9 --> H11
     H10 --> H11
+
+    H2 --> H12
+    H3 --> H12
+    H4 --> H12
+    H5 --> H12
+    H6 --> H12
+    H7 --> H12
+    H8 --> H12
+    H9 --> H12
+    H10 --> H12
+    H11 --> H12
 ```
 
 HOS-009 is intentionally started early and developed as a cross-cutting policy stream. HOS-010 may record provisional boundary candidates earlier, but its normative interface contracts must not be frozen until upstream ownership and semantics are stable.
