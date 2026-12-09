@@ -354,3 +354,23 @@ This correction repairs register structure only. It does not close the remaining
 **Review sequencing.** The independent third-party review of the complete HOS-001–HOS-012 bundle is deferred until the internal review register shows all twelve documents at internal-readiness candidate. HOS-COV-001 remains externally pending until that final-bundle review; this does not suspend internal work. HOS-COV-002 and HOS-COV-003 remain internal blockers pending detailed RTM coverage remediation. HOS-COV-004 through HOS-COV-011 remain open findings to be assessed and remediated as appropriate.
 
 **Current limitation.** This update does not claim that all twelve documents are internally ready. It records a verified RTM structure repair and source-version alignment while preserving the outstanding coverage findings and all open ADRs.
+
+
+### 7.4 HOS-009 / HOS-010 detailed coverage expansion — RTM v0.6 — 2026-12-09
+
+The next internal remediation pass added **67 atomic rows** to the main RTM table:
+
+- **HOS-009:** +35 rows, bringing its total to 51. Added traceability for processing-purpose inventory fields, source/derived classification, unclassified-data denial, sensitive logging restrictions, purpose-scoped identifiers, context-field necessity, purpose-bound permission, grant/change attribution, in-flight withdrawal cases, source/derived lifecycle invalidation, serving-time eligibility, tombstone safeguards, partial dependencies, retention/erasure/backup treatment, export authorization, audit minimization/access, exception records, provider due diligence/routing/fallback, operator separation of duties, and audit-sink failure.
+- **HOS-010:** +32 rows, bringing its total to 54. Added traceability for interface ownership/classification, request/response context, C-69 alignment, event identity and chronology, ordering scope, permission-decision binding, critical-boundary rechecks, lifecycle-event validation/replay protection, idempotency fingerprints/expiry/outcome persistence, asynchronous cancellation/retry, egress ordering authority, receipt binding, ambiguous-outcome recovery, trust boundaries, contract compatibility, verification levels, evidence metadata, and failure behavior.
+
+**RTM v0.6 structural validation:**
+
+- 508 atomic rows in the main register table.
+- 508 unique atomic IDs; no duplicates.
+- 36 parent lineage anchors; child-ID lists regenerated from the actual atomic rows.
+- HOS-004 = 240; HOS-009 = 51; HOS-010 = 54.
+- Every atomic row has eight data columns; no atomic rows remain outside the main table.
+- All rows remain Proposed; owners remain TBD; acceptance evidence remains Pending.
+- Current RTM blob SHA: `b06e73507f76217443aa46e3d02f01a6453704de`.
+
+**Disposition:** HOS-COV-002 and HOS-COV-003 have received substantial RTM decomposition, but are **not closed**. The new rows do not by themselves prove complete clause-to-row coverage of every HOS-009/HOS-010 approval criterion, open-decision record, or independently verifiable sub-obligation. A further internal crosswalk is required before either finding can be marked remediated. No authority, provider, retention period, API schema, event ordering model, or implementation option was selected by this expansion.
