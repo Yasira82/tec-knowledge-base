@@ -647,7 +647,7 @@ These are acceptance scenarios for a later test specification, not evidence that
 | E-01 | Canonical source revision strategy | Existing source modules may not expose immutable revisions | HOS-010 / implementation design |
 | E-02 | Exact independence taxonomy | Depends on source types and analytical methods | HOS-006 / method specifications |
 | E-03 | Freshness windows per source type | Domain-specific and use-case-dependent | HOS-006 / method specifications |
-| E-04 | Whether any evidence-quality rubric is needed | No validated universal weighting exists | HOS-011 |
+| E-04 | Whether any evidence-quality rubric is needed | No validated universal weighting exists | HOS-004 method-specific specification; material architecture decision recorded in HOS-011 |
 | E-05 | Confidence representation and calibration | Requires empirical validation | HOS-011 |
 | E-06 | Event/eligibility notification contract | Depends on source ownership and service boundaries | HOS-010 |
 | E-07 | Derived-result retention and deletion details | Policy and legal requirements are not settled here | HOS-009 |
