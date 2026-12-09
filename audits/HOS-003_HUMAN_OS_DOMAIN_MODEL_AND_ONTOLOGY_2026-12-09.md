@@ -1,7 +1,7 @@
 # TEC Life — Human OS Domain Model & Ontology
 
 **Document ID:** HOS-003  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2026-12-09  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
@@ -512,7 +512,7 @@ HOS-003 is ready for owner approval only when:
 ## 17. Approval record
 
 **Document:** HOS-003  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
