@@ -1267,7 +1267,7 @@ No implementation, adapter, runtime, contract test, preflight, CI, deployment, o
 
 ## HOS-010 v0.5 second-pass remediation and cross-document reconciliation — 2026-12-09
 
-**Review scope:** HOS-010 v0.5 §§13.1–13.11, 17, 21–22; HOS-004 v0.6 §10.3 including metadata and concurrency cases (a)–(m); HOS-009 v0.3 §§8.3–8.4; HOS-011 ADR-HOS-001/002/003; RTM v2.7 rows HOS-010-AR-002-58..73; and CR-HOS-010-2026-12-09-001 follow-on amendment.
+**Review scope:** HOS-010 v0.5 §§13.1–13.11, 17, 21–22; HOS-004 v0.6 §10.3 including metadata and concurrency cases (a)–(m); HOS-009 v0.3 §§8.3–8.4; HOS-011 ADR-HOS-001/002/003; RTM v2.8 rows HOS-010-AR-002-58..85; and CR-HOS-010-2026-12-09-001 follow-on amendment.
 
 **Review type and limitation:** Internal source-to-source reconciliation by the same workflow. It is not independent sign-off, adapter feasibility proof, test execution, or owner acceptance.
 
@@ -1279,11 +1279,11 @@ No implementation, adapter, runtime, contract test, preflight, CI, deployment, o
 4. **Transport-first race:** Verifiable boundary acceptance may establish EGRESS_CROSSED before WITHDRAWAL_ACCEPTED; later receipt reconciliation and durable commit chronology remain separate facts. Unknown order remains unknown.
 5. **HOS-009 in-flight states:** HOS-010 §13.11 maps not-yet-released, processing-in-progress, verifiably handed-off, ambiguous, authority-unavailable, adapter-unavailable, and cancellation-failure states to explicit integration outcomes and evidence boundaries.
 6. **Concurrency acceptance:** HOS-010 §13.8 now contains thirteen cases A–M corresponding to HOS-004 §10.3 (a)–(m), each with an injected race/fault, expected outcome, and minimum independent evidence.
-7. **Traceability:** RTM v2.7 adds HOS-010-AR-002-62..73; HOS-010-RQ-002 now has 73 children. Structural recount: 2,248 atomic rows, 2,248 unique IDs, 37 parent lineage groups, zero duplicate IDs in the current register recount. All rows remain Proposed; owners TBD; evidence Pending.
+7. **Traceability:** RTM v2.7 added HOS-010-AR-002-62..73; the follow-on v2.8 amendment narrows AR-002-73 to HOS-004 case (a) and adds AR-002-74..85 for cases (b)–(m). HOS-010-RQ-002 now has 85 children. Structural recount: 2,260 atomic rows, 2,260 unique IDs, 37 parent lineage groups, zero duplicate IDs, no malformed atomic rows, and exact parent-child membership. All rows remain Proposed; owners TBD; evidence Pending.
 
 ### Updated cross-document findings
 
-- **HOS-XDOC-002-R1 — draft-text omission:** The identified omissions (provisional token lifecycle, final-boundary revalidation, stale-token/queue suppression, HOS-009 in-flight-state mapping, full audit metadata, and thirteen concurrency cases) are now addressed in HOS-010 v0.5 and RTM v2.7. This is a draft remediation only.
+- **HOS-XDOC-002-R1 — draft-text omission:** The identified omissions (provisional token lifecycle, final-boundary revalidation, stale-token/queue suppression, HOS-009 in-flight-state mapping, full audit metadata, and thirteen concurrency cases) are now addressed in HOS-010 v0.5 and RTM v2.8. Each HOS-004 §10.3 concurrency case (a)–(m) now has an individual HOS-010 RTM row and an explicit source-case label in HOS-010 §13.8. This is a draft remediation only.
 - **HOS-XDOC-002 — overall finding:** Remains OPEN/BLOCKER until an independent reviewer confirms semantic alignment, the selected adapter demonstrates final-fence/cancellation/receipt/recovery feasibility, required negative-path/contract tests pass, and authorized owners accept the contract. No adapter is selected or evidenced in this change.
 - **HOS-XDOC-001:** Remains OPEN/BLOCKER. Identity/LifeConsent authority and the relationship to the Egress/Withdrawal Ordering Authority remain unresolved under ADR-HOS-001/003.
 - **HOS-COV-003:** Remains OPEN/BLOCKER. C-69/C-17 reconciliation, named interface/operations owners, adapter feasibility, contract/negative-path tests, independent security/integration review, and owner acceptance remain outstanding.
@@ -1296,3 +1296,37 @@ HOS-010 v0.5 remains DRAFT — FOR ARCHITECTURAL REVIEW and is not internally re
 No tests, adapter tests, CI, preflight, runtime, provider, deployment, migration, or production behavior were executed or verified. No owner approval, ADR acceptance, implementation authorization, or release authorization is granted.
 
 **Disposition:** The previously recorded HOS-XDOC-002-R1 text gap is remediated in the current draft and traceability matrix; the overall HOS-XDOC-002 finding remains OPEN pending independent and implementation-feasibility evidence. HOS-XDOC-001 and HOS-COV-003 remain OPEN/BLOCKER.
+
+
+## HOS-010 v0.5 concurrency traceability refinement — RTM v2.8 — 2026-12-09
+
+**Purpose:** Complete the cross-document pass against HOS-004 §10.3 by checking not only that HOS-010 contains thirteen scenarios, but that each scenario is independently traceable in the RTM.
+
+### Finding and correction
+
+The prior RTM v2.7 row `HOS-010-AR-002-73` grouped all thirteen HOS-004 §10.3 cases (a)–(m) into one requirement. Although HOS-010 §13.8 had thirteen distinct scenario rows, the RTM mapping was not atomic enough to support independent acceptance/evidence per case. This was a traceability granularity defect, not a missing HOS-010 scenario.
+
+Corrected in RTM v2.8:
+- `HOS-010-AR-002-73` now maps only HOS-004 §10.3(a) / HOS-010 §13.8(A).
+- `HOS-010-AR-002-74..85` separately map HOS-004 §10.3(b)–(m) / HOS-010 §13.8(B)–(M).
+- HOS-010 §13.8 now includes an explicit HOS-004 source-case column, so the A–M to (a)–(m) correspondence is visible and reviewable.
+- Case (l) explicitly requires acknowledging withdrawal as effective after the durable fence while disclosing that prior-egress reconciliation remains pending.
+- Case (m) requires the documented owner/escalation path; until the authority and owner are assigned under ADR-HOS-002, the blocker remains open and protected handoffs must not resume.
+
+### Structural verification
+
+- RTM v2.8: **2,260 atomic rows**, **2,260 unique IDs**, **zero duplicate IDs**, **zero malformed atomic rows**, and exact Parent/Child membership across **37 parent groups**.
+- `HOS-010-RQ-002`: **85 child obligations**.
+- HOS-010: **303 atomic requirements**.
+- All rows remain Proposed; accountable owners remain TBD; acceptance evidence remains Pending.
+
+### Cross-document reconciliation outcome
+
+- **HOS-004 v0.6 §10.3:** all thirteen concurrency cases (a)–(m) are individually represented; HOS-010 now maps them one-to-one in its acceptance matrix and RTM.
+- **HOS-009 v0.3 §§8.3–8.4:** immediate durable withdrawal fence, acknowledgement only after fence commit, unknown-outcome handling, and no-recall semantics remain aligned. HOS-010 case (l) now makes the user acknowledgement boundary explicit.
+- **HOS-011 v0.2 ADR-HOS-001/002/003:** all remain PROPOSED. Consent authority, recovery/escalation ownership, and event-order representation remain unresolved and are not silently decided by this text refinement.
+- **HOS-012 v0.2:** material change, ADR, affected-owner, independent review, explicit approval, implementation authorization, and release authorization remain separate gates. HOS-012 itself remains DRAFT with no effective approval record.
+
+**Disposition:** The thirteen-case HOS-004/HOS-010/RTM traceability gap is remediated at draft-text and mapping level. It is not implementation evidence and does not close HOS-XDOC-002 or HOS-COV-003. HOS-XDOC-001 remains OPEN/BLOCKER. HOS-XDOC-002 remains OPEN pending independent review, selected-adapter feasibility evidence, contract/negative-path tests, and owner acceptance. Internal readiness remains **0/12**; third-party review remains deferred.
+
+No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, or implementation authorization was executed or granted.
