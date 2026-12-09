@@ -44,8 +44,8 @@ This document is downstream of:
 | Source | Role in HOS-005 |
 |---|---|
 | HOS-002 v0.5 | Product boundaries, existing Life Core inventory, gaps, UX requirements, privacy and approval constraints |
-| HOS-003 v0.2 | Canonical conceptual vocabulary and ontology invariants |
-| HOS-004 v0.5 | Evidence lineage, analysis-run provenance, source eligibility, invalidation, and egress/withdrawal reliability |
+| HOS-003 v0.3 | Canonical conceptual vocabulary and ontology invariants |
+| HOS-004 v0.6 | Evidence lineage, analysis-run provenance, source eligibility, invalidation, and egress/withdrawal reliability |
 | LIFE_HUMAN_OS_VISION_DRAFT_2026-12-06 | Product vision and consent/user-choice constraints; remains a draft |
 | LIFE_HUMAN_DEVELOPMENT_REPORTS_2026-10-17 | Historical design input only; not authoritative for current entities, thresholds, formulas, or state machines |
 
