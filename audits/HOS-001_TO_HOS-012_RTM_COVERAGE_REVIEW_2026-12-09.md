@@ -1207,3 +1207,57 @@ All new rows remain Proposed, owners TBD, acceptance evidence Pending. No row is
 ### Validation boundary
 
 Documentation structure and source text were updated. No automated tests, adapter tests, CI, preflight, runtime, provider, deployment, migration, or production behavior were exercised or verified. No implementation or release authorization is granted.
+
+
+## HOS-010 v0.4 second-pass cross-document review against HOS-004 / HOS-009 — 2026-12-09
+
+**Review scope:** HOS-010 v0.4 §§9, 13.1–13.8, 14, 17, 21–22; HOS-004 v0.6 §10.3; HOS-009 v0.3 §§7.3, 8.3–8.4, 13–14; HOS-011 ADR-HOS-001/002/003; RTM v2.6 rows HOS-010-AR-002-26..61; and CR-HOS-010-2026-12-09-001.
+
+**Review limitation:** This is an internal second-pass review by the same authoring/review workflow. It is not an independent reviewer sign-off, adapter feasibility proof, test execution, or owner acceptance.
+
+### Confirmed alignment
+
+1. HOS-010 v0.4 §§13.5–13.7 now explicitly express the three previously missing reliability obligations: serialization through durable terminal-outcome commit, durable/queryable/verifiable attempt-bound recovery evidence, and same-attempt recovery under the same logical ordering authority.
+2. HOS-010 §13.5 correctly distinguishes the durable commit sequence from proof of actual Server Egress Boundary event order. §§13.6–13.7 preserve original-attempt identity and idempotent reconciliation.
+3. HOS-010 §§13.2 and 13.7 preserve immediate withdrawal fencing independently of prior-attempt reconciliation. This is consistent with HOS-009 §§8.3–8.4 and HOS-004 §10.3.
+4. The amendment remains technology-neutral. It does not select a database, transaction, lock, broker, receipt format, provider, adapter, or service topology.
+5. RTM v2.6 rows 58–61 accurately map the four newly added HOS-010 obligations. Their Proposed / owner TBD / evidence Pending state is appropriate.
+
+### HOS-XDOC-002-R1 — final-fence token and in-flight race semantics are not yet fully translated into HOS-010
+
+**Severity:** BLOCKER for protected transport-adapter acceptance.  
+**Affected sources:** HOS-004 §10.3 definitions and steps 2–4, 6, 8–9 and concurrency cases (a)–(g); HOS-009 §§8.3–8.4 and 14; HOS-010 §§9.2, 13.1–13.8, 17 and 21; RTM HOS-010-AR-002-26..61.
+
+The v0.4 amendment closes the specific terminal-commit / durable-receipt / same-attempt-recovery text omission, but the clause-to-clause comparison identifies a remaining integration-contract gap:
+
+- HOS-004 §10.3 explicitly defines the initial eligibility token as **provisional**, requires it to travel through processing, and states that it grants no durable right to release. HOS-010 mentions the current epoch and final validation, but does not state this complete token lifecycle and binding explicitly in §13.
+- HOS-004 specifies the decisive race outcomes: if the withdrawal fence wins before transport acceptance, the token is stale and the response must be cancelled/suppressed; if transport acceptance is proven first, the event history must represent EGRESS_CROSSED before WITHDRAWAL_ACCEPTED; if the order cannot be proven, preserve EGRESS_OUTCOME_UNKNOWN. HOS-010's current §13.8 scenarios do not explicitly enumerate the stale-token / application-queue cancellation race and its negative assertion that no protected bytes cross.
+- HOS-009 §8.4 distinguishes not-yet-released work, processing in progress with no final handoff, verifiably handed-off work, ambiguous outcomes, and authority/adapter unavailability. HOS-010 has compatible high-level fail-closed language, but does not yet map each state to its integration-level cancellation, suppression, invalidation, or evidence outcome.
+- RTM rows 26–61 do not provide a distinct atomic row for the provisional-token lifecycle and stale-token rejection at the final handoff, nor separate rows for the in-flight state/race outcomes where they require independently reviewable evidence.
+
+**Required remediation before HOS-XDOC-002 can close:**
+
+1. Add a technology-neutral HOS-010 clause defining the provisional eligibility/fencing token: scope binding (subject, purpose, data categories/operation), current epoch/version, propagation through processing, and mandatory final-boundary revalidation by the same logical ordering authority.
+2. State the explicit pre-acceptance race rule: if withdrawal commits first, the token is stale, any application/server-controlled queued response is cancelled or suppressed, and no protected bytes may cross the Server Egress Boundary.
+3. State the explicit transport-first rule: only verifiable boundary acceptance evidence may establish EGRESS_CROSSED before WITHDRAWAL_ACCEPTED; later reconciliation must preserve that event-order proof separately from commit chronology.
+4. Map HOS-009 §8.4's in-flight states to explicit integration outcomes, including authority/adapter outage and cancellation failure. Unknown ordering must remain unknown and fail closed.
+5. Add atomic RTM rows for the above obligations and for independently verifiable race scenarios. Keep all new rows Proposed, owners TBD, and evidence Pending.
+6. Update the controlled change record and affected-owner/ADR links under HOS-012. Do not select an adapter or implementation primitive in the specification.
+
+### ADR and governance disposition
+
+- **ADR-HOS-001:** remains PROPOSED. Identity consent-state ownership, LifeConsent's role, and the relationship to the Egress/Withdrawal Ordering Authority remain unresolved.
+- **ADR-HOS-002:** remains PROPOSED. Recovery/escalation/on-call ownership and resume authority remain unassigned.
+- **ADR-HOS-003:** remains PROPOSED. No event-order proof / reconciliation-commit representation is selected.
+- **HOS-012 / CR-HOS-010-2026-12-09-001:** the controlled change record exists as PROPOSED. The amendment is not effective until required independent review and authorized approvals are recorded.
+- **RTM v2.6:** rows 58–61 are structurally mapped to HOS-010 v0.4. This pass does not claim a full RTM semantic recount or close HOS-COV-003.
+
+### Updated disposition
+
+- **HOS-XDOC-002:** PARTIALLY REMEDIATED IN DRAFT; remains OPEN/BLOCKER because HOS-XDOC-002-R1 is outstanding. The three v0.4 additions are textually aligned with HOS-004; final-fence token, stale-token/queue race, and HOS-009 in-flight-state translation still require remediation and independent review.
+- **HOS-XDOC-001:** OPEN/BLOCKER; no authority decision is inferred.
+- **HOS-COV-003:** OPEN/BLOCKER; named interface/operations owners, C-17/C-69 reconciliation, adapter feasibility evidence, contract/negative-path tests, independent security/integration review, and owner acceptance remain outstanding.
+- **HOS-010:** DRAFT v0.4; not internally ready.
+- **Twelve-document internal readiness:** 0/12. The independent third-party review remains deferred until all twelve documents reach internal readiness, as agreed.
+
+No implementation, adapter, runtime, contract test, preflight, CI, deployment, owner approval, ADR acceptance, or release verification is claimed.
