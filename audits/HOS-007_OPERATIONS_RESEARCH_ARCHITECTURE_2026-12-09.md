@@ -1,7 +1,7 @@
 # TEC Life — Operations Research Architecture
 
 > **Document ID:** HOS-007  
-> **Version:** 0.2  
+> **Version:** 0.3  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -38,9 +38,9 @@ OR is a proposed analytical capability within TEC Life. It is not an existing ve
 | Source | Role |
 |---|---|
 | HOS-002 v0.5 | Defines OR as a proposed Life capability and identifies candidate methods/use cases |
-| HOS-003 v0.3 | Defines Goal, Context, constraints, Human Decision, Action, and Outcome semantics |
+| HOS-003 v0.4 | Defines Goal, Context, constraints, Human Decision, Action, and Outcome semantics |
 | HOS-004 v0.6 | Defines evidence lineage, source eligibility, method traceability, and invalidation |
-| HOS-005 v0.2 | Defines the human-development lifecycle and explicit choice boundary |
+| HOS-005 v0.3 | Defines the human-development lifecycle and explicit choice boundary |
 | HOS-006 v0.2 | Defines the OR solver as a bounded capability separate from AI reasoning and human choice |
 | HOS-009 v0.2 | Defines permission, retention, deletion, and operator governance constraints |
 
@@ -374,7 +374,7 @@ HOS-007 is ready for owner review only when:
 ## 21. Approval record
 
 **Document:** HOS-007  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
