@@ -1,7 +1,7 @@
 # TEC Life — HOS-001 to HOS-012 Master Dependency & Delivery Map
 
 > **Document ID:** HOS-001–HOS-012 Master Dependency & Delivery Map  
-> **Version:** 0.1  
+> **Version:** 0.2  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -365,7 +365,7 @@ Each decision must be assigned to its owning document and authority before it is
 ## 12. Approval record
 
 **Document:** HOS-001–HOS-012 Master Dependency & Delivery Map  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
