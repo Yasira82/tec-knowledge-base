@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.5  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2232 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.9 (blob `1e92fd898ce7f69f3b966ab2fd311c2983767352`)  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2261 atomic rows; 37 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -1367,3 +1367,61 @@ No OR formulation, solver, UX behavior, permission policy, or integration contra
 **Disposition:** This pass improves source-clause precision and historical/current-version clarity only. It does not change requirement meaning, owner assignment, evidence status, or approval status. All 2,261 RTM rows remain Proposed; owners remain TBD; acceptance evidence remains Pending. HOS-XDOC-001, HOS-XDOC-002, and HOS-COV-003 remain open. ADR-HOS-001/002/003 remain PROPOSED; HOS-012 remains DRAFT with no effective approval record. Internal readiness remains **0/12**; third-party review remains deferred.
 
 No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, implementation authorization, or release authorization was executed or granted.
+
+
+## Full-bundle cross-document consistency review — 2026-12-09 (HOS-003 content excluded)
+
+**Scope:** Re-fetched and reviewed HOS-001, HOS-002, HOS-004, and HOS-005 through HOS-012 from `docs/hos-005-010-dependency-map`, together with the master dependency/delivery map and RTM v2.9. **HOS-003 was explicitly excluded from content inspection and semantic review**, per the review instruction. Its content, ontology, and acceptance criteria are not assessed in this addendum.
+
+### 1. Cross-document consistency confirmed
+
+- **Product boundary:** HOS-001, HOS-002, HOS-006, HOS-007, HOS-010, and the dependency map consistently keep TEC Life Human OS separate from TECO Decision Core. No shared runtime, database, identity authority, decision engine, or deployment dependency is implied.
+- **Authority hierarchy:** HOS-001 assigns domain specifications their own normative scope, HOS-011 records material decisions without silently overriding domain specifications, and HOS-012 governs controlled change and release. The dependency map's handoff register follows these roles.
+- **Human agency and lifecycle:** HOS-005 keeps proposal, human review, human decision, selected step, action, outcome, and reflection distinct. HOS-006/007 preserve the boundary between deterministic computation, AI assistance, solver output, and human choice; HOS-008's UX requirements reflect these distinctions.
+- **Evidence and uncertainty:** HOS-004's lineage, reproducibility, invalidation, and uncertainty model is carried into HOS-005/006/007/008/010 without treating unknown or insufficient evidence as positive evidence.
+- **Withdrawal and egress:** HOS-004 §10.3, HOS-009 §§8.3–8.4, and HOS-010 §§13.2/13.8–13.11 remain aligned on immediate durable withdrawal fencing, denial of new protected processing/handoffs after the fence, in-flight suppression, unresolved prior egress, attempt-bound receipt/recovery evidence, and the prohibition on claiming that already handed-off bytes can be recalled. The distinction between boundary-event order and later reconciliation-commit chronology remains intentionally open under ADR-HOS-003.
+- **Governance boundary:** HOS-011 ADR-HOS-001/002/003 remain PROPOSED; HOS-012 has no effective approval record. No authority, recovery owner, or chronology model is inferred by this review.
+
+### 2. Source-version reference corrections completed
+
+The current HOS-007 source is v0.4. Two downstream source-basis tables still referred to v0.3. Both references were corrected without changing normative behavior:
+
+- **HOS-008 §3:** HOS-007 v0.3 → v0.4. The source-baseline correction note was expanded accordingly. Updated file SHA: `8fea0d2c8f44cba65f28072260548f8f168b4a2e`; commit: `fb72992ad392fde5e334501cb29e754ff00a4f9d`.
+- **HOS-010 §3:** HOS-007 v0.3 → v0.4. A non-normative source-baseline correction note was added. Updated file SHA: `fa333f042476fa034073536f0a9e305f299a9566`; commit: `90498316c63fba692a8972f7eb80a887bee2ff06`.
+
+Both files were re-fetched after the writes. Each now contains HOS-007 v0.4 and no longer contains the stale HOS-007 v0.3 source-basis row.
+
+### 3. Residual cross-document and governance findings
+
+- **HOS-XDOC-001 — OPEN/BLOCKER:** Identity/C-17 consent-state authority versus the LifeConsent capability and the Egress/Withdrawal Ordering Authority relationship remains unresolved. ADR-HOS-001/003 are still PROPOSED.
+- **HOS-XDOC-002 — OPEN/BLOCKER:** The identified HOS-010 draft-text omissions are addressed, but independent semantic review, selected-adapter feasibility, contract/negative-path tests, and authorized owner acceptance remain absent.
+- **HOS-COV-001..011 — OPEN:** Source traceability improvements do not constitute independent semantic acceptance, owner approval, or evidence of implementation. HOS-COV-001 remains externally pending; HOS-COV-002/003 remain high-consequence authority/integration blockers; HOS-COV-004..011 retain their documented evidence, owner, independent-review, and acceptance gates.
+- **HOS-012 emergency-change clarification:** §§3 and 9 identify a named incident authority, minimum safe scope, and retrospective review, but do not set (a) a non-waivable minimum control baseline for emergency changes, (b) a maximum time window for retrospective review/evidence completion, or (c) escalation if that window is missed. The policy owner must decide whether these controls belong in HOS-012 or a mandatory emergency-change runbook. This is a policy-definition gap to disposition under HOS-COV-011; it is not a claim about deployed incident behavior.
+- **Owner and authority assignments:** The reviewed specifications still leave accountable domain/policy/release/emergency authorities and independent reviewers unassigned. The open ADRs cannot be accepted by inference or by this review.
+
+### 4. RTM v2.9 structural recheck
+
+Re-fetched the current RTM file at SHA `1e92fd898ce7f69f3b966ab2fd311c2983767352` and checked the actual atomic register rows:
+
+- 2,261 atomic rows and 2,261 unique IDs; no duplicate IDs.
+- 37 parent-lineage rows.
+- Every atomic row has the expected eight data columns.
+- All 2,261 rows remain Proposed; every owner remains TBD; every acceptance-evidence field remains Pending.
+- No malformed/status/owner/evidence drift was found in the checked rows.
+
+This confirms register structure and field-state consistency only. It does not establish completeness of normative coverage, requirement satisfaction, acceptance, or verification.
+
+### 5. Stacked-PR integration boundary
+
+PR #310 remains open, Draft, and unmerged. Its recorded base SHA is `823ffe0f0db70f7513e34f7c056b87a2a2854240`; PR #309's current head is `bba83dd1289fb6a07d1aef61e9ad83ddd4329664`. GitHub comparison shows PR #309 is one commit ahead of PR #310's base. That intervening commit changes only `audits/HOS-003_HUMAN_OS_DOMAIN_MODEL_AND_ONTOLOGY_2026-12-09.md`. HOS-003 was not opened or reviewed in this pass. After PR #309 is merged, PR #310 must be retargeted/rebased to the resulting main branch and its complete combined diff rechecked; this integration step must not be represented as a review of HOS-003 content.
+
+### 6. Current disposition
+
+- The eleven in-scope documents remain DRAFT — FOR ARCHITECTURAL REVIEW and pending explicit owner approval.
+- HOS-003 remains outside this review scope.
+- HOS-011 ADR-HOS-001/002/003 remain PROPOSED; HOS-012 remains DRAFT with no effective approval record.
+- RTM v2.9 remains Proposed-only, owners TBD, and evidence Pending.
+- Twelve-document internal readiness remains **0/12**. The third-party review remains deferred until the internal readiness gates are met.
+- No automated tests, preflight, CI, runtime, adapter, solver, UX/usability, accessibility, deployment, migration, or production verification was executed. No implementation, merge, release, or deployment authorization is granted.
+
+**Disposition:** This pass confirms the principal cross-document boundaries and corrects two stale HOS-007 source-version references. It does not close any HOS-COV or HOS-XDOC finding and does not advance any document or RTM status.
