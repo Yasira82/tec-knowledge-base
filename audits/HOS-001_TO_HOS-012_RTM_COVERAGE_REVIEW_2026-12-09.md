@@ -1164,3 +1164,46 @@ This snapshot supersedes the earlier first-pass table for current review disposi
 **Current readiness result: 0/12 internal-readiness candidates.** The source-clause passes and RTM decomposition establish traceability work only. A document cannot become a readiness candidate while its material coverage findings, cross-document blockers, accountable owners, acceptance evidence, independent review, or required owner approval remain open.
 
 **Next internal work sequence:** (1) resolve HOS-XDOC-001 through the authorized ADR-HOS-001/003 process; (2) prepare the HOS-010 v0.4 technology-neutral terminal-outcome/receipt clarification and its HOS-012 change record; (3) add the missing atomic RTM requirements without advancing any status; (4) re-run the cross-document review against the revised HOS-004/HOS-009/HOS-010/HOS-012 set; (5) reassess readiness only from explicit evidence and approvals. The third-party review remains deferred until all twelve documents reach internal readiness, as agreed.
+
+
+---
+
+## HOS-010 v0.4 reliability-contract amendment and controlled change record — 2026-12-09
+
+**Change record:** `audits/CR-HOS-010-2026-12-09-001_EGRESS_RECOVERY_CONTRACT.md`  
+**Change ID:** `CR-HOS-010-2026-12-09-001`  
+**Disposition:** Documentation amendment drafted; pending affected-owner, independent, ADR, and security/privacy review. Not approved.
+
+### Amendment completed in the working PR branch
+
+HOS-010 was advanced from v0.3 to v0.4 with new §§13.5–13.8:
+- serialized final-fence validation, transport-boundary acceptance/rejection, and durable terminal-outcome commit under the same logical ordering authority for resolved handoffs;
+- durable, queryable, verifiable, idempotently correlatable receipt or equivalent recovery evidence, bound to the original attempt, scope, epoch, and defined boundary;
+- same-attempt recovery and idempotent reconciliation under the same ordering authority;
+- separate treatment of actual boundary-event ordering proof and later reconciliation-commit chronology;
+- additional crash, replay, concurrency, and withdrawal acceptance scenarios.
+
+The failure semantics and HOS-010 acceptance/approval checklists were extended to require these guarantees. No implementation technology or provider was selected.
+
+### RTM v2.6 delta
+
+Four atomic rows were added:
+- `HOS-010-AR-002-58`: serialized terminal-outcome commit;
+- `HOS-010-AR-002-59`: durable/queryable/verifiable attempt-bound receipt or equivalent evidence;
+- `HOS-010-AR-002-60`: same-attempt recovery under the same ordering authority;
+- `HOS-010-AR-002-61`: separate boundary-event order proof from reconciliation-commit chronology.
+
+Parent `HOS-010-RQ-002` now has 61 child obligations. The register header is v2.6. The prior v2.5 total was 2,232; the four-row delta implies 2,236 if no other rows changed. This is not represented as a fresh full-register recount.
+
+All new rows remain Proposed, owners TBD, acceptance evidence Pending. No row is Approved or Verified.
+
+### Cross-document disposition
+
+- HOS-XDOC-002's **specification omission has been addressed in draft text**, but the finding remains OPEN pending independent comparison of HOS-010 v0.4 against HOS-004 §10.3, HOS-009 policy consequences, RTM completeness, adapter-contract feasibility evidence, and explicit owner acceptance.
+- HOS-XDOC-001 remains OPEN/BLOCKER. The permission-authority / LifeConsent / Egress-Withdrawal Ordering Authority relationship is not resolved; ADR-HOS-001 and ADR-HOS-003 remain open.
+- HOS-COV-003 remains OPEN. The amendment does not supply named owners, actual adapter/provider evidence, contract tests, or independent approval.
+- HOS-010 remains DRAFT — FOR ARCHITECTURAL REVIEW. Internal readiness remains 0/12. Third-party review remains deferred until all twelve documents reach internal readiness.
+
+### Validation boundary
+
+Documentation structure and source text were updated. No automated tests, adapter tests, CI, preflight, runtime, provider, deployment, migration, or production behavior were exercised or verified. No implementation or release authorization is granted.
