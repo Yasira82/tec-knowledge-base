@@ -422,3 +422,33 @@ The first pass found the following core invariants consistently expressed across
 The current source-version references were aligned in HOS-005, HOS-007, HOS-008, HOS-009, HOS-010, and the master dependency map. The aligned versions are HOS-002 v0.5, HOS-003 v0.3, HOS-004 v0.6, and HOS-005 through HOS-010 v0.2. This correction does not change document authority or approval status.
 
 **Overall disposition remains NOT READY for the final twelve-document external review.** Internal work continues. The independent third-party review is pending and will be requested only after the internal readiness register reaches 12/12. All requirements remain Proposed, all owners remain TBD, all acceptance evidence remains Pending, all three HOS-011 ADRs remain Proposed/open, and implementation/release authorization remains None.
+
+
+### 7.6 Acceptance-level decomposition across the remaining HOS documents — RTM v0.7 — 2026-12-09
+
+The next internal pass added **62 atomic rows** to RTM v0.7, each with an exact source subsection, one stated obligation, a planned verification method, TBD owner, Pending evidence, and Proposed status.
+
+| Document | Added rows | Current RTM rows | New coverage focus |
+|---|---:|---:|---|
+| HOS-002 | 12 | 39 | Journeys A–G individually; screen inventory; evidence semantics; missing interaction states; accessibility/responsive/usability scope; UX deliverables and approval gate. |
+| HOS-003 | 8 | 27 | Concept definitions/non-examples; epistemic source classes; relationship direction/temporal/deletion semantics; historical-state non-adoption; causal relation semantics; field-level mapping evidence; domain/layer boundaries; O-01–O-10 crosswalk. |
+| HOS-005 | 9 | 24 | Lifecycle entry/transition contracts; proposal/review/decision/action boundaries; row-level transition matrix; correction lineage; withdrawal/deletion distinction; method change and absent follow-up; temporal/associative/causal claims; HD-01–HD-10 crosswalk. |
+| HOS-006 | 6 | 20 | Capability contract boundaries; AI/deterministic/solver/human/execution separation; invocation traceability; privacy-equivalent fallback; capability-specific failure/invalidation; unresolved ownership decisions. |
+| HOS-007 | 8 | 24 | Variable domains/units; pre-solver validation; unknown required input handling; distinct solver outcomes; result validation/no auto-execution; PoC evidence; first-use-case decision; OR-01–OR-10 crosswalk. |
+| HOS-008 | 8 | 26 | Journey-to-screen acceptance; evidence and uncertainty presentation; non-acceptance behavior; withdrawal/deletion UX; solver/action state mapping; accessibility/responsive/localization testability; usability protocol; UX-01–UX-10 crosswalk. |
+| HOS-011 | 4 | 15 | Complete ADR fields; lifecycle/history and immutable accepted semantics; named authority/reviewer evidence; ADR-to-specification change control. |
+| HOS-012 | 7 | 32 | Complete change-record fields; impact dimensions; separation of approval authorities; evidence provenance; release-record fields; rollback/emergency controls; self-amendment governance. |
+
+**RTM v0.7 structural check:** 570 atomic rows in the main table; 570 unique IDs; 36 parent lineage anchors; child lists regenerated from the actual rows; eight data columns per row; no duplicate IDs or rows outside the register; all statuses Proposed; all owners TBD; all acceptance evidence Pending.
+
+**Important distinction:** This is decomposition and planned-verification design, not evidence that the requirements have been implemented, tested, accepted, or independently verified. The added rows improve reviewability but do not automatically close HOS-COV-004 through HOS-COV-011. Each finding still requires a criterion-by-criterion source crosswalk, validation of no omitted source obligation, review of compound/overlapping rows, and evidence sufficiency assessment. In particular:
+- HOS-COV-004 remains open until all seven HOS-002 journeys, all interaction-state requirements, all UX acceptance criteria, and all deliverables/gates are mapped without relying on umbrella rows.
+- HOS-COV-005 remains open until every canonical concept has its own definition/non-example mapping and all ontology invariants/relationship constraints and O-01–O-10 dispositions are individually accounted for.
+- HOS-COV-006 remains open until each HOS-005 transition-matrix row and every lifecycle concept/acceptance criterion is mapped at a granularity that preserves its separate precondition/evidence/prohibited shortcut.
+- HOS-COV-007 remains open until each capability's invocation, provider fallback, failure, invalidation, and handoff conditions are fully mapped.
+- HOS-COV-008 remains open until all model validation, solver result classes, PoC cases, and OR-01–OR-10 decisions are cross-checked.
+- HOS-COV-009 remains open until all seven journeys, every UX state, localization/accessibility/usability requirements, and UX-01–UX-10 are cross-checked.
+- HOS-COV-010 remains open until all ADR required fields and lifecycle transitions are cross-checked against the actual ADR records and governance rules.
+- HOS-COV-011 remains open until all change-record, approval, release, rollback, emergency, evidence-retention, and policy self-amendment obligations are cross-checked.
+
+**Overall disposition:** NOT READY for the final twelve-document external review. The internal readiness register remains 0/12. External independent review remains pending and deferred until all twelve documents reach internal readiness. No ADR authority is assigned, no open ADR is accepted, and no implementation, test execution, CI, preflight, runtime, usability, accessibility, solver, or release evidence is claimed.
