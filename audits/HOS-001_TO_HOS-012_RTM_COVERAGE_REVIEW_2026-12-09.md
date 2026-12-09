@@ -1355,3 +1355,15 @@ The broader downstream-document pass found stale upstream version labels in two 
 - HOS-008 v0.3 referenced HOS-009 v0.2 and HOS-010 v0.2; corrected to current HOS-009 v0.3 and HOS-010 v0.5. HOS-008 advanced to v0.4 solely for these non-normative source-reference corrections.
 
 No OR formulation, solver, UX behavior, permission policy, or integration contract was changed in these two documents. The corrections do not imply approval of the referenced upstream documents. HOS-011 ADR-HOS-001/002/003 remain PROPOSED; HOS-012 remains DRAFT with no effective approval record. All relevant HOS-COV findings remain subject to their existing owner, independent-review, and evidence gates.
+
+## RTM source-clause precision pass — 2026-12-09
+
+**Finding:** The second-pass HOS-009/HOS-010 review found 42 requirement rows whose source cells used broad section ranges. Thirty-eight were unnecessarily broad for the individual obligation and have been narrowed to the most specific applicable clauses. Eight multi-clause references remain intentionally because the requirement itself spans distinct policy, authority, approval, or cross-document gates; they are not blanket section-range placeholders.
+
+**Validation:** The revised RTM v2.9 contains 2,261 atomic rows and 2,261 unique IDs across 37 parent groups. HOS-009 contributes 233 rows and HOS-010 contributes 304 rows (537 combined). Parent-to-child membership remains exact. All 233 HOS-009 source mappings resolve to sections in HOS-009 v0.3. HOS-010 source mappings resolve to HOS-010 v0.5; its explicit external references to HOS-009 §8.4 and HOS-004 v0.6 §10.3 are intentional cross-document sources. No source-reference resolution gaps were found in this pass.
+
+**Change-record reconciliation:** CR-HOS-010-2026-12-09-001 now identifies HOS-010 v0.5 as the current draft and HOS-010-AR-002-58..86 as the current added requirement range. HOS-010 v0.3 and RTM v2.5 are explicitly described as the pre-change rollback baseline, not the current versions.
+
+**Disposition:** This pass improves source-clause precision and historical/current-version clarity only. It does not change requirement meaning, owner assignment, evidence status, or approval status. All 2,261 RTM rows remain Proposed; owners remain TBD; acceptance evidence remains Pending. HOS-XDOC-001, HOS-XDOC-002, and HOS-COV-003 remain open. ADR-HOS-001/002/003 remain PROPOSED; HOS-012 remains DRAFT with no effective approval record. Internal readiness remains **0/12**; third-party review remains deferred.
+
+No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, implementation authorization, or release authorization was executed or granted.
