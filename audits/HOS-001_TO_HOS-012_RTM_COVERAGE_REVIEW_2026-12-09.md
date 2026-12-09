@@ -327,6 +327,30 @@ This report records coverage gaps; it does not choose unresolved authorities, ac
 
 The 17 second-pass coverage gaps have been mapped into RTM v0.5. This is a **documentation decomposition/remediation result**, not independent acceptance of HOS-004 and not evidence that any test has run or passed.
 
-**HOS-COV-001 remains BLOCKER / NOT CLOSED** until an independent third-party reviewer checks HOS-004 v0.6 clause-by-clause against RTM v0.5, verifies the row mappings and acceptance scenario outcomes, and records a review disposition. The prior two passes were performed by the same assistant/review workflow and do not satisfy that gate.
+**External independent review: PENDING — deferred until all twelve HOS documents reach internal readiness.** HOS-COV-001 is not externally closed. The pending external review is a final-bundle gate and does not stop internal remediation of HOS-009, HOS-010, or the remaining documents. The prior two HOS-004 passes were performed by the same assistant/review workflow and do not constitute independent third-party sign-off.
 
 No ADR is resolved by this update. ADR-HOS-001/002/003 remain open. In particular, no event-occurrence versus reconciliation-commit chronology is selected. No owner assignments, approval, implementation authorization, runtime behavior, transport test, CI, or preflight result is claimed.
+
+
+### 7.3 Full-bundle review update — RTM table integrity and review sequencing — 2026-12-09
+
+**RTM structural correction.** A deeper table-boundary check found that the prior 441-ID inventory count included 161 HOS-004 atomic rows appended after the main register table, plus one HOS-004 row displaced before the artifact metadata. The earlier check counted row-shaped lines but did not prove that all rows belonged to the register table. That validation was insufficient and is superseded.
+
+The RTM was corrected by consolidating all atomic requirement rows into the main register table, in document / parent-group / child-ID order. The displaced HOS-004-AR-003-01 row is now in its proper table position. The corrected file was re-fetched and checked:
+
+- 441 atomic rows inside the main RTM table.
+- 441 unique atomic IDs; no duplicates.
+- 36 parent lineage anchors retained.
+- HOS-004: 240 rows, distributed 50 / 80 / 110 across its three parent groups.
+- All 441 rows have the required eight data columns.
+- No atomic row remains outside the main table.
+- All rows remain Proposed; owner fields remain TBD; acceptance evidence remains Pending.
+- Corrected RTM blob SHA: `70fd70e155530f7b17f3e32a11c71c0dac10db38`.
+
+This correction repairs register structure only. It does not close the remaining HOS-COV-002 through HOS-COV-011 findings, prove full normative coverage, or establish test execution.
+
+**Cross-document source-version alignment.** Updated stale upstream version references in HOS-005, HOS-007, HOS-008, HOS-009, HOS-010, and the master dependency map to match the current branch versions: HOS-003 v0.3, HOS-004 v0.6, and HOS-005 through HOS-010 v0.2. These are reference corrections, not approval or implementation changes.
+
+**Review sequencing.** The independent third-party review of the complete HOS-001–HOS-012 bundle is deferred until the internal review register shows all twelve documents at internal-readiness candidate. HOS-COV-001 remains externally pending until that final-bundle review; this does not suspend internal work. HOS-COV-002 and HOS-COV-003 remain internal blockers pending detailed RTM coverage remediation. HOS-COV-004 through HOS-COV-011 remain open findings to be assessed and remediated as appropriate.
+
+**Current limitation.** This update does not claim that all twelve documents are internally ready. It records a verified RTM structure repair and source-version alignment while preserving the outstanding coverage findings and all open ADRs.
