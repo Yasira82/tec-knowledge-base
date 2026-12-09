@@ -50,7 +50,7 @@ No application code, database schema, API implementation, service configuration,
 - **Integration:** Clarifies contract/adapter ownership; no wire contract or transport implementation is selected.
 - **UX:** Clarifies the distinction between effective withdrawal and pending reconciliation; no UI implementation or usability validation is claimed.
 - **Operations:** Named recovery/on-call ownership, escalation path, service levels, and resume authority remain TBD.
-- **Traceability:** RTM version 0.4 contains 280 atomic requirement rows derived from 36 preserved parent-group IDs; owner assignment and acceptance-evidence attachment remain pending.
+- **Traceability (initial checkpoint):** RTM v0.4 contained 280 atomic requirement rows derived from 36 preserved parent-group IDs; subsequent v0.5/v0.6 remediation is recorded in the dated addenda below.
 - **Compatibility/data/migration:** No schema, data, API, or runtime compatibility impact is introduced by this documentation-only change.
 
 ## 5. Verification plan and evidence
@@ -60,7 +60,7 @@ Completed documentation checks:
 - Scanned HOS-001 through HOS-012 for legacy assignments of validation/testing ownership to HOS-011.
 - Checked the corrected HOS-004 withdrawal/egress acceptance scenario and concurrency-scenario formatting.
 - Checked HOS-012 self-scope/self-amendment language and explicit initial predecessor/approval state.
-- Re-fetched the RTM after decomposition and checked 280 atomic rows, 36 parent lineage anchors, source-section references, and Proposed-only status distribution.
+- Initial v0.4 check: re-fetched the RTM and checked 280 atomic rows, 36 parent lineage anchors, source-section references, and Proposed-only status distribution. Later structural correction and v0.6 checks are recorded below.
 - Checked PR state, base/head relationships, and changed-file inventories.
 
 Evidence references:
@@ -78,7 +78,7 @@ Not performed:
 - Consent-state authority and the Identity/LifeConsent relationship remain open under HOS-011 ADR-HOS-001.
 - Recovery/escalation ownership for EGRESS_OUTCOME_UNKNOWN remains open under HOS-011 ADR-HOS-002.
 - Representation of proven boundary-event order versus later audit/reconciliation-commit chronology remains open under HOS-011 ADR-HOS-003; no single sequence model is assumed.
-- All 280 atomic RTM rows remain Proposed; owners are TBD and acceptance evidence is Pending.
+- At the initial v0.4 checkpoint, all 280 atomic RTM rows were Proposed; owners were TBD and acceptance evidence was Pending. Current v0.6 disposition is recorded below.
 - Atomic decomposition is complete as a documentation structure only; verification-method adequacy, owner assignment, evidence attachment, and implementation/test artifact links remain pending.
 - PR #310 is stacked on PR #309; a combined diff review after retargeting is still required.
 
@@ -122,3 +122,17 @@ Until the required approvals and evidence are recorded, this change remains **PR
 - **HOS-COV-001 remains BLOCKER / NOT CLOSED** pending an actual independent third-party clause-to-row review. The remediation and validation were performed by the same assistant/review workflow and do not satisfy that independent-review gate.
 - ADR-HOS-001/002/003 remain open. No chronology model was selected; immediate withdrawal fencing remains independent of prior ambiguous-egress reconciliation.
 - No runtime tests, preflight, CI, transport adapter tests, UX validation, implementation, owner approval, or release authorization were performed.
+
+
+### Full-bundle internal review update — RTM v0.6 — 2026-12-09
+
+- **RTM v0.5 structural correction:** A deeper table-boundary audit found that 161 HOS-004 atomic rows were outside the main register table, and one HOS-004 row was displaced before the artifact metadata. The earlier check counted row-shaped lines but did not verify table membership. This validation gap is acknowledged; the prior structural conclusion is superseded.
+- Consolidated all atomic rows into the main RTM table and regenerated all 36 parent-group child lists from the actual atomic rows.
+- **RTM v0.6:** expanded by 67 rows for HOS-009 (+35) and HOS-010 (+32), reaching 508 atomic rows.
+- Current structural validation: 508 rows inside the main table; 508 unique IDs; no duplicates; 36 parent lineage anchors; HOS-004 = 240, HOS-009 = 51, HOS-010 = 54; eight data columns per row; no atomic rows outside the table.
+- All 508 rows remain Proposed; owners remain TBD; acceptance evidence remains Pending.
+- Current RTM blob SHA: `b06e73507f76217443aa46e3d02f01a6453704de`.
+- Updated source-version references in HOS-005, HOS-007, HOS-008, HOS-009, HOS-010, and the master dependency map to match the current branch versions.
+- Added a twelve-document internal readiness register to the coverage review. Current internal readiness candidates: 0/12; HOS-COV-002/003 remain blockers, with additional criterion-level gaps open across HOS-002/003/005/006/007/008/011/012.
+- The external independent review of HOS-004/HOS-COV-001 is **pending and deferred until all twelve documents reach internal readiness**, as agreed. It does not block ongoing internal remediation.
+- ADR-HOS-001/002/003 remain Proposed/open. No authority, chronology model, provider, retention period, API schema, implementation, test execution, CI, preflight, runtime verification, owner approval, or release authorization is claimed.
