@@ -3,7 +3,7 @@
 **Document ID:** HOS-002  
 **Version:** 0.5  
 **Date:** 2026-12-09  
-**Status:** DRAFT — FINAL APPROVAL CANDIDATE  
+**Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None  
 **Scope:** TEC Life
@@ -568,7 +568,7 @@ Human authority remains at every decision boundary.
 
 **Document:** HOS-002  
 **Version:** 0.5  
-**Status:** DRAFT — FINAL APPROVAL CANDIDATE
+**Status:** DRAFT — FOR ARCHITECTURAL REVIEW
 
 Approval checklist:
 - [ ] Conceptual domains approved.
