@@ -518,7 +518,7 @@ This pass mapped every numbered acceptance criterion in HOS-009 §17 and HOS-010
 | C6 — Source lifecycle and derived-result invalidation | HOS-010-AR-002-02, -03, -07 through -09 | Mapped; no event/consumer contract tests or runtime evidence. |
 | C7 — Event identity/version/order/duplicates/replay | HOS-010-AR-001-12 through -14 | Mapped; transport/broker choice and event contract evidence remain deferred. |
 | C8 — Idempotency prevents duplicate effects | HOS-010-AR-003-01, -10 through -12 | Mapped; operation-specific key scope, storage, retention, and tests remain unapproved. |
-| C9 — Timeout, cancellation, retry, reconciliation, unknown outcomes | HOS-010-AR-003-03, -13 through -15, -14 | Mapped; recovery ownership and adapter capability evidence remain Pending. |
+| C9 — Timeout, cancellation, retry, reconciliation, unknown outcomes | HOS-010-AR-003-03, -13, -14, -15 | Mapped; recovery ownership and adapter capability evidence remain Pending. |
 | C10 — Immediate withdrawal fence independent of prior reconciliation | HOS-010-AR-003-05, -16 | Mapped; ADR-HOS-001/003 remain open and no ordering implementation is selected. |
 | C11 — Receipt bound to exact release attempt and permission epoch | HOS-010-AR-003-06 through -08, -17, -18 | Mapped; no selected adapter or verifiable receipt evidence exists. |
 | C12 — Adapter unable to enforce fence/receipt cannot perform protected release | HOS-010-AR-003-17, -20; HOS-010-AR-004-08 | Mapped; adapter eligibility is a normative fail-closed gate, not a verified runtime property. |
