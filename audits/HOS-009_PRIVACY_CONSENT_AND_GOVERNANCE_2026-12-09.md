@@ -43,8 +43,8 @@ It establishes policy boundaries for the lifecycle and evidence architecture. It
 | C-17 Data Privacy, Retention & Compliance Spec | Platform-wide classification, retention, rights, consent, and cross-service policy | Existing governing source; Human OS requirements must align and identify unresolved ownership |
 | C-47 / C-68 / C-69 and related governance references | Platform constraints for actor context, identity ownership, and API contracts | Apply where current and authoritative; exact references must be rechecked before implementation |
 | HOS-002 v0.5 | Life capability inventory and privacy/consent UX requirements | Working draft; pending owner approval |
-| HOS-003 v0.2 | Canonical concepts and ontology invariants | Working draft; pending owner approval |
-| HOS-004 v0.5 | Evidence lineage, eligibility, withdrawal fence, and invalidation behavior | Working draft; pending owner approval |
+| HOS-003 v0.3 | Canonical concepts and ontology invariants | Working draft; pending owner approval |
+| HOS-004 v0.6 | Evidence lineage, eligibility, withdrawal fence, and invalidation behavior | Working draft; pending owner approval |
 | LIFE_PRIVACY_TIERS_DECISION_2026-10-23 | Historical Life AI privacy/provider proposal | Historical decision draft; provider/account facts require current verification |
 | ACCOUNT_ERASURE_PLAN_2026-10-17 | Historical cross-service erasure plan and observed implementation notes | Historical plan; not proof of current deployed erasure behavior |
 
