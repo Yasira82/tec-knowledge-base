@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.3  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2154 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.4  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2225 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -1023,3 +1023,28 @@ All three ADRs remain **PROPOSED**. No consent authority, recovery owner, orderi
 **Remaining blockers:** (1) name architecture owner, domain approvers, release authority, emergency incident authority, and independent reviewer/policy authority for HOS-012 amendments; (2) define evidence thresholds by change class; (3) define environment-specific release/rollback controls; (4) assign separation-of-duties requirements; (5) decide retention period/location for change/release evidence; (6) independently review HOS-012 self-amendment safeguards and ensure no self-approval; (7) explicit policy-owner acceptance remains pending. HOS-COV-011 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; GOVERNANCE AUTHORITIES, EVIDENCE THRESHOLDS, ENVIRONMENT CONTROLS AND POLICY APPROVAL PENDING**.
 
 **Structural re-fetch:** RTM main register contains 2154 rows, 2154 unique IDs, 37 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. There are 37 parent groups: 36 original anchors plus HOS-011-RQ-003. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, release, deployment, migration, rollback, or implementation authorization is claimed.
+
+
+### HOS-001 master architecture source-clause audit — RTM v2.4 (2026-12-09)
+
+**Source inspected:** HOS-001 v0.2 §§1–11 (124 lines). **RTM baseline:** v2.3, 2,154 rows. **Remediation:** 71 new atomic rows; HOS-001 now has 89 rows; RTM v2.4 has 2,225 rows total.
+
+| Source area | RTM v2.4 coverage | Source-level disposition |
+|---|---|---|
+| §1 — purpose/authority | HOS-001-AR-001-05..07 | Top-level boundary/governance authority, non-substitution for detailed HOS contracts, and no implementation authority are individually traced. |
+| §2 — product/system boundary | HOS-001-AR-001-08..13 | Human OS within TEC Life, reuse-first, no duplicate source of truth, TEC Life/TECO separation, no shared runtime/database/identity/decision/deployment dependency, and no inference from concepts to runtime/UI structures are separate. |
+| §3 — ten architectural principles | HOS-001-AR-001-14..23 | Human agency, evidence/provenance, unknown-not-positive, explicit authority, enforceable consent, fail-closed release, separation of concerns, verification maturity, traceable change, and no implied implementation each have a row. |
+| §4 — twelve canonical documents | HOS-001-AR-001-24..36 | Every HOS document has its individual primary responsibility mapped; working taxonomy/title does not imply approval. |
+| §5 — authority/precedence | HOS-001-AR-002-10..16 | HOS-001/002–010/011/012 ownership, conflict-as-open-issue, no commit-date/convenience precedence, HOS-011/HOS-012 resolution path, and C-17/C-69 platform authority are mapped. |
+| §6 — dependency model | HOS-001-AR-002-17..22 | Baseline docs, parallel workstreams, consumer dependencies, integration/UX ordering, ADR/change control, and specification graph versus runtime graph are individually traceable. |
+| §7 — eight cross-cutting invariants | HOS-001-AR-002-23..30 | Semantic separation, distinct uncertainty, immediate withdrawal fence, unknown egress, no interface-to-delivery inference, AI authority limits, evidence-bound compliance claims, and OR feasibility versus decision are individually mapped. |
+| §8 — architecture governance | HOS-001-AR-003-06..10 | Requirement identity/owner/source/method/status, atomic RTM, unresolved-decision authority/consequence/gate, ADR completeness, and HOS-012 impact control are separate. |
+| §9 — verification/implementation gates | HOS-001-AR-003-11..16 | Document-review limitations and six implementation prerequisites (owner approval, technical specs, decisions, HOS-012 authorization, tests/evidence, release approval) are individually traceable. |
+| §10 — five open decisions | HOS-001-AR-003-17..21 | Consent authority, first OR use case, unknown-egress recovery, jurisdictional obligations, and release authority/separation of duties remain explicitly open. |
+| §11 — five approval checks | HOS-001-AR-003-22..23 and existing HOS-001-AR-003-01..05 | System boundary, 12-document hierarchy, precedence/conflict, governance roles, open decisions, and governance-only/no-release authority are mapped. |
+
+**HOS-001 disposition:** The master architecture source clauses now have individual or tightly bounded atomic trace paths across all 11 sections. No source-content correction was required. HOS-001 remains DRAFT and unapproved; this source crosswalk does not establish the sufficiency or acceptance of subordinate documents.
+
+**Remaining bundle blockers:** Independent owner review/approval across all 12 documents; closure/evidence for HOS-COV-001..011; resolution of ADR-HOS-001/002/003 and named decision authorities; owner/evidence completion for every RTM row; and separate implementation/release authorization after HOS-012 gates. Internal readiness remains **0/12** pending that evidence.
+
+**Structural re-fetch:** RTM main register contains 2225 rows, 2225 unique IDs, 37 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. There are 37 parent groups: 36 original anchors plus HOS-011-RQ-003. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, solver, UX, accessibility, deployment, or implementation verification is claimed.
