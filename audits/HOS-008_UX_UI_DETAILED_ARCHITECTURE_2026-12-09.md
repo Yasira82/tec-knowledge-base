@@ -42,7 +42,7 @@ This document is a UX architecture specification. It is not a final visual desig
 | HOS-004 v0.6 | Provenance, eligibility, uncertainty, invalidation, and withdrawal/egress pending state |
 | HOS-005 v0.3 | Lifecycle transitions and explicit human-choice boundary |
 | HOS-006 v0.2 | Logical capability and engine boundaries |
-| HOS-007 v0.3 | OR problem/result semantics and solver status |
+| HOS-007 v0.4 | OR problem/result semantics and solver status |
 | HOS-009 v0.3 | Permission, withdrawal, deletion, retention, processor, and governance policy |
 | HOS-010 v0.5 | Interface states, pending/timeout/reconciliation, and integration failure semantics |
 
@@ -550,5 +550,5 @@ HOS-008 is ready for owner review only when:
 
 ## Source baseline correction — 2026-12-09
 
-The HOS-009 and HOS-010 source baseline references are corrected to current v0.3 and v0.5; no UX behavior or interaction requirement is changed.
+The HOS-007, HOS-009, and HOS-010 source baseline references are corrected to current v0.4, v0.3, and v0.5 respectively; no UX behavior or interaction requirement is changed.
 This is a non-normative reference correction under HOS-012 cross-document reference consistency; it does not approve the upstream documents or authorize implementation.
