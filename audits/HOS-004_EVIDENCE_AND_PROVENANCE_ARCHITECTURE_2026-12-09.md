@@ -1,14 +1,14 @@
 # TEC Life — Evidence & Provenance Architecture
 
 **Document ID:** HOS-004  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2026-12-09  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None  
 **Scope:** TEC Life / Human OS  
 **Truth State:** Proposed Architecture; implementation facts are separately identified in §13.  
-**Verification:** Documentation Verified for this revision; code-inspected statements are limited to the inventory in §13; runtime behavior is Not Verified.
+**Verification:** Documentation Verified for this revision; claim-level code inspection is itemized in §13.1 with exact source revisions where captured; runtime behavior is Not Verified.
 
 > This document defines a proposed logical architecture for evidence and provenance. It does not authorize database migrations, API changes, service implementation, AI-provider changes, frontend work, or deployment.
 
@@ -117,18 +117,17 @@ A typed association between a Source Reference and a **specific Analysis Run**. 
 It identifies:
 - which source is relevant;
 - what portion or aspect is relevant, if the source supports safe field-level referencing;
-- the role the source plays in the analysis;
+- the role the source plays as an **input** to the analysis;
 - the time/context scope;
-- whether it supports, contradicts, qualifies, or does not establish a claim;
-- the eligibility and freshness assessment for the analysis.
+- input eligibility, freshness, and independence assessment.
 
-Evidence Reference is not itself proof that a claim is true. It is the traceable link between a source and a claim or observation.
+An Evidence Reference describes an input's role; it does not point forward to, or assert support for, an output that has not yet been produced. Evidence Reference is not itself proof that a claim is true.
 
 ### 4.4 Derived statement
 
-A result produced from one or more source references, such as an Observation, Pattern, or Interpretation.
+A result produced by an Analysis Run, such as an Observation, Pattern, or Interpretation.
 
-Each derived statement must preserve its own type and must not be represented as if it were the original source record.
+Each derived statement must preserve its own type and must not be represented as if it were the original source record. Its relationship to the run and to its inputs is recorded through output-derivation lineage (§5.1), not by making an input Evidence Reference describe a future output.
 
 ### 4.5 Analysis run
 
@@ -171,6 +170,14 @@ For every displayed analytical statement, the system should be able to answer:
 
 If these questions cannot be answered, the result must not be presented as a fully traceable conclusion.
 
+**Non-circular lineage contract:** Input evidence and output derivation are different edge types:
+
+- `Input Evidence: Source Reference → Evidence Reference → Analysis Run` records what the run consumed and each input's role/eligibility.
+- `Output Derivation: Analysis Run → Derived Statement` records what the run produced.
+- `Derived Dependency: Derived Statement → later Analysis Run` records a derived result consumed by a later run.
+
+A derived statement may have multiple input Evidence References through its producing Analysis Run, but an input Evidence Reference must never be defined by a relationship to that not-yet-produced statement. Any user-facing support/contradiction explanation is a presentation of the run's evaluated inputs and output, not a reverse edge that changes the input's identity.
+
 ### 5.2 Provenance is not endorsement
 
 A source reference establishes origin, not truth. A user declaration is evidence that the user made a declaration; it is not automatically external verification of the declared content.
@@ -182,6 +189,16 @@ Likewise, a source record can be authentic while its content is incomplete, mist
 Keep **Source Identity** separate from **Source Revision**. Source Identity identifies the logical record in its owning module. Source Revision identifies a particular revision only when the owning module exposes a reliable revision/version token. Evidence Reference binds an analysis to the identity and, where available, the exact revision it used.
 
 Where no revision token exists, record only stable identity and available timestamps, mark reproducibility as limited, and do not imply an immutable snapshot.
+
+**Historical fidelity labels (required):**
+
+| Capability | Meaning | Permitted claim |
+|---|---|---|
+| Traceability | The lineage identifies which logical source records and method were involved. | “This result came from these source records.” |
+| Reproducibility | The exact input state and method/configuration can be reconstructed and re-executed under a defined environment. | “This result can be reproduced from the preserved inputs and method.” |
+| Historical Display | The prior result and its recorded manifest can be shown as a historical artifact, although the original input state cannot be reconstructed. | “This is the result recorded at that time; exact re-execution is unavailable.” |
+
+These are independent properties, not synonyms. A source ID plus timestamps may provide traceability but does not establish reproducibility. If no immutable revision, permitted snapshot, or equivalent reconstructable input is available, label the run **Not Reproducible — input state unavailable**. Historical display is allowed only if HOS-009 permits it and the UI states the limitation. Never describe a historical result as reproducible merely because its source identifiers remain known.
 
 **When a source changes after an analysis:**
 1. Preserve the historical analysis manifest as a record of what identity/revision (or weaker timestamp basis) was evaluated; do not silently rewrite provenance.
@@ -369,7 +386,24 @@ If permission status cannot be established, treat the source as ineligible for t
 
 Resolve only the fields needed for the approved analysis. Avoid copying free text into evidence metadata, logs, analytical results, or audit records unless a separately approved requirement demonstrates necessity.
 
-### 10.3 Governance handoff
+### 10.3 Withdrawal concurrency and response-boundary guarantee
+
+The permission contract must define a precise **effective withdrawal point**: the instant at which the authoritative governance/source authority commits acceptance of the withdrawal. After that point, no in-flight or newly started analysis may return a result as eligible if it depends on the withdrawn permission.
+
+A check performed only at request start is insufficient. A check performed immediately before serialization is also insufficient if withdrawal can be accepted between that check and the response becoming externally observable. The implementation must provide a consistency guarantee that closes this race.
+
+Required technology-neutral contract:
+1. The authority maintains a monotonically changing permission version / eligibility epoch (or an equivalent fencing value) for the relevant user, purpose, and data scope.
+2. An analysis/read obtains an eligibility decision bound to the current version and carries that decision as a fencing token through processing.
+3. At the response boundary, the system must atomically establish that the token is still current and that withdrawal has not been accepted. The validation and authorization to release the result must share a defined linearization point with withdrawal acceptance.
+4. If the token is stale, the authority is unavailable, ordering cannot be established, or the result cannot be fenced against a concurrent withdrawal, fail closed: do not return the result as eligible.
+5. Work already in progress at withdrawal acceptance is treated as ineligible for response unless it has crossed the defined authorized-release linearization point before withdrawal acceptance. The precise boundary must be documented and tested.
+
+A monotonically increasing epoch is one possible mechanism, not a mandated technology. A transaction, serialized authority, fencing protocol, or equivalent may be selected later if it proves the same guarantee. HOS-004 does not select the database or transport mechanism.
+
+**Concurrency acceptance test:** Pause a result read after its initial eligibility check; accept and commit withdrawal; resume the read. The read must not release the protected result as eligible. Also test the inverse ordering: if authorized release linearizes before withdrawal acceptance, the system's documented ordering must be deterministic and auditable. Test concurrent requests, delayed events, retries, stale tokens, and authority timeout.
+
+### 10.4 Governance handoff
 
 HOS-009 must define:
 - consent scope and purpose;
@@ -409,7 +443,17 @@ When a source is deleted, withdrawn, restricted, or otherwise becomes ineligible
 
 **Serving-time gate (required):** A read/display path must re-check authoritative permission and invalidation eligibility before returning a derived result. An asynchronous invalidation worker or event consumer is not sufficient on its own: if withdrawal has been accepted by the owning governance/source authority but downstream invalidation is pending, the result must fail closed and must not be served as eligible. If the authority cannot be reached or invalidation state is indeterminate, treat eligibility as unknown and deny current-use display.
 
-**Deletion lineage:** After source content is deleted, dependency tracking may retain only a minimal opaque/tombstone reference needed to prevent orphaned derived results and propagate invalidation, subject to HOS-009 approval. It must not retain source text, sensitive payload, or a reversible copy. Tombstone fields, access, retention, and eventual purge are HOS-009 decisions; HOS-004 does not authorize a new permanent identity store.
+**Deletion lineage and tombstone safeguards:** Any post-deletion dependency marker is a narrowly scoped technical control, not a shadow source record or a durable user identity profile. It may exist only if HOS-009 explicitly authorizes it and only to the extent needed to prevent orphaned derived results and propagate invalidation.
+
+Required safeguards for the later HOS-009 decision:
+- **Opaque identity:** use a non-reversible, purpose-scoped reference; do not retain the original source identifier in readable form if that would permit re-resolution or linkage.
+- **Minimum fields:** retain only a random/opaque dependency token, the minimum dependency relation needed for invalidation, lifecycle state, and the minimum timestamps required to enforce the lifecycle. No source text, payload, free-text reason, direct personal identifier, or copied sensitive metadata.
+- **Restricted access:** only the invalidation/retention control path may resolve or use the token; it must not be available to ordinary analytics, product search, model context, or user profiling.
+- **Anti-reidentification:** do not use a globally reusable hash of a source identifier; avoid cross-purpose joins, stable public identifiers, or lookup tables that reconstruct deleted content. Keyed derivation, if considered, requires a separate security review and key-lifecycle policy.
+- **Retention and purge:** define a finite purpose-bound retention period, deletion trigger, purge verification, backup/replica treatment, and exception handling in HOS-009. No indefinite retention by default.
+- **Audit minimization:** audit only the minimum permitted lifecycle event and outcome; never log source content or a reversible identifier.
+
+If these safeguards cannot be met, do not retain a tombstone; use another approved invalidation mechanism. HOS-004 does not authorize a permanent identity store or decide the retention period.
 
 ### 11.3 Partial dependency
 
@@ -446,6 +490,8 @@ A model name alone is not a method specification. Where an AI model participates
 
 A method version change may alter results even when sources remain unchanged. The system must be able to distinguish a source-driven change from a method-driven change. Record the trigger category for reassessment (for example, source revision/change, permission/lifecycle change, time-window advancement, or method-version change) so the reason for a new result is auditable.
 
+Each run must state its historical fidelity status: `TRACEABLE_ONLY`, `REPRODUCIBLE`, or `HISTORICAL_DISPLAY_ONLY`, with a reason when not reproducible. `REPRODUCIBLE` is permitted only when the exact input state (including source revisions or approved immutable snapshots), method/version, relevant configuration, and execution dependencies can be reconstructed to the level promised by the method. If any required source revision or input snapshot is missing, downgrade to `TRACEABLE_ONLY` or `HISTORICAL_DISPLAY_ONLY`; never infer reproducibility from a manifest of mutable source IDs.
+
 ## 13. Existing TEC Life implementation relationship
 
 The following is a logical relationship to known Life capabilities, not a claim that a complete provenance subsystem already exists.
@@ -465,6 +511,21 @@ The following is a logical relationship to known Life capabilities, not a claim 
 | عدسة | User-facing reflection should expose supporting records and limitations without copying source content |
 
 The existence of these records or modules does not prove that source revisioning, dependency tracking, deletion propagation, or end-to-end provenance is implemented.
+
+### 13.1 Claim-level implementation source register
+
+This register separates source-inspected facts from architectural proposals. A path or prior inspection note is not a current verification unless the exact revision and inspection date are recorded. SHAs below are retained only where they were captured in the audit evidence; missing values are explicitly unverified, not inferred.
+
+| Claim area | Source artifact | Exact revision captured | Verification state for this document | Boundary / limitation |
+|---|---|---|---|---|
+| Observation contract | `src/lib/life/observation.ts` in `Yasira82/Tec-Life` | `a47c54a66bde46e76ab7f3e5f72533f7b44bcee8` | Current State — Code Inspected (prior source inspection) | Application-layer contract; not a DB table or proof of full provenance. Re-fetch required before implementation decisions. |
+| Pattern Engine | `src/lib/life/patterns.ts` in `Yasira82/Tec-Life` | Exact SHA not captured in this audit record | Not Verified at exact-revision level | Prior inspection notes describe gates and behavior; no current source SHA is asserted here. Re-fetch required. |
+| Friction Engine | `src/lib/life/friction.ts` in `Yasira82/Tec-Life` | `96f3a9c3338d7173e3f72f076b1c4e1dc2cf7b83` | Current State — Code Inspected (prior source inspection) | Prior inspection found five rules and a stale comment; this does not prove deployment/runtime behavior. Re-fetch required. |
+| عدسة / Mirror | `src/lib/life/mirror.ts` in `Yasira82/Tec-Life` | `df18be66444607616868fd988784ada8a94282da` | Current State — Code Inspected (prior source inspection) | Prior inspection covered period/evidence gates and source limits; production route/runtime not verified. Re-fetch required. |
+| LifeConsent authority | Owning Life consent model/service source in `Yasira82/Tec-Life` | Exact file path and SHA not captured | Not Verified | The architectural dependency on authoritative permission is Proposed; no claim about exact current enforcement is made. Re-fetch source before implementation. |
+| Life source records and audit | Life Prisma models and owning module services | Exact per-file SHAs not captured here | Not Verified at claim-level revision | Inventory in HOS-002 is a documentation inventory, not proof of deployed schema or behavior. |
+
+**Verification rule:** Before any implementation decision relies on a Current State row, re-fetch the exact file from the intended base/head, record its SHA and inspection date, and update this register. A prior SHA is evidence of a previously inspected revision, not proof that the same revision remains on the PR branch or is deployed. No Runtime Verified claim is made in this document.
 
 ## 14. User-facing explanation requirements
 
@@ -556,7 +617,7 @@ These are acceptance scenarios for a later test specification, not evidence that
 ## 19. Approval and authorization boundary
 
 **Document:** HOS-004  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
@@ -568,6 +629,11 @@ Approval checklist:
 - [ ] Independence and duplicate-handling principles accepted.
 - [ ] Freshness and staleness semantics accepted.
 - [ ] Permission and invalidation dependencies accepted.
+- [ ] Withdrawal/response-boundary consistency and concurrency contract accepted.
+- [ ] Input evidence and output derivation lineage are non-circular.
+- [ ] Traceability, reproducibility, and historical display are distinguished.
+- [ ] Claim-level source register and verification boundaries accepted.
+- [ ] Tombstone safeguards and HOS-009 governance handoff accepted.
 - [ ] Method/version traceability requirements accepted.
 - [ ] Open decisions assigned to later specifications.
 - [ ] No physical schema or implementation is implied.
