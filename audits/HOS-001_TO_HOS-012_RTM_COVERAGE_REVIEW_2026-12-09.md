@@ -3,20 +3,20 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, version 0.3  
-> **RTM inventory:** 219 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, version 0.4  
+> **RTM inventory:** 280 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
 ## 1. Executive conclusion
 
-The review compared the 219 RTM atomic rows against the normative architecture content, transition contracts, failure tables, and acceptance criteria in HOS-001 through HOS-012.
+The initial review compared the 219 RTM atomic rows against the normative architecture content, transition contracts, failure tables, and acceptance criteria in HOS-001 through HOS-012.
 
 The RTM has a sounder structural baseline than version 0.2: identifiers are unique, source sections are recorded, parent lineage is retained, and owner/evidence/status fields are present. Those structural properties do **not** establish complete normative coverage.
 
 The current RTM still uses broad section ranges and several umbrella requirements where the source documents define independently verifiable obligations. Several high-consequence requirements are not separately traceable. The strongest gaps are in HOS-004 provenance and claim-assessment semantics, HOS-009 privacy/consent controls, and HOS-010 integration/event/idempotency contracts.
 
-**Decision:** Do not mark RTM coverage complete, do not advance rows to Approved/Verified, and do not use this review as an implementation authorization. The 219-row count is an inventory count, not a completeness metric.
+**Decision:** Do not mark RTM coverage complete, do not advance rows to Approved/Verified, and do not use this review as an implementation authorization. The 280-row count is an inventory count, not a completeness metric.
 
 ## 2. Review method and limits
 
@@ -54,6 +54,30 @@ The current HOS-004 rows cover lineage, evidence quality, contradiction, indepen
 
 **Required correction:** Expand the HOS-004 RTM coverage into independently testable requirements, preserving the logical input-lineage and output-assessment paths. Do not collapse these into one generic provenance requirement.
 
+### HOS-COV-001 remediation update — HOS-004 RTM expansion (2026-12-09)
+
+**Remediation state: EXPANDED IN RTM v0.4 — SECOND INDEPENDENT REVIEW PENDING.**
+
+The RTM was expanded from 219 to **280 atomic rows**. Sixty-one new HOS-004 rows were added under the existing three parent lineage groups, without creating new parent groups or changing the source specification. The new rows separately trace:
+
+- logical identities and directional relationships for Source Reference, Evidence Reference, Analysis Run, Derived Statement, Input Evidence, Output Derivation, and Derived Dependency;
+- source identity versus revision, reproducibility states, and independent traceability/reproducibility/historical-display dimensions;
+- claim-assessment identity, cardinality, output-existence ordering, NOT_ASSESSED semantics, exclusion outcomes, and failed/partial-run behavior;
+- distinct temporal dimensions, method-specific freshness contracts, reassessment triggers, permission fail-closed behavior, and data minimization;
+- immediate withdrawal fencing and acknowledgement, the actual Server Egress Boundary, receipt binding, and unresolved-outcome handling;
+- serving-time eligibility, deletion/tombstone safeguards, and method-defined partial-dependency behavior;
+- method/result metadata, reassessment trigger provenance, user-facing explanation obligations, and mapped acceptance-scenario groups.
+
+**Structural check of RTM v0.4:** 280 atomic rows; 36 parent groups; 280 unique atomic IDs; eight columns per row; all rows remain Proposed; all owners remain TBD; all acceptance evidence remains Pending. No Approved or Verified status was introduced.
+
+**Remaining HOS-004 review work:**
+1. This expansion is a remediation pass by the same review workflow, not the required second independent review. HOS-COV-001 remains open until an independent reviewer checks each HOS-004 normative clause and acceptance scenario against the new rows.
+2. The 25 HOS-004 §16 scenarios are mapped in grouped rows where a scenario group shares one coherent pass/fail assertion. The independent reviewer must split any group where separate outcomes or evidence artifacts are independently reviewable.
+3. ADR-HOS-003 remains unresolved. No event-occurrence versus reconciliation-commit ordering model was selected; rows that depend on that distinction remain Proposed.
+4. Cross-document ownership remains with HOS-009 for policy and HOS-010 for interface/adapter contracts. This RTM expansion does not decide those external contracts or close HOS-COV-002/HOS-COV-003.
+5. No tests, preflight, CI, runtime transport, serving-time gate, or user-facing UX validation were executed. Planned verification methods are not acceptance evidence.
+
+**Updated disposition for HOS-COV-001:** `REMEDIATION EXPANDED — INDEPENDENT REVIEW REQUIRED`; not closed and not approved.
 ### HOS-COV-002 — HOS-009 privacy, consent, and governance detail
 **Severity: BLOCKER**
 
