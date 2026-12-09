@@ -349,7 +349,7 @@ The RTM was corrected by consolidating all atomic requirement rows into the main
 
 This correction repairs register structure only. It does not close the remaining HOS-COV-002 through HOS-COV-011 findings, prove full normative coverage, or establish test execution.
 
-**Cross-document source-version alignment.** Updated stale upstream version references in HOS-005, HOS-007, HOS-008, HOS-009, HOS-010, and the master dependency map to match the current branch versions: HOS-003 v0.3, HOS-004 v0.6, and HOS-005 through HOS-010 v0.2. These are reference corrections, not approval or implementation changes.
+**Cross-document source-version alignment (historical snapshot, superseded).** At this earlier point, HOS-003 v0.3 and HOS-005–HOS-010 v0.2 were the referenced baselines. Current aligned versions are HOS-003 v0.4, HOS-005 v0.3, HOS-006 v0.2, HOS-007 v0.3, HOS-008 v0.3, HOS-009 v0.3, and HOS-010 v0.3; HOS-004 remains v0.6.
 
 **Review sequencing.** The independent third-party review of the complete HOS-001–HOS-012 bundle is deferred until the internal review register shows all twelve documents at internal-readiness candidate. HOS-COV-001 remains externally pending until that final-bundle review; this does not suspend internal work. HOS-COV-002 and HOS-COV-003 remain internal blockers pending detailed RTM coverage remediation. HOS-COV-004 through HOS-COV-011 remain open findings to be assessed and remediated as appropriate.
 
@@ -384,7 +384,7 @@ This register records the current internal review state of the twelve normative 
 |---|---:|---|---|
 | HOS-001 — Human OS Master Architecture | 0.2 | Reviewed / findings open | Reconcile unresolved authorities and confirm that subordinate-document readiness, RTM coverage, and approval gates are represented consistently. |
 | HOS-002 — System Inventory, Gap Analysis & UX Requirements | 0.5 | Reviewed / findings open | Reconcile inventory evidence and exact source revisions; complete journey/state/deliverable traceability; UX and accessibility validation remain future evidence, not claims. |
-| HOS-003 — Domain Model & Ontology | 0.3 | Reviewed / findings open | Complete concept-level definition/non-example, relationship, context/provenance, non-linear lifecycle, and acceptance-criterion traceability. |
+| HOS-003 — Domain Model & Ontology | 0.4 | Source crosswalk expanded / independent review open | §5.15 supplies 19 concept non-examples; 200 RTM rows cover concepts, historical concepts/relationships, current relationship catalogue, Life mappings, invariants, risks, and acceptance criteria. Owner/evidence review remains pending. |
 | HOS-004 — Evidence & Provenance Architecture | 0.6 | Remediation mapped / internal verification pending | RTM v0.6 contains 240 rows, including individual concurrency and acceptance-scenario rows. Complete the internal clause-to-row check; external independent review is deferred until all twelve documents reach internal readiness. |
 | HOS-005 — Human Development Model & Lifecycle | 0.2 | Reviewed / findings open | Trace each transition's preconditions, required evidence, prohibited shortcuts, correction/reassessment, and uncertainty behavior. |
 | HOS-006 — Human OS Engines Architecture | 0.2 | Reviewed / findings open | Complete capability-specific invocation/failure/invalidation traceability and AI/provider fallback boundaries; confirm no engine ownership is inferred as a service boundary. |
@@ -419,7 +419,7 @@ The first pass found the following core invariants consistently expressed across
 
 #### Version-reference correction
 
-The current source-version references were aligned in HOS-005, HOS-007, HOS-008, HOS-009, HOS-010, and the master dependency map. The aligned versions are HOS-002 v0.5, HOS-003 v0.3, HOS-004 v0.6, and HOS-005 through HOS-010 v0.2. This correction does not change document authority or approval status.
+The earlier alignment note is superseded. Current branch references: HOS-002 v0.5; HOS-003 v0.4; HOS-004 v0.6; HOS-005 v0.3; HOS-006 v0.2; HOS-007 v0.3; HOS-008 v0.3; HOS-009 v0.3; HOS-010 v0.3. These are version-reference corrections, not document approval.
 
 **Overall disposition remains NOT READY for the final twelve-document external review.** Internal work continues. The independent third-party review is pending and will be requested only after the internal readiness register reaches 12/12. All requirements remain Proposed, all owners remain TBD, all acceptance evidence remains Pending, all three HOS-011 ADRs remain Proposed/open, and implementation/release authorization remains None.
 
@@ -431,7 +431,7 @@ The next internal pass added **62 atomic rows** to RTM v0.7, each with an exact 
 | Document | Added rows | Current RTM rows | New coverage focus |
 |---|---:|---:|---|
 | HOS-002 | 12 | 39 | Journeys A–G individually; screen inventory; evidence semantics; missing interaction states; accessibility/responsive/usability scope; UX deliverables and approval gate. |
-| HOS-003 | 8 | 27 | Concept definitions/non-examples; epistemic source classes; relationship direction/temporal/deletion semantics; historical-state non-adoption; causal relation semantics; field-level mapping evidence; domain/layer boundaries; O-01–O-10 crosswalk. |
+| HOS-003 | 8 | 200 | Source-level traces now include 19 concept non-examples, 17 historical concept dispositions, 22 historical relationships, 19 current proposed relationships, 15 Life mappings, 16 invariants, nine risks, and O-01–O-10. Independent evidence/owner review remains open. |
 | HOS-005 | 9 | 24 | Lifecycle entry/transition contracts; proposal/review/decision/action boundaries; row-level transition matrix; correction lineage; withdrawal/deletion distinction; method change and absent follow-up; temporal/associative/causal claims; HD-01–HD-10 crosswalk. |
 | HOS-006 | 6 | 20 | Capability contract boundaries; AI/deterministic/solver/human/execution separation; invocation traceability; privacy-equivalent fallback; capability-specific failure/invalidation; unresolved ownership decisions. |
 | HOS-007 | 8 | 24 | Variable domains/units; pre-solver validation; unknown required input handling; distinct solver outcomes; result validation/no auto-execution; PoC evidence; first-use-case decision; OR-01–OR-10 crosswalk. |
@@ -443,7 +443,7 @@ The next internal pass added **62 atomic rows** to RTM v0.7, each with an exact 
 
 **Important distinction:** This is decomposition and planned-verification design, not evidence that the requirements have been implemented, tested, accepted, or independently verified. The added rows improve reviewability but do not automatically close HOS-COV-004 through HOS-COV-011. Each finding still requires a criterion-by-criterion source crosswalk, validation of no omitted source obligation, review of compound/overlapping rows, and evidence sufficiency assessment. In particular:
 - HOS-COV-004 remains open until all seven HOS-002 journeys, all interaction-state requirements, all UX acceptance criteria, and all deliverables/gates are mapped without relying on umbrella rows.
-- HOS-COV-005 remains open until every canonical concept has its own definition/non-example mapping and all ontology invariants/relationship constraints and O-01–O-10 dispositions are individually accounted for.
+- HOS-COV-005 remains open pending independent semantic review of HOS-003 v0.4 §5.15, exact-revision Life capability evidence, relationship endpoint/temporal/deletion semantics and HOS-004 alignment, owner/decision-authority assignment, and acceptance evidence. The previous concept/non-example and item-level decomposition gaps have been addressed in RTM v1.4.
 - HOS-COV-006 remains open until each HOS-005 transition-matrix row and every lifecycle concept/acceptance criterion is mapped at a granularity that preserves its separate precondition/evidence/prohibited shortcut.
 - HOS-COV-007 remains open until each capability's invocation, provider fallback, failure, invalidation, and handoff conditions are fully mapped.
 - HOS-COV-008 remains open until all model validation, solver result classes, PoC cases, and OR-01–OR-10 decisions are cross-checked.
@@ -582,7 +582,7 @@ The mappings below establish criterion-level traceability only. A mapped criteri
 
 | Criterion | RTM trace | Disposition |
 |---|---|---|
-| C1 — Every canonical concept has a distinct definition and non-example | HOS-003-AR-001-01, -07 | Mapped; concept-by-concept completeness review remains required. |
+| C1 — Every canonical concept has a distinct definition and non-example | HOS-003-AR-001-36..54; HOS-003 v0.4 §5.15 | Source correction and individual trace paths added; independent semantic sufficiency review remains Pending. |
 | C2 — Declared, observed, inferred, and externally sourced information are distinguishable | HOS-003-AR-001-08, -11, -12, -18 | Mapped; semantic and source-class review Pending. |
 | C3 — Evidence Reference, Observation, Pattern, Interpretation, Proposal, and Decision are not conflated | HOS-003-AR-001-02 through -04, -15 through -20 | Mapped; cross-document terminology check remains required. |
 | C4 — Historical Human DNA Graph concepts have explicit dispositions | HOS-003-AR-003-01 | Mapped; disposition-by-concept evidence Pending. |
@@ -598,7 +598,7 @@ The mappings below establish criterion-level traceability only. A mapped criteri
 
 | Criterion | RTM trace | Disposition |
 |---|---|---|
-| C1 — Every lifecycle concept has a distinct definition and non-example | HOS-005-AR-001-23 | Added as an explicit concept-definition obligation; concept-level audit Pending. |
+| C1 — Every lifecycle concept has a distinct definition and non-example | HOS-005-AR-001-70..85; HOS-005 v0.3 §6.12 | Individual lifecycle non-examples added; independent semantic sufficiency review remains Pending. |
 | C2 — Declaration, Event, Evidence Reference, Observation, Pattern, Interpretation, Proposal, Human Review, Human Decision, Selected Step, Action, Outcome, and Reflection remain distinct | HOS-005-AR-001-02 through -09, -17 through -21 | Mapped; transition and semantic review Pending. |
 | C3 — Lifecycle is non-linear and permits stopping at any stage | HOS-005-AR-001-10, -24 | Added explicit stopping/non-linearity obligation; transition matrix review Pending. |
 | C4 — Preconditions and prohibited shortcuts are defined for every transition | HOS-005-AR-001-10 through -22 | Mapped; row-by-row transition completeness review remains required. |
@@ -749,11 +749,11 @@ The mappings below establish criterion-level traceability only. A mapped criteri
 | §§11–12 — domains/layers and sixteen ontology invariants | HOS-003-AR-003-04, -08, -29..30; HOS-003-AR-002-01..14 | Domain/layer boundaries are mapped. The sixteen invariants remain partly grouped and need a separate item-by-item crosswalk. |
 | §13 — unresolved decisions O-01 through O-10 | HOS-003-AR-003-10..19 | All ten decisions now have individual Proposed disposition/handoff rows; no option or accountable authority is silently selected. |
 | §14 — eight risks and mitigations | HOS-003-AR-003-31 | Risk register is currently one umbrella row; risk-by-risk traceability remains to be decomposed. |
-| §15 — eleven acceptance criteria | HOS-003-AR-001-07..09; HOS-003-AR-002-01..15; HOS-003-AR-003-01..33 | Acceptance criteria have trace paths, but concept-level non-example coverage is not demonstrated. **Source-content gap:** §15 requires a distinct definition and non-example for every canonical concept, while §5 supplies definitions/rules/examples but does not consistently label an explicit non-example for each concept. This must be corrected in HOS-003 or resolved by an explicit owner decision; RTM rows alone cannot make the source satisfy its own criterion. |
+| §15 — eleven acceptance criteria | HOS-003-AR-001-07..09; HOS-003-AR-002-01..15; HOS-003-AR-003-01..33 | Historical initial mapping. Concept non-example gap identified against §15 was corrected in HOS-003 v0.4 §5.15 and traced individually in RTM v1.3/v1.4. Independent acceptance remains pending. |
 | §16 — dependencies on HOS-004 through HOS-011 | HOS-003-AR-003-09, -32 | Cross-document semantic handoffs are mapped; downstream documents and ADR dependencies remain unapproved. |
 | §17 — approval checklist and authorization boundary | HOS-003-AR-003-06, -33 | Approval checklist and separation from implementation authorization are mapped; no owner approval exists. |
 
-**Remaining HOS-COV-005 blockers:** (1) explicit non-examples are not consistently present for every canonical concept despite the §15 acceptance criterion; (2) the 17 historical concepts, historical relationship vocabulary, current relationship catalogue, 15 Life capability mappings, 16 invariants, and eight risks still need item-level splitting where their outcomes/evidence are independently reviewable; (3) field-level mapping and exact source-revision evidence are pending; (4) owner approval and decision authority remain TBD; (5) no independent sufficiency review or implementation/runtime evidence exists. Therefore HOS-COV-005 remains **OPEN — INITIAL SOURCE PASS COMPLETE; ITEM-LEVEL DECOMPOSITION, SOURCE CORRECTION, EVIDENCE AND INDEPENDENT REVIEW REQUIRED**. Internal readiness remains 0/12.
+**Current HOS-COV-005 blockers:** (1) independent semantic sufficiency review of the 19 non-examples in HOS-003 v0.4 §5.15; (2) exact-revision field-level evidence for the 15 TEC Life capability mappings; (3) review of relationship endpoint/direction/temporal/deletion semantics and HOS-004 alignment; (4) named owner/decision authority; and (5) acceptance evidence. The source-content and item-level decomposition gaps have been remediated, but HOS-COV-005 remains **OPEN — INDEPENDENT REVIEW, FIELD EVIDENCE, AUTHORITY AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
 
 No schema, API, service, runtime, solver, UX, or implementation verification is claimed. All RTM rows remain Proposed; owners TBD; acceptance evidence Pending.
 
