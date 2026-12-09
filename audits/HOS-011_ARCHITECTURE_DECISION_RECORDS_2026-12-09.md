@@ -1,0 +1,108 @@
+# TEC Life — Architecture Decision Records
+
+> **Document ID:** HOS-011  
+> **Version:** 0.1  
+> **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
+> **Governance State:** Pending Explicit Owner Approval  
+> **Date:** 2026-12-09  
+> **Implementation Authorization:** None
+
+## 1. Purpose
+
+HOS-011 defines the Architecture Decision Record (ADR) system for TEC Life Human OS. It provides a durable, reviewable record of material architecture decisions, including the context, alternatives, rationale, consequences, authority, and current status.
+
+HOS-011 records decisions; it does not independently approve them, replace domain specifications, or authorize implementation.
+
+## 2. Scope
+
+An ADR is required for a material decision that changes or constrains one or more of:
+- system boundaries, ownership, or source-of-truth authority;
+- canonical domain concepts or lifecycle semantics;
+- evidence eligibility, provenance, confidence, invalidation, or retention;
+- engine responsibilities, computation methods, or solver selection;
+- privacy, consent, withdrawal, deletion, audit, or operator authority;
+- API/event contracts, trust boundaries, ordering, retries, or external egress;
+- UX behavior that changes user expectations, consent, or decision authority;
+- security, reliability, availability, or data-integrity guarantees;
+- deployment topology, migration, release, or rollback strategy.
+
+Routine editorial changes that do not alter normative meaning do not require a standalone ADR, but must still follow HOS-012 change control.
+
+## 3. ADR lifecycle
+
+Each ADR uses one of these statuses:
+- **PROPOSED** — decision submitted for review; no authority to implement.
+- **ACCEPTED** — approved by the named decision authority; implementation still requires HOS-012 authorization.
+- **REJECTED** — considered and explicitly not selected.
+- **DEFERRED** — intentionally postponed with a review trigger or date.
+- **SUPERSEDED** — replaced by a later accepted ADR; the superseding ADR must link back.
+- **WITHDRAWN** — proposal withdrawn before acceptance.
+
+Status changes must be traceable. An accepted ADR must not be silently edited into a different decision; material changes require a new ADR that supersedes it.
+
+## 4. Required ADR structure
+
+Every ADR must include:
+
+1. **Identifier and title** — stable ID such as ADR-HOS-NNN.
+2. **Status and dates** — proposed, accepted, rejected, deferred, superseded, or withdrawn; created and updated dates.
+3. **Decision authority** — accountable owner and required reviewers.
+4. **Context** — problem, constraints, source evidence, and why a decision is needed.
+5. **Decision drivers** — requirements and invariants that materially affect the choice.
+6. **Options considered** — viable alternatives, including doing nothing where relevant.
+7. **Decision** — precise normative statement, scope, and applicability.
+8. **Rationale** — why the selected option best satisfies the decision drivers.
+9. **Consequences** — benefits, trade-offs, risks, operational effects, and migration implications.
+10. **Affected artifacts** — HOS documents, repository paths, APIs, schemas, services, UX, and runbooks.
+11. **Verification** — evidence required to show the decision is correctly reflected.
+12. **Related decisions** — dependencies, conflicts, and supersession links.
+
+## 5. Decision authority and review
+
+- The decision authority must be explicitly named by role or accountable owner; a contributor or reviewer is not automatically the decision authority.
+- Security, privacy, data ownership, and consent decisions require review by the relevant accountable authority.
+- A decision affecting multiple domains requires review from each materially affected domain owner.
+- No ADR may claim that legal, privacy, security, or compliance review occurred unless evidence identifies the review and its scope.
+- Where authority is unresolved, the ADR remains PROPOSED or DEFERRED and the dependent implementation remains blocked.
+
+## 6. Relationship to HOS documents
+
+- HOS-001 defines the overall architecture principles and document hierarchy.
+- HOS-002 through HOS-010 define the domain requirements and architecture contracts.
+- HOS-011 records material decisions arising from those documents.
+- HOS-012 controls how accepted decisions and document changes move through review and release.
+
+An ADR may clarify a domain specification but must not silently contradict it. If an accepted decision changes a normative requirement, the affected HOS document must be revised through HOS-012 and cross-linked to the ADR.
+
+## 7. Repository and traceability rules
+
+- ADRs must have stable identifiers and remain discoverable in TEC KB.
+- Accepted ADRs must link to the exact document versions and implementation artifacts they govern.
+- Superseded ADRs remain preserved as historical records.
+- No decision is considered implemented merely because its ADR is accepted.
+- No ADR may be assigned a C-NN identifier unless the repository's separate governance rules explicitly require it.
+
+## 8. Open ADR candidates
+
+The following are candidates for ADRs, not accepted decisions:
+- final authority boundary between Identity consent state and LifeConsent;
+- operational recovery and escalation ownership for `EGRESS_OUTCOME_UNKNOWN`;
+- selection of the first bounded OR use case and solver evaluation criteria;
+- any decision to introduce new persistent entities, services, databases, or external providers;
+- release approval authority and separation of duties.
+
+Each candidate requires context, alternatives, an identified decision authority, and evidence before acceptance.
+
+## 9. Approval record
+
+**Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
+**Governance State:** Pending Explicit Owner Approval  
+**Implementation Authorization:** None
+
+- [ ] ADR lifecycle and statuses accepted.
+- [ ] Required ADR fields accepted.
+- [ ] Decision authority and review rules accepted.
+- [ ] Relationship to HOS-001 through HOS-012 accepted.
+- [ ] Repository traceability rules accepted.
+
+Approval of this document establishes the ADR process only. It does not accept any individual architecture decision.
