@@ -455,3 +455,26 @@ The next internal pass added **62 atomic rows** to RTM v0.7, each with an exact 
 
 
 **RTM v0.7 final content reference:** `8e38595ca5492e52ee5eb8d4c92a35460ae2df55`. HOS-002's inconsistent “FINAL APPROVAL CANDIDATE” label was normalized to “DRAFT — FOR ARCHITECTURAL REVIEW” in both document status locations; its governance state remains pending explicit owner approval. This is a status-label consistency correction, not approval.
+
+
+### 7.7 Concept-, transition-, and state-level decomposition — RTM v0.8 — 2026-12-09
+
+A further granularity pass added **51 atomic rows** to RTM v0.8:
+
+- **HOS-003 (+13; 40 total):** separately traced Source Record, Declaration, Event, Context, Goal/Inferred Intention, Evidence Reference, Observation, Pattern, Interpretation, Development Proposal, Human Decision, Selected Step/Action/Outcome, Reflection, and Follow-up Reference semantics.
+- **HOS-005 (+12; 36 total):** separately traced all twelve transition-matrix paths: Source Record→Evidence Reference; Declaration/Event→Observation; Observation→Pattern; Observation/Pattern→Interpretation; Interpretation→Development Proposal; Proposal→Human Review; Human Review→Human Decision; Human Decision→Selected Step; Selected Step→Action; Action→Outcome; Outcome→Reflection; Reflection/Follow-up→New Analysis Run.
+- **HOS-006 (+6; 26 total):** decomposed Life Core/evidence, understanding, development, review/choice, execution/follow-up, and cross-cutting capability responsibilities.
+- **HOS-007 (+5; 29 total):** separately traced feasible/infeasible, missing-input, boundary/unit/reference, solver-failure, and synthetic-versus-real-world PoC cases.
+- **HOS-008 (+8; 34 total):** separately traced Unknown, Insufficient, Stale, Conflicting, Unavailable, Invalidated, Partial, and Failed presentation states.
+- **HOS-011 (+2; 17 total):** separately traced ADR lifecycle status semantics and exact-version/artifact linking for accepted/superseded ADRs.
+- **HOS-012 (+5; 37 total):** separately traced release-record change/ADR references, source/build/environment identity, migration/configuration and approvals, rollout/monitoring/stop triggers/operator, and post-release verification/incidents.
+
+**RTM v0.8 structural validation:** 621 rows; 621 unique IDs; 36 parent anchors; all parent-child lists match the actual rows; eight data columns per row; no duplicate IDs, malformed rows, or atomic rows outside the main table. All 621 remain Proposed; owner assignment remains TBD; acceptance evidence remains Pending.
+
+**Coverage disposition:** These finer-grained rows improve criterion reviewability, but HOS-COV-004 through HOS-COV-011 remain open. This pass has not yet completed the exhaustive source-item crosswalk needed to prove that every normative statement, table row, failure case, open decision, and approval criterion is mapped exactly once or linked as a dependent restatement. Umbrella rows and overlapping obligations still require review. No finding is closed solely because row counts increased.
+
+HOS-002 status wording was normalized from “DRAFT — FINAL APPROVAL CANDIDATE” to “DRAFT — FOR ARCHITECTURAL REVIEW” in both status locations; explicit owner approval remains pending. No normative requirement was approved by that editorial correction.
+
+**Overall disposition remains NOT READY.** Internal readiness remains 0/12. The independent third-party review remains deferred until all twelve documents reach internal readiness. No authority decision, implementation, test execution, CI, preflight, runtime, accessibility, usability, solver, or release verification is claimed.
+
+**RTM v0.8 content blob:** `ceec5d4098e0719eed89689c82060ee2ca3b60c7`.
