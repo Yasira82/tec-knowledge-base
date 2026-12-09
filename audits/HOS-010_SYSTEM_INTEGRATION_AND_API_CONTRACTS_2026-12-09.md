@@ -287,6 +287,68 @@ No adapter that cannot meet the final-fence and receipt contract is eligible for
 
 **Ordering representation remains open:** A receipt reconciled after the withdrawal fence may prove that transport acceptance occurred earlier. The architecture must distinguish proof of actual boundary-event order from the later audit/reconciliation commit chronology; a single monotonic append sequence must not be assumed to represent both unless that property is demonstrated. HOS-011 ADR-HOS-003 tracks this unresolved decision. Until an accepted representation and verification evidence exist, preserve `EGRESS_OUTCOME_UNKNOWN` whenever the relative order cannot be proven and keep protected release fail-closed.
 
+
+
+### 13.5 Serialized terminal-outcome commit
+
+For every resolved protected handoff, the Egress/Withdrawal Ordering Authority must retain serialization across all of the following logical steps for the relevant permission scope:
+
+1. final validation of the current permission/fencing epoch;
+2. the transport adapter's acceptance or rejection at the defined Server Egress Boundary;
+3. commitment of the corresponding durable terminal outcome (`EGRESS_CROSSED` or `RELEASE_SUPPRESSED`) and its ordering-authority commit sequence.
+
+A release is not complete merely because it was authorized, serialized, queued, or submitted to an adapter. A terminal outcome may be asserted only when the boundary outcome is supported by verifiable evidence and the corresponding durable outcome commit is confirmed. The commit sequence records commit chronology; it is not, by itself, proof of the actual boundary-event order.
+
+If the process fails after the transport attempt but before the terminal outcome commit, preserve the original attempt as `EGRESS_OUTCOME_UNKNOWN`. Do not infer success or suppression from the absence of a committed terminal record. Do not let this unresolved commit delay a separately requested withdrawal fence.
+
+This is a logical serialization and evidence requirement. It does not mandate a distributed transaction, database transaction, lock, lease, broker, append-only log, or any specific infrastructure primitive. Any later implementation proposal must demonstrate the required behavior under concurrency, crash, timeout, retry, and withdrawal races.
+
+### 13.6 Durable, queryable receipt or equivalent recovery evidence
+
+The transport adapter must provide a durable, queryable, verifiable, idempotently correlatable receipt—or an equivalent reconciliation contract—that can establish the outcome of the exact original release attempt.
+
+At minimum, the evidence must:
+- bind unambiguously to the original release-attempt identity;
+- identify the defined Server Egress Boundary and accepted/rejected outcome;
+- bind to the relevant permission scope and fencing epoch;
+- be verifiable as authentic and non-reusable across attempts;
+- be queryable during recovery after the initiating process or adapter session has failed;
+- support duplicate/replayed receipt handling without duplicate terminal events;
+- avoid source content, direct personal identifiers, and unnecessary sensitive metadata.
+
+A callback, in-memory result, local send completion, queue acknowledgement, wall-clock timestamp, or best-effort log is not a durable receipt unless a separately reviewed contract proves that it provides the required durability, queryability, authenticity, attempt binding, and boundary semantics.
+
+The evidence may be represented by a receipt or an equivalent contract; HOS-010 does not prescribe its physical format, storage, signing technology, or provider.
+
+### 13.7 Same-attempt recovery and reconciliation
+
+Recovery must resume against the original release attempt under the same logical Egress/Withdrawal Ordering Authority. It must not create a replacement release identity to clear an unresolved attempt.
+
+The recovery contract must:
+1. retrieve or otherwise resolve the durable receipt/equivalent evidence for the original attempt;
+2. validate its authenticity, attempt binding, permission scope, fencing epoch, and boundary semantics;
+3. reconcile the original attempt idempotently;
+4. commit the appropriate terminal outcome and reconciliation state durably under the ordering authority when evidence is conclusive;
+5. preserve `EGRESS_OUTCOME_UNKNOWN` with reconciliation state `PENDING` or `UNRESOLVABLE` when evidence is absent, conflicting, or insufficient;
+6. keep subsequent protected handoffs blocked for the affected scope while the outcome/order remains unresolved, as required by HOS-004;
+7. preserve separate facts for actual boundary-event order and later reconciliation-commit chronology.
+
+A concurrent withdrawal must still commit its durable fence and be acknowledged immediately, independently of steps 1–7. The user-facing withdrawal result must distinguish effective withdrawal from pending prior-attempt reconciliation. Recovery must never reopen permission, infer suppression, or fabricate a total order merely to clear an operational queue.
+
+### 13.8 Concurrency and recovery acceptance scenarios
+
+The later contract/test specification must cover, at minimum:
+- transport acceptance followed by process crash before terminal outcome commit; recovery resolves the same attempt from durable evidence;
+- transport rejection followed by crash before terminal outcome commit; recovery proves rejection before recording suppression;
+- withdrawal accepted while either recovery path is pending; the fence is committed and acknowledged without waiting;
+- duplicate, delayed, reordered, and replayed receipts; only one idempotent terminal outcome is committed for the original attempt;
+- missing, conflicting, unauthenticated, non-queryable, or non-durable receipt; outcome remains unknown and protected release stays fail-closed;
+- retry attempts while an earlier attempt remains unresolved; no new release identity is allowed;
+- receipt evidence proving boundary-event order that differs from later reconciliation-commit chronology; both facts remain distinct;
+- adapter/authority outage, timeout, and concurrency races; no unsupported success, suppression, or total-order claim is emitted.
+  
+These are acceptance obligations for future verification, not evidence that tests currently exist or pass.
+
 ## 14. Authentication, authorization, and trust boundaries
 
 - Authentication identifies the calling actor or service; authorization determines whether it may perform the specific operation.
