@@ -453,6 +453,6 @@ HOS-009 is ready for owner review only when:
 - [ ] Derived-data invalidation and deletion/retention boundaries accepted.
 - [ ] Audit, processor, and operator-governance requirements accepted.
 - [ ] Unresolved decisions and named owners assigned.
-- [ ] HOS-005 through HOS-011 handoffs accepted.
+- [ ] HOS-005 through HOS-012 handoffs accepted.
 
 **Authorization boundary:** Approval of HOS-009 accepts a privacy and governance policy baseline only. It does not authorize database/schema changes, API or service implementation, AI-provider routing changes, frontend implementation, deployment, or TECO changes. Any implementation requires separate technical specifications and explicit authorization.
