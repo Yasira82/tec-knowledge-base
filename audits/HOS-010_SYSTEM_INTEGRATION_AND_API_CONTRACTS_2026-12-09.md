@@ -395,8 +395,8 @@ If transport acceptance is verifiably first, record the proven boundary-event re
 HOS-009 §8.4 in-flight states map to these integration outcomes:
 
 | HOS-009 state / condition | Required HOS-010 integration behavior | Evidence / user-facing boundary |
-| New protected processing requested after fence | Reject before protected source reads/processing; do not mint a new eligible token; fail closed. | Fence/epoch check and denied-processing record. |
 |---|---|---|
+| New protected processing requested after fence | Reject before protected source reads/processing; do not mint a new eligible token; fail closed. | Fence/epoch check and denied-processing record. |
 | Not yet released | Cancel or suppress processing/result after the durable fence where possible; deny final handoff. | Cancellation/suppression result; withdrawal acknowledgement only after durable fence. |
 | Processing in progress, no final handoff | Prevent new protected handoff; discard or invalidate result as policy requires; stale token fails final check. | Final-boundary denial and invalidation reference. |
 | Verifiably handed off before withdrawal | Preserve known prior egress; do not claim recall or retroactive suppression. | Exact attempt-bound receipt and proven event-order relation. |
