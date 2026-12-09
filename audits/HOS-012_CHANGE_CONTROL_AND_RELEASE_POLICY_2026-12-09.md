@@ -16,12 +16,13 @@ It establishes governance controls. It does not authorize any specific implement
 ## 2. Scope
 
 This policy applies to:
-- HOS-001 through HOS-011 documents and their normative requirements;
+- HOS-001 through HOS-012 documents and their normative requirements, including this policy itself;
 - domain models, evidence rules, lifecycle semantics, engine behavior, OR models, UX commitments, privacy and consent policies;
 - APIs, events, schemas, service boundaries, integrations, and external egress;
 - implementation repositories, configuration, migrations, deployment artifacts, and operational runbooks;
 - release notes, user-facing claims, and rollback procedures.
 
+HOS-012 is subject to its own controls. Any amendment to HOS-012, including editorial changes that alter governance interpretation, must be recorded as a controlled change, independently reviewed by an authorized reviewer other than the amendment author, and explicitly approved by the designated policy authority. The policy cannot waive or self-approve its own amendment. If the policy authority or independent reviewer has not been assigned, the amendment remains proposed and must not be treated as effective. Prior versions and their approval/change records must remain retrievable; the current version must identify its predecessor and effective approval record.
 ## 3. Change classification
 
 Every proposed change must be classified before approval:
@@ -114,7 +115,9 @@ Release must be staged where risk warrants. No release may rely on an unverified
 
 ## 10. Document and version control
 
-- Normative changes to HOS documents require version increments and a change record.
+- Normative changes to any HOS document, including HOS-012 itself, require version increments and a change record.
+- An HOS-012 amendment requires independent review, explicit approval by the designated policy authority, and a preserved prior version; the author cannot approve their own amendment.
+- Until the policy authority and independent reviewer are assigned, HOS-012 amendments remain proposed and do not become effective.
 - Material decisions must link to HOS-011 ADRs.
 - Superseded documents and ADRs remain traceable; they must not be silently overwritten in a way that destroys history.
 - Cross-document terminology, identifiers, and references must be updated consistently.
@@ -141,6 +144,6 @@ The following must be assigned before production release governance is considere
 - [ ] Impact assessment dimensions accepted.
 - [ ] Approval and release gates accepted.
 - [ ] Validation evidence and rollback controls accepted.
-- [ ] Governance authorities assigned.
+- [ ] Governance authorities, including the HOS-012 policy amendment authority and independent reviewer, assigned.
 
 Approval of HOS-012 establishes a change-control policy only. It does not authorize a specific release or implementation.
