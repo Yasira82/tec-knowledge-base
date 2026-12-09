@@ -147,3 +147,6 @@ Until the required approvals and evidence are recorded, this change remains **PR
 - The expansion does not close HOS-COV-004 through HOS-COV-011. Each remains open pending full source-item crosswalk and evidence sufficiency review. Internal readiness remains 0/12.
 - The independent third-party review remains deferred until all twelve documents reach internal readiness. HOS-COV-001 remains externally pending; this sequencing does not stop internal remediation.
 - No owner/authority, open ADR, solver, first OR use case, accessibility conformance, usability result, implementation, test execution, CI, preflight, runtime, or release approval is claimed.
+
+
+**RTM v0.7 final content reference:** `8e38595ca5492e52ee5eb8d4c92a35460ae2df55`. HOS-002's inconsistent “FINAL APPROVAL CANDIDATE” label was normalized in both status locations to “DRAFT — FOR ARCHITECTURAL REVIEW”; explicit owner approval remains pending.
