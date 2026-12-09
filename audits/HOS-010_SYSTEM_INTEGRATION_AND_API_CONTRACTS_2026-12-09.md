@@ -366,7 +366,7 @@ Do not claim successful integration based only on a route, service registration,
 | HOS-007 — Operations Research | OR run/result/status contract requirements |
 | HOS-008 — UX/UI Detailed Architecture | User-visible pending, failure, permission, and result states |
 | HOS-009 — Privacy, Consent & Governance | Permission authority, retention, deletion, audit, and operator policy |
-| HOS-011 — Validation, Testing & Acceptance | Contract, ordering, idempotency, failure, and end-to-end validation plan |
+| HOS-011 — Architecture Decision Records | Records material integration, ordering, trust-boundary, and unresolved-ownership decisions; HOS-010 owns contract acceptance criteria and HOS-012 governs release evidence |
 
 ## 19. Unresolved decisions
 
@@ -435,6 +435,6 @@ HOS-010 is ready for owner review only when:
 - [ ] Egress/withdrawal and transport receipt contract accepted.
 - [ ] C-69 alignment and verification levels accepted.
 - [ ] Operational owners and unresolved decisions assigned.
-- [ ] HOS-008 and HOS-011 handoffs accepted.
+- [ ] HOS-008 UX and HOS-011 decision-record handoffs accepted; HOS-012 verification-evidence gate acknowledged.
 
 **Authorization boundary:** Approval of HOS-010 accepts a technology-neutral integration contract architecture only. It does not authorize endpoint creation, event broker changes, service/database changes, transport adapter implementation, frontend changes, deployment, or TECO integration. Any implementation requires separate wire-level specifications, security review, and explicit authorization.
