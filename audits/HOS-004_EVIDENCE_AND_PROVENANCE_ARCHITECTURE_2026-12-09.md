@@ -635,7 +635,7 @@ Before implementation approval, the design must be testable against at least the
 21. Claim-level assessments identify a specific Analysis Run output and input Evidence Reference without making the input reference point to a future output or creating circular lineage.
 22. A missing claim assessment remains not assessed; excluded/unavailable evidence is not mislabeled as `DOES_NOT_ESTABLISH`.
 23. A release authorization or queued response is not treated as egress; withdrawal accepted before final transport handoff suppresses the response, and egress is audited only after verifiable transport acceptance under the shared ordering authority.
-24. A crash or timeout between transport acceptance and terminal audit commit is reconciled against a durable receipt for the same release attempt; a competing withdrawal cannot commit ahead of the resolved egress outcome.
+24. A crash or timeout between transport acceptance and terminal audit commit is reconciled against a durable receipt for the same release attempt. If withdrawal is requested while resolution is pending, the withdrawal fence must commit and be acknowledged immediately; the prior attempt remains EGRESS_OUTCOME_UNKNOWN until evidence establishes the outcome and any provable ordering. No withdrawal may be delayed to wait for egress reconciliation, and no total order may be fabricated.
 25. An ambiguous transport outcome remains EGRESS_OUTCOME_UNKNOWN and fails closed; retries cannot create a new release identity until the prior attempt is reconciled, and duplicate/replayed receipts cannot create duplicate egress events.
 
 These are acceptance scenarios for a later test specification, not evidence that tests currently exist or pass.
