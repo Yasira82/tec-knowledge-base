@@ -8,6 +8,21 @@
 
 > Complete this packet only with the people or roles formally authorized by the project governance. A contributor, reviewer, repository administrator, or person able to merge a PR is not automatically the decision authority. Blank fields are intentionally unresolved.
 
+## 0. Governance nomination authority — user-confirmed
+
+**Nominating authority:** Product Owner.
+
+The Product Owner is the authority designated to nominate and formally identify the accountable decision-owner roles and required reviewers listed in this packet. This designation does **not** automatically make the Product Owner the technical, privacy, security, identity, operations, or policy decision-maker for every subject area. Each nominated role must have an explicit mandate and scope recorded by the Product Owner before its decisions can be treated as authoritative.
+
+Required nomination record:
+- Product Owner's identity/role and the source of their mandate: TBD in the project governance record.
+- Named accountable decision owner for each decision area in §1.
+- Decision scope, delegated authority, boundaries, and escalation path for each nominee.
+- Required specialist and independent reviewers, including conflict/independence assessment.
+- Effective date and durable reference to the nomination/appointment record.
+
+Until those nominations are recorded, the individual decision authorities remain TBD and ADR-HOS-001/002/003 remain PROPOSED. Repository permissions, authorship, or PR merge rights do not substitute for a recorded mandate.
+
 ## 1. Authority nomination record
 
 | Decision area | Required authority role (to be named) | Required independent / specialist reviewers | Nomination evidence / source of authority |
