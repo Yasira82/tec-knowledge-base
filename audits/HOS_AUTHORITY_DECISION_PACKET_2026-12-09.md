@@ -27,13 +27,15 @@ Until those nominations are recorded, the individual decision authorities remain
 
 | Decision area | Required authority role (to be named) | Required independent / specialist reviewers | Nomination evidence / source of authority |
 |---|---|---|---|
-| Identity and consent-state ownership (ADR-HOS-001) | TBD — authorized platform / Identity-Life authority | Identity, Life, privacy, platform | TBD |
+| Identity and consent-state ownership (ADR-HOS-001) | Product Owner — self-nominated by the Product Owner; formal mandate and decision boundaries still to be recorded | Identity, Life, privacy, platform; independent reviewer required | Product Owner's explicit designation in the project conversation on 2026-12-09; durable governance appointment record and mandate details remain pending |
 | Recovery, escalation, and resume authority (ADR-HOS-002) | TBD — authorized operations / security / platform authority | Privacy, security, integration, service operations | TBD |
 | Event-order and reconciliation chronology (ADR-HOS-003) | TBD — accountable architecture and privacy/operations authorities | HOS-004 evidence, HOS-009 governance, HOS-010 integration/security, recovery operations | TBD |
 | HOS-012 policy ownership and amendment approval | TBD — policy owner / architecture authority | Independent policy reviewer and affected domain owners | TBD |
 | Release and emergency incident authority (HOS-012) | TBD — release authority and emergency incident authority | Security/privacy/operations as applicable | TBD |
 
-No person or role is pre-filled because the source ADRs and policy currently leave these assignments unresolved.
+**Identity and consent nomination recorded:** The Product Owner explicitly designated themselves for the Identity and Consent Decision Owner role. This records the nomination only; it does not establish specialist competence, independent review, or an unrestricted authority over identity, privacy, security, or platform architecture. The decision scope, mandate source, boundaries, escalation path, and independent/specialist reviewers must still be documented and accepted before ADR-HOS-001 can move beyond PROPOSED.
+
+The recovery/escalation, event-order/reconciliation, HOS-012 policy, and emergency-release authority roles remain TBD.
 
 ## 2. ADR-HOS-001 — Life consent-state authority and LifeConsent relationship
 
