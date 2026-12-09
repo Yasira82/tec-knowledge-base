@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.0  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 1781 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.1  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2000 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -938,3 +938,37 @@ No schema, API, service, runtime, solver, UX, or implementation verification is 
 **Remaining blockers:** (1) exact C-17/C-00/C-47/C-68/C-69 source revision and authority reconciliation; (2) ADR-HOS-001 must resolve Identity versus LifeConsent authority before affected protected processing; (3) actual per-purpose data-use inventory and classification evidence are absent; (4) provider contracts, DPA, account-specific retention/ZDR/training settings, endpoint/modality and subprocessor evidence remain unverified; (5) retention schedules, backup/replica/cache/provider erasure scope and purge evidence remain unresolved; (6) named permission, privacy, operator, incident/recovery and audit-sink owners remain TBD; (7) independent privacy/legal review and owner acceptance/evidence remain pending. HOS-COV-002 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; PLATFORM AUTHORITY, CONSENT OWNER, PROVIDER EVIDENCE, ERASURE EVIDENCE, OPERATIONS OWNERS AND INDEPENDENT REVIEW PENDING**. Internal readiness remains 0/12.
 
 **Structural re-fetch:** RTM main register contains 1781 rows, 1781 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No provider settings, legal compliance, retention schedule, runtime consent authority, deletion/erasure behavior, audit completeness, tests, preflight, CI, or release verification is claimed.
+
+
+### HOS-COV-003 — HOS-010 source-clause audit and RTM v2.1 (2026-12-09)
+
+**Source inspected:** HOS-010 v0.2 §§1–22, followed by v0.3 source-baseline correction. **RTM baseline:** v2.0, 1,781 rows. **Remediation:** 219 new atomic rows; HOS-010 now has 275 rows; RTM v2.1 has 2,000 rows total.
+
+| Source area | RTM v2.1 coverage | Source-level disposition |
+|---|---|---|
+| §§1–3 — purpose/scope/authority | HOS-010-AR-001-15..22 | Technology-neutral scope, out-of-scope implementation, C-69/C-17 authority, upstream source baselines, and no local override are individually traceable. HOS-010 v0.3 aligns HOS-003 v0.4, HOS-005 v0.3, HOS-007 v0.3, and HOS-009 v0.3. |
+| §4 — 12 integration principles | HOS-010-AR-001-23..34 | Source ownership, contract-before-coupling, purpose/permission, authoritative eligibility, event-versus-effect, idempotency, enforceable ordering, uncertainty, no cross-service DB, TECO separation, verification maturity, and authorization are individually mapped. |
+| §5 — 11 logical ownership entries | HOS-010-AR-001-35..45 | Life Core, Identity/LifeConsent, Evidence, Understanding, Development, OR, Review/Choice, Execution, Analytics, Nexus/workflow, and TECO ownership are individually traced. |
+| §6 — 14 logical contracts | HOS-010-AR-001-46..60 | IC-01..IC-14 each have a dedicated row; named producer/consumer owner, classification, purpose, authorization, version, failure, and verification obligations are explicit. |
+| §7 — request/response/C-69 | HOS-010-AR-001-61..73 | Request actor/purpose/subject/data/operation/correlation/idempotency/source manifest/permission epoch/method/time/scope; response states/identity/lineage/eligibility/warnings/retry/effect; C-69 preservation and no success-overclaim are separately mapped. |
+| §8 — event contract | HOS-010-AR-001-74..85 | Event-as-notification, stable type/schema, producer/owner, identities, subject scope, occurrence/publication time, source/permission revision, causation, delivery/duplicates, ordering scope, retention/replay, unknown versions, classification/audit, and no assumed global order are mapped. |
+| §9 — permission/eligibility | HOS-010-AR-001-86..95 | Current decision, full scope/version/authority/expiry binding, fail-closed states, four critical recheck points, asynchronous-invalidation insufficiency, and unresolved Identity/LifeConsent authority are traceable. |
+| §10 — source lifecycle/invalidation | HOS-010-AR-001-96..103 | Authoritative event, validation, deduplication, monotonic updates, dependency discovery, disposition, serving-time checks, content-free audit, and late/duplicate/out-of-order protection are individually mapped. |
+| §11 — idempotency | HOS-010-AR-002-10..17 | Request-versus-attempt identity, operation scope/fingerprint, retention/expiry, same-key conflict, outcome-before-acknowledgement, duplicate side-effect prevention, and retryable error semantics are separate. |
+| §12 — async timeout/cancellation | HOS-010-AR-002-18..25 | Accepted/completed, timeout, cancellation point-of-no-return, retry/backoff owner, terminal reconciliation, duplicate delivery, escalation, and unknown outcome are mapped. |
+| §13 — protected egress/withdrawal | HOS-010-AR-002-26..49 | Ordering authority, durable epoch, final adapter fence, immediate withdrawal/acknowledgement, transport receipt identity/boundary/epoch/verifiability, ambiguity/retry/escalation, adapter eligibility, and event-order versus reconciliation chronology are individually traced. ADR-HOS-003 remains open. |
+| §14 — authentication/authorization/trust | HOS-010-AR-002-50..57 | Authentication versus authorization, scoped permission, producer/event authenticity, least privilege, published contracts, no direct DB bypass, privileged operation authority/audit, and sensitive header/log prohibition are separate. |
+| §15 — versioning/compatibility | HOS-010-AR-004-11..18 | Contract identity/version, additive/breaking change, compatibility window, deprecation/migration, unknown field/version, schema/contract tests, and rollout evidence are mapped. |
+| §16 — observability/verification | HOS-010-AR-004-19..27 | Five verification levels and evidence fields for version, owners, correlation/idempotency, run/release, permission epoch, status/time, receipt, reconciliation, environment/revision, scope/limitations are traceable. |
+| §17 — 12 failure cases | HOS-010-AR-004-28..39 | All failure-table rows have individual behavior, including missing receipt, adapter unable to fence, audit sink outage, and TECO endpoint. |
+| §18 — eight handoffs | HOS-010-AR-004-40..47 | HOS-003/004/005/006/007/008/009/011 handoffs are individually mapped; HOS-010 owns contract criteria and HOS-012 release evidence. |
+| §19 — 12 unresolved decisions | HOS-010-AR-004-48..59 | API-01..API-12 have individual owner/gate traces; no routes, broker, adapter, idempotency retention, topology, rollout, or TECO boundary is silently selected. |
+| §20 — ten risks | HOS-010-AR-004-60..69 | All risks/mitigations are separately mapped; mitigations are not proof of implementation. |
+| §21 — 16 acceptance criteria | HOS-010-AR-004-70..85 | All acceptance criteria have individual RTM rows and remain unaccepted/unverified. |
+| §22 — seven approval checks | HOS-010-AR-004-86..92 | All approval checks and HOS-012 evidence acknowledgement have individual rows. |
+
+**HOS-COV-003 disposition:** The previously grouped interface/event fields, request/response context, permission binding, lifecycle replay protection, idempotency fingerprint/attempt identity, asynchronous cancellation, egress ordering/receipt, trust boundaries, compatibility, verification levels, and failure cases now have item-level RTM paths. This does **not** close the blocker.
+
+**Remaining blockers:** (1) C-69/C-17 current authoritative-source reconciliation; (2) ADR-HOS-001 permission authority, ADR-HOS-002 recovery/escalation owner, and ADR-HOS-003 chronology representation remain unresolved; (3) named producers/consumers, platform/service owners, and operations/on-call/recovery owners remain TBD; (4) exact compatibility windows, schema/contract tests, and actual contract evidence are absent; (5) no selected adapter has proven final-fence enforcement and verifiable receipt; (6) no runtime/integration/negative-path evidence is attached; (7) independent security/integration review and explicit owner approval remain pending. HOS-COV-003 remains **OPEN/BLOCKER — SOURCE TRACEABILITY REMEDIATED; PLATFORM ADRs, OWNERSHIP, ADAPTER RECEIPT PROOF, CONTRACT TESTS AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
+
+**Structural re-fetch:** RTM main register contains 2000 rows, 2000 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No API/schema/endpoint/transport implementation, broker, runtime, adapter, tests, preflight, CI, deployment, or release verification is claimed.
