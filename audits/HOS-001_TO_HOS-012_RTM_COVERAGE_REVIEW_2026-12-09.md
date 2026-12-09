@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.1  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2000 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.2  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2076 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -972,3 +972,29 @@ No schema, API, service, runtime, solver, UX, or implementation verification is 
 **Remaining blockers:** (1) C-69/C-17 current authoritative-source reconciliation; (2) ADR-HOS-001 permission authority, ADR-HOS-002 recovery/escalation owner, and ADR-HOS-003 chronology representation remain unresolved; (3) named producers/consumers, platform/service owners, and operations/on-call/recovery owners remain TBD; (4) exact compatibility windows, schema/contract tests, and actual contract evidence are absent; (5) no selected adapter has proven final-fence enforcement and verifiable receipt; (6) no runtime/integration/negative-path evidence is attached; (7) independent security/integration review and explicit owner approval remain pending. HOS-COV-003 remains **OPEN/BLOCKER — SOURCE TRACEABILITY REMEDIATED; PLATFORM ADRs, OWNERSHIP, ADAPTER RECEIPT PROOF, CONTRACT TESTS AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
 
 **Structural re-fetch:** RTM main register contains 2000 rows, 2000 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No API/schema/endpoint/transport implementation, broker, runtime, adapter, tests, preflight, CI, deployment, or release verification is claimed.
+
+
+### HOS-COV-010 — HOS-011 source-clause audit and RTM v2.2 (2026-12-09)
+
+**Source inspected:** HOS-011 v0.2 §§1–10 (169 lines). **RTM baseline:** v2.1, 2,000 rows. **Remediation:** 76 new atomic rows; HOS-011 now has 93 rows; RTM v2.2 has 2,076 rows total.
+
+| Source area | RTM v2.2 coverage | Source-level disposition |
+|---|---|---|
+| §2 — nine material-decision triggers | HOS-011-AR-001-10..19 | System/source authority, ontology/lifecycle, evidence, engines/solver, privacy/consent, APIs/events/egress, UX authority, security/reliability, deployment/release, and editorial exception are individually traceable. |
+| §3 — six ADR statuses/lifecycle | HOS-011-AR-001-20..26 | PROPOSED, ACCEPTED, REJECTED, DEFERRED, SUPERSEDED, WITHDRAWN and immutable accepted-decision/supersession behavior have separate rows. |
+| §4 — 12 required ADR fields | HOS-011-AR-001-27..38 | Identifier, dates/status, authority/reviewers, context/evidence, drivers, options, decision, rationale, consequences, affected artifacts, verification, and related decisions are separately mapped. |
+| §5 — authority/review rules | HOS-011-AR-002-09..13 | Named authority, security/privacy/data-owner review, cross-domain review, evidence for legal/compliance review, and implementation block when authority unresolved are individually traced. |
+| §6 — HOS relationship | HOS-011-AR-002-14..17 | HOS-001 principles, HOS-002..010 domain specifications, HOS-011 decisions, HOS-012 change/release control, and normative reconciliation are mapped. |
+| §§7–8 — repository/open candidates | HOS-011-AR-002-18..23 | Stable/discoverable IDs, exact version/artifact links, preserved superseded records, no implementation inference, C-NN identifier restriction, and candidate evidence/authority gates are individually traceable. |
+| §9 — ADR-HOS-001 | HOS-011-AR-003-12..19 | PROPOSED status, Identity/LifeConsent context, unassessed options, implementation gate, required authority evidence, TBD authority/reviewers, decision drivers, and cross-document verification are separately mapped. |
+| §9 — ADR-HOS-002 | HOS-011-AR-003-20..27 | PROPOSED status, unresolved recovery authority, unknown-egress context, options, production gate, required on-call/retry/resume evidence, TBD authority, consequences, and verification are separately mapped. |
+| §9 — ADR-HOS-003 | HOS-011-AR-003-28..36 | PROPOSED status, chronology distinction, options, decision drivers, open decision, consequences, affected artifacts, crash/receipt/withdrawal scenarios, and TBD authority/reviewers are separately mapped. |
+| §10 — five process approval checks | HOS-011-AR-003-37..43 | ADR lifecycle, fields, authority/review, HOS relationship, repository traceability, process-only approval, and no implementation authorization have separate rows. |
+
+**HOS-COV-010 disposition:** The ADR record schema and lifecycle are now mapped field-by-field, including exact governed versions, consequences, verification, authority, and supersession. ADR-HOS-001/002/003 have explicit individual status, gate, evidence, and owner gaps. This does **not** close the finding.
+
+**Remaining blockers:** (1) name authorized decision authorities and required reviewers for each ADR; (2) assess/document viable alternatives and rationale rather than leaving the ADR options unassessed; (3) provide required evidence for each proposed decision; (4) keep ADR-HOS-001 blocked until Identity/LifeConsent authority is resolved; (5) keep ADR-HOS-002 blocked until recovery/escalation/resume authority is assigned; (6) keep ADR-HOS-003 blocked until event-order versus reconciliation-commit representation is approved and verified; (7) route any accepted normative changes through HOS-012 and update affected HOS documents; (8) independent governance review and explicit owner approval remain pending. HOS-COV-010 remains **OPEN — ADR SCHEMA TRACEABILITY REMEDIATED; THREE ADR DECISIONS, AUTHORITY, OPTIONS, EVIDENCE AND CROSS-DOCUMENT CHANGE CONTROL PENDING**.
+
+All three ADRs remain **PROPOSED**. No consent authority, recovery owner, ordering representation, or implementation decision is selected. Internal readiness remains 0/12.
+
+**Structural re-fetch:** RTM main register contains 2076 rows, 2076 unique IDs, 37 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, deployment, or implementation authorization is claimed.
