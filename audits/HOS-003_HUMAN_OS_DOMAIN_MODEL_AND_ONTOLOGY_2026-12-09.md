@@ -449,7 +449,7 @@ The following invariants are proposed as non-negotiable semantic rules:
 12. Temporal succession does not establish causation.
 13. Unknown, insufficient, stale, and conflicting remain distinct conditions.
 14. Temporary observations do not become permanent identity labels.
-15. Source deletion or permission withdrawal must trigger the applicable invalidation behavior; exact mechanics belong to HOS-004 and HOS-009.
+15. Source deletion or permission withdrawal must trigger the applicable invalidation behavior; exact mechanics belong to HOS-004 and HOS-009. Withdrawal acceptance/fencing must take effect independently of reconciliation of an earlier ambiguous egress attempt; unresolved transport history must never postpone the person's ability to stop future protected processing.
 16. No schema, service, or API is implied by a logical concept or relationship.
 
 ## 13. Unresolved decisions
