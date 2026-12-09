@@ -38,7 +38,7 @@ The intended outcome is a coherent twelve-document architecture set in which:
 **PR #310 — stacked on PR #309, branch `docs/hos-005-010-dependency-map`:**
 - HOS-001, HOS-005 through HOS-012, master dependency map, and companion RTM were aligned with the review findings.
 - Versions incremented for changed artifacts: HOS-001 and HOS-005 through HOS-012 to 0.2; map and RTM to 0.2.
-- HOS-011 includes proposed open records for consent authority and EGRESS_OUTCOME_UNKNOWN recovery ownership.
+- HOS-011 includes three proposed open records: consent authority (ADR-HOS-001), EGRESS_OUTCOME_UNKNOWN recovery ownership (ADR-HOS-002), and proven boundary-event order versus later reconciliation-commit chronology (ADR-HOS-003). HOS-010 carries the corresponding unresolved integration-contract boundary.
 
 No application code, database schema, API implementation, service configuration, provider setting, deployment, or TECO artifact is changed.
 
