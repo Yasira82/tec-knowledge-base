@@ -1,0 +1,539 @@
+# TEC Life — Evidence & Provenance Architecture
+
+**Document ID:** HOS-004  
+**Version:** 0.1  
+**Date:** 2026-12-09  
+**Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
+**Governance State:** Pending Explicit Owner Approval  
+**Implementation Authorization:** None  
+**Scope:** TEC Life / Human OS
+
+> This document defines a proposed logical architecture for evidence and provenance. It does not authorize database migrations, API changes, service implementation, AI-provider changes, frontend work, or deployment.
+
+## 1. Purpose
+
+HOS-004 specifies how Human OS should preserve the relationship between source records and statements derived from them. Its purpose is to make every analytical statement traceable, bounded, revisable, and invalidatable when its supporting basis is no longer eligible for use.
+
+The architecture must prevent the system from:
+- presenting an inference as a user declaration or verified fact;
+- counting duplicated records as independent evidence;
+- hiding contradictory or limiting evidence;
+- treating missing information as negative or positive proof;
+- using stale or withdrawn sources as if they were current and permitted;
+- retaining derived conclusions after their required source basis has been invalidated;
+- manufacturing numeric confidence or precision unsupported by a validated method.
+
+HOS-004 builds on the conceptual vocabulary in HOS-003. It does not redefine the ontology or prescribe physical storage.
+
+## 2. Scope and boundaries
+
+### In scope
+- Source identity and lineage.
+- Evidence references and provenance metadata.
+- Support, contradiction, qualification, and non-support relationships.
+- Evidence quality versus interpretation confidence.
+- Freshness, staleness, and time-bounded validity.
+- Duplicate detection and evidence independence.
+- Source permission context and eligibility checks.
+- Deletion, withdrawal, and invalidation interfaces.
+- Analytical method/version traceability.
+- Derived-result dependency tracking and recomputation rules.
+- Explainability requirements for user-facing conclusions.
+
+### Out of scope
+- Final consent and privacy policy; owned by HOS-009.
+- Canonical ontology definitions; owned by HOS-003.
+- Human development lifecycle and intervention semantics; owned by HOS-005.
+- Physical database schema, migrations, indexes, or storage technology.
+- Numeric confidence formulas or universal evidence scoring.
+- UI visual design and detailed interaction flows; owned by HOS-008.
+- API contracts and service topology; owned by HOS-010.
+- Production implementation or deployment.
+
+### System boundary
+
+Evidence & Provenance is a logical capability across Human OS. It is not assumed to be a standalone microservice, a generic database table family, or a second copy of Life Core records.
+
+Existing Life records remain authoritative in their owning modules. Derived analysis should reference those records through stable identifiers and the minimum metadata needed for traceability.
+
+## 3. Architectural principles
+
+1. **Source authority:** The original Life record remains the source of truth for its content.
+2. **Reference, not replication:** Derived records retain references and provenance metadata; they do not copy source text merely for convenience.
+3. **Typed epistemic status:** Declaration, observation, interpretation, proposal, and decision remain distinct.
+4. **No automatic promotion:** Repetition or model agreement does not automatically convert an inference into a fact.
+5. **Independence before counting:** Multiple records are not necessarily multiple independent pieces of evidence.
+6. **Contradictions remain visible:** Conflicting evidence must not be silently discarded or averaged away.
+7. **Unknown remains unknown:** Missing, inaccessible, or unverified data cannot be treated as proof of absence.
+8. **Time matters:** Evidence is interpreted within its source time, event time, observation period, and analysis time.
+9. **Method transparency:** Every derived result identifies the method and version that produced it.
+10. **Permission is evaluated at use time:** A historical permission record does not by itself authorize every future processing operation.
+11. **Invalidation propagates:** A derived result cannot remain eligible when a required source or permission basis has been invalidated.
+12. **Human review remains explicit:** Evidence may support a proposal; it does not make a human decision.
+
+## 4. Logical components
+
+These are conceptual responsibilities, not mandatory tables or services.
+
+### 4.1 Source Record
+
+An existing record owned by a TEC Life module, such as a goal progress record, measurement, journey entry, kept memory answer, preference, or conversation-derived record.
+
+A source record has its own identity, ownership, access rules, lifecycle, and authoritative content. Evidence architecture must not redefine those responsibilities.
+
+### 4.2 Source Reference
+
+A stable pointer to a source record, with enough metadata to resolve provenance and evaluate eligibility.
+
+Proposed logical attributes:
+- source system/module;
+- source record type;
+- stable source record identifier;
+- source revision or version when available;
+- source event/creation/update timestamps as applicable;
+- source ownership/tenant boundary;
+- source availability and lifecycle state.
+
+A reference must not expose source content by default. Resolution must pass the owning module's access and permission checks.
+
+### 4.3 Evidence Reference
+
+A typed association between a source reference and a specific analytical use.
+
+It identifies:
+- which source is relevant;
+- what portion or aspect is relevant, if the source supports safe field-level referencing;
+- the role the source plays in the analysis;
+- the time/context scope;
+- whether it supports, contradicts, qualifies, or does not establish a claim;
+- the eligibility and freshness assessment for the analysis.
+
+Evidence Reference is not itself proof that a claim is true. It is the traceable link between a source and a claim or observation.
+
+### 4.4 Derived statement
+
+A result produced from one or more source references, such as an Observation, Pattern, or Interpretation.
+
+Each derived statement must preserve its own type and must not be represented as if it were the original source record.
+
+### 4.5 Analysis run
+
+A bounded execution of a named analytical method against an explicitly eligible set of source references.
+
+Proposed logical metadata:
+- analysis identifier;
+- method name and version;
+- execution timestamp;
+- applicable time window;
+- permitted data categories used;
+- source-reference set or reproducible reference manifest;
+- eligibility outcome;
+- result identifiers;
+- limitations and warnings.
+
+An analysis run record does not need to contain source text or a copy of the full prompt.
+
+## 5. Provenance model
+
+Every derived statement must have a provenance path that can be followed back to its originating records.
+
+Logical lineage:
+
+`Source Record → Source Reference → Evidence Reference → Derived Statement → Analysis Run`
+
+Where a statement is used by another derived statement, lineage continues through the dependency relationship rather than copying the original source content.
+
+### 5.1 Required provenance questions
+
+For every displayed analytical statement, the system should be able to answer:
+1. Which original records contributed?
+2. Which owning module controls each record?
+3. What role did each source play?
+4. What time period and context were considered?
+5. Which method and version produced the result?
+6. Which eligibility checks were applied?
+7. What evidence was unavailable, stale, conflicting, or excluded?
+8. What would invalidate or require recomputation of the result?
+
+If these questions cannot be answered, the result must not be presented as a fully traceable conclusion.
+
+### 5.2 Provenance is not endorsement
+
+A source reference establishes origin, not truth. A user declaration is evidence that the user made a declaration; it is not automatically external verification of the declared content.
+
+Likewise, a source record can be authentic while its content is incomplete, mistaken, outdated, or context-limited.
+
+### 5.3 Source revision
+
+Where source modules expose revisions or version identifiers, the evidence reference should bind to the relevant revision. Where they do not, the architecture must record the available stable identity and timestamps and explicitly mark the weaker reproducibility.
+
+Do not invent revision identifiers or imply immutable source snapshots where the source system does not provide them.
+
+## 6. Evidence relationship semantics
+
+Evidence relationships must describe the role of a source relative to a specific claim or derived statement.
+
+| Relationship | Meaning | Does not mean |
+|---|---|---|
+| SUPPORTS | Source is relevant and consistent with the scoped statement | The statement is conclusively true |
+| CONTRADICTS | Source conflicts with the scoped statement | The source is automatically more authoritative |
+| QUALIFIES | Source limits, narrows, or adds conditions to the statement | The source invalidates every part of the statement |
+| DOES_NOT_ESTABLISH | Source was considered but does not establish the statement | The source proves the opposite |
+| CONTEXTUALIZES | Source supplies context needed to interpret other evidence | The source independently supports the claim |
+| DERIVED_FROM | A result was computed using another record or result | Causation |
+
+Relationships are scoped to a particular statement, analysis, time period, and context. The same source may support one narrowly scoped claim and contradict another.
+
+### 6.1 Contradiction handling
+
+- Preserve contradictory references in the analysis record.
+- Do not silently select the majority source.
+- Do not resolve conflicts solely by recency.
+- Consider source type, directness, verification status, context, time, and independence.
+- If the conflict cannot be resolved by an approved deterministic method, expose the conflict and lower the result's readiness or mark it unresolved.
+- User correction may add context or identify an error, but does not automatically rewrite historical source records.
+
+### 6.2 Absence and non-support
+
+A source that does not mention a subject does not prove that the subject did not occur. A source that is unavailable or not permitted is not negative evidence.
+
+The analysis must distinguish:
+- no relevant source found;
+- source exists but was not accessible;
+- source was excluded by permission;
+- source is incomplete;
+- source was considered but does not establish the claim.
+
+## 7. Evidence quality and interpretation confidence
+
+These are separate dimensions and must never be collapsed into one unqualified score.
+
+### 7.1 Evidence quality
+
+Evidence quality describes the characteristics and limitations of the underlying sources and their relationship to the scoped statement.
+
+Relevant dimensions may include:
+- provenance clarity;
+- source type and directness;
+- verification status;
+- completeness;
+- temporal relevance;
+- contextual fit;
+- independence;
+- contradiction or corroboration;
+- known source limitations.
+
+These dimensions are descriptive inputs to an approved method. HOS-004 does not define universal weights or a numeric aggregate.
+
+### 7.2 Interpretation confidence
+
+Interpretation confidence concerns how strongly a particular explanation is supported by the eligible evidence under a named method and its assumptions.
+
+It is not:
+- the quality of the source itself;
+- a probability unless a calibrated probabilistic method justifies that meaning;
+- an objective measure of a person's identity;
+- a substitute for human review.
+
+If confidence is expressed, the method must define what the expression means, how it is validated, and what uncertainty remains. Until then, use transparent qualitative states rather than invented percentages.
+
+### 7.3 Required separation
+
+A high-quality source may still support multiple competing interpretations. A low-quality source may be relevant but insufficient. More sources do not necessarily mean more independent evidence.
+
+User-facing explanations must label source limitations separately from uncertainty in the interpretation.
+
+## 8. Independence and duplicate evidence
+
+The system must distinguish record count from independent evidence count.
+
+### 8.1 Duplicate classes
+
+Potential duplicate or dependent records include:
+- exact copies of one record;
+- repeated imports of the same external event;
+- multiple summaries derived from one conversation;
+- a summary and its original source;
+- several analytics events emitted by one user action;
+- multiple records generated by one automated process;
+- records that refer to the same underlying occurrence.
+
+These examples are not automatically equivalent; the method must establish the relationship.
+
+### 8.2 Independence groups
+
+An analysis may group references that share an underlying event, origin, or derivation path. A group should not be counted as multiple independent observations merely because it contains multiple records.
+
+Proposed logical metadata:
+- source reference;
+- underlying event/group reference when known;
+- derivation parent(s);
+- duplicate/dependency relation;
+- independence assessment;
+- assessment method and version;
+- unresolved status where independence cannot be established.
+
+### 8.3 Conservative rules
+
+- Unknown independence is not independence.
+- A copied or summarized record does not create a new independent observation.
+- Different source modules do not guarantee independent origins.
+- Separate dates do not automatically mean separate events.
+- A system must not claim independence when it only knows that identifiers differ.
+- If independence is material and cannot be established, the result must state the limitation or remain ineligible for the relevant pattern rule.
+
+HOS-004 does not replace the existing Pattern Engine's specific thresholds. Any change to those rules requires separate specification and validation.
+
+## 9. Time, freshness, and staleness
+
+Evidence has multiple relevant times; they must not be conflated.
+
+| Time dimension | Meaning |
+|---|---|
+| Source time | When the source record was created or changed |
+| Event time | When the described occurrence happened |
+| Observation period | The time interval represented by an observation |
+| Analysis time | When the method evaluated the eligible evidence |
+| Validity/review horizon | A method-defined period after which evidence may need reassessment |
+
+Not every source provides all time dimensions. Missing timestamps remain unknown; they must not be fabricated from ingestion time.
+
+### 9.1 Freshness is context-dependent
+
+There is no universal freshness period for all Life evidence. A goal measurement, a skill declaration, a preference, and a past journey event have different temporal meanings.
+
+Each analysis method that depends on freshness must define:
+- which timestamp is authoritative for that source type;
+- the relevant time window;
+- the staleness rule;
+- whether stale evidence is excluded, qualified, or shown only as historical context;
+- how the user is informed.
+
+### 9.2 Stale does not mean false
+
+Stale evidence may remain historically accurate while no longer describing the current situation. Staleness affects present applicability, not necessarily historical truth.
+
+### 9.3 Reassessment
+
+A new analysis may be required when:
+- a relevant source changes;
+- the analysis window advances;
+- the method version changes;
+- a source becomes unavailable;
+- a permission state changes;
+- a material contradiction is added or discovered.
+
+A timestamp such as `review_at` must not be described as a scheduled human review unless an actual review workflow exists.
+
+## 10. Permission and eligibility interface
+
+HOS-004 depends on the consent and governance rules specified in HOS-009. It does not define the final consent model.
+
+Before an analysis uses a source reference, the processing path must establish that the source is:
+- within the user's ownership/access boundary;
+- available from its owning module;
+- permitted for the stated purpose and data category;
+- not subject to a withdrawal, deletion, restriction, or legal hold that blocks the use;
+- eligible under the analysis method's source requirements.
+
+### 10.1 Fail-closed behavior
+
+If permission status cannot be established, treat the source as ineligible for that analysis. Do not assume consent from the existence of a record, a prior conversation, or an earlier successful analysis.
+
+### 10.2 Minimize exposure
+
+Resolve only the fields needed for the approved analysis. Avoid copying free text into evidence metadata, logs, analytical results, or audit records unless a separately approved requirement demonstrates necessity.
+
+### 10.3 Governance handoff
+
+HOS-009 must define:
+- consent scope and purpose;
+- withdrawal semantics;
+- deletion and retention policy;
+- treatment of derived results;
+- exceptions and legal constraints;
+- audit requirements.
+
+HOS-004 defines the technical dependency: the evidence pipeline must consume an authoritative eligibility decision and propagate invalidation signals without bypassing the owning module.
+
+## 11. Deletion, withdrawal, and derived-result invalidation
+
+A source deletion or permission withdrawal can make downstream evidence and results ineligible. The system must not preserve a conclusion by copying source content into a derived record.
+
+### 11.1 Dependency graph
+
+Derived results should retain logical dependency links to the evidence references and source references they require.
+
+`Source → Evidence Reference → Observation → Pattern → Interpretation → Proposal`
+
+This is a dependency model, not a mandatory physical graph database.
+
+### 11.2 Invalidation behavior
+
+When a source is deleted, withdrawn, restricted, or otherwise becomes ineligible:
+1. The owning module emits or exposes an authoritative lifecycle/eligibility change.
+2. Dependent evidence references are marked ineligible for new processing.
+3. Dependent analysis results are identified through their lineage.
+4. Results that cannot be safely supported without the source are invalidated or recomputed under the approved policy.
+5. User-facing surfaces stop presenting invalid results as current eligible conclusions.
+6. Audit records retain only the minimum permitted metadata and do not preserve deleted source content.
+
+### 11.3 Partial dependency
+
+If a result depends on several sources and one becomes ineligible, the system must not automatically assume the result remains valid.
+
+The method must define whether:
+- the result is invalidated entirely;
+- the analysis is recomputed using remaining eligible sources;
+- the result is retained with an explicit limitation;
+- human review is required.
+
+No universal fallback is assumed.
+
+### 11.4 Withdrawal versus deletion
+
+Withdrawal may block future processing without necessarily requiring the same storage action as deletion. The exact effects, timing, retention exceptions, and user communication are governed by HOS-009 and applicable policy.
+
+## 12. Method and version traceability
+
+Every derived result must identify the method that produced it.
+
+Minimum logical metadata:
+- method identifier/name;
+- method version;
+- analysis timestamp;
+- source-reference manifest or equivalent dependency list;
+- applicable time window and context;
+- eligibility decision or status;
+- result type;
+- known limitations;
+- recomputation/invalidation status.
+
+A model name alone is not a method specification. Where an AI model participates, record the relevant model/provider identifier and configuration version only to the extent permitted and operationally available. Do not claim reproducibility if model behavior, prompts, or provider configuration are not reproducible.
+
+A method version change may alter results even when sources remain unchanged. The system must be able to distinguish a source-driven change from a method-driven change.
+
+## 13. Existing TEC Life implementation relationship
+
+The following is a logical relationship to known Life capabilities, not a claim that a complete provenance subsystem already exists.
+
+| Existing capability | Evidence architecture treatment |
+|---|---|
+| LifeGoal / progress / measurement | Preserve owning records; reference relevant dated records |
+| LifeJourneyEntry / step records | Distinguish source event, user reflection, and derived observation |
+| LifeMemoryAnswerRow | Apply current consent and source lifecycle checks before use |
+| LifeConversation | Conversation is a source context; not every statement inside it is verified evidence |
+| LifePreference | Preserve as a user preference record; do not infer a permanent value automatically |
+| LifeConsent | Integrate with authoritative permission evaluation; revalidate current behavior before implementation |
+| LifeAuditLog | Operational audit is not a substitute for claim-level provenance |
+| Observation contract | Existing application-level structure is a starting point, not proof of full lineage or invalidation |
+| Pattern Engine | Existing rules need independence/provenance alignment before broader claims |
+| Friction Engine | Rule outputs should retain the source and time basis relevant to each result |
+| عدسة | User-facing reflection should expose supporting records and limitations without copying source content |
+
+The existence of these records or modules does not prove that source revisioning, dependency tracking, deletion propagation, or end-to-end provenance is implemented.
+
+## 14. User-facing explanation requirements
+
+Whenever Human OS presents a derived statement, the user should be able to understand, at an appropriate level:
+- that the statement is derived rather than a direct declaration;
+- which records and period informed it;
+- whether sources support, qualify, or contradict it;
+- what is unknown or missing;
+- whether evidence is stale or incomplete;
+- the method/version category where relevant;
+- how to correct the source or reject the interpretation;
+- whether the result is unavailable because permission or evidence was insufficient.
+
+The interface must not overwhelm users with internal identifiers. It should provide a concise explanation with a path to inspect the underlying records where the user has permission.
+
+Do not present unsupported numerical confidence, deterministic personality labels, or causal conclusions.
+
+## 15. Failure modes and required handling
+
+| Failure | Required handling |
+|---|---|
+| Source cannot be resolved | Mark unavailable; do not infer its content |
+| Permission cannot be verified | Exclude from analysis |
+| Source is deleted or withdrawn | Invalidate dependent eligibility and propagate |
+| Duplicate origin suspected | Do not count as independent until assessed |
+| Independence unknown | Preserve uncertainty; apply conservative method rule |
+| Sources conflict | Preserve conflict and expose unresolved status |
+| Timestamp missing | Keep unknown; do not substitute ingestion time silently |
+| Evidence stale | Apply method-specific rule; do not call it false |
+| Method version missing | Do not claim fully traceable analytical result |
+| Dependency lineage incomplete | Do not claim complete provenance |
+| Derived result cannot be recomputed | Invalidate or qualify under an explicit approved policy |
+
+## 16. Validation requirements
+
+Before implementation approval, the design must be testable against at least these scenarios:
+
+1. A user declaration is never relabeled as external verification.
+2. Multiple copies of one underlying event do not satisfy an independence requirement.
+3. A summary and its source are not double-counted.
+4. Supporting and contradicting records remain separately visible.
+5. A missing record does not become negative evidence.
+6. Stale evidence is distinguished from false evidence.
+7. Missing event time is not replaced with an invented event time.
+8. A source outside the permitted purpose is excluded.
+9. Permission uncertainty fails closed.
+10. Source deletion invalidates dependent eligibility.
+11. Withdrawal blocks future processing according to HOS-009 policy.
+12. A partial dependency loss triggers the method-defined outcome.
+13. A method version change is distinguishable from a source change.
+14. Every displayed derived statement has traceable provenance.
+15. A result with incomplete lineage is not labeled fully verified.
+16. User correction and rejection do not silently rewrite original source records.
+17. No derived result is promoted to a Human Decision without explicit user choice.
+
+These are acceptance scenarios for a later test specification, not evidence that tests currently exist or pass.
+
+## 17. Open decisions
+
+| ID | Decision | Why unresolved | Owner document |
+|---|---|---|---|
+| E-01 | Canonical source revision strategy | Existing source modules may not expose immutable revisions | HOS-010 / implementation design |
+| E-02 | Exact independence taxonomy | Depends on source types and analytical methods | HOS-006 / method specifications |
+| E-03 | Freshness windows per source type | Domain-specific and use-case-dependent | HOS-006 / method specifications |
+| E-04 | Whether any evidence-quality rubric is needed | No validated universal weighting exists | HOS-011 |
+| E-05 | Confidence representation and calibration | Requires empirical validation | HOS-011 |
+| E-06 | Event/eligibility notification contract | Depends on source ownership and service boundaries | HOS-010 |
+| E-07 | Derived-result retention and deletion details | Policy and legal requirements are not settled here | HOS-009 |
+| E-08 | Partial dependency loss behavior per method | Different methods have different assumptions | HOS-006 |
+| E-09 | User-facing provenance disclosure depth | Requires usability validation | HOS-008 |
+| E-10 | Audit metadata and retention | Must be consistent with privacy governance | HOS-009 |
+
+## 18. Dependencies and next documents
+
+| Document | Dependency / handoff |
+|---|---|
+| HOS-002 — System Inventory & UX Architecture | Current capability inventory and known gaps |
+| HOS-003 — Domain Model & Ontology | Canonical semantic types and unresolved ontology decisions |
+| HOS-005 — Human Development Model & Lifecycle | Uses provenance-backed observations, interpretations, proposals, review, and decisions |
+| HOS-006 — Human OS Engines Architecture | Defines how engines consume eligible evidence and preserve lineage |
+| HOS-008 — UX/UI Detailed Architecture | Presents provenance, uncertainty, contradiction, and correction clearly |
+| HOS-009 — Privacy, Consent & Governance | Owns permission, withdrawal, deletion, retention, and derived-data policy |
+| HOS-010 — System Integration & API Contracts | Defines source resolution, eligibility, lifecycle events, and dependency interfaces |
+| HOS-011 — Validation, Testing & Acceptance | Defines measurable validation and calibration procedures |
+
+## 19. Approval and authorization boundary
+
+**Document:** HOS-004  
+**Version:** 0.1  
+**Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
+**Governance State:** Pending Explicit Owner Approval  
+**Implementation Authorization:** None
+
+Approval checklist:
+- [ ] Provenance and source-reference principles accepted.
+- [ ] Evidence relationship semantics accepted.
+- [ ] Evidence quality separated from interpretation confidence.
+- [ ] Independence and duplicate-handling principles accepted.
+- [ ] Freshness and staleness semantics accepted.
+- [ ] Permission and invalidation dependencies accepted.
+- [ ] Method/version traceability requirements accepted.
+- [ ] Open decisions assigned to later specifications.
+- [ ] No physical schema or implementation is implied.
+
+**Authorization boundary:** This document proposes a logical Evidence & Provenance architecture only. It does not authorize schema changes, migrations, APIs, services, AI behavior changes, frontend implementation, production deployment, or changes to TECO.
