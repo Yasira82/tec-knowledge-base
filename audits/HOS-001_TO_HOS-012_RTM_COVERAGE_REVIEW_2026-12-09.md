@@ -3,7 +3,7 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.4  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.5  
 > **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 851 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
@@ -772,5 +772,13 @@ No schema, API, service, runtime, solver, UX, or implementation verification is 
 - Added 47 atomic HOS-003 rows: 16 separate ontology-invariant rows (§12), 22 separate historical relationship-name rows (§9.2), and nine separate risk/mitigation rows (§14).
 - RTM v1.4 contains 851 atomic rows; HOS-003 now has 200. Together with the previous v1.3 expansion, the 19 canonical-concept non-example obligations, 17 historical concept dispositions, 19 current relationship catalogue entries, and 15 Life capability mappings have item-level trace paths.
 - Structural re-fetch: 851 main-register rows, 851 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches.
-- HOS-COV-005 remains OPEN. The source-content gap persists: HOS-003 §5 does not consistently state an explicit non-example for every canonical concept required by §15. This cannot be resolved by RTM decomposition alone; the source document requires a corrective content pass or an explicit owner disposition. Exact per-file source/revision evidence for Life mappings, owner approval, and independent sufficiency review remain outstanding.
+- HOS-COV-005 remains OPEN. The source-content gap identified in HOS-003 v0.3 was corrected in v0.4 by adding §5.15 with explicit non-examples for all 19 canonical concept entries. Independent confirmation that each example is semantically sufficient remains pending. This cannot be resolved by RTM decomposition alone; the source document requires a corrective content pass or an explicit owner disposition. Exact per-file source/revision evidence for Life mappings, owner approval, and independent sufficiency review remain outstanding.
 - All rows remain Proposed; owners TBD; evidence Pending. No implementation, schema, API, service, runtime, UX, or test verification is claimed.
+
+
+### HOS-003 v0.4 source-content correction — 2026-12-09
+
+- HOS-003 was updated on the PR #309 base branch from v0.3 to v0.4. New §5.15 provides an explicit non-example for each of the 19 canonical concept entries, addressing the source-content gap raised by the §15 acceptance criterion.
+- The matching HOS-003 RTM rows AR-001-36..54 remain Proposed and evidence Pending until the source correction is independently reviewed and accepted by the accountable owner.
+- HOS-COV-005 remains OPEN. Remaining blockers: independent semantic sufficiency review of the 19 non-examples; exact field-level source/revision evidence for the 15 Life capability mappings; final review of relationship endpoints/temporal/deletion semantics and HOS-004 alignment; owner approval and decision-authority assignment; and evidence for all acceptance criteria.
+- No schema, API, service, runtime, implementation, or release authorization is inferred from the document edit.
