@@ -198,7 +198,9 @@ flowchart TD
     H7[HOS-007 Operations Research]
     H10[HOS-010 Integration & API Contracts]
     H8[HOS-008 UX/UI Detailed Architecture]
-    H11[HOS-011 Architecture Decision Records]\n    H12[HOS-012 Change Control & Release Policy]\n    H1[HOS-001 Master Architecture]
+    H11[HOS-011 Architecture Decision Records]
+    H12[HOS-012 Change Control & Release Policy]
+    H1[HOS-001 Master Architecture]
 
     H2 --> H5
     H3 --> H5
@@ -252,7 +254,8 @@ HOS-009 is intentionally started early and developed as a cross-cutting policy s
 | 3 | HOS-007 | HOS-005 lifecycle, HOS-006 ownership, HOS-009 constraints available | Bounded OR problem class, mathematical formulation, solver evaluation plan, and human-choice boundary are defined |
 | 4 | HOS-010 | HOS-003/004 semantics, HOS-005 lifecycle, HOS-006/007 ownership, HOS-009 governance available | Versioned interface and event contracts, trust boundaries, idempotency, ordering, failure, and reconciliation semantics are specified |
 | 5 | HOS-008 | HOS-005/006/007/009/010 requirements stable | UX journeys, screen/task inventory, interaction states, accessibility/localization, and measurable acceptance criteria are specified |
-| 6 | HOS-011 Architecture Decision Records | Material decisions arise from any HOS workstream | Each material decision has context, alternatives, authority, rationale, consequences, status, and affected-artifact links |\n| 7 | HOS-012 Change Control & Release Policy | HOS-001–011 governance and domain contracts available | Change classification, impact review, approvals, validation evidence, release gates, and rollback controls are defined |
+| 6 | HOS-011 Architecture Decision Records | Material decisions arise from any HOS workstream | Each material decision has context, alternatives, authority, rationale, consequences, status, and affected-artifact links |
+| 7 | HOS-012 Change Control & Release Policy | HOS-001–011 governance and domain contracts available | Change classification, impact review, approvals, validation evidence, release gates, and rollback controls are defined |
 
 Orders 1A and 1B can proceed in parallel, but neither is considered approved merely because the other is complete. HOS-006 and later documents must consume the current HOS-009 policy draft and identify any policy dependency that remains unresolved.
 
@@ -265,7 +268,9 @@ Orders 1A and 1B can proceed in parallel, but neither is considered approved mer
 | HOS-006 | Engine responsibility matrix, input/output contracts, failure/unknown behavior | HOS-007/008/010/011 | No duplicate ownership, unsupported integration claim, or implicit persistence requirement |
 | HOS-007 | OR formulation, constraint taxonomy, solver boundary, explanation requirements | HOS-008/010/011 | Mathematical feasibility is distinguished from product recommendation and human decision |
 | HOS-010 | Interface/event contracts, ordering and retry semantics, verification obligations | HOS-008/011 and future implementation specification | Every interface has owner, version, trust boundary, failure semantics, and verification method |
-| HOS-008 | User journeys, interaction states, accessibility and usability acceptance criteria | HOS-012 and future implementation specification | User-facing behavior matches approved lifecycle, evidence, consent, and integration semantics |\n| HOS-011 | Accepted/rejected/deferred/superseded architecture decisions and rationale | HOS-001–010 and HOS-012 | Every material decision has an authority, status, rationale, consequences, and traceable affected artifacts |\n| HOS-012 | Change, approval, validation, release, and rollback controls | All HOS documents and implementation workstreams | No material change or release proceeds without impact assessment, required approvals, and evidence |
+| HOS-008 | User journeys, interaction states, accessibility and usability acceptance criteria | HOS-012 and future implementation specification | User-facing behavior matches approved lifecycle, evidence, consent, and integration semantics |
+| HOS-011 | Accepted/rejected/deferred/superseded architecture decisions and rationale | HOS-001–010 and HOS-012 | Every material decision has an authority, status, rationale, consequences, and traceable affected artifacts |
+| HOS-012 | Change, approval, validation, release, and rollback controls | All HOS documents and implementation workstreams | No material change or release proceeds without impact assessment, required approvals, and evidence |
 
 ## 8. Required artifact header and document quality
 
@@ -293,7 +298,8 @@ A document must not label a proposed requirement as implemented, a source-code o
 | G4 OR integrity | HOS-007 mathematical specification and solver evaluation criteria | Undefined variables/units/constraints or unvalidated solver claims |
 | G5 Integration integrity | HOS-010 interface inventory and failure/ordering contracts | Unowned interface, unverifiable egress, unsafe retry, or fabricated ordering |
 | G6 UX integrity | HOS-008 journey/state coverage and usability plan | UX contradicts policy or conceals uncertainty/consent consequences |
-| G7 Decision integrity | HOS-011 ADR register and cross-document decision links | Material decisions without authority, rationale, status, or affected-artifact traceability |\n| G8 Change/release integrity | HOS-012 change record, approvals, validation evidence, and rollback plan | Material change or release without impact assessment, required approvals, or risk-appropriate evidence |
+| G7 Decision integrity | HOS-011 ADR register and cross-document decision links | Material decisions without authority, rationale, status, or affected-artifact traceability |
+| G8 Change/release integrity | HOS-012 change record, approvals, validation evidence, and rollback plan | Material change or release without impact assessment, required approvals, or risk-appropriate evidence |
 
 ## 10. Explicitly deferred decisions
 
@@ -332,7 +338,9 @@ Each decision must be assigned to its owning document and authority before it is
 - [ ] HOS-006 and HOS-007 ownership/dependency order accepted.
 - [ ] HOS-010 contract-freeze gate accepted.
 - [ ] HOS-008 detailed UX dependency order accepted.
-- [ ] HOS-011 ADR governance accepted.\n- [ ] HOS-012 change-control and release governance accepted.\n- [ ] HOS-001 master architecture hierarchy accepted.
+- [ ] HOS-011 ADR governance accepted.
+- [ ] HOS-012 change-control and release governance accepted.
+- [ ] HOS-001 master architecture hierarchy accepted.
 - [ ] Open decisions and authority assignments reviewed.
 
 **Authorization boundary:** Acceptance of this map authorizes documentation planning only. Each HOS document requires its own review and explicit approval. Any implementation requires a separate technical specification and explicit implementation authorization.
