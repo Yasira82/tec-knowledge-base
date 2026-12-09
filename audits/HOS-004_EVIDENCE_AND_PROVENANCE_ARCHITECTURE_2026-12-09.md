@@ -629,7 +629,9 @@ Before implementation approval, the design must be testable against at least the
 20. A source deletion leaves no copied source content in derived records; any permitted tombstone is opaque and governed by HOS-009.
 21. Claim-level assessments identify a specific Analysis Run output and input Evidence Reference without making the input reference point to a future output or creating circular lineage.
 22. A missing claim assessment remains not assessed; excluded/unavailable evidence is not mislabeled as `DOES_NOT_ESTABLISH`.
-23. A release authorization or queued response is not treated as egress; withdrawal accepted before final transport handoff suppresses the response, and egress is audited only after transport acceptance under the shared ordering authority.
+23. A release authorization or queued response is not treated as egress; withdrawal accepted before final transport handoff suppresses the response, and egress is audited only after verifiable transport acceptance under the shared ordering authority.
+24. A crash or timeout between transport acceptance and terminal audit commit is reconciled against a durable receipt for the same release attempt; a competing withdrawal cannot commit ahead of the resolved egress outcome.
+25. An ambiguous transport outcome remains EGRESS_OUTCOME_UNKNOWN and fails closed; retries cannot create a new release identity until the prior attempt is reconciled, and duplicate/replayed receipts cannot create duplicate egress events.
 
 These are acceptance scenarios for a later test specification, not evidence that tests currently exist or pass.
 
@@ -678,6 +680,7 @@ Approval checklist:
 - [ ] Permission and invalidation dependencies accepted.
 - [ ] Claim-level evidence assessments are distinct from input lineage and are non-circular.
 - [ ] Withdrawal/response-boundary ordering extends through actual transport handoff; release authorization is not treated as egress.
+- [ ] Transport acceptance, durable terminal-outcome ordering, crash recovery, and ambiguous-outcome handling are one verifiable contract; unresolved outcomes fail closed.
 - [ ] Input evidence and output derivation lineage are non-circular.
 - [ ] Traceability, reproducibility, and historical display are distinguished.
 - [ ] Claim-level source register and verification boundaries accepted.
