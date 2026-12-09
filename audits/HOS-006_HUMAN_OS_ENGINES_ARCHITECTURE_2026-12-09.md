@@ -1,7 +1,7 @@
 # TEC Life — Human OS Engines Architecture
 
 > **Document ID:** HOS-006  
-> **Version:** 0.1  
+> **Version:** 0.2  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -368,7 +368,7 @@ HOS-006 is ready for owner review only when:
 ## 17. Approval record
 
 **Document:** HOS-006  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
