@@ -16,7 +16,7 @@
 
 ## 2. Problem and expected outcome
 
-The reliability review identified inconsistent use of HOS-011 as a validation/testing document despite its defined role as Architecture Decision Records; incomplete requirement-level traceability; missing HOS-012 self-amendment controls; late ADR timing; stale bundle-scope wording; unresolved consent and ambiguous-egress recovery authority; and one HOS-004 acceptance scenario that conflicted with immediate withdrawal fencing.
+The reliability review identified inconsistent use of HOS-011 as a validation/testing document despite its defined role as Architecture Decision Records; incomplete requirement-level traceability; missing HOS-012 self-amendment controls; late ADR timing; stale bundle-scope wording; unresolved consent and ambiguous-egress recovery authority; and one HOS-004 acceptance scenario that conflicted with immediate withdrawal fencing, plus an unresolved distinction between proven transport-boundary event order and later audit/reconciliation-commit chronology.
 
 The intended outcome is a coherent twelve-document architecture set in which:
 - HOS-011 records material architecture decisions and does not own domain testing;
@@ -77,6 +77,7 @@ Not performed:
 
 - Consent-state authority and the Identity/LifeConsent relationship remain open under HOS-011 ADR-HOS-001.
 - Recovery/escalation ownership for EGRESS_OUTCOME_UNKNOWN remains open under HOS-011 ADR-HOS-002.
+- Representation of proven boundary-event order versus later audit/reconciliation-commit chronology remains open under HOS-011 ADR-HOS-003; no single sequence model is assumed.
 - All 36 RTM rows remain Proposed; owners are TBD and acceptance evidence is Pending.
 - RTM rows are grouped baselines and require atomic decomposition before implementation authorization.
 - PR #310 is stacked on PR #309; a combined diff review after retargeting is still required.
