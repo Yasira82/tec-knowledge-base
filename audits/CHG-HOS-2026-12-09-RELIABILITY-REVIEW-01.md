@@ -23,7 +23,7 @@ The intended outcome is a coherent twelve-document architecture set in which:
 - each domain specification owns its acceptance criteria and verification methods;
 - HOS-012 governs change/release evidence and its own amendments;
 - unresolved authorities remain explicitly open and block affected implementation;
-- the RTM provides an initial traceability baseline without claiming atomic completeness;
+- the RTM preserves the original 36 parent-group IDs as lineage anchors and decomposes them into independently reviewable atomic requirement rows;
 - withdrawal is accepted immediately when its authoritative fence is committed, independently of prior ambiguous-egress reconciliation.
 
 ## 3. Scope and affected artifacts
@@ -50,7 +50,7 @@ No application code, database schema, API implementation, service configuration,
 - **Integration:** Clarifies contract/adapter ownership; no wire contract or transport implementation is selected.
 - **UX:** Clarifies the distinction between effective withdrawal and pending reconciliation; no UI implementation or usability validation is claimed.
 - **Operations:** Named recovery/on-call ownership, escalation path, service levels, and resume authority remain TBD.
-- **Traceability:** RTM contains 36 grouped requirement baselines; atomic decomposition, accountable owner assignment, and evidence attachment remain pending.
+- **Traceability:** RTM version 0.3 contains 204 atomic requirement rows derived from 36 preserved parent-group IDs; owner assignment and acceptance-evidence attachment remain pending.
 - **Compatibility/data/migration:** No schema, data, API, or runtime compatibility impact is introduced by this documentation-only change.
 
 ## 5. Verification plan and evidence
@@ -60,7 +60,7 @@ Completed documentation checks:
 - Scanned HOS-001 through HOS-012 for legacy assignments of validation/testing ownership to HOS-011.
 - Checked the corrected HOS-004 withdrawal/egress acceptance scenario and concurrency-scenario formatting.
 - Checked HOS-012 self-scope/self-amendment language and explicit initial predecessor/approval state.
-- Checked the RTM row count and status distribution.
+- Re-fetched the RTM after decomposition and checked 204 atomic rows, 36 parent lineage anchors, source-section references, and Proposed-only status distribution.
 - Checked PR state, base/head relationships, and changed-file inventories.
 
 Evidence references:
@@ -78,8 +78,8 @@ Not performed:
 - Consent-state authority and the Identity/LifeConsent relationship remain open under HOS-011 ADR-HOS-001.
 - Recovery/escalation ownership for EGRESS_OUTCOME_UNKNOWN remains open under HOS-011 ADR-HOS-002.
 - Representation of proven boundary-event order versus later audit/reconciliation-commit chronology remains open under HOS-011 ADR-HOS-003; no single sequence model is assumed.
-- All 36 RTM rows remain Proposed; owners are TBD and acceptance evidence is Pending.
-- RTM rows are grouped baselines and require atomic decomposition before implementation authorization.
+- All 204 atomic RTM rows remain Proposed; owners are TBD and acceptance evidence is Pending.
+- Atomic decomposition is complete as a documentation structure only; verification-method adequacy, owner assignment, evidence attachment, and implementation/test artifact links remain pending.
 - PR #310 is stacked on PR #309; a combined diff review after retargeting is still required.
 
 ## 7. Rollback / containment
