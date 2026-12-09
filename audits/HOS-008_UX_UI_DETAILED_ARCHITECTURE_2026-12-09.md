@@ -38,13 +38,13 @@ This document is a UX architecture specification. It is not a final visual desig
 | Source | UX responsibility |
 |---|---|
 | HOS-002 v0.5 | Existing capability inventory, product boundaries, UX principles, journeys, and baseline acceptance requirements |
-| HOS-003 v0.2 | Distinction among declarations, evidence, observations, patterns, interpretations, proposals, decisions, actions, outcomes, and reflections |
-| HOS-004 v0.5 | Provenance, eligibility, uncertainty, invalidation, and withdrawal/egress pending state |
-| HOS-005 v0.1 | Lifecycle transitions and explicit human-choice boundary |
-| HOS-006 v0.1 | Logical capability and engine boundaries |
-| HOS-007 v0.1 | OR problem/result semantics and solver status |
-| HOS-009 v0.1 | Permission, withdrawal, deletion, retention, processor, and governance policy |
-| HOS-010 v0.1 | Interface states, pending/timeout/reconciliation, and integration failure semantics |
+| HOS-003 v0.3 | Distinction among declarations, evidence, observations, patterns, interpretations, proposals, decisions, actions, outcomes, and reflections |
+| HOS-004 v0.6 | Provenance, eligibility, uncertainty, invalidation, and withdrawal/egress pending state |
+| HOS-005 v0.2 | Lifecycle transitions and explicit human-choice boundary |
+| HOS-006 v0.2 | Logical capability and engine boundaries |
+| HOS-007 v0.2 | OR problem/result semantics and solver status |
+| HOS-009 v0.2 | Permission, withdrawal, deletion, retention, processor, and governance policy |
+| HOS-010 v0.2 | Interface states, pending/timeout/reconciliation, and integration failure semantics |
 
 All upstream HOS documents are drafts pending explicit owner approval. UX/UI behavior must be revised if upstream policy or contract decisions change.
 
