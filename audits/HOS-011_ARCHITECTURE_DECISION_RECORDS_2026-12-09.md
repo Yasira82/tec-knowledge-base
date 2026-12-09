@@ -136,6 +136,22 @@ The following records are intentionally **PROPOSED**. They preserve unresolved a
 - **Related decisions:** ADR-HOS-001; HOS-004 egress/withdrawal ordering contract; HOS-009 withdrawal policy; HOS-010 adapter contract.
 
 These proposed records are not accepted decisions. Their status may change only through the authority and review process in §§3–5 and the change controls in HOS-012.
+### ADR-HOS-003 — Event-order proof versus reconciliation-commit order
+
+- **Status:** PROPOSED — ordering representation not selected.
+- **Created / updated:** 2026-12-09.
+- **Context:** HOS-004 requires immediate durable withdrawal fencing even when a prior transport outcome is unresolved. A durable receipt may be reconciled after the withdrawal fence and may later prove that transport acceptance occurred before the fence. The audit model must not delay withdrawal, fabricate total order, or confuse the time a reconciliation record is committed with the order in which the underlying boundary events occurred.
+- **Decision authority:** TBD — accountable architecture and privacy/operations authorities must be explicitly identified.
+- **Required reviewers:** TBD — HOS-004 evidence owner, HOS-009 privacy/governance owner, HOS-010 integration/security owner, and operational recovery authority.
+- **Decision drivers:** Immediate withdrawal; verifiable transport-boundary evidence; durable auditability; no fabricated chronology; idempotent reconciliation; fail-closed behavior.
+- **Options considered:** Not yet assessed. Candidate approaches must distinguish event-order proof from audit append/commit chronology, or demonstrate that one ordering reference validly represents both under crash and recovery.
+- **Decision:** OPEN — no sequence model, receipt format, or reconciliation representation is selected.
+- **Rationale:** Selection is deferred because the current specifications do not establish whether a single monotonic sequence can truthfully represent both actual boundary-event order and later audit-commit order.
+- **Consequences:** Protected egress remains blocked from implementation authorization until the representation is specified and verified. Withdrawal fencing remains immediate and independent. If ordering cannot be proven, the prior attempt remains EGRESS_OUTCOME_UNKNOWN.
+- **Affected artifacts:** HOS-004 §§10.3, 10.4, 16–17; HOS-009 §§8–10; HOS-010 §§13, 16–17; adapter receipt contract; audit/reconciliation runbooks.
+- **Verification:** Review the accepted ADR against crash-after-transport-acceptance, delayed receipt, withdrawal-during-reconciliation, duplicate receipt, retry, and adapter-unavailable scenarios; evidence pending.
+- **Related decisions:** ADR-HOS-001; ADR-HOS-002; HOS-004 egress/withdrawal contract.
+
 ## 10. Approval record
 
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
