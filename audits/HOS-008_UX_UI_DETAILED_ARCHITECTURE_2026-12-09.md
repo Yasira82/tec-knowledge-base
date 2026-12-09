@@ -1,7 +1,7 @@
 # TEC Life — UX/UI Detailed Architecture
 
 > **Document ID:** HOS-008  
-> **Version:** 0.3  
+> **Version:** 0.4  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -43,8 +43,8 @@ This document is a UX architecture specification. It is not a final visual desig
 | HOS-005 v0.3 | Lifecycle transitions and explicit human-choice boundary |
 | HOS-006 v0.2 | Logical capability and engine boundaries |
 | HOS-007 v0.3 | OR problem/result semantics and solver status |
-| HOS-009 v0.2 | Permission, withdrawal, deletion, retention, processor, and governance policy |
-| HOS-010 v0.2 | Interface states, pending/timeout/reconciliation, and integration failure semantics |
+| HOS-009 v0.3 | Permission, withdrawal, deletion, retention, processor, and governance policy |
+| HOS-010 v0.5 | Interface states, pending/timeout/reconciliation, and integration failure semantics |
 
 All upstream HOS documents are drafts pending explicit owner approval. UX/UI behavior must be revised if upstream policy or contract decisions change.
 
@@ -546,3 +546,9 @@ HOS-008 is ready for owner review only when:
 - [ ] HOS-011 decision-record handoff and HOS-012 verification-evidence handoff accepted.
 
 **Authorization boundary:** Approval of HOS-008 accepts a detailed UX/UI architecture specification only. It does not authorize visual implementation, frontend changes, new navigation, backend/API/schema changes, provider changes, deployment, or TECO changes. Any implementation requires separate design approval, technical specification, and explicit authorization.
+
+
+## Source baseline correction — 2026-12-09
+
+The HOS-009 and HOS-010 source baseline references are corrected to current v0.3 and v0.5; no UX behavior or interaction requirement is changed.
+This is a non-normative reference correction under HOS-012 cross-document reference consistency; it does not approve the upstream documents or authorize implementation.
