@@ -66,7 +66,7 @@ This matrix operationalizes HOS-001 §8. It links normative requirement groups t
 - **Proposed:** 36.
 - **Owner assignment:** all rows remain TBD pending explicit assignment of accountable roles.
 - **Acceptance evidence:** pending for all rows; no test or verification execution is claimed.
-- **PR #309 alignment:** HOS-003 and HOS-004 still contain legacy HOS-011 validation references in the current PR #309 branch. Those cross-PR corrections remain outstanding and must be completed before final approval of the twelve-document set.
+- **PR #309 alignment:** HOS-003 and HOS-004 legacy HOS-011 validation references have been corrected on the PR #309 branch and re-fetched. Combined-diff review after retargeting PR #310 to `main` remains required before final approval.
 - **Atomicity limitation:** this is an initial grouped baseline. It must be decomposed into atomic normative requirements and linked to exact implementation/test evidence before implementation authorization.
 
 ## 4. Change control
