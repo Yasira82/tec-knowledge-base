@@ -38,11 +38,11 @@ OR is a proposed analytical capability within TEC Life. It is not an existing ve
 | Source | Role |
 |---|---|
 | HOS-002 v0.5 | Defines OR as a proposed Life capability and identifies candidate methods/use cases |
-| HOS-003 v0.2 | Defines Goal, Context, constraints, Human Decision, Action, and Outcome semantics |
-| HOS-004 v0.5 | Defines evidence lineage, source eligibility, method traceability, and invalidation |
-| HOS-005 v0.1 | Defines the human-development lifecycle and explicit choice boundary |
-| HOS-006 v0.1 | Defines the OR solver as a bounded capability separate from AI reasoning and human choice |
-| HOS-009 v0.1 | Defines permission, retention, deletion, and operator governance constraints |
+| HOS-003 v0.3 | Defines Goal, Context, constraints, Human Decision, Action, and Outcome semantics |
+| HOS-004 v0.6 | Defines evidence lineage, source eligibility, method traceability, and invalidation |
+| HOS-005 v0.2 | Defines the human-development lifecycle and explicit choice boundary |
+| HOS-006 v0.2 | Defines the OR solver as a bounded capability separate from AI reasoning and human choice |
+| HOS-009 v0.2 | Defines permission, retention, deletion, and operator governance constraints |
 
 All upstream HOS documents are drafts pending explicit owner approval. HOS-007 is a proposed specification and must be reconciled if an upstream baseline changes.
 
