@@ -355,7 +355,7 @@ Each decision must be assigned to its owning document and authority before it is
 
 ## 11. Repository and PR strategy
 
-- Keep PR #309 limited to HOS-002, HOS-003, and HOS-004. Do not add HOS-005–010 to that PR.
+- Keep PR #309 limited to HOS-002, HOS-003, HOS-004, and the single cross-PR reliability change record. Do not add HOS-001 or HOS-005–HOS-012 specifications to that PR.
 - Maintain this map, the requirement traceability matrix, and the HOS-001/HOS-005–HOS-012 documentation artifacts on a separate documentation branch and a separate review bundle.
 - Do not add C-NN identifiers or C-57 index entries unless the repository's document-governance rules and owner explicitly require them.
 - HOS-001 is the master architecture document; HOS-011 is Architecture Decision Records; HOS-012 is Change Control & Release Policy. Preserve these identifiers and do not repurpose them.
