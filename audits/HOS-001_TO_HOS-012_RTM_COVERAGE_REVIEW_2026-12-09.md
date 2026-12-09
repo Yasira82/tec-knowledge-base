@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.1  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 691 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.2  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 734 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -730,3 +730,29 @@ The mappings below establish criterion-level traceability only. A mapped criteri
 | §§18.12–18.13, §§19–22 — criteria, deliverables, gates, approval | HOS-002-AR-003-10, -19..23, -45..46; HOS-002-AR-001-08 | Deliverable and gate requirements are traceable; no artifact or approval is presumed to exist. |
 
 **Remaining blockers:** acceptance artifacts for research, prototypes, accessibility review, usability evaluation and gate outcomes are not attached; accountable owners/approval authorities remain TBD; independent source-completeness review remains pending; cross-document semantics and open ADR dependencies remain unresolved. HOS-COV-004 therefore remains **OPEN — REMEDIATION EXPANDED; EVIDENCE AND INDEPENDENT REVIEW REQUIRED**. Internal readiness remains 0/12. This audit did not execute preflight, CI, tests, runtime, solver, accessibility, or usability verification.
+
+
+### HOS-003 source-clause audit — initial pass, RTM v1.2 (2026-12-09)
+
+**Source inspected:** `HOS-003_HUMAN_OS_DOMAIN_MODEL_AND_ONTOLOGY_2026-12-09.md` v0.3, complete §§1–17 (530 lines), from the PR #309 base branch. **RTM baseline:** v1.1, 691 atomic rows. **Remediation:** 43 additional HOS-003 rows; RTM v1.2 now contains 734 rows, including 83 HOS-003 rows. **Disposition:** HOS-COV-005 remains OPEN / NOT CLOSED.
+
+| Source area | Current trace path after v1.2 | Initial source-level result |
+|---|---|---|
+| §§1–3 — purpose, scope, non-goals, truth classification | HOS-003-AR-001-01..09; HOS-003-AR-003-29, -32 | Scope, draft/historical/proposed/unresolved truth labels, no physical-model/TECO boundary, and downstream handoff constraints are represented. |
+| §4 — twelve modeling principles | HOS-003-AR-001-01..09, -23..35; HOS-003-AR-002-01..15 | Major semantic principles are mapped; invariant-by-invariant decomposition remains incomplete. |
+| §5.1–5.14 — canonical concepts and rules | HOS-003-AR-001-10..22, -23..34 | Source, declaration, event, context, intention, evidence, observation, pattern, interpretation, proposal, review/decision, action/outcome, reflection, and follow-up constraints are expanded. Some compound concept families still require finer split. |
+| §6 — epistemic distinctions, evidence quality/confidence, state conditions | HOS-003-AR-001-15..18; HOS-003-AR-002-01..12 | Quality/confidence separation and six epistemic conditions are traced, but Supported/Contradicted and confidence validation need evidence and later specification. |
+| §7 — logical lifecycle | HOS-003-AR-001-05..06; HOS-003-AR-002-13..14 | Non-linear progression, stage stopping, rejected proposals, actions without system proposals, and unavailable follow-up are explicitly traced. |
+| §8 — proposed relationship catalogue and HOS-004 alignment | HOS-003-AR-001-09; HOS-003-AR-002-09, -15; HOS-003-AR-003-20..22 | Catalogue remains proposed; HOS-004 input-lineage/output-assessment distinction and no circular/missing-assessment semantics are mapped. Individual relationship rows still need item-level split. |
+| §9 — historical Human DNA Graph concepts, relationships, states, thresholds | HOS-003-AR-002-08, -15; HOS-003-AR-003-01, -23..26 | No wholesale adoption, relationship/causality safeguards, and state/threshold non-adoption are traced. The 17 historical concepts and full historical relationship list are still grouped; per-item disposition crosswalk remains required. |
+| §10 — existing TEC Life capability mappings | HOS-003-AR-003-03, -07, -27..28 | Reuse, no unsupported one-to-one mapping, and Code Verified evidence threshold are traced. The 15 capability rows still require per-capability reconciliation and exact source/revision evidence. |
+| §§11–12 — domains/layers and sixteen ontology invariants | HOS-003-AR-003-04, -08, -29..30; HOS-003-AR-002-01..14 | Domain/layer boundaries are mapped. The sixteen invariants remain partly grouped and need a separate item-by-item crosswalk. |
+| §13 — unresolved decisions O-01 through O-10 | HOS-003-AR-003-10..19 | All ten decisions now have individual Proposed disposition/handoff rows; no option or accountable authority is silently selected. |
+| §14 — eight risks and mitigations | HOS-003-AR-003-31 | Risk register is currently one umbrella row; risk-by-risk traceability remains to be decomposed. |
+| §15 — eleven acceptance criteria | HOS-003-AR-001-07..09; HOS-003-AR-002-01..15; HOS-003-AR-003-01..33 | Acceptance criteria have trace paths, but concept-level non-example coverage is not demonstrated. **Source-content gap:** §15 requires a distinct definition and non-example for every canonical concept, while §5 supplies definitions/rules/examples but does not consistently label an explicit non-example for each concept. This must be corrected in HOS-003 or resolved by an explicit owner decision; RTM rows alone cannot make the source satisfy its own criterion. |
+| §16 — dependencies on HOS-004 through HOS-011 | HOS-003-AR-003-09, -32 | Cross-document semantic handoffs are mapped; downstream documents and ADR dependencies remain unapproved. |
+| §17 — approval checklist and authorization boundary | HOS-003-AR-003-06, -33 | Approval checklist and separation from implementation authorization are mapped; no owner approval exists. |
+
+**Remaining HOS-COV-005 blockers:** (1) explicit non-examples are not consistently present for every canonical concept despite the §15 acceptance criterion; (2) the 17 historical concepts, historical relationship vocabulary, current relationship catalogue, 15 Life capability mappings, 16 invariants, and eight risks still need item-level splitting where their outcomes/evidence are independently reviewable; (3) field-level mapping and exact source-revision evidence are pending; (4) owner approval and decision authority remain TBD; (5) no independent sufficiency review or implementation/runtime evidence exists. Therefore HOS-COV-005 remains **OPEN — INITIAL SOURCE PASS COMPLETE; ITEM-LEVEL DECOMPOSITION, SOURCE CORRECTION, EVIDENCE AND INDEPENDENT REVIEW REQUIRED**. Internal readiness remains 0/12.
+
+No schema, API, service, runtime, solver, UX, or implementation verification is claimed. All RTM rows remain Proposed; owners TBD; acceptance evidence Pending.
