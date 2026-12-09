@@ -1,7 +1,7 @@
 # TEC Life — Evidence & Provenance Architecture
 
 **Document ID:** HOS-004  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 2026-12-09  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
@@ -217,7 +217,18 @@ Do not invent revision identifiers, source snapshots, or change guarantees that 
 
 ## 6. Evidence relationship semantics
 
-Evidence relationships must describe the role of a source relative to a specific claim or derived statement.
+Evidence relationships describe how an eligible input was evaluated against a specific output statement within a particular Analysis Run. They are **claim-level assessment results**, not intrinsic properties of a source and not a reverse link that changes the identity of an input Evidence Reference.
+
+**Claim-assessment contract (logical; not a physical schema):**
+- The Analysis Run produces its Derived Statements and the associated claim-assessment results as outputs of the same bounded run.
+- Each assessment identifies the Analysis Run, one specific output statement, one input Evidence Reference, the relationship, the applicable scope/time/context, and any method-defined rationale or limitation.
+- The assessment is recorded only after the output statement exists as a run result. It is not used to define the input Evidence Reference or to make a pre-existing input point forward to a future output.
+- An output statement may have zero, one, or many assessments; an input Evidence Reference may be assessed against multiple output statements in the same or different runs.
+- A missing assessment means **not assessed**, not `DOES_NOT_ESTABLISH`. An excluded or unavailable input is recorded as an eligibility/exclusion outcome, not as a negative relationship.
+- Assessments must preserve contradictions and qualifications independently; no implicit majority vote, aggregate score, or truth certification is created.
+- If a run fails before producing its output, it must not leave apparently completed claim assessments. Partial execution state, if retained, must be explicitly marked incomplete and must not be presented as a completed analytical result.
+
+This separation yields two distinct paths: **input lineage** (`Evidence Reference → Analysis Run`) and **claim assessment** (`Analysis Run output: [Derived Statement, Evidence Reference, Relationship]`). The latter is a run-produced association, not a new input edge and not a cycle.
 
 | Relationship | Meaning | Does not mean |
 |---|---|---|
@@ -394,22 +405,39 @@ Resolve only the fields needed for the approved analysis. Avoid copying free tex
 
 ### 10.3 Withdrawal concurrency and response-boundary guarantee
 
-The permission contract must define a precise **effective withdrawal point**: the instant at which the authoritative governance/source authority commits acceptance of the withdrawal. After that point, no in-flight or newly started analysis may return a result as eligible if it depends on the withdrawn permission.
+The permission contract must define a precise **effective withdrawal point**: the instant at which the authoritative governance/source authority commits acceptance of the withdrawal. After that point, no protected response that depends on the withdrawn permission may newly cross the Server Egress Boundary.
 
-A check performed only at request start is insufficient. A check performed immediately before serialization is also insufficient if withdrawal can be accepted between that check and the response becoming externally observable. The implementation must provide a consistency guarantee that closes this race.
+A request-start check, a pre-serialization check, or a durable release authorization alone is insufficient. Each leaves a race window in which withdrawal may be accepted while protected bytes remain under application/server control.
 
-Required technology-neutral contract:
-1. The authority maintains a monotonically changing permission version / eligibility epoch (or an equivalent fencing value) for the relevant user, purpose, and data scope.
-2. An analysis/read obtains an eligibility decision bound to the current version and carries that decision as a fencing token through processing.
-3. At the response boundary, the system must atomically establish that the token is still current and that withdrawal has not been accepted. The validation and server-side authorization to release the protected result must share a defined linearization point with withdrawal acceptance. **Response Release Linearization Point** means the atomic commit/decision at the authoritative release gate that orders permission validation and authorization against withdrawal acceptance. It is not merely an earlier permission check or the later arrival of response bytes at the user's device. **Server Egress Boundary** means the final server-controlled handoff at which the protected response bytes leave application-controlled buffering and are irreversibly handed to the transport subsystem. A result authorized but still held in an application/server-controlled queue has not crossed this boundary and must remain cancellable.
-4. If the token is stale, the authority is unavailable, ordering cannot be established, or the result cannot be fenced against a concurrent withdrawal, fail closed: do not return the result as eligible.
-5. Work already in progress at withdrawal acceptance is treated as ineligible for release unless the response crossed the defined Server Egress Boundary before withdrawal acceptance. Release authorization alone does not permit an indefinitely delayed server-controlled queue to release data after withdrawal. If withdrawal is accepted before the response crosses the Server Egress Boundary, the server must cancel or suppress the queued response and must not hand its protected bytes to the transport subsystem. If the response crosses the Server Egress Boundary first, that release is ordered before withdrawal. The system cannot guarantee when bytes already handed to the transport subsystem physically arrive over an external network, nor can it retract data already transmitted or received; the contract must not claim otherwise.
+**Definitions and ordering rule:**
+- **Withdrawal Acceptance Point:** the authoritative commit that accepts withdrawal for the relevant user, purpose, and data scope.
+- **Server Egress Boundary:** the final server-controlled handoff at which protected response bytes are accepted by the transport subsystem and leave application-controlled buffering. Bytes merely serialized, authorized, or queued inside application-controlled buffers have not crossed this boundary.
+- **Egress/Withdrawal Ordering Authority:** one logical serialization authority for the relevant permission scope. It orders both withdrawal acceptance and the final transport handoff. This is a logical responsibility, not a mandated service, database, lock, or infrastructure product.
+- **Egress Commit Point:** the single linearization point at which the transport handoff is accepted under the Egress/Withdrawal Ordering Authority. `EGRESS_CROSSED` may be recorded only for a handoff that actually crossed this point.
 
-A monotonically increasing epoch is one possible mechanism, not a mandated technology. A transaction, serialized authority, fencing protocol, or equivalent may be selected later if it proves the same guarantee. HOS-004 does not select the database or transport mechanism.
+**Required technology-neutral contract:**
+1. The authority maintains a monotonically changing permission version / eligibility epoch (or equivalent fencing value) for the relevant user, purpose, and data scope.
+2. An analysis/read obtains an eligibility decision bound to the current version and carries that decision as a fencing token through processing. This token is provisional; it does not grant a durable right to release the response.
+3. The final handoff and withdrawal acceptance must be serialized by the same logical Egress/Withdrawal Ordering Authority. The authority must atomically order the two competing operations:
+   - If withdrawal acceptance wins first, the token becomes stale, the response is cancelled/suppressed, and no protected bytes may cross the Server Egress Boundary.
+   - If the final transport handoff wins first, that handoff is ordered before withdrawal. The response may already be in transit when withdrawal is accepted; the system cannot retract bytes already handed to the transport subsystem or guarantee their later network arrival time.
+4. **Release authorization is not egress.** A prior `RELEASE_AUTHORIZED` decision, token validation, or queue insertion must never be treated as proof that bytes crossed the Server Egress Boundary. A response remaining in any application/server-controlled queue must remain cancellable. The authority must revalidate the fencing token at the final handoff operation, not merely when the queue is populated.
+5. The final handoff must be coupled to the ordering operation so that no withdrawal can be committed in the gap between the ordering decision and transport acceptance. The implementation must hold/serialize the relevant operation through the transport subsystem's synchronous acceptance of the bytes, or provide an equivalent transport contract with the same linearizable behavior. If the transport adapter buffers asynchronously, cannot cancel a queued response, or cannot establish this ordering, the system must fail closed and must not release the protected result as eligible. Do not claim an atomic guarantee that the selected transport stack cannot provide.
+6. `EGRESS_CROSSED` is recorded only when the transport subsystem has accepted the protected bytes at the defined boundary. If handoff fails or is suppressed, record the appropriate failure/suppression outcome; do not emit a false egress event. Wall-clock timestamps alone do not establish ordering.
+7. If the authority is unavailable, the token is stale, the scope cannot be resolved, or the handoff/withdrawal ordering cannot be proven, fail closed: do not hand off the protected response.
 
-**Minimum logical audit-ordering metadata:** To demonstrate the required ordering without retaining source content or unnecessary identity, the release/withdrawal audit contract must capture: (i) purpose and scope reference; (ii) permission version / eligibility epoch or equivalent; (iii) event kind (`RELEASE_AUTHORIZED`, `EGRESS_CROSSED`, `WITHDRAWAL_ACCEPTED`, or `RELEASE_SUPPRESSED`); (iv) outcome; (v) a shared monotonic sequence / ordering reference issued by the authority that linearizes the events; and (vi) opaque analysis-run and release correlation references. The ordering reference must be comparable across the release and withdrawal events for the same permission scope. Do not use wall-clock timestamps alone to prove ordering. Do not include source content, free-text reasons, or direct personal identifiers. This is a logical audit contract, not a prescribed table or column set; detailed audit policy and retention remain with HOS-009.
+A monotonically increasing epoch is one possible fencing mechanism, not a mandated technology. A transaction, serialized authority, lock/lease with fencing, or equivalent may be selected later only if it proves the same ordering through the actual transport handoff. HOS-004 does not select the database, concurrency primitive, or transport implementation.
 
-**Concurrency acceptance tests:** (a) Pause a result read after its initial eligibility check; accept and commit withdrawal; resume the read. The read must not obtain release authorization or return the protected result as eligible. (b) Pause immediately before the release gate; allow release authorization; then accept withdrawal before egress. The queued response must be suppressed and no protected bytes may cross the Server Egress Boundary. (c) Allow the response to cross the Server Egress Boundary first; then accept withdrawal. The audit ordering must show egress before withdrawal; external network arrival may occur later. (d) Hold an authorized response in an application/server-controlled queue, accept withdrawal, then resume the queue. The response must be cancelled or suppressed. (e) Race withdrawal acceptance and the Server Egress Boundary repeatedly; exactly one ordering must win, with no ambiguous success. Also test concurrent requests, delayed invalidation events, retries, stale tokens, authority timeout, and a release gate that cannot establish ordering (which must fail closed).
+**Minimum logical audit-ordering metadata:** Capture (i) purpose and scope reference; (ii) permission version / eligibility epoch or equivalent; (iii) event kind (`RELEASE_AUTHORIZED`, `EGRESS_CROSSED`, `WITHDRAWAL_ACCEPTED`, or `RELEASE_SUPPRESSED`); (iv) outcome; (v) a shared monotonic sequence / ordering reference issued by the Egress/Withdrawal Ordering Authority; and (vi) opaque analysis-run and release correlation references. The ordering reference must be comparable across egress and withdrawal events for the same permission scope. `RELEASE_AUTHORIZED` is diagnostic only and must not be interpreted as egress. Do not include source content, free-text reasons, or direct personal identifiers. This is a logical audit contract, not a prescribed table or column set; detailed audit policy and retention remain with HOS-009.
+
+**Concurrency acceptance tests:**
+(a) Pause a result read after its initial eligibility check; accept and commit withdrawal; resume the read. It must not obtain a valid final handoff or return the protected result as eligible.
+(b) Authorize release and place the response in an application-controlled queue; accept withdrawal before transport handoff; the queued response must be cancelled/suppressed and no protected bytes may cross the boundary.
+(c) Let the transport subsystem accept the bytes at the defined boundary first; then accept withdrawal. The shared ordering record must show `EGRESS_CROSSED` before `WITHDRAWAL_ACCEPTED`; later network arrival does not reverse that order.
+(d) Hold an authorized response in a delayed server queue, accept withdrawal, then resume the queue. The final handoff must fail its fencing/ordering check.
+(e) Repeatedly race withdrawal acceptance against final transport handoff. Exactly one operation must win the shared ordering; no ambiguous success or duplicate egress record is permitted.
+(f) Simulate asynchronous transport buffering, failed handoff, cancellation failure, authority timeout, stale tokens, retries, concurrent requests, delayed invalidation events, and unavailable ordering authority. Any case that cannot prove the required ordering must fail closed.
+(g) Verify that `EGRESS_CROSSED` is never recorded for bytes that were only serialized, authorized, or queued, and is recorded only after transport acceptance at the defined boundary.
 
 ### 10.4 Governance handoff
 
@@ -592,6 +620,9 @@ Before implementation approval, the design must be testable against at least the
 18. If withdrawal is accepted while invalidation processing is delayed, a concurrent result read fails closed and does not return the result as eligible.
 19. A material source revision/change marks dependent current-use results for reassessment; the previous analysis manifest remains historically traceable.
 20. A source deletion leaves no copied source content in derived records; any permitted tombstone is opaque and governed by HOS-009.
+21. Claim-level assessments identify a specific Analysis Run output and input Evidence Reference without making the input reference point to a future output or creating circular lineage.
+22. A missing claim assessment remains not assessed; excluded/unavailable evidence is not mislabeled as `DOES_NOT_ESTABLISH`.
+23. A release authorization or queued response is not treated as egress; withdrawal accepted before final transport handoff suppresses the response, and egress is audited only after transport acceptance under the shared ordering authority.
 
 These are acceptance scenarios for a later test specification, not evidence that tests currently exist or pass.
 
@@ -626,7 +657,7 @@ These are acceptance scenarios for a later test specification, not evidence that
 ## 19. Approval and authorization boundary
 
 **Document:** HOS-004  
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
@@ -638,7 +669,8 @@ Approval checklist:
 - [ ] Independence and duplicate-handling principles accepted.
 - [ ] Freshness and staleness semantics accepted.
 - [ ] Permission and invalidation dependencies accepted.
-- [ ] Withdrawal/response-boundary consistency and concurrency contract accepted.
+- [ ] Claim-level evidence assessments are distinct from input lineage and are non-circular.
+- [ ] Withdrawal/response-boundary ordering extends through actual transport handoff; release authorization is not treated as egress.
 - [ ] Input evidence and output derivation lineage are non-circular.
 - [ ] Traceability, reproducibility, and historical display are distinguished.
 - [ ] Claim-level source register and verification boundaries accepted.
