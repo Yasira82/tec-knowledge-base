@@ -406,8 +406,8 @@ HOS-011 is a decision-record process, not a test-plan document. Each domain spec
 
 HOS-001 governs the hierarchy and conflict-resolution process. HOS-011 records the decision and its authority. HOS-012 governs the controlled change and release process. These roles are complementary and must not be collapsed into one document.
 
-## 14. Cross-PR alignment limitation
-PR #310 does not modify PR #309. The current HOS-003 and HOS-004 drafts in PR #309 contain legacy HOS-011 validation/testing references identified during the reliability review. Those references remain an explicit follow-up correction on PR #309 and must be reconciled before the complete twelve-document set is eligible for final approval. No claim is made here that PR #309 has been corrected.
+## 14. Cross-PR alignment
+PR #309 owns HOS-002, HOS-003, and HOS-004; PR #310 is stacked on its branch and owns the remaining HOS documents plus the companion RTM. The HOS-003 and HOS-004 references to HOS-011 were corrected on the PR #309 branch and re-fetched for this review. Final approval still requires reviewing the combined PR #309 + PR #310 diff after the stack is retargeted to `main`; the current stacked state is not itself a final merge validation.
 
 ## 15. Validation boundary
 
