@@ -37,7 +37,7 @@ The intended outcome is a coherent twelve-document architecture set in which:
 
 **PR #310 — stacked on PR #309, branch `docs/hos-005-010-dependency-map`:**
 - HOS-001, HOS-005 through HOS-012, master dependency map, and companion RTM were aligned with the review findings.
-- Versions incremented for changed artifacts: HOS-001 and HOS-005 through HOS-012 to 0.2; map and RTM to 0.2.
+- Versions incremented for changed artifacts: HOS-001 and HOS-005 through HOS-012 to 0.2; map to 0.2; RTM v0.4 records the HOS-004 expansion.
 - HOS-011 includes three proposed open records: consent authority (ADR-HOS-001), EGRESS_OUTCOME_UNKNOWN recovery ownership (ADR-HOS-002), and proven boundary-event order versus later reconciliation-commit chronology (ADR-HOS-003). HOS-010 carries the corresponding unresolved integration-contract boundary.
 
 No application code, database schema, API implementation, service configuration, provider setting, deployment, or TECO artifact is changed.
@@ -50,7 +50,7 @@ No application code, database schema, API implementation, service configuration,
 - **Integration:** Clarifies contract/adapter ownership; no wire contract or transport implementation is selected.
 - **UX:** Clarifies the distinction between effective withdrawal and pending reconciliation; no UI implementation or usability validation is claimed.
 - **Operations:** Named recovery/on-call ownership, escalation path, service levels, and resume authority remain TBD.
-- **Traceability:** RTM version 0.3 contains 219 atomic requirement rows derived from 36 preserved parent-group IDs; owner assignment and acceptance-evidence attachment remain pending.
+- **Traceability:** RTM version 0.4 contains 280 atomic requirement rows derived from 36 preserved parent-group IDs; owner assignment and acceptance-evidence attachment remain pending.
 - **Compatibility/data/migration:** No schema, data, API, or runtime compatibility impact is introduced by this documentation-only change.
 
 ## 5. Verification plan and evidence
@@ -60,7 +60,7 @@ Completed documentation checks:
 - Scanned HOS-001 through HOS-012 for legacy assignments of validation/testing ownership to HOS-011.
 - Checked the corrected HOS-004 withdrawal/egress acceptance scenario and concurrency-scenario formatting.
 - Checked HOS-012 self-scope/self-amendment language and explicit initial predecessor/approval state.
-- Re-fetched the RTM after decomposition and checked 219 atomic rows, 36 parent lineage anchors, source-section references, and Proposed-only status distribution.
+- Re-fetched the RTM after decomposition and checked 280 atomic rows, 36 parent lineage anchors, source-section references, and Proposed-only status distribution.
 - Checked PR state, base/head relationships, and changed-file inventories.
 
 Evidence references:
@@ -78,7 +78,7 @@ Not performed:
 - Consent-state authority and the Identity/LifeConsent relationship remain open under HOS-011 ADR-HOS-001.
 - Recovery/escalation ownership for EGRESS_OUTCOME_UNKNOWN remains open under HOS-011 ADR-HOS-002.
 - Representation of proven boundary-event order versus later audit/reconciliation-commit chronology remains open under HOS-011 ADR-HOS-003; no single sequence model is assumed.
-- All 204 atomic RTM rows remain Proposed; owners are TBD and acceptance evidence is Pending.
+- All 280 atomic RTM rows remain Proposed; owners are TBD and acceptance evidence is Pending.
 - Atomic decomposition is complete as a documentation structure only; verification-method adequacy, owner assignment, evidence attachment, and implementation/test artifact links remain pending.
 - PR #310 is stacked on PR #309; a combined diff review after retargeting is still required.
 
@@ -96,3 +96,10 @@ This change is documentation-only. If rejected, revert the relevant documentatio
 - [ ] Release authorization (not requested by this change).
 
 Until the required approvals and evidence are recorded, this change remains **PROPOSED** and grants no implementation or release authorization.
+### Subsequent HOS-004 RTM remediation — 2026-12-09
+
+- Expanded the companion RTM from 219 to 280 atomic rows by adding 61 independently reviewable HOS-004 obligations under the existing three parent groups.
+- Added granular traceability for the logical provenance objects and directional lineage, claim-assessment semantics/cardinality/failure states, source identity/revision and reproducibility, temporal/freshness controls, permission and serving-time eligibility, withdrawal/egress receipt semantics, method/result metadata, user explanations, and grouped §16 acceptance scenarios.
+- Structural check: 280 unique atomic rows, 36 parent lineage groups, eight columns per row, all Proposed; owners remain TBD and acceptance evidence remains Pending.
+- The HOS-004 coverage finding remains open pending a second independent review. ADR-HOS-003 remains unresolved; no event/commit chronology model was selected.
+- No tests, preflight, CI, runtime transport, serving-time eligibility, or UX validation were executed.
