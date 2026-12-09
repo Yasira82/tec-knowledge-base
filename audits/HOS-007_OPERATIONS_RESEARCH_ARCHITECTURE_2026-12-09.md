@@ -321,7 +321,7 @@ No shared database, runtime dependency, service call, SDK dependency, or shared 
 | HOS-008 — UX/UI Detailed Architecture | Result explanation, infeasible/unknown states, comparison and choice journeys |
 | HOS-009 — Privacy, Consent & Governance | Permission, retention, deletion, and processor restrictions |
 | HOS-010 — System Integration & API Contracts | Run request/result contracts, idempotency, timeout, cancellation, and versioning |
-| HOS-011 — Validation, Testing & Acceptance | Mathematical correctness, solver behavior, calibration, and user acceptance evidence |
+| HOS-011 — Architecture Decision Records | Records material solver, model-governance, and unresolved architecture decisions; HOS-007 owns its acceptance criteria |
 
 ## 18. Unresolved decisions
 
