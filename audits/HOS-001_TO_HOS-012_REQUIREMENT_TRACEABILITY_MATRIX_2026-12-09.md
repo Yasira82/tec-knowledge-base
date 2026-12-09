@@ -1,6 +1,6 @@
 
 > **Artifact type:** Governance companion register (not an additional HOS specification)  
-> **Version:** 1.4  
+> **Version:** 1.5  
 > **Date:** 2026-12-09  
 > **Status:** DRAFT — ATOMIC DECOMPOSITION PROPOSED  
 > **Implementation Authorization:** None
@@ -983,3 +983,11 @@ The RTM v1.4 inventory contains 851 atomic rows; this is an inventory count, not
 - Added 47 atomic HOS-003 rows: 16 ontology invariants (§12), 22 historical relationship names (§9.2), and nine risks/mitigations (§14).
 - HOS-003 now has 200 atomic rows; RTM v1.4 contains 851 total atomic rows. All additions are item-level Proposed requirements; no historical relationship is adopted as a production enum and no risk mitigation is claimed as executed evidence.
 - All rows remain Proposed, owners TBD, acceptance evidence Pending. The explicit non-example source-content gap remains open, as do owner approval, field-level code evidence, and independent review.
+
+
+### HOS-003 source-content remediation — RTM v1.5 (2026-12-09)
+
+- Updated HOS-003 from v0.3 to v0.4 and added §5.15, an explicit non-example table for all 19 canonical concept entries (including separate Goal/Declared Intention/Inferred Intention, Human Review/Human Decision, and Selected Step/Action/Outcome distinctions).
+- This corrects the source-content gap identified during the HOS-COV-005 audit: the §15 criterion requiring a distinct definition and non-example for each canonical concept is now explicitly represented in HOS-003 v0.4.
+- HOS-COV-005 remains OPEN pending owner approval, independent source review, exact field-level Life mapping evidence, relationship/decision handoff sufficiency, and acceptance evidence. The addition does not approve the ontology or authorize implementation.
+- RTM remains 851 atomic rows across 36 parent groups; all rows remain Proposed, owners TBD, and acceptance evidence Pending.
