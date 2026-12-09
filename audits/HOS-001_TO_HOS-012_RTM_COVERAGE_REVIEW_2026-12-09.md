@@ -1345,3 +1345,13 @@ No tests, adapter, CI, preflight, runtime, deployment, production behavior, owne
 **Disposition:** The identified post-withdrawal processing omission is corrected in draft text and traceability. It does not close HOS-XDOC-001, HOS-XDOC-002, or HOS-COV-003. Independent review, named authority/recovery owners, adapter feasibility evidence, contract/negative-path tests, and owner acceptance remain outstanding. Internal readiness remains **0/12**; third-party review remains deferred.
 
 No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, implementation authorization, or release authorization was executed or granted.
+
+
+## Downstream source-version reference reconciliation — 2026-12-09
+
+The broader downstream-document pass found stale upstream version labels in two source-basis tables:
+
+- HOS-007 v0.3 referenced HOS-009 v0.2; corrected to HOS-009 v0.3. HOS-007 advanced to v0.4 solely for this non-normative source-reference correction.
+- HOS-008 v0.3 referenced HOS-009 v0.2 and HOS-010 v0.2; corrected to current HOS-009 v0.3 and HOS-010 v0.5. HOS-008 advanced to v0.4 solely for these non-normative source-reference corrections.
+
+No OR formulation, solver, UX behavior, permission policy, or integration contract was changed in these two documents. The corrections do not imply approval of the referenced upstream documents. HOS-011 ADR-HOS-001/002/003 remain PROPOSED; HOS-012 remains DRAFT with no effective approval record. All relevant HOS-COV findings remain subject to their existing owner, independent-review, and evidence gates.
