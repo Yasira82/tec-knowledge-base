@@ -29,12 +29,12 @@ Add atomic RTM rows without changing any owner, evidence, or approval status.
 
 | Artifact | Change |
 |---|---|
-| HOS-010 — System Integration & API Contracts | v0.3 → v0.4 → v0.5; §§13.5–13.11, audit metadata, provisional fencing-token lifecycle, thirteen concurrency cases, failure semantics, acceptance criteria, approval checklist |
+| HOS-010 — System Integration & API Contracts | v0.3 → v0.4 → v0.5; §§13.5–13.11, audit metadata, provisional fencing-token lifecycle, source-mapped thirteen concurrency cases, failure semantics, acceptance criteria, approval checklist |
 | HOS-004 — Evidence & Provenance Architecture | Reference baseline only; no modification in this change |
 | HOS-009 — Privacy, Consent & Governance | Affected policy dependency; no modification in this change |
 | HOS-011 — Architecture Decision Records | ADR-HOS-003 remains open; no decision made |
 | HOS-012 — Change Control & Release Policy | Governing change-control baseline; no amendment |
-| RTM | v2.5 → v2.6 → v2.7; 16 new HOS-010 atomic requirements across both controlled amendments, parent lineage updated |
+| RTM | v2.5 → v2.6 → v2.7 → v2.8; 28 new HOS-010 atomic requirements across controlled amendments, each HOS-004 concurrency case separately traced, parent lineage updated |
 | HOS-001–HOS-012 coverage review | Must be updated after independent cross-document review |
 
 ## 4. Change classification and rationale
@@ -89,7 +89,7 @@ It is not an editorial-only clarification. The stricter material-change controls
 **Planned verification only; no tests have been run by this change.**
 
 - Clause-by-clause comparison of HOS-010 v0.5 §§13.5–13.11 against HOS-004 v0.6 §10.3 and HOS-009 v0.3 §8.4.
-- RTM source-clause and parent-child lineage check for HOS-010-AR-002-58..73; v2.7 structural recount confirms 2,248 atomic rows, 2,248 unique IDs, and 73 children under HOS-010-RQ-002.
+- RTM source-clause and parent-child lineage check for HOS-010-AR-002-58..85; v2.8 structural recount confirms 2,260 atomic rows, 2,260 unique IDs, and 85 children under HOS-010-RQ-002.
 - Independent architecture/security review of the revised contract.
 - Later adapter-level contract tests for all HOS-004 §10.3 cases (a)–(m): initial-check/withdrawal race; queued-response suppression; transport-first order; delayed queue; repeated race; buffering/cancellation/authority faults; no-egress-without-receipt; crash after acceptance; crash before acceptance; receipt replay; retry identity; withdrawal during unknown; timeout/outage/escalation.
 - Review HOS-009 implications for receipt metadata, audit retention, user-facing withdrawal acknowledgement, and escalation ownership.
@@ -145,3 +145,23 @@ RTM v2.7 adds `HOS-010-AR-002-62..73`, bringing `HOS-010-RQ-002` to 73 child obl
 **Updated disposition:** The specific HOS-XDOC-002-R1 specification omission is addressed in the current draft text and traceability mapping. HOS-XDOC-002 itself remains OPEN pending an independent cross-document review, selected-adapter feasibility evidence, contract/negative-path tests, and explicit owner acceptance. HOS-XDOC-001 and HOS-COV-003 remain OPEN/BLOCKER. ADR-HOS-001/002/003 remain PROPOSED. Internal readiness remains 0/12; third-party review remains deferred.
 
 No tests, CI, preflight, runtime, adapter, deployment, or production behavior were executed or verified. No owner approval, ADR acceptance, implementation authorization, or release authorization is granted.
+
+
+## 12. Concurrency traceability refinement — HOS-010 §13.8 / RTM v2.8
+
+**Status:** PROPOSED — traceability granularity correction; no architecture decision or implementation authority granted.
+
+A follow-on review found that HOS-010 v0.5 §13.8 contained thirteen separate acceptance cases A–M, but RTM v2.7 represented all HOS-004 §10.3 cases (a)–(m) in one aggregate atomic row (`HOS-010-AR-002-73`). This did not permit independent requirement/evidence disposition for each scenario.
+
+The controlled traceability correction is:
+- `HOS-010-AR-002-73` now maps only case (a) / HOS-010 §13.8(A).
+- `HOS-010-AR-002-74..85` separately map cases (b)–(m) / HOS-010 §13.8(B)–(M).
+- HOS-010 §13.8 adds an explicit HOS-004 §10.3 source-case column.
+- Case (l) explicitly requires an effective-withdrawal acknowledgement after durable fence commit while separately disclosing pending reconciliation of the prior egress attempt.
+- Case (m) requires the documented owner/escalation path. Because ADR-HOS-002 remains PROPOSED and the owner/path is not assigned, this is an explicit unresolved governance blocker; no recovery authority or resume permission is inferred.
+
+RTM v2.8 contains 2,260 atomic rows and 2,260 unique IDs across 37 parent groups. `HOS-010-RQ-002` contains 85 child obligations; HOS-010 contains 303 atomic requirements. All remain Proposed, owners TBD, and evidence Pending.
+
+Cross-document review outcome: HOS-004 v0.6 §10.3 cases (a)–(m), HOS-009 v0.3 §§8.3–8.4, and HOS-010 v0.5 §§13.8–13.11 are aligned at the draft-contract level. HOS-011 ADR-HOS-001/002/003 remain PROPOSED. HOS-012 v0.2 remains DRAFT with no effective approval record. HOS-XDOC-001, HOS-XDOC-002, and HOS-COV-003 remain open as previously scoped; the mapping correction does not close independent-review, adapter-feasibility, test, or owner-acceptance gates.
+
+No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, implementation authorization, or release authorization was executed or granted.
