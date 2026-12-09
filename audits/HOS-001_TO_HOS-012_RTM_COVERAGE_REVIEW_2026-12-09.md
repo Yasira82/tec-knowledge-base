@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.6  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 1048 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.7  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 1217 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -811,3 +811,32 @@ No schema, API, service, runtime, solver, UX, or implementation verification is 
 **Remaining blockers:** (1) independent semantic sufficiency review of all 12 transition contracts and 16 non-examples; (2) exact-revision, field-level evidence for the 11 existing Life capability mappings; (3) acceptance of HOS-004/HOS-009/HOS-010 boundary and handoff semantics; (4) named accountable owners and authority for HD-01..HD-10 and downstream handoffs; (5) acceptance evidence for all 16 criteria and six approval checks; (6) explicit owner approval. HOS-COV-006 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; INDEPENDENT REVIEW, FIELD EVIDENCE, OWNERSHIP AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
 
 **Structural re-fetch:** RTM main register contains 1,048 rows, 1,048 unique IDs, 36 parent lineage groups, zero malformed/status/owner/evidence rows, and zero parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, schema/API/service, implementation, UX, accessibility, solver, or release verification is claimed.
+
+
+### HOS-COV-007 — HOS-006 source-clause audit and RTM v1.7 (2026-12-09)
+
+**Source inspected:** HOS-006 v0.2 §§1–17 (383 lines). **RTM baseline:** v1.6, 1,048 rows. **Remediation:** 169 new atomic rows; HOS-006 now has 197 rows; RTM v1.7 has 1,217 rows total.
+
+| Source area | RTM v1.7 coverage | Source-level disposition |
+|---|---|---|
+| §§1–3 — purpose, scope, architecture basis | HOS-006-AR-001-12..20 | Logical/technology-neutral purpose, in/out scope, no mandatory service topology, provider/prompt neutrality, HOS-007/HOS-008 ownership, and no inference of configured integration are separately traceable. |
+| §4 — 15 governing rules | HOS-006-AR-001-21..35 | Each rule is independently traced: source ownership, logical capability boundary, pure computation, lineage, permission, uncertainty, AI authority, deterministic-method limits, executed solver requirement, human choice, serving eligibility, Life/TECO separation, registration-versus-integration, non-identity labeling, and derived-copy deletion safeguards. |
+| §5 — six layers and capability contracts | HOS-006-AR-001-36..54 | Life Core, Evidence/Provenance, Understanding (Observation/Pattern/Interpretation), Development, Review/Choice, and Execution/Follow-up each have individually traceable responsibilities, inputs/outputs, and failure/authority boundaries. |
+| §6 — six cross-cutting capabilities | HOS-006-AR-001-55..60 | Consent/eligibility, provenance/invalidation, AI orchestration, OR solver, audit/observability, and UX presentation have individual ownership-boundary rows. |
+| §7 — nine engine responsibility rows | HOS-006-AR-001-61..69 | Each row has its input/output, computation class, and persistence implication separately represented. |
+| §8 — AI allowed/prohibited responsibilities | HOS-006-AR-001-70..80 | Five permitted AI functions, five prohibited authority/fabrication behaviors, and trusted-application enforcement are individually traceable. |
+| §9 — logical invocation contract | HOS-006-AR-001-81..92 | Invocation identity, actor/purpose, source manifest, permission/fencing, method/version, time/context, completeness, output type, provenance/assessment, separate traceability/reproducibility/display eligibility, status, and invalidation trigger are individually mapped. |
+| §10 — 16 failure/degradation states | HOS-006-AR-002-10..25 | Every table row has a separate expected behavior, including provider outage, solver-not-run, solver-infeasible, absent human choice, missing authorization, invalidation authority unavailable, and ambiguous egress during withdrawal. |
+| §11 — reuse and verification limits | HOS-006-AR-003-09..27 | Reuse-first policy, bounded Pattern/Friction, observation contract limits, LifeConsent authority reconciliation, code-versus-runtime evidence, exact-revision inspection, and 13 named capability families have separate trace paths. Exact source-code evidence is not yet attached. |
+| §12 — security, privacy, operations | HOS-006-AR-002-26..34 | Nine requirements cover purpose/permission, inherited restrictions, deletion, sensitive logs/metadata, service ownership, idempotency, duplicate side effects, unresolved egress retries, and telemetry maturity distinctions. |
+| §13 — eight document handoffs | HOS-006-AR-003-28..35 | HOS-003/004/005/007/008/009/010/011 responsibilities are individually mapped. |
+| §14 — ten unresolved decisions | HOS-006-AR-003-36..45 | EN-01..EN-10 are individually traceable; no module/package, persistence, independence/freshness, AI, OR, retry, permission-service, retention, or SLO/recovery authority has been silently selected. |
+| §15 — eight risks | HOS-006-AR-003-46..53 | All eight risk/mitigation pairs are separately mapped. Mitigation text is not implementation evidence. |
+| §16 — 13 acceptance criteria | HOS-006-AR-003-54..66 | All acceptance criteria have individual trace paths; no criterion is marked accepted or verified. |
+| §17 — five approval checks and authorization boundary | HOS-006-AR-003-67..71; HOS-006-AR-003-08 | Five owner-approval checks and the no-implementation-authorization boundary are individually traceable. |
+
+**HOS-COV-007 disposition:** The specific source-clause gaps named in the original finding are now individually represented: AI authority prohibitions, invocation metadata, privacy-preserving fallback, solver-not-executed behavior, capability failure/invalidation, and downstream handoffs. The complete section-level decomposition is recorded above. This does **not** close the finding.
+
+**Remaining blockers:** (1) independent semantic review of all capability/AI authority boundaries and invocation fields; (2) exact-revision code/source evidence for each reused Life capability, including LifeConsent authority and Pattern/Friction limits; (3) approved-equivalent provider fallback must be validated by policy and test evidence before any runtime claim; (4) solver execution/infeasibility claims require a defined model and actual solver evidence under HOS-007; (5) assign accountable owners for EN-01..EN-10, operations/SLO/recovery, and each downstream handoff; (6) acceptance evidence and explicit owner approval. HOS-COV-007 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; INDEPENDENT REVIEW, CODE EVIDENCE, AUTHORITY AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
+
+**Structural re-fetch:** RTM main register contains 1217 rows, 1217 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, provider fallback, solver execution, schema/API/service, implementation, UX, accessibility, or release verification is claimed.
