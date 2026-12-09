@@ -285,6 +285,8 @@ If a crash or timeout occurs after a send attempt and before a durable terminal 
 
 No adapter that cannot meet the final-fence and receipt contract is eligible for protected release.
 
+**Ordering representation remains open:** A receipt reconciled after the withdrawal fence may prove that transport acceptance occurred earlier. The architecture must distinguish proof of actual boundary-event order from the later audit/reconciliation commit chronology; a single monotonic append sequence must not be assumed to represent both unless that property is demonstrated. HOS-011 ADR-HOS-003 tracks this unresolved decision. Until an accepted representation and verification evidence exist, preserve `EGRESS_OUTCOME_UNKNOWN` whenever the relative order cannot be proven and keep protected release fail-closed.
+
 ## 14. Authentication, authorization, and trust boundaries
 
 - Authentication identifies the calling actor or service; authorization determines whether it may perform the specific operation.
