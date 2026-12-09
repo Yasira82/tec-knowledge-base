@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.7  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 1217 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.8  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 1395 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -840,3 +840,36 @@ No schema, API, service, runtime, solver, UX, or implementation verification is 
 **Remaining blockers:** (1) independent semantic review of all capability/AI authority boundaries and invocation fields; (2) exact-revision code/source evidence for each reused Life capability, including LifeConsent authority and Pattern/Friction limits; (3) approved-equivalent provider fallback must be validated by policy and test evidence before any runtime claim; (4) solver execution/infeasibility claims require a defined model and actual solver evidence under HOS-007; (5) assign accountable owners for EN-01..EN-10, operations/SLO/recovery, and each downstream handoff; (6) acceptance evidence and explicit owner approval. HOS-COV-007 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; INDEPENDENT REVIEW, CODE EVIDENCE, AUTHORITY AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
 
 **Structural re-fetch:** RTM main register contains 1217 rows, 1217 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, provider fallback, solver execution, schema/API/service, implementation, UX, accessibility, or release verification is claimed.
+
+
+### HOS-COV-008 — HOS-007 source-clause audit and RTM v1.8 (2026-12-09)
+
+**Source inspected:** HOS-007 v0.2 §§1–21, followed by v0.3 source-baseline correction. **RTM baseline:** v1.7, 1,217 rows. **Remediation:** 178 new atomic rows; HOS-007 now has 208 rows; RTM v1.8 has 1,395 rows total.
+
+| Source area | RTM v1.8 coverage | Source-level disposition |
+|---|---|---|
+| §§1–3 — purpose, scope, authority | HOS-007-AR-001-09..18 | Bounded proposed Life OR capability, non-deployed status, scope exclusions, no solver/platform selection, upstream draft authority, and source-version dependencies are individually traceable. HOS-007 v0.3 aligns HOS-003 to v0.4 and HOS-005 to v0.3. |
+| §4 — product boundary | HOS-007-AR-001-19..26 | Eight boundaries cover planning scope, no universal decision platform/value ranking, no consent/decision/execution authority, no external action, no shared TEC Life/TECO architecture, and explicit transition meaning. |
+| §5 — five eligible problem classes | HOS-007-AR-001-27..31 | Time allocation, resource allocation, scheduling, alternative comparison, and scenario exploration each have a separate trace with their modeling risk. First use case remains unselected. |
+| §6 — 15 formulation fields | HOS-007-AR-001-32..46 | Problem/run identity, question, authority, scope, variables, domains, objectives, hard/soft constraints, parameters, assumptions, missing data, method, limits, and result interpretation are individually traceable. |
+| §7 — variables, objectives, constraints, preferences | HOS-007-AR-001-47..61 | Variable meaning/domain/unit/scope, sensitive-attribute restriction, objective selection, multi-objective policy, weight authority, normalization, trade-off/sensitivity, hidden-weight prohibition, hard-constraint source/validity/no-relaxation, and soft-preference/unknown semantics are mapped. |
+| §8 — data eligibility and provenance | HOS-007-AR-001-62..68 | Eligibility, source/owner, value/unit/period, provenance class, permission/version/freshness, transformation/missingness, editability, source-copy prohibition, conflict and simulation semantics are traced. |
+| §9 — ten pre-solver validation checks | HOS-007-AR-001-69..78 | Each validation gate has a separate row; failed required checks return validation state and cannot run as a reliable partial recommendation. |
+| §10 — nine solver outcomes | HOS-007-AR-001-79..87 | Optimal, feasible-not-proven-optimal, infeasible, unbounded, insufficient, invalid, timeout/resource limit, solver error/unavailable, and approximate/heuristic statuses are individually mapped and bound to exact model/solver version. |
+| §11 — result verification/explanation | HOS-007-AR-001-88..96 | Constraint validation, units/ranges/invariants, binding constraints, objective/trade-off explanation, optimality versus feasibility, sensitivity, unmodeled factors, version/lineage, and no unsupported causal/predictive claims are separate obligations. |
+| §12 — human review/action boundary | HOS-007-AR-001-97..105 | Nine user inspection/correction/choice and no-auto-action controls are traceable, including separate confirmation/authorization for external consequences. |
+| §13 — twelve failure/uncertainty conditions | HOS-007-AR-002-09..20 | Unknown required input, hard-constraint conflict, missing soft preference, incompatible units, stale/denied/invalidated inputs, timeout, unavailable solver, model version change, changed objective/constraint, and absent user choice are individually mapped. |
+| §14 — PoC requirements | HOS-007-AR-003-15..26 | Twelve PoC obligations cover narrow approved use case, permission-safe cases, independent formulation review, feasible/infeasible reference cases, boundary/missing input, units/scales, trusted reference, repeatability, resource/time measurement, failure/cancellation, sensitivity, explanation/user review, provenance/invalidation, and production-data authorization. |
+| §15 — first use case | HOS-007-AR-003-27..29 | Owner selection gate and candidate-specific evidence for goal/time allocation, resource scheduling, and planning alternatives are separately traced. No candidate is selected. |
+| §16 — TEC Life / TECO separation | HOS-007-AR-003-30..35 | Product identity/scope, separate evidence architecture, and no shared database/runtime/service/SDK/decision engine are individually traceable; generic library reuse remains subject to separate review. |
+| §17 — eight handoffs | HOS-007-AR-003-36..43 | HOS-003 through HOS-011 handoffs are individually mapped, including HOS-007 ownership of its own acceptance criteria. |
+| §18 — ten unresolved decisions | HOS-007-AR-003-44..53 | OR-01..OR-10 are individually traced; no first use case, weights, constraint taxonomy, input policy, solver, tolerances, sensitivity method, simulation choice, retention, or runtime ownership is silently decided. |
+| §19 — nine risks | HOS-007-AR-003-54..62 | All risk/mitigation pairs are individually mapped. Mitigation statements are not implementation evidence. |
+| §20 — 14 acceptance criteria | HOS-007-AR-003-63..76 | All acceptance criteria have separate trace paths; no criterion is accepted or verified. |
+| §21 — seven approval checks and authorization boundary | HOS-007-AR-003-77..83; HOS-007-AR-003-14 | All approval checks and the bounded-specification/no-deployment authorization boundary are individually traced. |
+
+**HOS-COV-008 disposition:** The source clauses identified in the original finding are now individually mapped, including valid variable domains/units/scope, sensitive-attribute restrictions, pre-solver validation, unknown-input handling, all solver outcome classes, result validation/explanation, no-auto-action, PoC test classes, and synthetic-versus-real-world evidence limits. HOS-007 source references were aligned to HOS-003 v0.4 and HOS-005 v0.3. This does **not** close the finding.
+
+**Remaining blockers:** (1) independent OR specialist review of formulation and status semantics; (2) Product Owner must select or explicitly defer the first use case; (3) a qualified reviewer must approve the mathematical formulation and expected feasible/infeasible reference cases; (4) actual solver and PoC evidence, including units, limits, repeatability, timeout/error/cancellation, sensitivity, and provenance/invalidation, is absent; (5) permission-safe test-data and HOS-004/HOS-009 eligibility evidence remain pending; (6) accountable owners for OR-01..OR-10 and cross-document handoffs remain TBD; (7) owner acceptance and criterion evidence remain pending. HOS-COV-008 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; FIRST-USE-CASE DECISION, INDEPENDENT OR REVIEW, SOLVER/POC EVIDENCE AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
+
+**Structural re-fetch:** RTM main register contains 1395 rows, 1395 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No solver, PoC, tests, preflight, CI, runtime, mathematical validation, schema/API/service, implementation, UX, or release verification is claimed.
