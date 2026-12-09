@@ -452,3 +452,6 @@ The next internal pass added **62 atomic rows** to RTM v0.7, each with an exact 
 - HOS-COV-011 remains open until all change-record, approval, release, rollback, emergency, evidence-retention, and policy self-amendment obligations are cross-checked.
 
 **Overall disposition:** NOT READY for the final twelve-document external review. The internal readiness register remains 0/12. External independent review remains pending and deferred until all twelve documents reach internal readiness. No ADR authority is assigned, no open ADR is accepted, and no implementation, test execution, CI, preflight, runtime, usability, accessibility, solver, or release evidence is claimed.
+
+
+**RTM v0.7 final content reference:** `8e38595ca5492e52ee5eb8d4c92a35460ae2df55`. HOS-002's inconsistent “FINAL APPROVAL CANDIDATE” label was normalized to “DRAFT — FOR ARCHITECTURAL REVIEW” in both document status locations; its governance state remains pending explicit owner approval. This is a status-label consistency correction, not approval.
