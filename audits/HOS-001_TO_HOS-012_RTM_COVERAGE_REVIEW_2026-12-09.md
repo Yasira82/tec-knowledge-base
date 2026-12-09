@@ -541,3 +541,172 @@ This pass mapped every numbered acceptance criterion in HOS-009 §17 and HOS-010
 - No tests, preflight, CI, runtime, adapter, usability, accessibility, or release verification were run.
 
 **Disposition:** HOS-COV-002 and HOS-COV-003 are improved to acceptance-criterion traceability demonstrated, but remain OPEN. Internal readiness remains **0/12**. The next pass must perform the same criterion-level crosswalk and compound-row/source-clause audit for the other ten documents, then conduct a unified twelve-document consistency and evidence-sufficiency review. The independent third-party review remains deferred until internal readiness reaches 12/12.
+
+
+### 7.10 Remaining-document acceptance crosswalk — HOS-001–HOS-008, HOS-011 and HOS-012 — RTM v1.0 (2026-12-09)
+
+This pass re-fetched the nine source documents and the RTM from the current PR branch, read each document's explicit acceptance/approval checklist, and mapped every checklist item to one or more atomic RTM IDs. The source checklist counts are: HOS-001 (5), HOS-002 (14), HOS-003 (11), HOS-005 (16), HOS-006 (13), HOS-007 (14), HOS-008 (18), HOS-011 (5), and HOS-012 (6): **102 acceptance/approval criteria** in total.
+
+The mappings below establish criterion-level traceability only. A mapped criterion is not thereby satisfied: every mapped RTM row remains Proposed, owner TBD, and acceptance evidence Pending. Where the criterion itself requires a deliverable, assigned authority, approved decision, user study, accessibility audit, or implementation evidence, that artifact must still be produced and reviewed.
+
+#### HOS-001 — 5 approval criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — Human OS system boundary and separation from TECO | HOS-001-AR-001-01, -04 | Mapped; combined cross-document boundary evidence remains subject to final bundle review. |
+| C2 — Twelve-document hierarchy | HOS-001-AR-001-03 | Mapped; canonical inventory is traceable, but approval remains pending. |
+| C3 — Cross-document precedence and conflict handling | HOS-001-AR-002-01 | Mapped; final conflict-resolution review across the complete bundle remains outstanding. |
+| C4 — Architecture-decision and change-control responsibilities | HOS-001-AR-003-03; HOS-011-AR-001-01 through -09; HOS-012-AR-002-01 through -05 | Mapped across the owning governance documents; authorities are not yet assigned/approved. |
+| C5 — Open decisions and authorities assigned | HOS-001-AR-003-03; HOS-011-AR-002-01, -04, -07; HOS-012-AR-003-02 through -04, -08 | Mapped as an assignment/approval gate; ADR authorities and several policy roles remain TBD, so criterion is not satisfied. |
+
+#### HOS-002 — 14 UX acceptance criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — Users distinguish their records from system interpretations | HOS-002-AR-003-03, -20; HOS-003-AR-001-08, -18 | Mapped; comprehension evidence Pending. |
+| C2 — Users can identify why a result/proposal appeared | HOS-002-AR-003-24 | Added as an explicit explanation/rationale obligation; usability evidence Pending. |
+| C3 — Users can inspect relevant evidence and period | HOS-002-AR-003-03, -20 | Mapped; screen/prototype evidence Pending. |
+| C4 — Insufficient evidence does not produce unsupported conclusions | HOS-002-AR-002-03, HOS-002-AR-003-20; HOS-003-AR-002-02 | Mapped; negative-state evidence Pending. |
+| C5 — Users can reject/correct proposals without negative personal labeling | HOS-002-AR-003-14; HOS-005-AR-002-02; HOS-008-AR-002-19 | Mapped; copy and interaction review Pending. |
+| C6 — No persistent Human Decision without explicit confirmation | HOS-002-AR-003-04, -13, -14, -17; HOS-005-AR-001-17 | Mapped; interaction/negative-test evidence Pending. |
+| C7 — Problem State and Available Updates remain distinguishable | HOS-002-AR-002-05 | Mapped; UX design evidence Pending. |
+| C8 — OR results expose assumptions and constraints | HOS-002-AR-003-06; HOS-007-AR-002-08 | Mapped; no selected OR use case or result UI is claimed. |
+| C9 — Consent/data controls are discoverable and understandable | HOS-002-AR-002-07, HOS-002-AR-003-25; HOS-008-AR-002-04, -09 | Added an explicit discoverability obligation; user comprehension evidence Pending. |
+| C10 — Loading, empty, stale, error, and permission-denied states are specified | HOS-002-AR-003-05, -21; HOS-008-AR-002-11 through -18 | Mapped; state inventory/prototype evidence Pending. |
+| C11 — Core journeys work at supported responsive breakpoints | HOS-002-AR-003-08, -22; HOS-008-AR-003-04, -09 | Mapped; device/browser matrix and test evidence Pending. |
+| C12 — Accessibility testing completed against approved target/scope | HOS-002-AR-003-07, -22; HOS-008-AR-003-01 through -03 | Mapped; accessibility scope is not finalized and no audit/conformance evidence is claimed. |
+| C13 — Usability results and unresolved issues documented | HOS-002-AR-003-09, -22; HOS-008-AR-003-07, -10 | Mapped; no user study or results report is claimed. |
+| C14 — New navigation does not duplicate existing capability without justification | HOS-002-AR-003-01, -02, -23; HOS-008-AR-001-03, -04 | Mapped; existing-screen audit and design approval remain Pending. |
+
+#### HOS-003 — 11 ontology acceptance criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — Every canonical concept has a distinct definition and non-example | HOS-003-AR-001-01, -07 | Mapped; concept-by-concept completeness review remains required. |
+| C2 — Declared, observed, inferred, and externally sourced information are distinguishable | HOS-003-AR-001-08, -11, -12, -18 | Mapped; semantic and source-class review Pending. |
+| C3 — Evidence Reference, Observation, Pattern, Interpretation, Proposal, and Decision are not conflated | HOS-003-AR-001-02 through -04, -15 through -20 | Mapped; cross-document terminology check remains required. |
+| C4 — Historical Human DNA Graph concepts have explicit dispositions | HOS-003-AR-003-01 | Mapped; disposition-by-concept evidence Pending. |
+| C5 — Historical thresholds and state machines are not silently adopted | HOS-003-AR-002-08; HOS-003-AR-003-02 | Mapped; no historical model is approved by this pass. |
+| C6 — Existing Life mappings do not claim unsupported one-to-one equivalence | HOS-003-AR-003-03, -07 | Mapped; exact-revision source evidence remains incomplete for some mappings. |
+| C7 — Seven conceptual domains remain separate from LifeArea and ontology entities | HOS-003-AR-003-04, -08 | Mapped; consistency review Pending. |
+| C8 — Six operational layers remain separate from data entities and services | HOS-003-AR-003-04, -08 | Mapped; consistency review Pending. |
+| C9 — Unknown, insufficient, stale, and conflicting remain expressible | HOS-003-AR-002-02 | Mapped; schema/UX evidence not claimed. |
+| C10 — Unresolved decisions are visible and assigned to later specifications | HOS-003-AR-003-05, -09 | Mapped; accountable owners remain TBD. |
+| C11 — No implementation authorization is implied | HOS-003-AR-003-06 | Mapped; approval record continues to grant no implementation authorization. |
+
+#### HOS-005 — 16 lifecycle acceptance criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — Every lifecycle concept has a distinct definition and non-example | HOS-005-AR-001-23 | Added as an explicit concept-definition obligation; concept-level audit Pending. |
+| C2 — Declaration, Event, Evidence Reference, Observation, Pattern, Interpretation, Proposal, Human Review, Human Decision, Selected Step, Action, Outcome, and Reflection remain distinct | HOS-005-AR-001-02 through -09, -17 through -21 | Mapped; transition and semantic review Pending. |
+| C3 — Lifecycle is non-linear and permits stopping at any stage | HOS-005-AR-001-10, -24 | Added explicit stopping/non-linearity obligation; transition matrix review Pending. |
+| C4 — Preconditions and prohibited shortcuts are defined for every transition | HOS-005-AR-001-10 through -22 | Mapped; row-by-row transition completeness review remains required. |
+| C5 — Pattern formation requires independent observations and preserves contradiction | HOS-005-AR-001-13; HOS-003-AR-002-03, -04, -06 | Mapped; method-specific independence evidence Pending. |
+| C6 — Evidence quality and interpretation confidence are not conflated | HOS-003-AR-002-01 | Mapped to the owning epistemic requirement. |
+| C7 — Unknown, insufficient, stale, and conflicting remain distinct | HOS-005-AR-002-04; HOS-003-AR-002-02 | Mapped; lifecycle-state review Pending. |
+| C8 — User acceptance of an interpretation is not objective verification | HOS-005-AR-001-25 | Added explicit negative semantic obligation; test evidence Pending. |
+| C9 — No proposal becomes a decision/action without explicit choice and authorization | HOS-005-AR-001-17 through -19 | Mapped; authorization and interaction evidence Pending. |
+| C10 — Selection, execution, outcome, and causation remain distinct | HOS-005-AR-001-18 through -20; HOS-005-AR-002-05 | Mapped; no execution behavior is claimed. |
+| C11 — Correction, rejection, withdrawal, deletion, and invalidation handoffs are defined | HOS-005-AR-002-01 through -03, -06 through -08; HOS-009-AR-002-04 through -10 | Mapped across lifecycle and privacy owners; downstream evidence Pending. |
+| C12 — Immediate withdrawal is not blocked by prior ambiguous-egress reconciliation | HOS-005-AR-002-07; HOS-009-AR-002-01 through -03; HOS-010-AR-003-05, -16 | Mapped to owning policy and integration contracts; runtime proof not claimed. |
+| C13 — Historical thresholds, state machines, and formulas are not silently adopted | HOS-005-AR-003-02; HOS-003-AR-002-08, HOS-003-AR-003-02 | Mapped; method-specific approval remains separate. |
+| C14 — Existing Life mappings are conceptual and bounded by verification evidence | HOS-005-AR-003-01, -04; HOS-003-AR-003-03, -07 | Mapped; exact source/revision evidence remains Pending. |
+| C15 — Dependencies on HOS-006 through HOS-012 are explicit | HOS-005-AR-003-06; HOS-006-AR-003-06, -07; HOS-011-AR-002-05; HOS-012-AR-001-07 | Mapped; dependent authority decisions remain open. |
+| C16 — No schema/API/service/frontend/provider/deployment/TECO implementation authorization is implied | HOS-005-AR-003-07 | Added explicit approval-boundary obligation; no implementation authorization is granted. |
+
+#### HOS-006 — 13 engine acceptance criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — Six operational layers map to logical responsibilities, not six services | HOS-006-AR-001-03, -11; HOS-003-AR-003-08 | Mapped; no deployment topology is selected. |
+| C2 — Each capability has bounded responsibility, inputs, outputs, and failure behavior | HOS-006-AR-001-01, -02, -05 through -11; HOS-006-AR-003-06 | Mapped; capability-by-capability completeness review Pending. |
+| C3 — Deterministic computation, AI candidates, OR solving, human choice, and execution are separate | HOS-006-AR-002-01 through -06 | Mapped; no engine implementation is claimed. |
+| C4 — Existing Life Core ownership is reused; duplication requires justification | HOS-006-AR-001-04, -06; HOS-006-AR-003-01 | Mapped; source ownership evidence Pending. |
+| C5 — Pattern/Friction behavior is bounded by inspected implementation and validation evidence | HOS-006-AR-001-07; HOS-006-AR-003-05 | Mapped; exact source/revision and method-validation evidence remain incomplete. |
+| C6 — Derived outputs preserve HOS-004 provenance and eligibility | HOS-006-AR-001-06, -07; HOS-006-AR-002-07 | Mapped; no runtime lineage verification is claimed. |
+| C7 — HOS-009 permission and invalidation apply across capabilities | HOS-006-AR-003-02, -03, -06; HOS-009-AR-002-08 through -10 | Mapped; integration tests Pending. |
+| C8 — Unknown, insufficient, stale, conflicting, unavailable, and failed remain distinct | HOS-006-AR-002-04; HOS-006-AR-003-06 | Mapped; capability-specific state tables remain to be reviewed. |
+| C9 — AI cannot verify itself, grant consent, make Human Decisions, or authorize actions | HOS-006-AR-002-06, -07, -09; HOS-001-AR-002-06, -08 | Added an explicit HOS-006 authority-boundary row; negative scenario evidence Pending. |
+| C10 — OR remains bounded to TEC Life and separate from TECO | HOS-006-AR-002-08; HOS-007-AR-001-06, HOS-007-AR-003-05 | Mapped; no TECO dependency is authorized. |
+| C11 — Logical capability does not imply service/table/API/queue/provider/deployment | HOS-006-AR-001-03, -05 | Mapped; implementation topology remains deferred. |
+| C12 — Handoffs to HOS-007/008/010/011 are explicit | HOS-006-AR-003-06, -07 | Mapped; downstream specifications remain subject to their own approval gates. |
+| C13 — No implementation authorization is implied | HOS-006-AR-003-08 | Added explicit approval-boundary obligation; no implementation authorization is granted. |
+
+#### HOS-007 — 14 OR acceptance criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — OR is bounded to TEC Life planning use cases | HOS-007-AR-001-01, -06; HOS-007-AR-003-05 | Mapped; scope remains TEC Life only. |
+| C2 — First use case is selected or clearly deferred | HOS-007-AR-003-02, -07 | Mapped as explicitly deferred/unselected; no use case is selected by this review. |
+| C3 — Variables/domains/units/objectives/hard constraints/soft preferences/assumptions are specified | HOS-007-AR-001-02 through -08 | Mapped; no mathematical model or solver choice is approved. |
+| C4 — Unknown required inputs are not treated as satisfied | HOS-007-AR-002-06, -10 | Mapped; PoC evidence Pending. |
+| C5 — Solver outcomes distinguish all required terminal/limited states | HOS-007-AR-002-07 | Mapped; no solver implementation is claimed. |
+| C6 — Model/solver version and input provenance are traceable | HOS-007-AR-001-05; HOS-007-AR-003-03 | Mapped; reproducible PoC evidence Pending. |
+| C7 — Result validation and explanation are defined | HOS-007-AR-002-08; HOS-007-AR-003-01, -04, -06 | Mapped; no executed solver result is presented. |
+| C8 — Human review and explicit choice are separate from solver output | HOS-007-AR-002-04, -05 | Mapped; UX evidence Pending. |
+| C9 — No external action is automatically executed from solver output | HOS-007-AR-002-08 | Mapped; execution authorization remains separate. |
+| C10 — PoC includes feasible/infeasible, missing-input, boundary, and failure cases | HOS-007-AR-003-09 through -12 | Mapped; no PoC execution is claimed. |
+| C11 — Synthetic correctness is not represented as real-world effectiveness | HOS-007-AR-003-07, -13 | Mapped; no efficacy claim is made. |
+| C12 — No TECO dependency/shared decision engine is implied | HOS-007-AR-001-06; HOS-007-AR-003-05 | Mapped; TECO remains outside scope. |
+| C13 — HOS-008/010/011 handoffs and unresolved decisions are explicit | HOS-007-AR-003-08 | Mapped; downstream approvals remain pending. |
+| C14 — No implementation authorization is implied | HOS-007-AR-003-14 | Added explicit approval-boundary obligation; no solver deployment or production use is authorized. |
+
+#### HOS-008 — 18 UX acceptance criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — Navigation derives from validated tasks and existing capability reuse | HOS-008-AR-001-01, -03, -04 | Mapped; user research and existing-screen audit Pending. |
+| C2 — Conceptual domains/layers are not mandatory menu destinations | HOS-008-AR-001-06 | Added explicit navigation boundary. |
+| C3 — Journeys A–G are represented in screen/task inventory | HOS-008-AR-001-05 | Mapped; final screen inventory Pending. |
+| C4 — Analytical result distinguishes declaration from derived interpretation | HOS-008-AR-002-01, -07; HOS-003-AR-001-08, -18 | Mapped; prototype evidence Pending. |
+| C5 — Evidence period/source/method/limitations/eligibility are understandable | HOS-008-AR-002-07 | Mapped; comprehension evidence Pending. |
+| C6 — All eight specified result states are defined | HOS-008-AR-002-11 through -18 | Mapped individually; implementation/UI state evidence Pending. |
+| C7 — No unsupported numerical confidence indicator | HOS-008-AR-002-20 | Added explicit numerical-confidence prohibition. |
+| C8 — Proposal/review/decision/selected step/action/outcome are distinct | HOS-008-AR-002-03, -08; HOS-005-AR-001-09, -17 through -20 | Mapped; interaction tests Pending. |
+| C9 — No persistent decision without explicit user action | HOS-008-AR-002-08 | Mapped; no UI implementation is claimed. |
+| C10 — Rejection/deferral is free of shame, pressure, or negative identity framing | HOS-008-AR-002-19 | Added explicit interaction/copy obligation. |
+| C11 — Withdrawal acknowledgement follows authoritative fence commitment | HOS-008-AR-002-09; HOS-009-AR-002-01 | Mapped; no runtime fence evidence is claimed. |
+| C12 — Effective withdrawal is distinct from prior-egress reconciliation | HOS-008-AR-002-09; HOS-009-AR-002-02, -06 | Mapped; no reconciliation runtime evidence is claimed. |
+| C13 — Deletion is explained separately without unsupported recall promises | HOS-008-AR-002-09; HOS-009-AR-002-04, -05, -14, -15 | Mapped; service/processor deletion evidence Pending. |
+| C14 — OR solver states and trade-offs are accurately presented | HOS-008-AR-002-06, -10; HOS-007-AR-002-07, -08 | Mapped; no solver UI is implemented/verified. |
+| C15 — Accessibility target, scope, and test plan are defined without unsupported conformance claims | HOS-008-AR-003-01 through -03; HOS-002-AR-003-07, -22 | Mapped; target scope/audit evidence remains open. |
+| C16 — Responsive and localization requirements are testable | HOS-008-AR-003-04 through -06, -09 | Mapped; supported device/language matrix Pending. |
+| C17 — Usability tasks, metrics, remediation, and residual findings are defined | HOS-008-AR-003-07, -10 | Mapped; no usability study/results report is claimed. |
+| C18 — Existing TEC Life screens/components are audited before new destinations | HOS-008-AR-001-03 | Mapped; audit artifact Pending. |
+
+#### HOS-011 — 5 ADR-process approval criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — ADR lifecycle and statuses accepted | HOS-011-AR-001-01, -02, -07, -08 | Mapped; HOS-011 owner approval Pending. |
+| C2 — Required ADR fields accepted | HOS-011-AR-001-03, -04, -06 | Mapped; exact governed-version and implementation-artifact links remain required when applicable. |
+| C3 — Decision authority and review rules accepted | HOS-011-AR-001-05; HOS-011-AR-002-01 through -04, -07 | Mapped; authorities remain TBD and ADR-HOS-001/002/003 remain Proposed. |
+| C4 — Relationship to HOS-001–HOS-012 accepted | HOS-011-AR-001-09; HOS-011-AR-002-05, -06, -08 | Mapped; combined-bundle consistency review Pending. |
+| C5 — Repository traceability rules accepted | HOS-011-AR-001-06, -09 | Mapped; exact governed revisions must be recorded for each accepted ADR. |
+
+#### HOS-012 — 6 change/release approval criteria
+
+| Criterion | RTM trace | Disposition |
+|---|---|---|
+| C1 — Change classes accepted | HOS-012-AR-001-01 through -08 | Mapped; change classification owner approval Pending. |
+| C2 — Required change record accepted | HOS-012-AR-001-09 | Mapped; the proposed reliability change record remains PROPOSED. |
+| C3 — Impact assessment dimensions accepted | HOS-012-AR-001-07, -10 | Mapped; full change-impact evidence Pending. |
+| C4 — Approval and release gates accepted | HOS-012-AR-002-01 through -05, -12 | Mapped; domain/release/security/privacy authorities remain unassigned. |
+| C5 — Validation evidence and rollback controls accepted | HOS-012-AR-002-06 through -11, -13, -14; HOS-012-AR-003-07 | Mapped; no release readiness or rollback execution is claimed. |
+| C6 — Governance authorities, including policy amendment authority and independent reviewer, assigned | HOS-012-AR-003-02 through -04, -08 | Mapped as a blocking assignment gate; authorities remain TBD, so criterion is not satisfied. |
+
+#### RTM v1.0 structural and cross-document disposition
+
+- Added 12 atomic rows in this pass: HOS-002 +2, HOS-005 +4, HOS-006 +2, HOS-007 +1, HOS-008 +3.
+- RTM v1.0 current total: **638 atomic rows**, 638 unique IDs, 36 parent lineage anchors. Counts: HOS-001 18; HOS-002 41; HOS-003 40; HOS-004 240; HOS-005 40; HOS-006 28; HOS-007 30; HOS-008 37; HOS-009 54; HOS-010 56; HOS-011 17; HOS-012 37.
+- All newly added rows remain Proposed, owner TBD, and evidence Pending. The complete main register must be re-fetched and parent-child lineage regenerated from actual rows after this update.
+- All 102 explicit acceptance/approval criteria in the nine reviewed documents now have one or more RTM trace paths. This does **not** close HOS-COV-004 through HOS-COV-011: their remaining source-clause, compound-row, concept-by-concept, transition, state, ADR-record, and change-record detail findings still require exhaustive review and evidence.
+- HOS-COV-001 remains open for HOS-004's source-clause/compound-row completeness and independent review. HOS-COV-002 and HOS-COV-003 remain open despite their §17/§21 acceptance crosswalks; source-clause and contract/failure-table sufficiency still require review.
+- HOS-001, HOS-002, HOS-003, HOS-005, HOS-006, HOS-007, HOS-008, HOS-011, and HOS-012 are not accepted/approved. All source documents remain DRAFT — FOR ARCHITECTURAL REVIEW.
+- The open consent authority, egress recovery/escalation owner, and event-order representation decisions remain in ADR-HOS-001/002/003 as PROPOSED. The first OR use case remains unselected/deferred. Accessibility scope, UX research, usability evidence, and policy/release authorities remain unresolved.
+- TEC Life and TECO Decision Core remain separate. No shared runtime/database/decision engine is introduced by this review.
+- No repository preflight, CI, tests, runtime, solver, adapter, accessibility audit, usability study, implementation, deployment, or release verification was run or is claimed.
+- Internal readiness remains **0/12**. Independent third-party review remains deferred until all twelve documents reach internal readiness, as agreed.
+
+**Disposition:** Criterion-level traceability is demonstrated for the nine documents reviewed in this pass. This is not acceptance, approval, verification, or closure of their coverage blockers. Continue with a clause-by-clause source audit and evidence sufficiency review before updating any document's internal-readiness state.
