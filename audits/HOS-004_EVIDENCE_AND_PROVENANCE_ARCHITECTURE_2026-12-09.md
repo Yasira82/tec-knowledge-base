@@ -1,14 +1,28 @@
 # TEC Life — Evidence & Provenance Architecture
 
 **Document ID:** HOS-004  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 2026-12-09  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None  
-**Scope:** TEC Life / Human OS
+**Scope:** TEC Life / Human OS  
+**Truth State:** Proposed Architecture; implementation facts are separately identified in §13.  
+**Verification:** Documentation Verified for this revision; code-inspected statements are limited to the inventory in §13; runtime behavior is Not Verified.
 
 > This document defines a proposed logical architecture for evidence and provenance. It does not authorize database migrations, API changes, service implementation, AI-provider changes, frontend work, or deployment.
+
+### Claim classification used in this document
+
+| Label | Meaning |
+|---|---|
+| **Current State — Code Inspected** | A capability or limitation observed in inspected source code; not proof of deployment or runtime behavior. |
+| **Documentation Verified** | A statement checked against the identified repository documentation or source artifact. |
+| **Proposed / Future Vision** | A target architectural requirement, not a statement that the capability exists today. |
+| **Runtime Verified** | Reserved for behavior directly verified in a running environment; no runtime claim is made by this document. |
+| **Not Verified** | The available inspection does not establish the claim. |
+
+Unless a section explicitly says Current State — Code Inspected, its architectural rules are **Proposed**. Governance State remains Pending Explicit Owner Approval; no implementation authorization is granted.
 
 ## 1. Purpose
 
@@ -98,7 +112,7 @@ A reference must not expose source content by default. Resolution must pass the 
 
 ### 4.3 Evidence Reference
 
-A typed association between a source reference and a specific analytical use.
+A typed association between a Source Reference and a **specific Analysis Run**. Source Reference answers “which logical source record is this?”; Evidence Reference answers “how was that source used in this particular analysis?” The same Source Reference may therefore have multiple Evidence References across separate runs.
 
 It identifies:
 - which source is relevant;
@@ -139,9 +153,9 @@ Every derived statement must have a provenance path that can be followed back to
 
 Logical lineage:
 
-`Source Record → Source Reference → Evidence Reference → Derived Statement → Analysis Run`
+`Source Record → Source Reference → Evidence Reference → Analysis Run → Derived Statement`
 
-Where a statement is used by another derived statement, lineage continues through the dependency relationship rather than copying the original source content.
+An Analysis Run consumes an eligible evidence set and produces one or more derived statements. If a later analysis consumes an earlier derived statement, preserve an explicit dependency (`Derived Statement A → Analysis Run B → Derived Statement B`) without copying the original source content.
 
 ### 5.1 Required provenance questions
 
@@ -165,9 +179,18 @@ Likewise, a source record can be authentic while its content is incomplete, mist
 
 ### 5.3 Source revision
 
-Where source modules expose revisions or version identifiers, the evidence reference should bind to the relevant revision. Where they do not, the architecture must record the available stable identity and timestamps and explicitly mark the weaker reproducibility.
+Keep **Source Identity** separate from **Source Revision**. Source Identity identifies the logical record in its owning module. Source Revision identifies a particular revision only when the owning module exposes a reliable revision/version token. Evidence Reference binds an analysis to the identity and, where available, the exact revision it used.
 
-Do not invent revision identifiers or imply immutable source snapshots where the source system does not provide them.
+Where no revision token exists, record only stable identity and available timestamps, mark reproducibility as limited, and do not imply an immutable snapshot.
+
+**When a source changes after an analysis:**
+1. Preserve the historical analysis manifest as a record of what identity/revision (or weaker timestamp basis) was evaluated; do not silently rewrite provenance.
+2. Mark the dependent result **potentially stale / reassessment required** when the change could affect its meaning. Do not call the prior result false solely because the source changed.
+3. A serving-time eligibility/freshness check must prevent a result from being presented as a current conclusion while a material source change is unresolved.
+4. Reassessment may be automatic or on-demand only when the relevant method and source contract explicitly support it. No universal automatic recomputation is assumed.
+5. If the owning module cannot establish whether the changed source is materially equivalent, fail closed for current-use display and expose the limitation; historical display may remain only if permitted by HOS-009.
+
+Do not invent revision identifiers, source snapshots, or change guarantees that the owning module does not provide.
 
 ## 6. Evidence relationship semantics
 
@@ -263,6 +286,8 @@ These examples are not automatically equivalent; the method must establish the r
 ### 8.2 Independence groups
 
 An analysis may group references that share an underlying event, origin, or derivation path. A group should not be counted as multiple independent observations merely because it contains multiple records.
+
+An independence group is a method-scoped assessment, not a fact inferred from different IDs or modules. If origin/derivation information is unavailable, record independence as **UNKNOWN**; do not create a synthetic group taxonomy or count unknown references as independent. A method that requires independent evidence must treat unknown independence as not satisfying that requirement.
 
 Proposed logical metadata:
 - source reference;
@@ -364,7 +389,11 @@ A source deletion or permission withdrawal can make downstream evidence and resu
 
 Derived results should retain logical dependency links to the evidence references and source references they require.
 
-`Source → Evidence Reference → Observation → Pattern → Interpretation → Proposal`
+`Source Record → Source Reference → Evidence Reference → Analysis Run → Derived Statement`
+
+For chained analysis, retain the additional dependency path:
+
+`Derived Statement A → Analysis Run B → Derived Statement B`
 
 This is a dependency model, not a mandatory physical graph database.
 
@@ -377,6 +406,10 @@ When a source is deleted, withdrawn, restricted, or otherwise becomes ineligible
 4. Results that cannot be safely supported without the source are invalidated or recomputed under the approved policy.
 5. User-facing surfaces stop presenting invalid results as current eligible conclusions.
 6. Audit records retain only the minimum permitted metadata and do not preserve deleted source content.
+
+**Serving-time gate (required):** A read/display path must re-check authoritative permission and invalidation eligibility before returning a derived result. An asynchronous invalidation worker or event consumer is not sufficient on its own: if withdrawal has been accepted by the owning governance/source authority but downstream invalidation is pending, the result must fail closed and must not be served as eligible. If the authority cannot be reached or invalidation state is indeterminate, treat eligibility as unknown and deny current-use display.
+
+**Deletion lineage:** After source content is deleted, dependency tracking may retain only a minimal opaque/tombstone reference needed to prevent orphaned derived results and propagate invalidation, subject to HOS-009 approval. It must not retain source text, sensitive payload, or a reversible copy. Tombstone fields, access, retention, and eventual purge are HOS-009 decisions; HOS-004 does not authorize a new permanent identity store.
 
 ### 11.3 Partial dependency
 
@@ -411,7 +444,7 @@ Minimum logical metadata:
 
 A model name alone is not a method specification. Where an AI model participates, record the relevant model/provider identifier and configuration version only to the extent permitted and operationally available. Do not claim reproducibility if model behavior, prompts, or provider configuration are not reproducible.
 
-A method version change may alter results even when sources remain unchanged. The system must be able to distinguish a source-driven change from a method-driven change.
+A method version change may alter results even when sources remain unchanged. The system must be able to distinguish a source-driven change from a method-driven change. Record the trigger category for reassessment (for example, source revision/change, permission/lifecycle change, time-window advancement, or method-version change) so the reason for a new result is auditable.
 
 ## 13. Existing TEC Life implementation relationship
 
@@ -486,6 +519,9 @@ Before implementation approval, the design must be testable against at least the
 15. A result with incomplete lineage is not labeled fully verified.
 16. User correction and rejection do not silently rewrite original source records.
 17. No derived result is promoted to a Human Decision without explicit user choice.
+18. If withdrawal is accepted while invalidation processing is delayed, a concurrent result read fails closed and does not return the result as eligible.
+19. A material source revision/change marks dependent current-use results for reassessment; the previous analysis manifest remains historically traceable.
+20. A source deletion leaves no copied source content in derived records; any permitted tombstone is opaque and governed by HOS-009.
 
 These are acceptance scenarios for a later test specification, not evidence that tests currently exist or pass.
 
@@ -520,7 +556,7 @@ These are acceptance scenarios for a later test specification, not evidence that
 ## 19. Approval and authorization boundary
 
 **Document:** HOS-004  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
