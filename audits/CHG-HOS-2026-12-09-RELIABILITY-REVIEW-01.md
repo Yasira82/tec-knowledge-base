@@ -131,7 +131,7 @@ Until the required approvals and evidence are recorded, this change remains **PR
 - **RTM v0.6:** expanded by 67 rows for HOS-009 (+35) and HOS-010 (+32), reaching 508 atomic rows.
 - Current structural validation: 508 rows inside the main table; 508 unique IDs; no duplicates; 36 parent lineage anchors; HOS-004 = 240, HOS-009 = 51, HOS-010 = 54; eight data columns per row; no atomic rows outside the table.
 - All 508 rows remain Proposed; owners remain TBD; acceptance evidence remains Pending.
-- Current RTM blob SHA: `b06e73507f76217443aa46e3d02f01a6453704de`.
+- Current RTM blob SHA: `12c153c8122b45b81d10d5dc28ce9f63d54ccee9`.
 - Updated source-version references in HOS-005, HOS-007, HOS-008, HOS-009, HOS-010, and the master dependency map to match the current branch versions.
 - Added a twelve-document internal readiness register to the coverage review. Current internal readiness candidates: 0/12; HOS-COV-002/003 remain blockers, with additional criterion-level gaps open across HOS-002/003/005/006/007/008/011/012.
 - The external independent review of HOS-004/HOS-COV-001 is **pending and deferred until all twelve documents reach internal readiness**, as agreed. It does not block ongoing internal remediation.
