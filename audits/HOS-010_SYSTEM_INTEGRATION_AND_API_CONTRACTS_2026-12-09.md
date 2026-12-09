@@ -1,7 +1,7 @@
 # TEC Life — System Integration & API Contracts
 
 > **Document ID:** HOS-010  
-> **Version:** 0.4  
+> **Version:** 0.5  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -337,17 +337,73 @@ A concurrent withdrawal must still commit its durable fence and be acknowledged 
 
 ### 13.8 Concurrency and recovery acceptance scenarios
 
-The later contract/test specification must cover, at minimum:
-- transport acceptance followed by process crash before terminal outcome commit; recovery resolves the same attempt from durable evidence;
-- transport rejection followed by crash before terminal outcome commit; recovery proves rejection before recording suppression;
-- withdrawal accepted while either recovery path is pending; the fence is committed and acknowledged without waiting;
-- duplicate, delayed, reordered, and replayed receipts; only one idempotent terminal outcome is committed for the original attempt;
-- missing, conflicting, unauthenticated, non-queryable, or non-durable receipt; outcome remains unknown and protected release stays fail-closed;
-- retry attempts while an earlier attempt remains unresolved; no new release identity is allowed;
-- receipt evidence proving boundary-event order that differs from later reconciliation-commit chronology; both facts remain distinct;
-- adapter/authority outage, timeout, and concurrency races; no unsupported success, suppression, or total-order claim is emitted.
-  
+The later contract/test specification must cover each independently reviewable case below. A passing result requires both the expected state transition and the stated negative assertion; a generic fail-closed result is not sufficient where a more specific outcome is defined.
+
+| Case | Race / fault injected | Required integration outcome | Minimum independent evidence |
+|---|---|---|---|
+| A | Pause a result read after initial eligibility check; commit withdrawal; resume the read. | Provisional token cannot authorize final handoff; protected result is not returned as currently eligible. | Token/epoch trace plus denied final-boundary decision. |
+| B | Authorize and queue a response under application/server control; commit withdrawal before transport handoff. | Queue item is cancelled or suppressed; no protected bytes cross Server Egress Boundary. | Queue disposition plus boundary-level negative evidence. |
+| C | Transport accepts bytes at the defined boundary before withdrawal; receipt is reconciled after withdrawal. | Record EGRESS_CROSSED before WITHDRAWAL_ACCEPTED in the proven event-order relation; retain later reconciliation commit separately. | Verifiable attempt-bound receipt and distinct event-order/commit references. |
+| D | Hold an authorized response in a delayed server queue; commit withdrawal; resume queue. | Final fence check rejects the stale token; no handoff occurs. | Old/new epoch comparison and boundary-level negative evidence. |
+| E | Repeatedly race withdrawal acceptance against final transport handoff. | Where order is proven, exactly one terminal outcome; where not proven, immediate fence plus EGRESS_OUTCOME_UNKNOWN; never fabricate total order. | Concurrency run record, receipt/fence evidence, duplicate-event assertion. |
+| F | Inject asynchronous buffering, failed handoff, cancellation failure, authority timeout, stale token, retry, concurrent requests, delayed invalidation, and ordering-authority outage. | No protected release without current final authorization; unresolved ordering remains unknown; withdrawal is confirmed only after durable fence. | Fault matrix, authority result, cancellation result, and boundary evidence. |
+| G | Serialize, authorize, or queue without transport acceptance. | Never record EGRESS_CROSSED from serialization, authorization, queue insertion, or local send acknowledgement alone. | Absence of boundary-acceptance receipt and terminal-state assertion. |
+| H | Crash after transport acceptance but before terminal-outcome commit. | Recover the same attempt from durable evidence; concurrent withdrawal fences immediately; record crossed only if actual order is proven. | Durable receipt query, original attempt identity, recovery commit, event-order proof or explicit unresolved state. |
+| I | Crash before transport acceptance and before terminal-outcome commit. | Establish rejection/non-acceptance before suppression; otherwise preserve unknown; withdrawal remains independently effective. | Attempt-bound adapter evidence and fence commit record. |
+| J | Deliver duplicate, delayed, reordered, or replayed callbacks/receipts. | Idempotent reconciliation; no duplicate terminal event and no receipt transfer across attempts. | Replay matrix and attempt-binding/idempotency assertions. |
+| K | Retry while an earlier attempt has unresolved transport outcome. | No replacement release identity and no second protected handoff for the affected scope. | Attempt lineage and denied-retry evidence. |
+| L | Request withdrawal while state is EGRESS_OUTCOME_UNKNOWN. | Commit and acknowledge withdrawal immediately; block later protected handoffs; communicate pending reconciliation separately. | Fence commit/acknowledgement timestamps and blocked-handoff evidence. |
+| M | Reconciliation timeout, adapter outage, or missing receipt. | Never delay withdrawal; never convert unknown to suppressed; invoke the approved escalation path when defined. | Withdrawal result, unresolved state, outage evidence, and escalation record. |
+
 These are acceptance obligations for future verification, not evidence that tests currently exist or pass.
+
+### 13.9 Audit and recovery metadata contract
+
+For each protected-egress or withdrawal lifecycle record, retain the minimum logical metadata needed to prove authority, scope, event outcome, and recovery. This is a technology-neutral contract, not a prescribed table, column set, event store, or retention schedule.
+
+Required logical fields are:
+- opaque purpose-and-permission-scope reference;
+- permission version / eligibility epoch or equivalent fencing value;
+- event kind, limited to the applicable values: RELEASE_AUTHORIZED, EGRESS_CROSSED, WITHDRAWAL_ACCEPTED, WITHDRAWAL_ACCEPTED_PENDING_RECONCILIATION, RELEASE_SUPPRESSED, and EGRESS_OUTCOME_UNKNOWN;
+- terminal outcome and reconciliation state, using NOT_REQUIRED, PENDING, RESOLVED, or UNRESOLVABLE;
+- durable commit sequence assigned by the Egress/Withdrawal Ordering Authority;
+- separate boundary-event ordering proof/reference when independently established; do not infer it from the durable commit sequence;
+- opaque analysis-run and release-attempt references;
+- verifiable transport-receipt reference, or explicit unresolved-outcome reference where applicable.
+
+RELEASE_AUTHORIZED is diagnostic only and is never evidence of egress. The withdrawal-fence event and acknowledgement must be durably recorded immediately; PENDING reconciliation is additional state and cannot be a precondition for withdrawal acceptance. A resolved EGRESS_CROSSED terminal outcome and its durable commit sequence are committed under the serialization rule in §13.5. If actual boundary-event order cannot be proven, preserve it as unresolved; if proof arrives later, retain both the event-order evidence and later reconciliation-commit chronology as distinct facts.
+
+Do not store source content, direct personal identifiers, free-text reasons, or unnecessary sensitive metadata in these records. Opaque references must remain purpose-bound and access-controlled. HOS-009/C-17 govern retention, access, deletion, and legal exceptions.
+
+### 13.10 Provisional eligibility token and final-boundary revalidation
+
+An eligibility/fencing token obtained during initial read or analysis is provisional. It does not grant a durable right to release a result or response.
+
+The provisional token must:
+- be bound to the relevant subject/account boundary, purpose, data categories, operation, permission authority/version, and eligibility epoch or equivalent;
+- be propagated with the protected processing/release attempt without embedding sensitive source content;
+- remain associated with the original analysis-run and release-attempt references;
+- be revalidated at the final Server Egress Boundary by the same logical Egress/Withdrawal Ordering Authority that serializes withdrawal and handoff;
+- be rejected as stale if the authoritative withdrawal fence or a newer restrictive permission epoch committed first.
+
+If withdrawal wins before transport acceptance, any response still in application/server-controlled buffering or queueing must be cancelled or suppressed. No protected bytes may cross the Server Egress Boundary under the stale token. Queue insertion, serialization, release authorization, or an earlier eligibility check cannot substitute for final-boundary revalidation.
+
+If transport acceptance is verifiably first, record the proven boundary-event relation as EGRESS_CROSSED before WITHDRAWAL_ACCEPTED, even if receipt reconciliation and its durable commit occur later. If the relative order cannot be proven, preserve EGRESS_OUTCOME_UNKNOWN; do not infer either ordering from wall-clock timestamps or commit sequence alone.
+
+### 13.11 In-flight state translation and outage semantics
+
+HOS-009 §8.4 in-flight states map to these integration outcomes:
+
+| HOS-009 state / condition | Required HOS-010 integration behavior | Evidence / user-facing boundary |
+|---|---|---|
+| Not yet released | Cancel or suppress processing/result after the durable fence where possible; deny final handoff. | Cancellation/suppression result; withdrawal acknowledgement only after durable fence. |
+| Processing in progress, no final handoff | Prevent new protected handoff; discard or invalidate result as policy requires; stale token fails final check. | Final-boundary denial and invalidation reference. |
+| Verifiably handed off before withdrawal | Preserve known prior egress; do not claim recall or retroactive suppression. | Exact attempt-bound receipt and proven event-order relation. |
+| Outcome ambiguous | Accept withdrawal immediately; preserve EGRESS_OUTCOME_UNKNOWN; block subsequent protected handoffs for scope; reconcile same attempt. | Durable fence evidence plus pending/unresolvable recovery reference. |
+| Permission/order authority unavailable | Fail closed for new protected handoff. Do not claim withdrawal effective unless authoritative fence is durably committed; surface unconfirmed state and escalation. | Authority availability/fence result; no false acceptance acknowledgement. |
+| Adapter unavailable or cancellation fails | No new protected release; retain the original attempt as unknown if boundary outcome is uncertain; do not infer cancellation or suppression. | Adapter/cancellation failure evidence and unresolved attempt reference. |
+
+Withdrawal must not be held hostage by adapter behavior or reconciliation. If the authority itself cannot commit the fence, the system must state that withdrawal is not yet confirmed; protected processing and release remain fail-closed.
 
 ## 14. Authentication, authorization, and trust boundaries
 
@@ -482,6 +538,11 @@ HOS-010 is ready for owner review only when:
 - [ ] Final fencing validation, transport boundary acceptance/rejection, and durable terminal-outcome commit are serialized by the same logical ordering authority for resolved handoffs.
 - [ ] Crash recovery reconciles the original attempt under the same ordering authority and never creates a replacement release identity while the prior outcome is unresolved.
 - [ ] Actual boundary-event ordering proof is represented separately from later durable reconciliation-commit chronology.
+- [ ] Audit/recovery metadata includes all event-kind and reconciliation-state values, durable authority commit sequence, distinct boundary-order proof, opaque run/attempt references, and receipt or unresolved-outcome reference.
+- [ ] Initial eligibility/fencing tokens are explicitly provisional, scope-bound, propagated through processing, and revalidated by the same ordering authority at the final Server Egress Boundary.
+- [ ] A withdrawal fence that wins before transport acceptance invalidates the token, cancels/suppresses queued work, and prevents protected bytes from crossing the boundary.
+- [ ] HOS-009 in-flight states and authority/adapter/cancellation failures map to explicit integration outcomes and evidence.
+- [ ] All HOS-004 §10.3 concurrency cases (a)–(m) have distinct acceptance outcomes and evidence expectations.
 - [ ] An adapter unable to enforce the fence/receipt contract cannot perform protected release.
 - [ ] Observability distinguishes source, configuration, runtime, contract, and end-to-end verification.
 - [ ] TECO remains independent unless a separate explicit decision authorizes a boundary.
@@ -491,7 +552,7 @@ HOS-010 is ready for owner review only when:
 ## 22. Approval record
 
 **Document:** HOS-010  
-**Version:** 0.4  
+**Version:** 0.5  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
