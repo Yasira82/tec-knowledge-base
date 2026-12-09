@@ -87,6 +87,7 @@ An ADR may clarify a domain specification but must not silently contradict it. I
 The following are candidates for ADRs, not accepted decisions:
 - final authority boundary between Identity consent state and LifeConsent;
 - operational recovery and escalation ownership for `EGRESS_OUTCOME_UNKNOWN`;
+- representation of proven transport-boundary event order versus later audit/reconciliation-commit chronology under ambiguous egress;
 - selection of the first bounded OR use case and solver evaluation criteria;
 - any decision to introduce new persistent entities, services, databases, or external providers;
 - release approval authority and separation of duties.
