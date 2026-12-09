@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.8  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 1395 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 1.9  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 1602 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -873,3 +873,38 @@ No schema, API, service, runtime, solver, UX, or implementation verification is 
 **Remaining blockers:** (1) independent OR specialist review of formulation and status semantics; (2) Product Owner must select or explicitly defer the first use case; (3) a qualified reviewer must approve the mathematical formulation and expected feasible/infeasible reference cases; (4) actual solver and PoC evidence, including units, limits, repeatability, timeout/error/cancellation, sensitivity, and provenance/invalidation, is absent; (5) permission-safe test-data and HOS-004/HOS-009 eligibility evidence remain pending; (6) accountable owners for OR-01..OR-10 and cross-document handoffs remain TBD; (7) owner acceptance and criterion evidence remain pending. HOS-COV-008 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; FIRST-USE-CASE DECISION, INDEPENDENT OR REVIEW, SOLVER/POC EVIDENCE AND ACCEPTANCE PENDING**. Internal readiness remains 0/12.
 
 **Structural re-fetch:** RTM main register contains 1395 rows, 1395 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No solver, PoC, tests, preflight, CI, runtime, mathematical validation, schema/API/service, implementation, UX, or release verification is claimed.
+
+
+### HOS-COV-009 — HOS-008 source-clause audit and RTM v1.9 (2026-12-09)
+
+**Source inspected:** HOS-008 v0.2 §§1–21, followed by v0.3 source-baseline correction. **RTM baseline:** v1.8, 1,395 rows. **Remediation:** 207 new atomic rows; HOS-008 now has 244 rows; RTM v1.9 has 1,602 rows total.
+
+| Source area | RTM v1.9 coverage | Source-level disposition |
+|---|---|---|
+| §§1–3 — purpose/scope/authority | HOS-008-AR-001-07..12 | UX-architecture-only boundary, scope, non-goals, testing-evidence limitation, and HOS-009/HOS-010 consistency are individually mapped. HOS-008 v0.3 aligns upstream references to HOS-003 v0.4, HOS-005 v0.3, and HOS-007 v0.3. |
+| §4 — 12 UX principles | HOS-008-AR-001-13..24 | Tasks-first, progressive disclosure, evidence transparency, distinct uncertainty, user authority, permission clarity, immediate withdrawal, no dark patterns, reuse, reversibility, privacy, accessibility/localization each have a separate row. |
+| §5 — information architecture | HOS-008-AR-001-25..38 | Non-mandatory conceptual navigation, task/ownership/permission basis, candidate menu status, destination-approval checks, information hierarchy, and no exposure of internal IDs/topology are separately traceable. |
+| §6 — journeys A–G | HOS-008-AR-001-39..45 | Each journey has an individual end-to-end trace including task steps and acceptance boundary: progress, problem discussion, proposal review, planning, consent, correction, and action/follow-up. |
+| §7 — ten screen/surface responsibilities | HOS-008-AR-001-46..52 | Home, Goals/Progress, Evidence, Interpretation, Proposal Review, Planning/OR, Action/Follow-up, Lens, Privacy/Data Controls, and Conversation responsibilities/states are mapped. The inventory remains non-prescriptive and requires duplication review. |
+| §8.1 — ten semantic labels | HOS-008-AR-002-21..30 | Declaration, Event, Observation, Pattern, Interpretation, Proposal, Decision, Action, Outcome, and Reflection labels are separately traceable; translations must preserve semantic distinctions. |
+| §8.2 — evidence summary | HOS-008-AR-002-31..37 | Source label, period, declaration/system-recorded distinction, support/contradiction/qualification, method/version, limitations/eligibility, and controlled source inspection are individually mapped. |
+| §8.3 — uncertainty and confidence | HOS-008-AR-002-38..46 | All eight uncertainty states have individual rows; numerical confidence is separately gated by approved meaning, method, calibration, and validation. |
+| §9 — review/choice interaction | HOS-008-AR-002-47..54 | Six user actions, five pre-confirmation information elements, no preselected acceptance/dark-pattern behavior, explicit Human Decision, and separate external authorization are traced. |
+| §10 — permission/withdrawal/deletion | HOS-008-AR-002-55..63 | Permission details, separate purposes, direct withdrawal, authoritative fence acknowledgement, effective withdrawal versus pending reconciliation, fail-closed authority failure, deletion scope/owners/exceptions/evidence, and no unsupported erasure promises are traced. |
+| §11 — OR result presentation | HOS-008-AR-002-64..73 | Primary/detail views and nine solver states have individual rows, including no AI substitution for unavailable solver. |
+| §12 — 18 interaction/system states | HOS-008-AR-002-74..91 | Loading, empty, partial, insufficient, stale, conflicting, permission denied/unknown, withdrawn, pending withdrawal, withdrawal effective/reconciliation pending, invalidated, provider/solver unavailable, pending review, action pending/unknown, completed, and error each have individual rows. |
+| §13 — accessibility | HOS-008-AR-003-12..19 | Scope/target, semantic structure, keyboard/focus, screen-reader dynamic announcements, non-color status, text/reflow/alternative content, touch/reduced motion/errors/dialogs, and evidence gate are mapped. WCAG 2.2 AA remains proposed, not a conformance claim. |
+| §14 — responsive behavior | HOS-008-AR-003-20..26 | Mobile-first, tablet/desktop adaptation, uncertainty visibility, text alternatives, input modalities, narrow wrapping/focus, and function-preserving behavior are individually mapped. |
+| §15 — localization/content | HOS-008-AR-003-27..33 | Semantic fidelity, consent translation review, locale date/time/unit/number/currency, RTL/mixed-direction/text expansion, approved provider/legal terminology, and non-shaming language are mapped. |
+| §16 — usability validation | HOS-008-AR-003-34..49 | Ten task families and protocol elements (participant profile, script, metrics, comprehension questions, accessibility scope/tools, severity, remediation owner, retest) are separately traceable. |
+| §18 — eight handoffs | HOS-008-AR-003-50..57 | HOS-002 through HOS-012 dependencies are individually mapped, including HOS-008 ownership of UX acceptance/usability method and HOS-012 release evidence. |
+| §19 — ten unresolved decisions | HOS-008-AR-003-58..67 | UX-01..UX-10 remain individually visible with future owners/specification dependencies. |
+| §20 — nine risks | HOS-008-AR-003-68..76 | All risks/mitigations are individually traceable; mitigation statements are not test evidence. |
+| §17 — 18 UX acceptance criteria | HOS-008-AR-003-77..94 | All acceptance criteria have individual RTM rows; no criterion is accepted or verified. |
+| §21 — seven approval checks and authorization boundary | HOS-008-AR-003-95..101 plus HOS-008-AR-003-11 | Approval checks, handoff acknowledgement, and no-implementation authorization are separately traced. |
+
+**HOS-COV-009 disposition:** The original source-level gaps are now mapped individually, including journeys A–G, screen/task inventory, all eight result uncertainty states, evidence/method/eligibility presentation, no unsupported confidence indicator, non-shaming rejection/deferral, fence-committed withdrawal acknowledgement, separation from prior-egress reconciliation, localization requirements, and usability metrics/remediation. This does **not** close the finding.
+
+**Remaining blockers:** (1) independent UX/content review of labels, hierarchy, journeys, consent/deletion wording, and OR state explanations; (2) existing TEC Life screen/component audit and duplication evidence; (3) accessibility scope/standard approval and assistive-technology testing; (4) responsive and localization testing across supported devices/locales/RTL/mixed-direction; (5) representative-user usability study with defined participants, success thresholds, metrics, issue severity, remediation and retest; (6) HOS-009/HOS-010 contract evidence for permission, withdrawal, deletion, and reconciliation copy; (7) named UX/privacy/accessibility/research owners; (8) explicit owner acceptance and evidence for all criteria. HOS-COV-009 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; INDEPENDENT UX REVIEW, SCREEN AUDIT, ACCESSIBILITY/LOCALIZATION/USABILITY EVIDENCE AND OWNER ACCEPTANCE PENDING**. Internal readiness remains 0/12.
+
+**Structural re-fetch:** RTM main register contains 1602 rows, 1602 unique IDs, 36 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No UX study, accessibility audit, localization test, responsive test, design validation, implementation, preflight, CI, runtime, or release verification is claimed.
