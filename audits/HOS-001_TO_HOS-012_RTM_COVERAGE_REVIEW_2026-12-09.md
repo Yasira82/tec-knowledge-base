@@ -371,7 +371,7 @@ The next internal remediation pass added **67 atomic rows** to the main RTM tabl
 - HOS-004 = 240; HOS-009 = 51; HOS-010 = 54.
 - Every atomic row has eight data columns; no atomic rows remain outside the main table.
 - All rows remain Proposed; owners remain TBD; acceptance evidence remains Pending.
-- Current RTM blob SHA: `b06e73507f76217443aa46e3d02f01a6453704de`.
+- Current RTM blob SHA: `12c153c8122b45b81d10d5dc28ce9f63d54ccee9`.
 
 **Disposition:** HOS-COV-002 and HOS-COV-003 have received substantial RTM decomposition, but are **not closed**. The new rows do not by themselves prove complete clause-to-row coverage of every HOS-009/HOS-010 approval criterion, open-decision record, or independently verifiable sub-obligation. A further internal crosswalk is required before either finding can be marked remediated. No authority, provider, retention period, API schema, event ordering model, or implementation option was selected by this expansion.
 
