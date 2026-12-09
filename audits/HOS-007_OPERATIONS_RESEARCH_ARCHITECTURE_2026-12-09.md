@@ -1,7 +1,7 @@
 # TEC Life — Operations Research Architecture
 
 > **Document ID:** HOS-007  
-> **Version:** 0.3  
+> **Version:** 0.4  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -42,7 +42,7 @@ OR is a proposed analytical capability within TEC Life. It is not an existing ve
 | HOS-004 v0.6 | Defines evidence lineage, source eligibility, method traceability, and invalidation |
 | HOS-005 v0.3 | Defines the human-development lifecycle and explicit choice boundary |
 | HOS-006 v0.2 | Defines the OR solver as a bounded capability separate from AI reasoning and human choice |
-| HOS-009 v0.2 | Defines permission, retention, deletion, and operator governance constraints |
+| HOS-009 v0.3 | Defines permission, retention, deletion, and operator governance constraints |
 
 All upstream HOS documents are drafts pending explicit owner approval. HOS-007 is a proposed specification and must be reconciled if an upstream baseline changes.
 
@@ -388,3 +388,9 @@ HOS-007 is ready for owner review only when:
 - [ ] HOS-008 UX, HOS-010 integration, HOS-011 decision-record, and HOS-012 verification-evidence handoffs accepted.
 
 **Authorization boundary:** Approval of HOS-007 accepts a bounded OR architecture and specification approach only. It does not authorize solver deployment, new services, APIs, database/schema changes, AI-provider changes, frontend implementation, production use, or TECO changes. Any implementation requires a separate mathematical specification, technical design, and explicit authorization.
+
+
+## Source baseline correction — 2026-12-09
+
+The HOS-009 source baseline reference is corrected from v0.2 to current v0.3; no OR semantics, solver selection, or permission policy is changed.
+This is a non-normative reference correction under HOS-012 cross-document reference consistency; it does not approve the upstream documents or authorize implementation.
