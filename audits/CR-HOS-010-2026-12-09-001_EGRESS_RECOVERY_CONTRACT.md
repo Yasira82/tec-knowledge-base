@@ -34,7 +34,7 @@ Add atomic RTM rows without changing any owner, evidence, or approval status.
 | HOS-009 — Privacy, Consent & Governance | Affected policy dependency; no modification in this change |
 | HOS-011 — Architecture Decision Records | ADR-HOS-003 remains open; no decision made |
 | HOS-012 — Change Control & Release Policy | Governing change-control baseline; no amendment |
-| RTM | v2.5 → v2.6 → v2.7 → v2.8; 28 new HOS-010 atomic requirements across controlled amendments, each HOS-004 concurrency case separately traced, parent lineage updated |
+| RTM | v2.5 → v2.6 → v2.7 → v2.8 → v2.9; 29 new HOS-010 atomic requirements across controlled amendments, each HOS-004 concurrency case separately traced, parent lineage updated |
 | HOS-001–HOS-012 coverage review | Must be updated after independent cross-document review |
 
 ## 4. Change classification and rationale
@@ -89,7 +89,7 @@ It is not an editorial-only clarification. The stricter material-change controls
 **Planned verification only; no tests have been run by this change.**
 
 - Clause-by-clause comparison of HOS-010 v0.5 §§13.5–13.11 against HOS-004 v0.6 §10.3 and HOS-009 v0.3 §8.4.
-- RTM source-clause and parent-child lineage check for HOS-010-AR-002-58..85; v2.8 structural recount confirms 2,260 atomic rows, 2,260 unique IDs, and 85 children under HOS-010-RQ-002.
+- RTM source-clause and parent-child lineage check for HOS-010-AR-002-58..86; v2.9 structural recount confirms 2,261 atomic rows, 2,261 unique IDs, and 86 children under HOS-010-RQ-002.
 - Independent architecture/security review of the revised contract.
 - Later adapter-level contract tests for all HOS-004 §10.3 cases (a)–(m): initial-check/withdrawal race; queued-response suppression; transport-first order; delayed queue; repeated race; buffering/cancellation/authority faults; no-egress-without-receipt; crash after acceptance; crash before acceptance; receipt replay; retry identity; withdrawal during unknown; timeout/outage/escalation.
 - Review HOS-009 implications for receipt metadata, audit retention, user-facing withdrawal acknowledgement, and escalation ownership.
@@ -163,5 +163,20 @@ The controlled traceability correction is:
 RTM v2.8 contains 2,260 atomic rows and 2,260 unique IDs across 37 parent groups. `HOS-010-RQ-002` contains 85 child obligations; HOS-010 contains 303 atomic requirements. All remain Proposed, owners TBD, and evidence Pending.
 
 Cross-document review outcome: HOS-004 v0.6 §10.3 cases (a)–(m), HOS-009 v0.3 §§8.3–8.4, and HOS-010 v0.5 §§13.8–13.11 are aligned at the draft-contract level. HOS-011 ADR-HOS-001/002/003 remain PROPOSED. HOS-012 v0.2 remains DRAFT with no effective approval record. HOS-XDOC-001, HOS-XDOC-002, and HOS-COV-003 remain open as previously scoped; the mapping correction does not close independent-review, adapter-feasibility, test, or owner-acceptance gates.
+
+No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, implementation authorization, or release authorization was executed or granted.
+
+
+## 13. Post-withdrawal processing denial — HOS-010 v0.5 / RTM v2.9
+
+**Status:** PROPOSED — cross-document specification correction; no implementation or approval authority granted.
+
+A further cross-document review identified a narrow wording gap: HOS-009 §8.3 requires denial of both new protected processing and final handoffs after the authoritative withdrawal fence, while HOS-010 §13.2 previously named new handoffs but did not explicitly prohibit starting new protected processing after the fence.
+
+HOS-010 §13.2 now explicitly denies new protected processing and final handoffs after the fence, requires cancellation/suppression of in-flight processing/results where possible, and requires stale-token rejection at the final boundary. §13.11 now has a separate `New protected processing requested after fence` state requiring rejection before protected source reads/processing and prohibiting minting a new eligible token.
+
+RTM v2.9 adds `HOS-010-AR-002-86`, sourced to HOS-010 §§13.2/13.11 and HOS-009 §8.3. `HOS-010-RQ-002` now has 86 child obligations. The register contains 2,261 atomic rows, 2,261 unique IDs, and 37 parent groups; HOS-010 contains 304 atomic rows. All rows remain Proposed, owners TBD, and evidence Pending.
+
+This closes the identified draft-text/traceability omission only. HOS-XDOC-001, HOS-XDOC-002, and HOS-COV-003 remain open. ADR-HOS-001/002/003 remain PROPOSED. HOS-012 remains DRAFT with no effective approval record. Independent review, authority assignments, selected-adapter feasibility, contract/negative-path tests, and owner acceptance remain outstanding. Internal readiness remains 0/12; third-party review remains deferred.
 
 No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, implementation authorization, or release authorization was executed or granted.
