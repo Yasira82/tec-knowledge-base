@@ -1,7 +1,7 @@
 # TEC Life — Privacy, Consent & Governance
 
 > **Document ID:** HOS-009  
-> **Version:** 0.1  
+> **Version:** 0.2  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -442,7 +442,7 @@ HOS-009 is ready for owner review only when:
 ## 18. Approval record
 
 **Document:** HOS-009  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
