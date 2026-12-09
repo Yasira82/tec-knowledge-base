@@ -1,0 +1,97 @@
+# Change Record — CHG-HOS-2026-12-09-RELIABILITY-REVIEW-01
+
+> **Change ID:** CHG-HOS-2026-12-09-RELIABILITY-REVIEW-01  
+> **Date:** 2026-12-09  
+> **Status:** PROPOSED — pending owner approval  
+> **Classification:** Material architecture/document-governance change; privacy/reliability clarification; editorial/formatting correction  
+> **Implementation Authorization:** None  
+> **Release Authorization:** None
+
+## 1. Author and accountability
+
+- **Author:** Repository contributor(s) recorded in the commits for PR #309 and PR #310.
+- **Accountable change owner:** TBD — explicit assignment required.
+- **Required approvers:** HOS document owner and affected domain authorities; names/roles remain TBD.
+- **Release authority:** TBD — not assigned by this change record.
+
+## 2. Problem and expected outcome
+
+The reliability review identified inconsistent use of HOS-011 as a validation/testing document despite its defined role as Architecture Decision Records; incomplete requirement-level traceability; missing HOS-012 self-amendment controls; late ADR timing; stale bundle-scope wording; unresolved consent and ambiguous-egress recovery authority; and one HOS-004 acceptance scenario that conflicted with immediate withdrawal fencing.
+
+The intended outcome is a coherent twelve-document architecture set in which:
+- HOS-011 records material architecture decisions and does not own domain testing;
+- each domain specification owns its acceptance criteria and verification methods;
+- HOS-012 governs change/release evidence and its own amendments;
+- unresolved authorities remain explicitly open and block affected implementation;
+- the RTM provides an initial traceability baseline without claiming atomic completeness;
+- withdrawal is accepted immediately when its authoritative fence is committed, independently of prior ambiguous-egress reconciliation.
+
+## 3. Scope and affected artifacts
+
+**Repository:** `Yasira82/tec-knowledge-base`
+
+**PR #309 — base `main`, branch `docs/hos-002-v0.5-ux-architecture`:**
+- HOS-003 Domain Model & Ontology — corrected HOS-011 dependency role; version 0.2 → 0.3.
+- HOS-004 Evidence & Provenance — corrected HOS-011 dependency/open-decision ownership; reconciled acceptance scenario 24 with immediate withdrawal; corrected concurrency-test line formatting; version 0.5 → 0.6.
+- HOS-002 is included in the PR but was not modified by this reliability correction.
+
+**PR #310 — stacked on PR #309, branch `docs/hos-005-010-dependency-map`:**
+- HOS-001, HOS-005 through HOS-012, master dependency map, and companion RTM were aligned with the review findings.
+- Versions incremented for changed artifacts: HOS-001 and HOS-005 through HOS-012 to 0.2; map and RTM to 0.2.
+- HOS-011 includes proposed open records for consent authority and EGRESS_OUTCOME_UNKNOWN recovery ownership.
+
+No application code, database schema, API implementation, service configuration, provider setting, deployment, or TECO artifact is changed.
+
+## 4. Impact assessment
+
+- **Architecture and domain semantics:** Clarifies document ownership and decision-record responsibilities; no new runtime boundary or domain entity is authorized.
+- **Privacy and consent:** Preserves immediate withdrawal fencing; final consent-state authority remains unresolved.
+- **Security and reliability:** Preserves fail-closed protected egress and unknown outcome handling; recovery ownership and resume authority remain unresolved.
+- **Integration:** Clarifies contract/adapter ownership; no wire contract or transport implementation is selected.
+- **UX:** Clarifies the distinction between effective withdrawal and pending reconciliation; no UI implementation or usability validation is claimed.
+- **Operations:** Named recovery/on-call ownership, escalation path, service levels, and resume authority remain TBD.
+- **Traceability:** RTM contains 36 grouped requirement baselines; atomic decomposition, accountable owner assignment, and evidence attachment remain pending.
+- **Compatibility/data/migration:** No schema, data, API, or runtime compatibility impact is introduced by this documentation-only change.
+
+## 5. Verification plan and evidence
+
+Completed documentation checks:
+- Re-fetched affected files from their PR branches after edits.
+- Scanned HOS-001 through HOS-012 for legacy assignments of validation/testing ownership to HOS-011.
+- Checked the corrected HOS-004 withdrawal/egress acceptance scenario and concurrency-scenario formatting.
+- Checked HOS-012 self-scope/self-amendment language and explicit initial predecessor/approval state.
+- Checked the RTM row count and status distribution.
+- Checked PR state, base/head relationships, and changed-file inventories.
+
+Evidence references:
+- PR #309: https://github.com/Yasira82/tec-knowledge-base/pull/309
+- PR #310: https://github.com/Yasira82/tec-knowledge-base/pull/310
+
+Not performed:
+- No repository preflight script.
+- No CI workflow or CI result.
+- No runtime, transport-adapter, concurrency, schema, API, accessibility, usability, solver, or deployment test.
+- No owner, security, privacy, legal, or operational approval.
+
+## 6. Risks and unresolved decisions
+
+- Consent-state authority and the Identity/LifeConsent relationship remain open under HOS-011 ADR-HOS-001.
+- Recovery/escalation ownership for EGRESS_OUTCOME_UNKNOWN remains open under HOS-011 ADR-HOS-002.
+- All 36 RTM rows remain Proposed; owners are TBD and acceptance evidence is Pending.
+- RTM rows are grouped baselines and require atomic decomposition before implementation authorization.
+- PR #310 is stacked on PR #309; a combined diff review after retargeting is still required.
+
+## 7. Rollback / containment
+
+This change is documentation-only. If rejected, revert the relevant documentation commits or close the draft PRs without merging. Do not implement the proposed architecture from these documents. Preserve the prior document versions and Git history. No runtime rollback or data migration is applicable.
+
+## 8. Approval record
+
+- [ ] HOS document owner approval.
+- [ ] Affected domain-owner review.
+- [ ] Privacy/security review where applicable.
+- [ ] Operations/recovery authority assignment.
+- [ ] Final change approval.
+- [ ] Release authorization (not requested by this change).
+
+Until the required approvals and evidence are recorded, this change remains **PROPOSED** and grants no implementation or release authorization.
