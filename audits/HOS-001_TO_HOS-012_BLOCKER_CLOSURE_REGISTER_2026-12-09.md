@@ -58,6 +58,7 @@ The next internal work package is to build two decision/evidence packets without
 
 - **Authority packet:** ADR-HOS-001/002/003 decision questions, required authority roles, alternatives to be assessed, affected documents, and acceptance evidence.
 - **Verification packet:** HOS-XDOC-002 / HOS-COV-003 adapter and negative-path test matrix, plus independent reviewer scope and evidence requirements.
+- **Reviewer sourcing packet:** `audits/HOS_SPECIALIST_REVIEWER_ACQUISITION_AND_ACCEPTANCE_PLAN_2026-12-09.md` defines role profiles, qualification evidence, independence rules, a candidate rubric, and a reusable review request. It identifies no candidates and does not appoint anyone.
 
 The HOS-012 emergency-change gap is recorded as a policy-owner question, not silently resolved by this register.
 
