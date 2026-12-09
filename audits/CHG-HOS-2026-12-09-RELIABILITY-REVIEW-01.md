@@ -136,3 +136,14 @@ Until the required approvals and evidence are recorded, this change remains **PR
 - Added a twelve-document internal readiness register to the coverage review. Current internal readiness candidates: 0/12; HOS-COV-002/003 remain blockers, with additional criterion-level gaps open across HOS-002/003/005/006/007/008/011/012.
 - The external independent review of HOS-004/HOS-COV-001 is **pending and deferred until all twelve documents reach internal readiness**, as agreed. It does not block ongoing internal remediation.
 - ADR-HOS-001/002/003 remain Proposed/open. No authority, chronology model, provider, retention period, API schema, implementation, test execution, CI, preflight, runtime verification, owner approval, or release authorization is claimed.
+
+
+### Remaining-document acceptance traceability pass — RTM v0.7 — 2026-12-09
+
+- Added 62 atomic requirements across HOS-002 (+12), HOS-003 (+8), HOS-005 (+9), HOS-006 (+6), HOS-007 (+8), HOS-008 (+8), HOS-011 (+4), and HOS-012 (+7).
+- RTM v0.7 now contains 570 atomic rows across 36 preserved parent groups. Current per-document counts: HOS-001 18; HOS-002 39; HOS-003 27; HOS-004 240; HOS-005 24; HOS-006 20; HOS-007 24; HOS-008 26; HOS-009 51; HOS-010 54; HOS-011 15; HOS-012 32.
+- Parent-child lineage was regenerated from the actual atomic rows. Every row remains in the main table with eight data columns; IDs are unique; all statuses remain Proposed; owners remain TBD; acceptance evidence remains Pending.
+- Added exact-subsection planned verification methods for HOS-002 journeys A–G and UX deliverables, HOS-003 ontology/relationship/epistemic controls, HOS-005 lifecycle transitions/correction/withdrawal, HOS-006 invocation/fallback/failure boundaries, HOS-007 model validation/solver states/PoC, HOS-008 journey/state/accessibility/usability acceptance, HOS-011 ADR structure/lifecycle, and HOS-012 change/release/rollback/self-amendment.
+- The expansion does not close HOS-COV-004 through HOS-COV-011. Each remains open pending full source-item crosswalk and evidence sufficiency review. Internal readiness remains 0/12.
+- The independent third-party review remains deferred until all twelve documents reach internal readiness. HOS-COV-001 remains externally pending; this sequencing does not stop internal remediation.
+- No owner/authority, open ADR, solver, first OR use case, accessibility conformance, usability result, implementation, test execution, CI, preflight, runtime, or release approval is claimed.
