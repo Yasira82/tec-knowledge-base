@@ -1,7 +1,7 @@
 # TEC Life — System Integration & API Contracts
 
 > **Document ID:** HOS-010  
-> **Version:** 0.1  
+> **Version:** 0.2  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -424,7 +424,7 @@ HOS-010 is ready for owner review only when:
 ## 22. Approval record
 
 **Document:** HOS-010  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
