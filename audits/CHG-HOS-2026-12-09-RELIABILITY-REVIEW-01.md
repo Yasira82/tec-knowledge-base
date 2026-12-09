@@ -111,3 +111,14 @@ Until the required approvals and evidence are recorded, this change remains **PR
 - This second pass was performed by the same assistant/review workflow. It is not an independent third-party review and does not satisfy the independent-review gate.
 - PR #310 description corrected to 280 Proposed atomic rows and updated with the second-pass disposition. No rows were approved or verified; owners remain TBD and evidence remains Pending.
 - No runtime tests, preflight, CI, UX validation, transport-adapter tests, or implementation work were performed. ADR-HOS-003 remains unresolved.
+
+### HOS-004 second-pass remediation mapping — RTM v0.5 — 2026-12-09
+
+- Addressed the 17 additional HOS-004 clause-to-row gaps by expanding the companion RTM from the prior 280-row baseline to **441 atomic rows** (+161 rows), while retaining all 36 parent lineage anchors.
+- HOS-004 now has 240 atomic rows under its three existing parent groups: HOS-004-RQ-001 = 50, HOS-004-RQ-002 = 80, and HOS-004-RQ-003 = 110.
+- Added explicit source-record/source-reference/evidence-reference/analysis-run metadata; relationship vocabulary; conflict and absence distinctions; evidence-quality/confidence boundaries; duplicate/independence and freshness rules; pre-analysis eligibility; detailed §10.3 fencing, receipt, ordering, recovery, retry, audit, and fail-closed requirements; invalidation/tombstone controls; AI/model execution traceability; failure-table mapping; E-01 through E-11; and all §19 approval gates.
+- Split all 13 §10.3(a)–(m) concurrency cases and all 25 §16 acceptance scenarios into individually traceable rows.
+- Structural validation: 441 unique atomic IDs, 36 parent anchors, 240 HOS-004 rows, eight columns per atomic row, all Proposed; owners TBD and evidence Pending.
+- **HOS-COV-001 remains BLOCKER / NOT CLOSED** pending an actual independent third-party clause-to-row review. The remediation and validation were performed by the same assistant/review workflow and do not satisfy that independent-review gate.
+- ADR-HOS-001/002/003 remain open. No chronology model was selected; immediate withdrawal fencing remains independent of prior ambiguous-egress reconciliation.
+- No runtime tests, preflight, CI, transport adapter tests, UX validation, implementation, owner approval, or release authorization were performed.
