@@ -212,7 +212,16 @@ flowchart TD
     H1 --> H9
     H1 --> H10
     H1 --> H11
-    H1 --> H12
+    H11 --> H12
+    H2 -. material decisions recorded continuously .-> H11
+    H3 -. material decisions recorded continuously .-> H11
+    H4 -. material decisions recorded continuously .-> H11
+    H5 -. material decisions recorded continuously .-> H11
+    H6 -. material decisions recorded continuously .-> H11
+    H7 -. material decisions recorded continuously .-> H11
+    H8 -. material decisions recorded continuously .-> H11
+    H9 -. material decisions recorded continuously .-> H11
+    H10 -. material decisions recorded continuously .-> H11
 
     H2 --> H5
     H3 --> H5
@@ -273,14 +282,15 @@ HOS-009 is intentionally started early and developed as a cross-cutting policy s
 
 | Order | Document/workstream | Entry condition | Exit condition |
 |---:|---|---|---|
-| 0 | Baseline reconciliation | HOS-002/003/004 branch contents available | Open decisions, terminology, and source limitations recorded; no silent promotion of historical drafts |
+| 0A | HOS-001 + HOS-011 ADR framework | HOS-001 governance baseline available | Document hierarchy and ADR lifecycle/authority fields established; HOS-011 is active from the start and records decisions as they arise |
+| 0B | Baseline reconciliation | HOS-002/003/004 branch contents available | Open decisions, terminology, and source limitations recorded; no silent promotion of historical drafts |
 | 1A | HOS-005 | HOS-003 concepts and HOS-004 provenance model reviewed | Lifecycle and transition semantics are internally consistent and testable at specification level |
 | 1B | HOS-009 | HOS-002/003/004 privacy, consent, withdrawal, and invalidation requirements reviewed | Permission, withdrawal, deletion, retention, audit, and operator-governance policies have explicit owners and unresolved decisions |
 | 2 | HOS-006 | HOS-005 lifecycle plus HOS-009 policy constraints available | Engine boundaries, responsibilities, data eligibility, and failure behavior are defined |
 | 3 | HOS-007 | HOS-005 lifecycle, HOS-006 ownership, HOS-009 constraints available | Bounded OR problem class, mathematical formulation, solver evaluation plan, and human-choice boundary are defined |
 | 4 | HOS-010 | HOS-003/004 semantics, HOS-005 lifecycle, HOS-006/007 ownership, HOS-009 governance available | Versioned interface and event contracts, trust boundaries, idempotency, ordering, failure, and reconciliation semantics are specified |
 | 5 | HOS-008 | HOS-005/006/007/009/010 requirements stable | UX journeys, screen/task inventory, interaction states, accessibility/localization, and measurable acceptance criteria are specified |
-| 6 | HOS-011 Architecture Decision Records | Material decisions arise from any HOS workstream | Each material decision has context, alternatives, authority, rationale, consequences, status, and affected-artifact links |
+| Continuous | HOS-011 Architecture Decision Records | ADR framework established with HOS-001; material decisions arise in every workstream | Each material decision is recorded when raised, with context, alternatives, authority, rationale, consequences, status, and affected-artifact links |
 | 7 | HOS-012 Change Control & Release Policy | HOS-001–011 governance and domain contracts available | Change classification, impact review, approvals, validation evidence, release gates, and rollback controls are defined |
 
 Orders 1A and 1B can proceed in parallel, but neither is considered approved merely because the other is complete. HOS-006 and later documents must consume the current HOS-009 policy draft and identify any policy dependency that remains unresolved.
@@ -298,7 +308,8 @@ Orders 1A and 1B can proceed in parallel, but neither is considered approved mer
 | HOS-011 | Accepted/rejected/deferred/superseded architecture decisions and rationale | HOS-001–010 and HOS-012 | Every material decision has an authority, status, rationale, consequences, and traceable affected artifacts |
 | HOS-012 | Change, approval, validation, release, and rollback controls | All HOS documents and implementation workstreams | No material change or release proceeds without impact assessment, required approvals, and evidence |
 
-## 8. Required artifact header and document quality
+## 8. Requirement traceability and document quality
+The requirement-level register is maintained in `audits/HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`. It is a companion control artifact, not a thirteenth HOS architecture specification. Every normative requirement must have a stable ID, exact source section, accountable owner, verification method, acceptance evidence, and status. The initial matrix records owner assignments as TBD where no accountable role has been approved, and evidence as pending where no verification has been performed. Grouped entries are traceability baselines; before implementation authorization, they must be decomposed into atomic rows wherever one row contains independently verifiable normative obligations.
 
 Each HOS-005–010 document must include:
 
@@ -345,7 +356,7 @@ Each decision must be assigned to its owning document and authority before it is
 ## 11. Repository and PR strategy
 
 - Keep PR #309 limited to HOS-002, HOS-003, and HOS-004. Do not add HOS-005–010 to that PR.
-- Maintain this map and the six downstream specifications on a separate documentation branch and a separate review bundle.
+- Maintain this map, the requirement traceability matrix, and the HOS-001/HOS-005–HOS-012 documentation artifacts on a separate documentation branch and a separate review bundle.
 - Do not add C-NN identifiers or C-57 index entries unless the repository's document-governance rules and owner explicitly require them.
 - HOS-001 is the master architecture document; HOS-011 is Architecture Decision Records; HOS-012 is Change Control & Release Policy. Preserve these identifiers and do not repurpose them.
 - Do not mark this map or downstream documents approved until explicit owner approval is recorded.
@@ -374,7 +385,7 @@ Each decision must be assigned to its owning document and authority before it is
 
 ## 13. Complete HOS document register and governance handoffs
 
-The complete working set is twelve documents. The following register supersedes any earlier wording in this map that described HOS-011 as Validation, Testing & Acceptance.
+The canonical architecture set contains twelve HOS documents. The companion requirement traceability matrix is a separate governance artifact and is not counted as an additional HOS document. The following register supersedes any earlier wording in this map that described HOS-011 as Validation, Testing & Acceptance.
 
 | ID | Document | Role in the architecture |
 |---|---|---|
@@ -391,10 +402,13 @@ The complete working set is twelve documents. The following register supersedes 
 | HOS-011 | Architecture Decision Records | Durable record of material architecture decisions and their lifecycle |
 | HOS-012 | Change Control & Release Policy | Change classification, impact review, approval, validation, release and rollback |
 
-HOS-011 is a decision-record process, not a test-plan document. HOS-012 consumes verification evidence produced by the relevant domain specifications and implementation validation; it does not replace technical test specifications. Requirements-level acceptance criteria remain in their owning HOS documents.
+HOS-011 is a decision-record process, not a test-plan document. Each domain specification owns its requirements-level acceptance criteria and domain-specific verification method. HOS-012 governs the evidence gates and release validation process; it does not replace technical test specifications. HOS-001's requirement for traceability is implemented through the companion Requirement Traceability Matrix.
 
 HOS-001 governs the hierarchy and conflict-resolution process. HOS-011 records the decision and its authority. HOS-012 governs the controlled change and release process. These roles are complementary and must not be collapsed into one document.
 
-## 14. Validation boundary
+## 14. Cross-PR alignment limitation
+PR #310 does not modify PR #309. The current HOS-003 and HOS-004 drafts in PR #309 contain legacy HOS-011 validation/testing references identified during the reliability review. Those references remain an explicit follow-up correction on PR #309 and must be reconciled before the complete twelve-document set is eligible for final approval. No claim is made here that PR #309 has been corrected.
+
+## 15. Validation boundary
 
 This map and the documents listed in it are architectural drafts. Their presence in a branch or PR proves only that documentation artifacts were committed. It does not prove owner approval, implementation, test execution, CI success, deployment, runtime behavior, or production readiness.
