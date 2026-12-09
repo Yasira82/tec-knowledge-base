@@ -378,7 +378,7 @@ This is a discovery baseline, not an approved final menu. Audit existing screens
 
 **D — Planning and Optimization:** collect inputs and constraints; execute a defined mathematical capability; show results, assumptions, and trade-offs; allow comparison; require explicit confirmation for selected action.
 
-**E — Data and Consent Controls:** expose relevant permissions; explain purpose; allow withdrawal where supported; explain effects without promising unsupported deletion behavior.
+**E — Data and Consent Controls:** expose relevant permissions; explain purpose; provide a direct withdrawal action wherever the permission is user-withdrawable; acknowledge withdrawal only after the authoritative fence is committed; make that fence effective immediately for new protected processing/handoffs. If an earlier transport outcome is ambiguous, tell the user that withdrawal is effective while reconciliation of the prior attempt remains pending. Never delay withdrawal acknowledgement for audit reconciliation, and do not imply that already handed-off bytes can be recalled. Explain deletion separately and do not promise unsupported deletion behavior.
 
 ### 18.4 Screen inventory
 
