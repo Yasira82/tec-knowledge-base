@@ -514,18 +514,18 @@ The existence of these records or modules does not prove that source revisioning
 
 ### 13.1 Claim-level implementation source register
 
-This register separates source-inspected facts from architectural proposals. A path or prior inspection note is not a current verification unless the exact revision and inspection date are recorded. SHAs below are retained only where they were captured in the audit evidence; missing values are explicitly unverified, not inferred.
+This register separates source-inspected facts from architectural proposals. A path or prior inspection note is not a current verification unless the exact revision and inspection date are recorded. SHAs below are retained only where they were captured in the audit evidence; because the inspection dates were not captured, these rows are historical inspection evidence rather than current Code Verified claims. Missing values are explicitly unverified, not inferred.
 
 | Claim area | Source artifact | Exact revision captured | Verification state for this document | Boundary / limitation |
 |---|---|---|---|---|
-| Observation contract | `src/lib/life/observation.ts` in `Yasira82/Tec-Life` | `a47c54a66bde46e76ab7f3e5f72533f7b44bcee8` | Current State — Code Inspected (prior source inspection) | Application-layer contract; not a DB table or proof of full provenance. Re-fetch required before implementation decisions. |
+| Observation contract | `src/lib/life/observation.ts` in `Yasira82/Tec-Life` | `a47c54a66bde46e76ab7f3e5f72533f7b44bcee8` | Historical Code Inspection — exact SHA captured; inspection date not recorded | Application-layer contract; not a DB table or proof of full provenance. Re-fetch required before implementation decisions. |
 | Pattern Engine | `src/lib/life/patterns.ts` in `Yasira82/Tec-Life` | Exact SHA not captured in this audit record | Not Verified at exact-revision level | Prior inspection notes describe gates and behavior; no current source SHA is asserted here. Re-fetch required. |
 | Friction Engine | `src/lib/life/friction.ts` in `Yasira82/Tec-Life` | `96f3a9c3338d7173e3f72f076b1c4e1dc2cf7b83` | Current State — Code Inspected (prior source inspection) | Prior inspection found five rules and a stale comment; this does not prove deployment/runtime behavior. Re-fetch required. |
 | عدسة / Mirror | `src/lib/life/mirror.ts` in `Yasira82/Tec-Life` | `df18be66444607616868fd988784ada8a94282da` | Current State — Code Inspected (prior source inspection) | Prior inspection covered period/evidence gates and source limits; production route/runtime not verified. Re-fetch required. |
 | LifeConsent authority | Owning Life consent model/service source in `Yasira82/Tec-Life` | Exact file path and SHA not captured | Not Verified | The architectural dependency on authoritative permission is Proposed; no claim about exact current enforcement is made. Re-fetch source before implementation. |
 | Life source records and audit | Life Prisma models and owning module services | Exact per-file SHAs not captured here | Not Verified at claim-level revision | Inventory in HOS-002 is a documentation inventory, not proof of deployed schema or behavior. |
 
-**Verification rule:** Before any implementation decision relies on a Current State row, re-fetch the exact file from the intended base/head, record its SHA and inspection date, and update this register. A prior SHA is evidence of a previously inspected revision, not proof that the same revision remains on the PR branch or is deployed. No Runtime Verified claim is made in this document.
+**Verification rule:** Before any implementation decision relies on a code fact, re-fetch the exact file from the intended base/head, record its SHA and inspection date, and update this register. A prior SHA is evidence of a previously inspected revision, not proof that the same revision remains on the PR branch or is deployed. No Current State — Code Verified or Runtime Verified claim is made by this register in the absence of dated reinspection.
 
 ## 14. User-facing explanation requirements
 
