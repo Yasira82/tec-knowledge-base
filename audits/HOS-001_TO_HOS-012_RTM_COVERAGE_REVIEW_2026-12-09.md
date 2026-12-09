@@ -478,3 +478,66 @@ HOS-002 status wording was normalized from “DRAFT — FINAL APPROVAL CANDIDATE
 **Overall disposition remains NOT READY.** Internal readiness remains 0/12. The independent third-party review remains deferred until all twelve documents reach internal readiness. No authority decision, implementation, test execution, CI, preflight, runtime, accessibility, usability, solver, or release verification is claimed.
 
 **RTM v0.8 content blob:** `ceec5d4098e0719eed89689c82060ee2ca3b60c7`.
+
+
+### 7.9 Acceptance-criterion crosswalk — HOS-009 and HOS-010 — RTM v0.9 (2026-12-09)
+
+This pass mapped every numbered acceptance criterion in HOS-009 §17 and HOS-010 §21 to the current atomic RTM rows. The crosswalk establishes traceability only; it does not establish that an authority decision has been made, that an owner has been assigned, or that acceptance evidence exists.
+
+#### HOS-009 §17 — criterion-to-row crosswalk
+
+| Acceptance criterion | RTM rows | Traceability disposition |
+|---|---|---|
+| C1 — C-17 and higher-authority reconciliation | HOS-009-AR-001-01 | Mapped; authoritative reconciliation evidence and approval remain pending. |
+| C2 — Life consent authority / LifeConsent relationship | HOS-009-AR-001-05, HOS-009-AR-003-20 | Mapped as an open decision and owner gate; ADR-HOS-001 remains Proposed/open, so criterion is not satisfied. |
+| C3 — Purpose-specific data-category and operation scope | HOS-009-AR-001-06 through -10, -16 | Mapped; completed inventory and approved permission matrix are not attached. |
+| C4 — Absence, uncertainty, staleness, and authority outage fail closed | HOS-009-AR-001-04, -18; HOS-009-AR-003-04 | Mapped after adding -18 for the four distinct non-authorizing states; negative-test evidence remains Pending. |
+| C5 — Attributable/versioned grant and material change | HOS-009-AR-001-17 | Mapped; no grant/change audit evidence attached. |
+| C6 — Immediate authoritative withdrawal fence and acknowledgement | HOS-009-AR-002-01, -03, -06 | Mapped; no implementation or concurrency evidence claimed. |
+| C7 — Prior ambiguous egress cannot delay withdrawal | HOS-009-AR-002-02, -06 | Mapped; runtime behavior and receipt evidence remain unverified. |
+| C8 — Withdrawal distinct from deletion and explicit user effects | HOS-009-AR-002-07 | Mapped; UX evidence remains Pending. |
+| C9 — Derived invalidation and serving-time eligibility | HOS-009-AR-002-08 through -10, -13 | Mapped; method-specific disposition and serving-time negative tests remain Pending. |
+| C10 — Tombstone restrictions and safeguards | HOS-009-AR-002-11, -12 | Mapped; no tombstone authorization or purge evidence exists. |
+| C11 — Classification, logging, audit, export, erasure, retention, backups | HOS-009-AR-001-11 through -15; HOS-009-AR-002-14, -15; HOS-009-AR-003-07 through -11, -19 | Mapped across separate controls; schedules, role approvals, erasure evidence, and failure-policy decisions remain Pending. |
+| C12 — Current provider terms/settings evidence | HOS-009-AR-003-12 through -17 | Mapped; no provider is certified or enabled by this review; endpoint/account-specific evidence is Pending. |
+| C13 — Operator roles, exception authority, recovery and escalation assignment | HOS-009-AR-003-03, -11, -18, -20 | Mapped as policy/assignment obligations; accountable people/authorities remain TBD, so criterion is not satisfied. |
+| C14 — Every unresolved legal/policy question has owner and implementation gate | HOS-009-AR-003-05, -20 | Mapped; the decision register still needs named authorized owners and per-decision gates. |
+| C15 — No implementation or compliance certification implied | HOS-009-AR-003-06, -21 | Mapped; approval boundary remains explicit and no implementation/compliance claim is made. |
+
+**HOS-009 result:** All 15 acceptance criteria now have explicit RTM trace paths. This is **criterion traceability demonstrated**, not criterion acceptance. C2, C13, and C14 remain blocked by ADR-HOS-001 and unassigned authorities/owners. The remaining criteria lack attached acceptance evidence and remain Proposed/Pending. HOS-COV-002 therefore remains OPEN pending source-clause completeness review, authorized decisions, owner assignment, and evidence sufficiency.
+
+#### HOS-010 §21 — criterion-to-row crosswalk
+
+| Acceptance criterion | RTM rows | Traceability disposition |
+|---|---|---|
+| C1 — Interface producer, consumer, owner, purpose, classification | HOS-010-AR-001-06 | Mapped; no approved interface inventory or owner assignments attached. |
+| C2 — Source-of-truth ownership and no direct cross-service DB access | HOS-010-AR-001-01, HOS-010-AR-003-22 | Mapped; actual component ownership still requires exact-revision audit. |
+| C3 — Preserve C-69 API governance | HOS-010-AR-001-11 | Mapped; conformance evidence Pending. |
+| C4 — Authentication distinct from purpose-scoped authorization | HOS-010-AR-003-21 | Mapped; security/contract tests Pending. |
+| C5 — Current, fail-closed permission evaluation | HOS-010-AR-002-01, -05, -06 | Mapped; ADR-HOS-001 and authoritative permission API remain unresolved. |
+| C6 — Source lifecycle and derived-result invalidation | HOS-010-AR-002-02, -03, -07 through -09 | Mapped; no event/consumer contract tests or runtime evidence. |
+| C7 — Event identity/version/order/duplicates/replay | HOS-010-AR-001-12 through -14 | Mapped; transport/broker choice and event contract evidence remain deferred. |
+| C8 — Idempotency prevents duplicate effects | HOS-010-AR-003-01, -10 through -12 | Mapped; operation-specific key scope, storage, retention, and tests remain unapproved. |
+| C9 — Timeout, cancellation, retry, reconciliation, unknown outcomes | HOS-010-AR-003-03, -13 through -15, -14 | Mapped; recovery ownership and adapter capability evidence remain Pending. |
+| C10 — Immediate withdrawal fence independent of prior reconciliation | HOS-010-AR-003-05, -16 | Mapped; ADR-HOS-001/003 remain open and no ordering implementation is selected. |
+| C11 — Receipt bound to exact release attempt and permission epoch | HOS-010-AR-003-06 through -08, -17, -18 | Mapped; no selected adapter or verifiable receipt evidence exists. |
+| C12 — Adapter unable to enforce fence/receipt cannot perform protected release | HOS-010-AR-003-17, -20; HOS-010-AR-004-08 | Mapped; adapter eligibility is a normative fail-closed gate, not a verified runtime property. |
+| C13 — Distinguish source/configuration/runtime/contract/end-to-end evidence | HOS-010-AR-004-05, -06 | Mapped; no higher verification level is claimed. |
+| C14 — Preserve TECO independence absent explicit approved boundary | HOS-010-AR-004-09 | Added as a separately reviewable boundary obligation; negative integration-path evidence Pending. |
+| C15 — Named owners for unresolved ownership/operations before implementation | HOS-010-AR-004-01, -02, -10 | Mapped; named accountable authorities and operational owners remain TBD, so criterion is not satisfied. |
+| C16 — No implementation authorization implied | HOS-010-AR-004-03, -04 | Mapped; no implementation authorization is granted. |
+
+**HOS-010 result:** All 16 acceptance criteria now have explicit RTM trace paths. This is **criterion traceability demonstrated**, not criterion acceptance. C1, C5, C9–C12, and C15 remain blocked by unassigned ownership, unresolved ADRs, deferred adapter/transport decisions, and absent evidence. HOS-COV-003 remains OPEN pending complete source-clause/failure-table/open-decision crosswalk and evidence sufficiency review.
+
+#### RTM v0.9 structural recheck
+
+- Added five atomic requirements: HOS-009 +3 and HOS-010 +2.
+- Current RTM total: **626 atomic rows**, 626 unique IDs, 36 parent lineage anchors.
+- HOS-009 now has 54 atomic rows; HOS-010 has 56 atomic rows.
+- All atomic rows remain in the main register with eight data columns; all remain Proposed; owners remain TBD; acceptance evidence remains Pending.
+- Parent-child lineage lists were updated for HOS-009-RQ-001, HOS-009-RQ-003, and HOS-010-RQ-004.
+- Structural re-fetch and uniqueness check are recorded separately; the RTM remains a proposed inventory, not completed verification.
+- No provider, consent authority, recovery owner, transport adapter, event-order model, or implementation option was selected. ADR-HOS-001/002/003 remain open.
+- No tests, preflight, CI, runtime, adapter, usability, accessibility, or release verification were run.
+
+**Disposition:** HOS-COV-002 and HOS-COV-003 are improved to acceptance-criterion traceability demonstrated, but remain OPEN. Internal readiness remains **0/12**. The next pass must perform the same criterion-level crosswalk and compound-row/source-clause audit for the other ten documents, then conduct a unified twelve-document consistency and evidence-sufficiency review. The independent third-party review remains deferred until internal readiness reaches 12/12.
