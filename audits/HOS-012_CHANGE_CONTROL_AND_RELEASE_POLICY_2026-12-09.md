@@ -5,6 +5,8 @@
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
+> **Predecessor:** None — initial draft  
+> **Effective Approval Record:** None — pending explicit owner approval  
 > **Implementation Authorization:** None
 
 ## 1. Purpose
