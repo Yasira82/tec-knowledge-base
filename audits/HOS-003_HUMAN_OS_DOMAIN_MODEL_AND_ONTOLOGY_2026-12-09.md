@@ -329,6 +329,8 @@ The following relationship names are descriptive candidates, not an approved clo
 | reflects_on | Reflection → Event / Action / Outcome | Identifies subject of reflection |
 | followed_up_by | Selected Step / Action → Follow-up Reference | Connects later evidence |
 
+**Evidence-assessment alignment with HOS-004:** The supports, contradicts, and related rows above are semantic descriptions of how information may relate to a bounded claim or interpretation; they do not prescribe persistent graph edges or a direct mutable relationship from an input Evidence Reference to a future output. Where an analytical method evaluates evidence against a produced statement, HOS-004 governs the operational semantics: the assessment is a run-produced association identifying the specific Analysis Run, output statement, input Evidence Reference, scope, and relationship. It is distinct from input lineage and must not create a circular dependency. The catalogue's Claim label is a generic semantic target for a bounded statement, not an additional canonical entity type. Likewise, HOS-004's Derived Statement is an umbrella term for an output whose canonical semantic type remains Observation, Pattern, or Interpretation as defined in this ontology; it does not create a competing ontology type. Implementations must preserve these distinctions and must not infer that a missing assessment means contradiction or non-support.
+
 No relationship is approved as a database relation or event contract. Cardinality, temporal validity, deletion behavior, and referential integrity remain to be specified.
 
 ## 9. Historical Human DNA Graph reconciliation
