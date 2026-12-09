@@ -1,7 +1,7 @@
 # TEC Life — System Integration & API Contracts
 
 > **Document ID:** HOS-010  
-> **Version:** 0.3  
+> **Version:** 0.4  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
 > **Date:** 2026-12-09  
@@ -352,9 +352,9 @@ Do not claim successful integration based only on a route, service registration,
 | Consumer timeout | Preserve pending/unknown until reconciled |
 | Event arrives out of order | Apply version/order guard; do not regress authoritative state |
 | Source deletion/withdrawal event | Invalidate dependent eligibility and block current-use serving |
-| Transport receipt missing | Preserve EGRESS_OUTCOME_UNKNOWN; no new release identity retry |
+| Transport receipt missing or not durably queryable | Preserve EGRESS_OUTCOME_UNKNOWN; no new release identity retry; keep protected handoffs blocked for the affected scope |
 | Adapter cannot enforce fence | Protected release disabled; withdrawal remains independently effective |
-| Audit sink unavailable | Apply operation-specific approved policy; do not claim audit persisted |
+| Terminal-outcome commit unavailable after transport attempt | Preserve original attempt as EGRESS_OUTCOME_UNKNOWN; recover same attempt from durable receipt/equivalent evidence; do not claim terminal outcome persisted |
 | TECO endpoint encountered | No implicit call; require separately approved boundary (none is defined here) |
 
 ## 18. Dependencies and downstream handoffs
@@ -396,7 +396,7 @@ Do not claim successful integration based only on a route, service registration,
 | Stale permission cache | Unauthorized processing | Authoritative checks and fencing epochs |
 | Event reordering restores deleted/withdrawn data | Eligibility regression | Monotonic version/order checks |
 | Retry duplicates an action | Duplicate external effect | Idempotency and stable attempt identity |
-| Adapter lacks verifiable receipt | Unresolvable egress ambiguity | Disable protected release on that adapter |
+| Adapter lacks durable/queryable verifiable receipt or equivalent recovery contract | Unresolvable egress ambiguity | Disable protected release on that adapter |
 | Withdrawal waits for reconciliation | User right delayed | Immediate independent fence and acknowledgement |
 | API version drift | Producer/consumer incompatibility | C-69 versioning and contract tests |
 | Logs expose sensitive content | Privacy breach | Content-free observability and access controls |
@@ -416,7 +416,10 @@ HOS-010 is ready for owner review only when:
 - [ ] Idempotency rules prevent duplicate decisions, actions, and external effects.
 - [ ] Timeout, cancellation, retry, and reconciliation semantics preserve unknown outcomes.
 - [ ] Withdrawal fencing and acknowledgement are immediate and independent of prior-egress reconciliation.
-- [ ] Transport acceptance receipts are bound to exact release attempts and permission epochs.
+- [ ] Transport acceptance receipts (or equivalent recovery evidence) are durable, queryable, verifiable, idempotently correlatable, and bound to the exact release attempt, permission scope, and fencing epoch.
+- [ ] Final fencing validation, transport boundary acceptance/rejection, and durable terminal-outcome commit are serialized by the same logical ordering authority for resolved handoffs.
+- [ ] Crash recovery reconciles the original attempt under the same ordering authority and never creates a replacement release identity while the prior outcome is unresolved.
+- [ ] Actual boundary-event ordering proof is represented separately from later durable reconciliation-commit chronology.
 - [ ] An adapter unable to enforce the fence/receipt contract cannot perform protected release.
 - [ ] Observability distinguishes source, configuration, runtime, contract, and end-to-end verification.
 - [ ] TECO remains independent unless a separate explicit decision authorizes a boundary.
@@ -426,7 +429,7 @@ HOS-010 is ready for owner review only when:
 ## 22. Approval record
 
 **Document:** HOS-010  
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
@@ -435,6 +438,8 @@ HOS-010 is ready for owner review only when:
 - [ ] Permission, source lifecycle, and invalidation contracts accepted.
 - [ ] Idempotency, ordering, retry, and failure semantics accepted.
 - [ ] Egress/withdrawal and transport receipt contract accepted.
+- [ ] Serialized terminal-outcome commit, durable/queryable receipt, and same-attempt recovery contract accepted.
+- [ ] Boundary-event ordering proof is distinguished from reconciliation-commit chronology.
 - [ ] C-69 alignment and verification levels accepted.
 - [ ] Operational owners and unresolved decisions assigned.
 - [ ] HOS-008 UX and HOS-011 decision-record handoffs accepted; HOS-012 verification-evidence gate acknowledged.
