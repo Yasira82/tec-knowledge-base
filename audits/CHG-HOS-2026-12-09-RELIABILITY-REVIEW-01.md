@@ -103,3 +103,11 @@ Until the required approvals and evidence are recorded, this change remains **PR
 - Structural check: 280 unique atomic rows, 36 parent lineage groups, eight columns per row, all Proposed; owners remain TBD and acceptance evidence remains Pending.
 - The HOS-004 coverage finding remains open pending a second independent review. ADR-HOS-003 remains unresolved; no event/commit chronology model was selected.
 - No tests, preflight, CI, runtime transport, serving-time eligibility, or UX validation were executed.
+
+### HOS-004 second-pass coverage audit — 2026-12-09
+
+- Re-read HOS-004 v0.6 and cross-checked the expanded 280-row RTM against §§4–19, including the detailed §10.3 withdrawal/egress contract, concurrency cases, failure table, open decisions, approval boundary, and all 25 §16 acceptance scenarios.
+- Recorded 17 additional coverage gaps in `HOS-001_TO_HOS-012_RTM_COVERAGE_REVIEW_2026-12-09.md`; HOS-COV-001 remains BLOCKER / NOT CLOSED.
+- This second pass was performed by the same assistant/review workflow. It is not an independent third-party review and does not satisfy the independent-review gate.
+- PR #310 description corrected to 280 Proposed atomic rows and updated with the second-pass disposition. No rows were approved or verified; owners remain TBD and evidence remains Pending.
+- No runtime tests, preflight, CI, UX validation, transport-adapter tests, or implementation work were performed. ADR-HOS-003 remains unresolved.
