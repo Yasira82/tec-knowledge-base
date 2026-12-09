@@ -1,4 +1,4 @@
-# TEC Life — HOS-001 to HOS-012 Requirement Traceability Matrix
+| HOS-004-AR-003-01 | HOS-004-RQ-003 | HOS-004 §13–§19 | Separate inspected implementation facts from proposed architecture and runtime claims. | TBD — accountable owner/role assignment required | Source audit, failure-mode review, and reconciliation-order scenarios | Pending — no acceptance evidence attached | Proposed |
 
 > **Artifact type:** Governance companion register (not an additional HOS specification)  
 > **Version:** 0.5  
