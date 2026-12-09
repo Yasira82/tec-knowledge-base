@@ -1,7 +1,7 @@
 # TEC Life — Evidence & Provenance Architecture
 
 **Document ID:** HOS-004  
-**Version:** 0.5  
+**Version:** 0.6  
 **Date:** 2026-12-09  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
@@ -673,7 +673,7 @@ These are acceptance scenarios for a later test specification, not evidence that
 ## 19. Approval and authorization boundary
 
 **Document:** HOS-004  
-**Version:** 0.5  
+**Version:** 0.6  
 **Status:** DRAFT — ARCHITECTURAL SPECIFICATION  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
