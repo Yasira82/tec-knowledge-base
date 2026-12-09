@@ -3,8 +3,8 @@
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
-> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.2  
-> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2076 atomic rows; 36 parent lineage groups  
+> **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.3  
+> **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2154 atomic rows; 36 parent lineage groups  
 > **Review status:** **NOT READY — normative coverage is incomplete / not yet demonstrated**  
 > **Implementation authorization:** None
 
@@ -998,3 +998,28 @@ No schema, API, service, runtime, solver, UX, or implementation verification is 
 All three ADRs remain **PROPOSED**. No consent authority, recovery owner, ordering representation, or implementation decision is selected. Internal readiness remains 0/12.
 
 **Structural re-fetch:** RTM main register contains 2076 rows, 2076 unique IDs, 37 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, deployment, or implementation authorization is claimed.
+
+
+### HOS-COV-011 — HOS-012 source-clause audit and RTM v2.3 (2026-12-09)
+
+**Source inspected:** HOS-012 v0.2 §§1–12 (152 lines). **RTM baseline:** v2.2, 2,076 rows. **Remediation:** 78 new atomic rows; HOS-012 now has 115 rows; RTM v2.3 has 2,154 rows total.
+
+| Source area | RTM v2.3 coverage | Source-level disposition |
+|---|---|---|
+| §2 — scope and self-amendment | HOS-012-AR-001-11..15; HOS-012-AR-003-16..20 | All governed artifact classes and special self-amendment controls are traceable. HOS-012 cannot self-approve; authority/reviewer absence leaves amendment proposed/ineffective; prior versions and approval records remain retrievable. |
+| §3 — six change classes | HOS-012-AR-001-16..22 | Editorial, non-material specification, material architecture, data/security/privacy, operational/release, and emergency classes are individually mapped, including strictest-applicable-control rule. |
+| §4 — material change record | HOS-012-AR-001-23..33 | Unique ID, author/date/status, problem/outcome, classification/rationale, affected artifacts, impact, alternatives/risks/dependencies, test/evidence owner, rollback, approvers, and release authority are individually mapped. |
+| §5 — eight impact dimensions | HOS-012-AR-002-20..27 | Architecture, data, privacy/consent, security/reliability, UX, integration, operations, and verification are individually traceable; unknown impact remains unknown. |
+| §6 — approval gates | HOS-012-AR-002-28..33 | Domain owner, ADR, security/privacy/data, implementation authorization, release authority, and blocked-unresolved-authority gates are separate. Mergeability/CI/READY do not substitute for approval. |
+| §7 — validation/release readiness | HOS-012-AR-002-34..41 | Traceability, automated/regression tests, schema/migration/backup/restore, API/integration, security/privacy/consent, UX/accessibility, operational preflight/rollback, residual risk, and evidence metadata/environment limitations are mapped. |
+| §8 — release controls | HOS-012-AR-002-42..48 | Approved change/ADR IDs, exact commits/build/environment, migration/configuration, prechecks/approvals, rollout/monitoring, stop/rollback/operator, post-release verification/incidents, and no unverified assumptions are separate. |
+| §9 — rollback/hotfix/incident | HOS-012-AR-003-09..15 | Rollback/forward-fix/containment, safe/destructive/compensating migration, named emergency authority/minimum scope, retrospective review/HOS reconciliation, preserved change history, and already-processed/egressed data impact are individually mapped. |
+| §10 — document/version control | HOS-012-AR-003-16..22 | Version increment/change record, independent review, policy-authority approval, proposed/ineffective status if authority missing, ADR links, preserved history, consistent cross-document references, and PR description content are separately traceable. |
+| §11 — six governance decisions | HOS-012-AR-003-23..28 | Architecture/domain owners, release/emergency authority, separation of duties, evidence thresholds, environment-specific controls, and evidence retention/location remain open with individual rows. |
+| §12 — six approval checks | HOS-012-AR-003-29..34 | Change classes, change record, impact dimensions, approval/release gates, validation/rollback, authority assignments, and policy-only authorization boundary are individually mapped. |
+
+**HOS-COV-011 disposition:** The original missing change-record and release-record fields, impact dimensions, approval separation, evidence metadata, rollback classes, and emergency-change controls now have item-level trace paths. This does **not** close the finding.
+
+**Remaining blockers:** (1) name architecture owner, domain approvers, release authority, emergency incident authority, and independent reviewer/policy authority for HOS-012 amendments; (2) define evidence thresholds by change class; (3) define environment-specific release/rollback controls; (4) assign separation-of-duties requirements; (5) decide retention period/location for change/release evidence; (6) independently review HOS-012 self-amendment safeguards and ensure no self-approval; (7) explicit policy-owner acceptance remains pending. HOS-COV-011 remains **OPEN — SOURCE TRACEABILITY REMEDIATED; GOVERNANCE AUTHORITIES, EVIDENCE THRESHOLDS, ENVIRONMENT CONTROLS AND POLICY APPROVAL PENDING**.
+
+**Structural re-fetch:** RTM main register contains 2154 rows, 2154 unique IDs, 37 parent lineage groups, 0 malformed/status/owner/evidence rows, and 0 parent-child mismatches. There are 37 parent groups: 36 original anchors plus HOS-011-RQ-003. All rows remain Proposed; owners TBD; acceptance evidence Pending. No tests, preflight, CI, runtime, release, deployment, migration, rollback, or implementation authorization is claimed.
