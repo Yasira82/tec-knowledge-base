@@ -40,12 +40,12 @@ This document does not select service topology, endpoint paths, message broker, 
 | C-69 API Contracts Governance | Platform API response, versioning, breaking-change, idempotency, error, authorization, and deprecation rules |
 | C-17 Data Privacy, Retention & Compliance | Data classification, consent authority, data rights, retention, and cross-service sharing constraints |
 | HOS-002 v0.5 | System inventory and cross-system boundaries; route/service existence does not prove integration |
-| HOS-003 v0.2 | Canonical semantic types and relationship boundaries |
-| HOS-004 v0.5 | Evidence lineage, eligibility, invalidation, release/withdrawal ordering, transport receipts |
-| HOS-005 v0.1 | Lifecycle transitions and human-choice semantics |
-| HOS-006 v0.1 | Logical engine responsibilities and input/output boundaries |
-| HOS-007 v0.1 | OR run/result and solver-status semantics |
-| HOS-009 v0.1 | Permission, withdrawal, deletion, retention, audit, and operator-governance policy |
+| HOS-003 v0.3 | Canonical semantic types and relationship boundaries |
+| HOS-004 v0.6 | Evidence lineage, eligibility, invalidation, release/withdrawal ordering, transport receipts |
+| HOS-005 v0.2 | Lifecycle transitions and human-choice semantics |
+| HOS-006 v0.2 | Logical engine responsibilities and input/output boundaries |
+| HOS-007 v0.2 | OR run/result and solver-status semantics |
+| HOS-009 v0.2 | Permission, withdrawal, deletion, retention, audit, and operator-governance policy |
 
 All HOS sources remain drafts pending explicit owner approval. Where HOS-010 and C-69 appear to conflict, C-69 or the applicable higher-authority platform rule prevails until an authorized change is approved.
 
