@@ -1267,7 +1267,7 @@ No implementation, adapter, runtime, contract test, preflight, CI, deployment, o
 
 ## HOS-010 v0.5 second-pass remediation and cross-document reconciliation — 2026-12-09
 
-**Review scope:** HOS-010 v0.5 §§13.1–13.11, 17, 21–22; HOS-004 v0.6 §10.3 including metadata and concurrency cases (a)–(m); HOS-009 v0.3 §§8.3–8.4; HOS-011 ADR-HOS-001/002/003; RTM v2.8 rows HOS-010-AR-002-58..85; and CR-HOS-010-2026-12-09-001 follow-on amendment.
+**Review scope:** HOS-010 v0.5 §§13.1–13.11, 17, 21–22; HOS-004 v0.6 §10.3 including metadata and concurrency cases (a)–(m); HOS-009 v0.3 §§8.3–8.4; HOS-011 ADR-HOS-001/002/003; RTM v2.9 rows HOS-010-AR-002-58..86; and CR-HOS-010-2026-12-09-001 follow-on amendment.
 
 **Review type and limitation:** Internal source-to-source reconciliation by the same workflow. It is not independent sign-off, adapter feasibility proof, test execution, or owner acceptance.
 
@@ -1330,3 +1330,18 @@ Corrected in RTM v2.8:
 **Disposition:** The thirteen-case HOS-004/HOS-010/RTM traceability gap is remediated at draft-text and mapping level. It is not implementation evidence and does not close HOS-XDOC-002 or HOS-COV-003. HOS-XDOC-001 remains OPEN/BLOCKER. HOS-XDOC-002 remains OPEN pending independent review, selected-adapter feasibility evidence, contract/negative-path tests, and owner acceptance. Internal readiness remains **0/12**; third-party review remains deferred.
 
 No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, or implementation authorization was executed or granted.
+
+
+## HOS-009/HOS-010 post-withdrawal processing parity — RTM v2.9 — 2026-12-09
+
+**Finding:** HOS-009 v0.3 §8.3 requires both new protected processing and final handoffs to be denied after the authoritative withdrawal fence. HOS-010 v0.5 §13.2 previously stated the final-handoff prohibition but did not explicitly state that no new protected processing may begin after the fence. This was a cross-document omission, separate from the in-flight processing cases.
+
+**Correction:** HOS-010 §13.2 now explicitly denies new protected processing and final handoffs after the fence, requires cancellation/suppression of in-flight processing/results where possible, and requires stale-token rejection at the final boundary. HOS-010 §13.11 adds a distinct `New protected processing requested after fence` state: reject before protected source reads/processing, do not mint a new eligible token, and fail closed.
+
+**Traceability:** RTM v2.9 adds `HOS-010-AR-002-86` with source references to HOS-010 §§13.2/13.11 and HOS-009 §8.3. `HOS-010-RQ-002` now has 86 children. RTM recount: **2,261 atomic rows**, **2,261 unique IDs**, zero duplicates, 37 parent groups, exact parent-child membership. HOS-010 now has 304 atomic rows. All remain Proposed; owners TBD; evidence Pending.
+
+**Cross-document result:** HOS-004 v0.6 §10.3, HOS-009 v0.3 §§8.3–8.4, and HOS-010 v0.5 §§13.2/13.8–13.11 now express consistent withdrawal fencing, new-processing denial, in-flight handling, receipt/order evidence, and case-level concurrency mapping. HOS-011 ADR-HOS-001/002/003 remain PROPOSED; HOS-012 v0.2 remains DRAFT with no effective approval record.
+
+**Disposition:** The identified post-withdrawal processing omission is corrected in draft text and traceability. It does not close HOS-XDOC-001, HOS-XDOC-002, or HOS-COV-003. Independent review, named authority/recovery owners, adapter feasibility evidence, contract/negative-path tests, and owner acceptance remain outstanding. Internal readiness remains **0/12**; third-party review remains deferred.
+
+No tests, adapter, CI, preflight, runtime, deployment, production behavior, owner approval, ADR acceptance, implementation authorization, or release authorization was executed or granted.
