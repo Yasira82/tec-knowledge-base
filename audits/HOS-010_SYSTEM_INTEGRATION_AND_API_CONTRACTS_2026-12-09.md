@@ -256,7 +256,7 @@ HOS-004 defines the required technology-neutral egress/withdrawal reliability mo
 
 The withdrawal contract must:
 1. commit the authoritative fence immediately;
-2. deny new protected handoffs after the fence;
+2. deny any new protected processing and final handoffs after the fence; cancel or suppress in-flight processing/results where possible; reject stale eligibility tokens at the final boundary;
 3. acknowledge withdrawal after the fence is durable;
 4. preserve a prior ambiguous attempt as `EGRESS_OUTCOME_UNKNOWN`;
 5. expose pending reconciliation separately from withdrawal effectiveness;
@@ -395,6 +395,7 @@ If transport acceptance is verifiably first, record the proven boundary-event re
 HOS-009 §8.4 in-flight states map to these integration outcomes:
 
 | HOS-009 state / condition | Required HOS-010 integration behavior | Evidence / user-facing boundary |
+| New protected processing requested after fence | Reject before protected source reads/processing; do not mint a new eligible token; fail closed. | Fence/epoch check and denied-processing record. |
 |---|---|---|
 | Not yet released | Cancel or suppress processing/result after the durable fence where possible; deny final handoff. | Cancellation/suppression result; withdrawal acknowledgement only after durable fence. |
 | Processing in progress, no final handoff | Prevent new protected handoff; discard or invalidate result as policy requires; stale token fails final check. | Final-boundary denial and invalidation reference. |
