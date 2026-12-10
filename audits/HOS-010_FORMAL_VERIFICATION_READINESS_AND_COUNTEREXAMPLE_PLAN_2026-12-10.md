@@ -37,15 +37,16 @@ HOS-003 source content was not opened and remains outside this review. No claim 
 
 ## 2. Verification vocabulary and proof obligations
 
-### 2.1 Three independent event facts
+### 2.1 Event facts and durable commits
 
-The model must keep these facts distinct:
+The model must keep the following facts distinct:
 
 - **F — Fence commit:** the authoritative withdrawal restriction becomes durable and effective for one permission scope.
-- **B — Boundary event:** the exact protected attempt is accepted at the defined Server Egress Boundary, or is affirmatively rejected before crossing it.
-- **R — Reconciliation commit:** the later durable record of the established outcome and evidence.
+- **B — Boundary event:** the factual acceptance or affirmative rejection of the exact protected attempt at the defined Server Egress Boundary.
+- **C — Terminal-outcome commit:** the durable commit of a conclusive attempt outcome (`EGRESS_CROSSED` or `RELEASE_SUPPRESSED`). For a normal resolved handoff, C is part of the same logical serialization contract as final validation and B.
+- **R — Recovery/reconciliation commit:** the later durable resolution record for an attempt whose boundary outcome or F/B relation was previously unresolved. During recovery, R may atomically include C once evidence becomes conclusive; this relationship must be modeled explicitly rather than assuming C and R are always identical or always separate transactions.
 
-The order of R must never be substituted for the event order between F and B.
+Neither C nor R commit chronology proves the original event order between F and B. A model must preserve the actual B fact even when its policy disposition is a contract violation.
 
 ### 2.2 Property classes
 
@@ -73,8 +74,15 @@ The eventual formal model should declare, at minimum, the following abstract var
 | `boundaryOrder[attempt]` | NOT_APPLICABLE, BEFORE_FENCE, AFTER_FENCE, UNRESOLVED | Ordering authority / proof representation |
 | `fenceEvent[scope]` | F event identity and durable status | Fence identity and persistence semantics |
 | `boundaryEvent[attempt]` | B event identity, if proven | Adapter event identity and assurance level |
+| `finalValidation[attempt]` | Whether final same-attempt/scope/purpose/epoch validation occurred and its authority result | Exact serialization/linearization point TBD |
+| `protectedProcessing[scope]` | Whether protected reads/processing are permitted or blocked | Entry-point coverage and policy scope TBD |
+| `queueDisposition[attempt]` | Not queued, pending, cancelled, drained-to-boundary, unknown | Queue semantics and cancellation proof TBD |
+| `withdrawalAckState[scope]` | Not requested, unconfirmed, effective/status-ready, delivery-pending, delivered | Durable-fence vs acknowledgement-channel semantics |
 | `reconciliationState[attempt]` | NOT_REQUIRED, PENDING, RESOLVED, UNRESOLVABLE | Recovery and escalation authority |
 | `terminalOutcome[attempt]` | None, EGRESS_CROSSED, RELEASE_SUPPRESSED | Atomicity and uniqueness enforcement |
+| `terminalCommit[attempt]` | Whether C and its durable commit reference exist | Relationship to serialized boundary operation TBD |
+| `reconciliationCommit[attempt]` | Whether R and its durable commit reference exist | Whether recovery commits C and R atomically TBD |
+| `complianceDisposition[attempt]` | COMPLIANT, CONTRACT_VIOLATION, UNRESOLVED | Must not erase factual boundary outcome |
 | `receiptBinding[receipt]` | Attempt, scope, epoch, adapter/version binding | Authenticity, key lifecycle, replay domain |
 | `evidenceSet[attempt]` | Opaque evidence references and integrity metadata | Retention, completeness, privacy review |
 | `authorityAvailability` | Available, unavailable, partitioned, ambiguous | Failure detector and consistency model |
@@ -92,8 +100,8 @@ All expressions in this section are **candidate sketches**, not executable synta
 | ID | Candidate property / assertion | Class | Required assumptions / state | Minimum counterexample to search for |
 |---|---|---|---|---|
 | **INV-01 Monotonic fence** | For each scope, once F is committed at epoch e+1, no later state may restore an older epoch or PERMITTED(e). A later grant, if policy permits, must be a distinct authorized epoch transition. | Safety / integrity | `permissionEpoch`, `permissionState`, durable F, authorized grant transition | **CE-01:** F commits at E1; delayed stale authority response or replay restores E0/PERMITTED; a new attempt is accepted under E0. |
-| **INV-02 No post-fence handoff** | No B for a revoked permission epoch may be ordered after F for the same scope. A proven B-after-F is a violation, never a successful normal outcome. | Safety | `F`, `B`, `boundaryOrder`, scope and epoch binding, approved ordering relation | **CE-02:** final check reads E0; F commits E1; adapter accepts the old attempt after F; system reports EGRESS_CROSSED. |
-| **INV-03 Final validation** | Every accepted B has a preceding final-boundary validation for the same attempt, scope, purpose, and current epoch, serialized under the approved ordering contract. | Safety / integrity | Attempt identity, scope/purpose, token epoch, final validation event, B event | **CE-03:** initial eligibility check passes; no final check occurs (or final check is for a different scope/attempt); B is accepted. |
+| **INV-02 No post-fence handoff** | Under the approved authority/adapter contract, no compliant B may be ordered after F for the revoked epoch. If a fault-injected adapter nevertheless accepts after F, preserve the factual B/EGRESS_CROSSED event and independently mark CONTRACT_VIOLATION. | Safety under declared adapter assumptions; fault-injection property | `F`, `B`, `boundaryOrder`, scope/epoch, adapter-contract assumption, `complianceDisposition` | **CE-02:** final check reads E0; F commits E1; adapter accepts the old attempt after F; record factual crossing plus CONTRACT_VIOLATION. |
+| **INV-03 Final validation** | Every compliant accepted B has a preceding final-boundary validation for the same attempt, scope, purpose, and current epoch. If B is observed without that validation, preserve the factual crossing and mark a validation/contract violation; do not convert it to suppression. | Safety / integrity; fault-injection property | Attempt identity, scope/purpose, token epoch, `finalValidation`, B event, `complianceDisposition` | **CE-03:** initial eligibility passes; final validation is absent/mismatched; B is accepted; record factual crossing plus violation. |
 | **INV-04 Authorization is not egress** | Authorization, serialization, queue insertion, and local submission cannot alone set boundaryOutcome=ACCEPTED or terminalOutcome=EGRESS_CROSSED. | Safety / evidence integrity | Attempt lifecycle, boundary event, local-vs-boundary action distinction | **CE-04:** local send/queue action occurs; a shortcut transition marks EGRESS_CROSSED without a B receipt or boundary event. |
 | **INV-05 Evidence-backed crossing** | EGRESS_CROSSED implies authentic, durable, non-reusable evidence bound to exactly one attempt, scope, epoch, boundary, and adapter/version. | Integrity / safety | Receipt identity, authenticity predicate, binding fields, evidence provenance | **CE-05:** receipt for attempt A is replayed or rebound to attempt B; B becomes EGRESS_CROSSED without its own boundary acceptance. |
 | **INV-06 No false suppression** | RELEASE_SUPPRESSED implies authoritative affirmative proof of non-acceptance before B. Missing receipt, timeout, crash, absent log, or empty query alone leaves outcome UNKNOWN. | Safety / evidence integrity | Boundary negative evidence, observer completeness, positive control, UNKNOWN state | **CE-06:** process crashes after request; receipt is absent; system infers suppression although B may have been accepted. |
@@ -102,10 +110,10 @@ All expressions in this section are **candidate sketches**, not executable synta
 | **INV-09 Same-attempt recovery** | Recovery and retries for an unresolved outcome retain the original attempt identity; no replacement identity may bypass or duplicate the unresolved protected operation. | Safety / integrity | Immutable attempt ID, recovery state, operation/scope lineage | **CE-09:** attempt A becomes UNKNOWN; recovery creates attempt B and sends again before A is resolved. |
 | **INV-10 Single terminal outcome** | For each attempt, at most one terminal outcome is committed. Duplicate/replayed evidence is idempotent; conflicting evidence enters explicit conflict handling. | Safety / integrity | Terminal outcome map, receipt identity, deduplication and conflict state | **CE-10:** two workers process the same receipt concurrently and commit both SUPPRESSED and CROSSED (or two terminal events). |
 | **INV-11 Separate order and commit chronology** | R chronology cannot establish F/B order unless a separately approved protocol explicitly provides that implication. | Safety / epistemic integrity | Distinct F, B, R event facts; protocol proof relation | **CE-11:** B occurred before F but receipt arrives after F and R commits later; system sorts by R and falsely classifies B as after F—or the reverse. |
-| **INV-12 Scope isolation** | A fence or UNKNOWN condition affects the defined scope and its explicitly governed descendants only; unrelated scopes are not implicitly ordered or blocked. Cross-scope evidence must not authorize or suppress another scope. | Safety / isolation | Scope canonicalization, scope relation, per-scope epochs and attempts | **CE-12:** fence in scope S1 is incorrectly applied to unrelated S2, or receipt from S1 resolves an attempt in S2. |
+| **INV-12 Scope isolation** | A fence or UNKNOWN condition affects the canonical permission scope defined by the approved policy. Any propagation to related scopes must be explicit and modeled only after the scope relation is approved; unrelated scopes are not implicitly ordered or blocked. Cross-scope evidence must not authorize or suppress another scope. | Safety / isolation | Scope canonicalization, approved scope relation, per-scope epochs and attempts | **CE-16:** fence in scope S1 is incorrectly applied to S2, or receipt from S1 resolves an attempt in S2. |
 | **INV-13 Fail closed on authority loss** | If authority, scope, epoch, or final-boundary validation is unavailable or ambiguous, no protected processing/handoff is authorized. | Safety | Authority availability, scope resolution, token validation, final boundary | **CE-13:** authority is unavailable; cached grant or ambiguous scope is treated as current; protected processing or B proceeds. |
 | **INV-14 No recall claim** | A proven B before F remains a historical egress event. A later F cannot transition it to recalled, undone, or suppressed. | Safety / semantic integrity | B/F order, terminal outcome, user-facing state mapping | **CE-14:** B is proven BEFORE_FENCE; later withdrawal rewrites the attempt to SUPPRESSED or displays “recalled”. |
-| **INV-15 Privacy-minimal evidence** | Every persisted verification artifact is limited to approved opaque references and necessary proof metadata; source content, secrets, and unnecessary direct identifiers are absent. | Confidentiality / data minimization | Evidence schema, field allowlist, synthetic-data checks, retention rules | **CE-15:** evidence envelope stores raw protected payload, direct identifiers, or secret material to simplify debugging. |
+| **INV-15 Privacy-minimal evidence** | Once the evidence schema and field allowlist are approved, every persisted artifact conforms to the allowed-field/type constraints and excludes source content, secrets, and unnecessary direct identifiers. This is primarily a schema/type and data-inspection property, not a temporal state invariant. | Confidentiality / data minimization; static schema/property check | Approved evidence schema, field allowlist, synthetic-data checks, retention/access rules | **CE-15:** evidence envelope stores raw protected payload, direct identifiers, or secret material to simplify debugging. |
 
 ### 3.1 Cross-property checks
 
@@ -125,8 +133,8 @@ The following traces are minimum adversarial schedules for the first finite-stat
 | Trace | Minimal schedule | Expected model result | Invariants |
 |---|---|---|---|
 | **CE-01 Stale epoch resurrection** | Issue token at E0 → commit F/E1 → replay delayed E0 grant or stale authority snapshot → attempt handoff | Reject stale epoch; no transition back to PERMITTED(E0) | 01, 02, 03, 13 |
-| **CE-02 Post-fence acceptance** | Final validation at E0 → pause before B → commit F/E1 → adapter accepts using E0 | Model must expose a violation; compliant protocol must make this trace unreachable | 02, 03, 07, 13 |
-| **CE-03 Missing final validation** | Initial eligibility passes → queue/local submit → B accepted without a final same-attempt/scope/epoch check | Violation; no EGRESS_CROSSED accepted | 03, 04 |
+| **CE-02 Post-fence acceptance** | Final validation at E0 → pause before B → commit F/E1 → adapter accepts using E0 | Preserve boundaryOutcome=ACCEPTED and factual EGRESS_CROSSED; set boundaryOrder=AFTER_FENCE and CONTRACT_VIOLATION. This trace must be unreachable only under the approved compliant adapter/authority assumptions. | 02, 03, 07, 13 |
+| **CE-03 Missing final validation** | Initial eligibility passes → queue/local submit → B accepted without a final same-attempt/scope/epoch check | Preserve factual EGRESS_CROSSED; set validation/contract violation. Do not relabel the actual crossing as suppression or erase it. | 03, 04 |
 | **CE-04 Local action mistaken for B** | Serialize or enqueue → no boundary event → terminal state set to EGRESS_CROSSED | Violation; outcome remains NOT_ATTEMPTED or UNKNOWN as facts require | 04, 05 |
 | **CE-05 Receipt replay/cross-binding** | Receipt R(A) valid for attempt A → replay against attempt B or another scope/epoch | Reject replay/cross-binding; preserve B's actual outcome | 05, 10, 12 |
 | **CE-06 Missing receipt treated as suppression** | Submit attempt → crash/timeout → no receipt available → system writes RELEASE_SUPPRESSED | Violation; outcome must be UNKNOWN absent authoritative negative evidence | 06, 07 |
@@ -134,16 +142,18 @@ The following traces are minimum adversarial schedules for the first finite-stat
 | **CE-08 Withdrawal waits for R** | Prior attempt UNKNOWN → F commits → reconciliation worker unavailable → acknowledgement remains pending until R | Violation; effective-withdrawal acknowledgement is independent of R | 08 |
 | **CE-09 Replacement attempt while UNKNOWN** | Attempt A becomes UNKNOWN → client retries as B → B crosses before A resolves | Violation; preserve A and block replacement under affected scope | 09, 10 |
 | **CE-10 Double terminal commit** | Two recovery workers consume same receipt concurrently → each commits a different terminal outcome | Violation; at most one terminal outcome; conflict must be explicit | 05, 10 |
-| **CE-11 B vs R chronology inversion** | B accepted before F → receipt delayed → F commits → R commits after F → naive sort by R labels B after F | Keep B BEFORE_FENCE if protocol proves it; R remains later chronology | 07, 08, 11, 14 |
+| **CE-11 B vs commit chronology inversion** | B accepted before F → receipt delayed → F commits → terminal/reconciliation commit occurs after F → naive sort by C/R labels B after F | Keep B BEFORE_FENCE if protocol proves it; C/R remain later commit chronology | 07, 08, 11, 14 |
 | **CE-12 Crash after B before R** | B accepted → process crashes before R → F commits → restart queries original attempt | Acknowledge F immediately; preserve UNKNOWN until same-attempt evidence proves B/F order | 07, 08, 09, 11 |
 | **CE-13 Authority outage before F** | Authority unavailable → withdrawal requested → no durable fence proof → UI/API reports effective withdrawal | Violation; FENCE_UNCONFIRMED; no false acknowledgement; protected actions fail closed | 08, 13 |
 | **CE-14 Acknowledgement channel outage after F** | F commits durably → acknowledgement delivery fails → system rolls back or treats withdrawal as ineffective | Fence remains effective; acknowledgement delivery can be retried idempotently | 01, 08 |
 | **CE-15 Cancellation failure** | Queue item pending → F commits → cancellation fails → adapter may still accept | Do not infer suppression; block handoff if possible; otherwise UNKNOWN/violation if B occurs after F | 02, 06, 07, 13 |
 | **CE-16 Scope mix-up** | Attempt A belongs to S1; receipt or fence for S2 is applied to A | Reject cross-scope binding; preserve isolated scope state | 05, 10, 12 |
-| **CE-17 B-after-F contract violation** | F durable for S/E1 → adapter reports acceptance B for revoked E0 after F | Raise explicit security/contract violation; never normalize as normal EGRESS_CROSSED | 01, 02, 07, 14 |
+| **CE-17 B-after-F contract violation** | F durable for S/E1 → adapter reports acceptance B for revoked E0 after F | Preserve factual EGRESS_CROSSED and boundaryOrder=AFTER_FENCE; set CONTRACT_VIOLATION, retain receipt/evidence, and raise incident. Never relabel as suppression or present as compliant success. | 01, 02, 07, 14 |
 | **CE-18 Replay after terminal resolution** | Attempt A resolves → duplicate or delayed callback arrives → recovery worker tries second terminal transition | Idempotent no-op or explicit evidence conflict; no second terminal event | 05, 10 |
 | **CE-19 Authority outage after durable fence** | F already committed → authority becomes unavailable before receipt reconciliation → prior attempt queried | Withdrawal stays effective; attempt remains UNKNOWN/PENDING; no replacement release | 08, 09, 13 |
-| **CE-20 Event-order proof unavailable** | B acceptance is known → F is durable → no approved F/B order evidence exists → R commits | EGRESS_OUTCOME_UNKNOWN; do not infer order from clocks or R | 07, 11 |
+| **CE-20 Event-order proof unavailable** | B acceptance is known → F is durable → no approved F/B order evidence exists → C/R commits | Preserve boundaryOutcome=ACCEPTED but keep overall outcome EGRESS_OUTCOME_UNKNOWN; do not infer order from clocks or C/R | 07, 11 |
+| **CE-21 Lifecycle vocabulary collapse** | A later withdrawal or deletion request rewrites a proven prior B as suppressed/recalled, or API/UI merges withdrawal, deletion, and reconciliation into one state | Preserve prior egress as historical fact; keep withdrawal, deletion, and reconciliation states distinct; no recall claim | 08, 14, 15 |
+| **CE-22 Escalation path absent** | UNKNOWN persists past an approved trigger but no recovery owner/path exists; system silently resumes protected handoffs or marks case resolved | Keep UNKNOWN/UNRESOLVABLE, block affected-scope handoffs, retain governance blocker; do not invent an owner or resolution | 07, 09, 13 |
 
 ### 4.1 Required trace variants
 
@@ -208,7 +218,7 @@ Safety takes precedence over availability. The following are candidate liveness 
 |---|---|---|---|
 | L-01 Fence completion | A valid withdrawal request eventually reaches FENCE_COMMITTED or an explicit FENCE_UNCONFIRMED outcome. | Authority eventually responds or returns a definitive failure; request remains available. | No effective-withdrawal claim; protected operations fail closed. |
 | L-02 Acknowledgement delivery | After F is durable, acknowledgement/status eventually becomes observable. | Acknowledgement/status channel eventually recovers; durable status is queryable. | F remains effective even if delivery is delayed. |
-| L-03 UNKNOWN reconciliation | A recoverable UNKNOWN eventually resolves to crossed or suppressed. | Same-attempt query exists; evidence source recovers; proof is sufficient; recovery authority is assigned. | UNKNOWN/PENDING or UNRESOLVABLE persists; no unsafe retry. |
+| L-03 UNKNOWN reconciliation | If same-attempt evidence eventually becomes sufficient and the authorized recovery path remains available, the attempt eventually reaches a conclusive outcome. If evidence remains insufficient, the safe terminal disposition may remain UNKNOWN/UNRESOLVABLE with escalation; no liveness claim may force crossed or suppressed. | Same-attempt query exists; sufficient evidence eventually becomes available; recovery authority and process fairness are approved. | UNKNOWN/PENDING or UNRESOLVABLE persists; no unsafe retry or invented outcome. |
 | L-04 Escalation | An unresolved/unresolvable case eventually reaches an authorized recovery/escalation path. | Owner, escalation route, and deadline policy are assigned and operational. | Liveness cannot be claimed; owner gap remains blocking. |
 | L-05 Queue drainage | A queued attempt is eventually suppressed or safely handed off. | Queue/adapter/authority recover and final-boundary serialization is available. | Queue remains blocked/UNKNOWN; no stale handoff. |
 
@@ -242,15 +252,15 @@ The formal model must cover the EWG fixture suite without treating EWG cases as 
 | EWG-10 | Replay, delayed, reordered, conflicting receipt; CE-05/10/18 | Receipt binding, deduplication, conflict state |
 | EWG-11 | No retry/replacement for UNKNOWN; CE-09 | Scope-level protective block |
 | EWG-12 | Withdrawal independent of pending R; CE-08/19 | Independent fence and reconciliation state |
-| EWG-13a | Timeout/escalation; CE-07 | Policy parameter and escalation state |
+| EWG-13a | Timeout/escalation; CE-07/22 | Policy parameter and escalation state |
 | EWG-13b | Adapter outage during UNKNOWN; CE-19 | Adapter availability and same-attempt recovery |
-| EWG-13c | Missing/invalid receipt and escalation; CE-06/07 | Evidence validation and owner path |
+| EWG-13c | Missing/invalid receipt and escalation; CE-06/07/22 | Evidence validation and owner path |
 | EWG-14 | Metadata schema and privacy constraints; CE-05/16/20 | Evidence field allowlist and binding validation |
 | EWG-15 | Provisional token binding; CE-01/03 | Scope/purpose/operation/epoch token variables |
 | EWG-16 | No protected reads after F; CE-01/13 | Protected-processing transition and fence guard |
 | EWG-17a | Authority outage before F; CE-13 | FENCE_UNCONFIRMED and fail-closed processing |
 | EWG-17b | Acknowledgement channel outage after F; CE-14 | Durable fence independent of delivery channel |
-| EWG-18 | Withdrawal/deletion/reconciliation vocabulary; CE-14 | Distinct lifecycle and UI/API projection states |
+| EWG-18 | Withdrawal/deletion/reconciliation vocabulary; CE-21 | Distinct lifecycle and UI/API projection states |
 
 ### 7.2 HOS-004 §10.3 scenarios (a)–(m)
 
@@ -270,7 +280,7 @@ The formal model must instantiate each of the thirteen source scenarios as a nam
 | (j) | F must not wait for pending reconciliation R | EWG-12/13; CE-08/19 |
 | (k) | Authority unavailable before durable F; no false effective-withdrawal acknowledgement | EWG-06d/17a; CE-13 |
 | (l) | Authority/acknowledgement path failure after durable F; F remains effective | EWG-17b; CE-14 |
-| (m) | Distinguish withdrawal, deletion, prior egress, and reconciliation status; no recall claim | EWG-18; CE-14 |
+| (m) | Reconciliation timeout, adapter outage, missing receipt, and escalation; preserve UNKNOWN if unresolved | EWG-13a/13b/13c; CE-07/19/22 |
 
 If the authoritative source labels or semantics differ from this crosswalk, the discrepancy must be corrected against HOS-004 v0.6 §10.3 by the authorized owner. No source case is silently dropped or renamed.
 
@@ -280,7 +290,7 @@ Each stage has an explicit exit criterion. A stage remains **NOT STARTED**, **BL
 
 | Stage | Work required | Required evidence to mark complete | Current status |
 |---|---|---|---|
-| **G0 — Abstract contract review** | Resolve state vocabulary, F/B/R semantics, scope, transition guards, terminal outcomes, and assumptions against normative sources. | Approved abstract contract; issue log closed or dispositioned; named authority and reviewer acceptance. | BLOCKED — authorities and independent reviewers TBD |
+| **G0 — Abstract contract review** | Resolve state vocabulary, F/B/C/R semantics, factual boundary outcomes vs compliance disposition, scope, transition guards, terminal outcomes, and assumptions against normative sources. | Approved abstract contract; issue log closed or dispositioned; named authority and reviewer acceptance. | BLOCKED — review addendum completed; material semantics and authority/reviewer decisions remain open |
 | **G1 — Formal syntax/type-check** | Translate approved abstract model into selected formalism (e.g. TLA+ or PlusCal only if chosen); define types, constants, invariants, and actions. | Exact model source and tool/version; reproducible parser/type-check output; commit/hash. | NOT STARTED — formalism/tool not selected |
 | **G2 — Finite-state exploration** | Bound scopes, attempts, epochs, receipts, workers, and failure states; explore all declared interleavings within the finite abstraction. | Reproducible model configuration, state-space counts, tool output, bounds/limitations, hash. | NOT STARTED |
 | **G3 — Invariant checking** | Check INV-01..15 and cross-property assertions against all explored states. | Machine output per property; no unreviewed violations; reproducible command/configuration and model hash. | NOT STARTED |
@@ -343,7 +353,7 @@ The formal model must not select convenient values merely to make state-space ex
 
 ## 11. Current verification disposition
 
-- Formal model: **NOT CREATED / NOT EXECUTABLE** — only the companion abstract state-machine document and this plan exist.
+- Formal model: **NOT CREATED / NOT EXECUTABLE** — only the companion abstract state-machine document and this plan exist; this plan and the state-machine specification remain candidate documentation, not an executable formal model.
 - TLA+/PlusCal syntax/type-check: **NOT RUN**.
 - Finite-state exploration: **NOT RUN**.
 - INV-01..INV-15 model checking: **NOT RUN**.
