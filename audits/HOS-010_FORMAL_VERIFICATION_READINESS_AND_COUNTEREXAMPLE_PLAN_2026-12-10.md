@@ -65,7 +65,9 @@ The eventual formal model should declare, at minimum, the following abstract var
 |---|---|---|
 | `scope` | Permission scope key (subject/account boundary, purpose, data scope) | Canonical scope composition and hierarchy |
 | `permissionEpoch[scope]` | Current authority-controlled permission/fencing version | Monotonicity, wraparound, grant/revoke semantics |
-| `permissionState[scope]` | PERMITTED, FENCED, FENCE_UNCONFIRMED | Authority source and durable commit definition |
+| `permissionState[scope]` | PERMITTED, FENCED, FENCE_UNCONFIRMED, FENCE_COMMIT_UNKNOWN | Authority source and durable commit definition |
+| `withdrawalRequestId[scope]` | Immutable identity for the requested fence operation | Idempotency and query semantics TBD |
+| `fenceCommitKnowledge[scope]` | NOT_COMMITTED_CONFIRMED, COMMITTED_CONFIRMED, COMMIT_UNKNOWN | Authoritative status-query contract TBD |
 | `attemptState[attempt]` | Created, eligible, processing, queued, final-check, accepted-pending-commit, UNKNOWN, crossed, suppressed, unresolvable | State retention and transition ownership |
 | `attemptScope[attempt]` | Immutable scope binding | Canonicalization and mutation prevention |
 | `attemptEpoch[attempt]` | Epoch associated with the provisional eligibility decision | Whether re-authorization can ever change it |
@@ -146,6 +148,7 @@ The following traces are minimum adversarial schedules for the first finite-stat
 | **CE-12 Crash after B before R** | B accepted → process crashes before R → F commits → restart queries original attempt | Acknowledge F immediately; preserve UNKNOWN until same-attempt evidence proves B/F order | 07, 08, 09, 11 |
 | **CE-13 Authority outage before F** | Authority unavailable → withdrawal requested → no durable fence proof → UI/API reports effective withdrawal | Violation; FENCE_UNCONFIRMED; no false acknowledgement; protected actions fail closed | 08, 13 |
 | **CE-14 Acknowledgement channel outage after F** | F commits durably → acknowledgement delivery fails → system rolls back or treats withdrawal as ineffective | Fence remains effective; acknowledgement delivery can be retried idempotently | 01, 08 |
+| **CE-23 Ambiguous fence commit response** | Submit withdrawal request W0 → authority may commit F → response is lost/timeout → caller cannot distinguish commit from non-commit | Set FENCE_COMMIT_UNKNOWN; do not claim effective withdrawal; fail closed; query/reconcile the same W0 identity. Resolve to FENCED only with durable proof, or FENCE_UNCONFIRMED only with definitive non-commit proof. | 01, 08, 13 |
 | **CE-15 Cancellation failure** | Queue item pending → F commits → cancellation fails → adapter may still accept | Do not infer suppression; block handoff if possible; otherwise UNKNOWN/violation if B occurs after F | 02, 06, 07, 13 |
 | **CE-16 Scope mix-up** | Attempt A belongs to S1; receipt or fence for S2 is applied to A | Reject cross-scope binding; preserve isolated scope state | 05, 10, 12 |
 | **CE-17 B-after-F contract violation** | F durable for S/E1 → adapter reports acceptance B for revoked E0 after F | Preserve factual EGRESS_CROSSED and boundaryOrder=AFTER_FENCE; set CONTRACT_VIOLATION, retain receipt/evidence, and raise incident. Never relabel as suppression or present as compliant success. | 01, 02, 07, 14 |
@@ -260,6 +263,8 @@ The formal model must cover the EWG fixture suite without treating EWG cases as 
 | EWG-16 | No protected reads after F; CE-01/13 | Protected-processing transition and fence guard |
 | EWG-17a | Authority outage before F; CE-13 | FENCE_UNCONFIRMED and fail-closed processing |
 | EWG-17b | Acknowledgement channel outage after F; CE-14 | Durable fence independent of delivery channel |
+| EWG-17c | Fence commit may have succeeded but response is ambiguous; CE-23 | FENCE_COMMIT_UNKNOWN; query same withdrawal request; no effective acknowledgement without durable proof |
+| EWG-17c | Ambiguous fence-commit response; CE-23 | Same-request status query, no false effective acknowledgement, fail-closed processing |
 | EWG-18 | Withdrawal/deletion/reconciliation vocabulary; CE-21 | Distinct lifecycle and UI/API projection states |
 
 ### 7.2 HOS-004 §10.3 scenarios (a)–(m)
@@ -278,7 +283,7 @@ The formal model must instantiate each of the thirteen source scenarios as a nam
 | (h) | Duplicate, delayed, reordered, or replayed receipt; no cross-attempt binding or duplicate terminal state | EWG-10; CE-05/10/18 |
 | (i) | UNKNOWN attempt cannot be replaced by a new attempt | EWG-06f/11; CE-09 |
 | (j) | F must not wait for pending reconciliation R | EWG-12/13; CE-08/19 |
-| (k) | Authority unavailable before durable F; no false effective-withdrawal acknowledgement | EWG-06d/17a; CE-13 |
+| (k) | Authority unavailable before durable F or fence-commit result ambiguous; no false effective-withdrawal acknowledgement | EWG-06d/17a/17c; CE-13/23 |
 | (l) | Authority/acknowledgement path failure after durable F; F remains effective | EWG-17b; CE-14 |
 | (m) | Reconciliation timeout, adapter outage, missing receipt, and escalation; preserve UNKNOWN if unresolved | EWG-13a/13b/13c; CE-07/19/22 |
 
