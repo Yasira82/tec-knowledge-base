@@ -1,10 +1,10 @@
 # TEC Life — Change Control & Release Policy
 
 > **Document ID:** HOS-012  
-> **Version:** 0.2  
+> **Version:** 0.3  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
-> **Date:** 2026-12-09  
+> **Date:** 2026-12-10  
 > **Predecessor:** None — initial draft  
 > **Effective Approval Record:** None — pending explicit owner approval  
 > **Implementation Authorization:** None
@@ -114,6 +114,19 @@ Release must be staged where risk warrants. No release may rely on an unverified
 - Emergency changes may use an expedited path only under a named incident authority and minimum necessary scope.
 - Emergency changes must receive retrospective review, test/evidence completion, ADR updates where needed, and HOS document reconciliation.
 - A rollback does not erase the change history or the need to assess data already processed or externally handed off.
+
+### 9.1 Emergency-change policy-definition gap — OPEN / NOT EFFECTIVE
+
+The controls in this section are not yet a complete emergency-change procedure. The current draft permits an expedited path under a named incident authority and minimum necessary scope, followed by retrospective review, evidence completion, and document reconciliation. It does not yet define the following policy controls:
+
+1. **Non-waivable minimum baseline:** the minimum controls that must remain in force during every emergency change, including which controls cannot be waived and how any permitted exception is bounded and recorded.
+2. **Maximum retrospective completion window:** the maximum elapsed time allowed to complete independent retrospective review, required tests/evidence, ADR updates, and affected-document reconciliation. No numeric window is selected by this draft.
+3. **Missed-window escalation and containment:** the accountable escalation authority, notification path, containment/restriction of further changes or releases, decision record, and closure evidence when the maximum window is missed.
+
+The designated policy owner must decide whether these controls are specified in HOS-012 itself or in a mandatory, version-controlled emergency-change runbook governed by HOS-012. The decision must identify the emergency incident authority, retrospective reviewer independent of the change author/implementer, policy amendment authority, evidence-retention owner, effective deadlines, and escalation/containment consequences.
+
+**Until that policy decision is approved:** this subsection records an unresolved policy gap only. It does not create an effective emergency procedure, authorize a waiver, assign an incident authority, or approve any emergency change. HOS-012 remains DRAFT with no effective approval record.
+
 
 ## 10. Document and version control
 
