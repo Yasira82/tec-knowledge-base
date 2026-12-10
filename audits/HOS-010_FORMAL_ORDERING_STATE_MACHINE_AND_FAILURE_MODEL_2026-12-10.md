@@ -295,7 +295,7 @@ Effects, as one logical permission transition:
 - invalidate prior provisional tokens for future boundary decisions;
 - acknowledge effective withdrawal only after the durable fence commit.
 
-The transition does not wait for any prior attempt's R. If a prior attempt is unresolved, its state remains UNKNOWN/PENDING and the acknowledgement separately communicates that fact.
+The transition does not wait for any prior attempt's C or R. If a prior attempt is unresolved, its state remains UNKNOWN/PENDING and the acknowledgement separately communicates that fact.
 
 If the authority definitively cannot commit F, use `FENCE_UNCONFIRMED`; do not acknowledge effective withdrawal. If the commit result is ambiguous (for example, the response is lost after the request may have committed), use `FENCE_COMMIT_UNKNOWN`, query the same withdrawal request identity, and do not acknowledge effective withdrawal until durable F is confirmed. Protected processing and handoffs remain fail-closed in both states.
 
@@ -392,7 +392,7 @@ This sequence defines required logic, not a runnable algorithm or chosen impleme
 5. Determine boundary acceptance independently from event ordering.
 6. If F exists, determine B/F relation only from the approved ordering evidence.
 7. If acceptance is affirmatively absent and the evidence proves rejection before B, commit `RELEASE_SUPPRESSED`.
-8. If acceptance is proven and B/F relation is proven acceptable, commit `EGRESS_CROSSED` with separate event-order proof and R chronology.
+8. If acceptance is proven, preserve the factual `EGRESS_CROSSED` event. Record `COMPLIANT` only when the required B/F relation and final-validation contract are satisfied; if B is proven after F, record `CONTRACT_VIOLATION` and raise the incident. Keep the B/F event-order proof separate from C/R commit chronology.
 9. If acceptance is known but B/F relation remains unresolved, retain `EGRESS_OUTCOME_UNKNOWN`.
 10. If acceptance itself remains unresolved, retain `EGRESS_OUTCOME_UNKNOWN`.
 11. If evidence conflicts, preserve `EVIDENCE_CONFLICT` and escalate.
