@@ -1,10 +1,10 @@
 # TEC Life — Human OS Master Architecture
 
 > **Document ID:** HOS-001  
-> **Version:** 0.2  
+> **Version:** 0.3  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
-> **Date:** 2026-12-09  
+> **Date:** 2026-12-10  
 > **Implementation Authorization:** None
 
 ## 1. Purpose
@@ -81,7 +81,7 @@ The dependency map is maintained in the HOS delivery-map artifact. It is a speci
 
 ## 8. Architecture governance
 
-Every normative requirement must have a stable identifier, owner, source, verification method, and status. The companion register `audits/HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md` provides the initial cross-document traceability baseline; its grouped rows must be decomposed into atomic requirements before implementation authorization. Every unresolved decision must identify its decision authority, affected documents, downstream consequences, and resolution gate.
+Every normative requirement must have a stable identifier, owner, source, verification method, acceptance evidence, and status. The companion register `audits/HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md` is currently at v2.9 and provides the atomic cross-document traceability baseline: 2,261 atomic requirement rows linked to 37 parent-lineage groups. This is a register-structure and traceability statement only; it does not establish exhaustive normative coverage, requirement satisfaction, owner assignment, acceptance, or verification. In v2.9, all atomic rows remain Proposed, accountable owners remain TBD, and acceptance evidence remains Pending. Verification methods describe planned checks unless an actual result is attached and identified. No implementation or release authorization may be inferred from atomic decomposition or row counts. Every unresolved decision must identify its decision authority, affected documents, downstream consequences, and resolution gate.
 
 Architecture Decision Records in HOS-011 must capture material choices, including alternatives, rationale, consequences, status, and supersession links.
 
