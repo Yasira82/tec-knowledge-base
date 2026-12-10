@@ -51,7 +51,8 @@ The recovery/escalation, event-order/reconciliation, HOS-012 policy, and emergen
 3. Which component owns versioning/fencing and revocation propagation?
 4. How do permission reads, mutation, withdrawal, and downstream protected processing consume the authoritative state?
 5. What happens when the authority is unavailable, stale, inconsistent, or cannot be verified?
-6. Which roles may approve changes to this authority boundary, and which reviewers are mandatory?
+6. How are definitive fence non-commit and an ambiguous commit response (request may have committed but response was lost) distinguished? What stable withdrawal-request identity and same-request status query establish the durable result?
+7. Which roles may approve changes to this authority boundary, and which reviewers are mandatory?
 
 ### Required decision record
 
@@ -59,6 +60,7 @@ The recovery/escalation, event-order/reconciliation, HOS-012 policy, and emergen
 - Alternatives assessed by that authority, including no change; no option is preselected here.
 - Selected responsibility/write-authority model and rationale.
 - Exact source-of-truth, projection/replication, version/fencing, and failure semantics.
+- Explicit FENCE_UNCONFIRMED versus FENCE_COMMIT_UNKNOWN semantics, stable withdrawal-request identity, idempotency, and same-request status-query evidence.
 - Affected-artifact reconciliation: HOS-002, HOS-004, HOS-009, HOS-010, C-17, and later implementation contracts.
 - Verification plan and evidence showing consistent permission reads, mutation, revocation propagation, and fail-closed behavior.
 - Explicit implementation gate disposition.
@@ -128,20 +130,39 @@ The source specifications describe three related but non-interchangeable respons
 
 1. What evidence proves the actual transport-boundary acceptance event and its order relative to the durable withdrawal fence?
 2. How is that event-order proof represented separately from the later commit/append time of its reconciliation record?
-3. Can a single monotonic sequence truthfully represent both facts under crash, delayed receipt, retry, and recovery? If yes, what proof establishes that property? If not, what distinct references are required?
-4. How are duplicate, delayed, conflicting, and missing receipts handled without fabricating chronology?
-5. What is the terminal behavior when event order cannot be proven?
+3. How are the four facts distinguished: F (durable fence commit), B (factual boundary acceptance/rejection), C (durable terminal-outcome commit), and R (later recovery/reconciliation commit)? Can C and R coincide in a recovery transaction without conflating their semantics?
+4. Can a single monotonic sequence truthfully represent F/B event order and C/R commit chronology under crash, delayed receipt, retry, and recovery? If yes, what proof establishes that property? If not, what distinct references are required?
+5. How are duplicate, delayed, conflicting, and missing receipts handled without fabricating chronology?
+6. What is the terminal behavior when event order cannot be proven, and how is a proven B-after-F preserved as factual EGRESS_CROSSED plus a separate CONTRACT_VIOLATION disposition?
 
 ### Required decision record
 
 - Named architecture and privacy/operations decision authorities.
 - Required HOS-004, HOS-009, HOS-010, and recovery reviewers.
 - Alternatives assessed and rationale; no chronology model is selected here.
-- Explicit event-order proof semantics and separate reconciliation-commit chronology semantics.
+- Explicit F/B event-order proof semantics, C terminal-outcome commit semantics, and R recovery/reconciliation chronology semantics; C/R commit chronology must not substitute for F/B event order.
+- Factual B-after-F handling: preserve the actual EGRESS_CROSSED event and independently record CONTRACT_VIOLATION; never relabel it as suppression or compliant success.
 - Receipt/attempt binding, duplicate handling, crash recovery, and unresolved-outcome behavior.
 - Verification against crash-after-transport-acceptance, delayed receipt, withdrawal-during-reconciliation, duplicate receipt, retry, and adapter-unavailable scenarios.
 
 **Until accepted:** Protected egress remains blocked from implementation authorization. Withdrawal remains immediate and independent. If order cannot be proven, the prior attempt remains `EGRESS_OUTCOME_UNKNOWN`.
+
+
+## 4A. G0 formal-contract clarifications — decision required, not selected
+
+The internal abstract-contract review identified semantic decisions that must be resolved before an executable formal model can be treated as an approved contract:
+
+| Fact / state | Required meaning | Decision owner / ADR |
+|---|---|---|
+| F — fence commit | Durable authoritative withdrawal restriction; effective independently of prior-attempt recovery | Platform consent-state authority and Egress/Withdrawal Ordering Authority; ADR-HOS-001/003 |
+| B — boundary event | Factual acceptance/rejection at the precisely defined Server Egress Boundary | Egress/Withdrawal Ordering Authority and adapter owner; ADR-HOS-003 |
+| C — terminal-outcome commit | Durable commit of a conclusive attempt outcome, serialized with final validation and B for a normal resolved handoff | Egress/Withdrawal Ordering Authority; ADR-HOS-003 |
+| R — recovery/reconciliation commit | Later durable resolution of a previously unresolved attempt; may include C when evidence becomes conclusive, but does not prove F/B order | Recovery authority and event-order authority; ADR-HOS-002/003 |
+| FENCE_COMMIT_UNKNOWN | Request may have committed but caller lacks authoritative confirmation; query the same stable withdrawal-request identity; no effective acknowledgement without durable F proof | Platform consent-state authority; ADR-HOS-001 |
+| CONTRACT_VIOLATION | If B is verifiably after F, preserve factual EGRESS_CROSSED and separately record violation; never relabel as suppression or compliant success | Egress/Withdrawal Ordering Authority; ADR-HOS-003 |
+
+The formal review added a proposed EWG-17c fixture for ambiguous fence-commit response. It is NOT RUN. The fixture requires the authority to define request idempotency and same-request status-query semantics. No technology, authority allocation, or chronology representation is selected by this clarification table.
+
 
 ## 5. HOS-012 — Emergency-change policy disposition
 
@@ -170,6 +191,8 @@ For each decision above, the record is incomplete until all applicable items are
 - [ ] Authority role is named and its mandate/source is recorded.
 - [ ] Required reviewers are named and independence/conflicts are assessed.
 - [ ] Decision drivers and affected invariants are explicit.
+- [ ] Fence-commit ambiguity is distinguished from definitive non-commit; same-request idempotency/status-query semantics are recorded where applicable.
+- [ ] F, B, C, and R are separately defined, and factual boundary outcome is not conflated with compliance disposition.
 - [ ] Viable alternatives, including no change where relevant, are assessed by the authority.
 - [ ] Selected decision and rationale are recorded; unresolved matters remain PROPOSED/OPEN.
 - [ ] Consequences, risks, and downstream document/API/runbook changes are identified.
