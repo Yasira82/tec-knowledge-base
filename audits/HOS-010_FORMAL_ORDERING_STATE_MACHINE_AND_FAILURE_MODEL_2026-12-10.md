@@ -52,8 +52,9 @@ For this abstract model, let:
 - `run_id` be an opaque analysis-run reference;
 - `token_epoch` be the epoch bound to the provisional eligibility token;
 - `F` denote the durable withdrawal-fence event;
-- `B` denote acceptance at the defined Server Egress Boundary;
-- `R` denote the later durable reconciliation/terminal-outcome commit.
+- `B` denote the factual boundary-acceptance/rejection event for the exact attempt;
+- `C` denote the durable terminal-outcome commit for a conclusive attempt; for a normal resolved handoff, C is part of the same logical serialized contract as final validation and B;
+- `R` denote the later recovery/reconciliation commit for an attempt whose outcome or F/B relation was previously unresolved. R may commit the terminal outcome as part of recovery, but its chronology never proves the original F/B event order.
 
 These symbols are semantic references, not proposed physical fields or implementation names.
 
@@ -80,7 +81,7 @@ Track both dimensions independently:
 | Boundary acceptance | `NOT_ATTEMPTED`, `ACCEPTED`, `NOT_ACCEPTED_CONFIRMED`, `UNKNOWN` | Whether the exact attempt crossed the defined boundary |
 | Relation to fence | `NOT_APPLICABLE`, `BEFORE_FENCE`, `AFTER_FENCE`, `UNRESOLVED` | Proven relation of B to F where both events exist |
 
-The relation `AFTER_FENCE` is a detected contract violation/security incident, not an acceptable successful release. A compliant system must prevent it. It must never be represented as a normal `EGRESS_CROSSED` success.
+The relation `AFTER_FENCE` is a detected contract violation/security incident. Preserve the factual boundary result: if B is verifiably accepted after F, record that egress did cross (`EGRESS_CROSSED` as a factual event) and independently mark `CONTRACT_VIOLATION`; never erase it, relabel it as suppression, or present it as a compliant/authorized success. A compliant protocol must make this trace unreachable under its approved adapter/authority assumptions.
 
 **C. Reconciliation state**
 
@@ -101,7 +102,7 @@ The following externally meaningful outcomes are derived from the independent di
 |---|---|
 | `RELEASE_AUTHORIZED` | Diagnostic authorization only; no assertion of boundary crossing |
 | `RELEASE_SUPPRESSED` | Positive evidence that the exact attempt was rejected/cancelled before B, or was prevented by a final fence check |
-| `EGRESS_CROSSED` | Verifiable acceptance evidence for the exact attempt at B; if F exists, relation must be proven `BEFORE_FENCE` |
+| `EGRESS_CROSSED` | Verifiable factual acceptance evidence for the exact attempt at B. If relation is `BEFORE_FENCE`, it is prior egress; if `AFTER_FENCE`, preserve the same factual crossing and add `CONTRACT_VIOLATION`; if relation is unresolved, retain `EGRESS_OUTCOME_UNKNOWN` as the unresolved overall outcome while preserving `boundaryOutcome=ACCEPTED` |
 | `EGRESS_OUTCOME_UNKNOWN` | Acceptance is unknown, or acceptance is known but its relation to F is unresolved |
 | `WITHDRAWAL_ACCEPTED` | F is durably committed; independent of reconciliation state |
 | `WITHDRAWAL_ACCEPTED_PENDING_RECONCILIATION` | F is durably committed and at least one prior attempt remains `PENDING` |
@@ -174,7 +175,7 @@ The diagram is a conceptual transition map, not an executable model or a stateme
 - **B — Boundary acceptance/rejection:** the exact protected payload unit is accepted at, or affirmatively rejected before, the Server Egress Boundary.
 - **R — Reconciliation commit:** the durable record of the resolved outcome and evidence.
 
-The model must preserve the actual relation between F and B independently of R. R may occur after F even when B is proven to have occurred before F.
+The model must preserve the actual relation between F and B independently of C and R. C records a conclusive terminal outcome. R records later recovery/reconciliation of a previously unresolved attempt and may include C when evidence becomes conclusive. Neither C nor R commit chronology proves the original F/B event order.
 
 ### 5.2 Required ordering cases
 
@@ -187,7 +188,7 @@ The model must preserve the actual relation between F and B independently of R. 
 | Attempt is in flight and relation cannot be proved | F durable; B/order unresolved | Acknowledge withdrawal; attempt `EGRESS_OUTCOME_UNKNOWN`; block subsequent protected handoffs in scope |
 | B acceptance known but order relative to F unresolved | B `ACCEPTED`; relation `UNRESOLVED` | Keep `EGRESS_OUTCOME_UNKNOWN`; do not report a resolved `EGRESS_CROSSED` outcome |
 | Adapter proves rejection before B | `NOT_ACCEPTED_CONFIRMED` | `RELEASE_SUPPRESSED` only after terminal outcome commit |
-| Evidence proves B occurred after F | F precedes B | Security/contract violation; preserve evidence, raise incident/conflict, do not normalize as success |
+| Evidence proves B occurred after F | F precedes B | Record factual `EGRESS_CROSSED`, set `CONTRACT_VIOLATION`, preserve evidence and raise incident; do not suppress, erase, or present as compliant success |
 
 ### 5.3 Authority serialization requirement
 
@@ -195,7 +196,9 @@ The same logical Egress/Withdrawal Ordering Authority must govern:
 
 1. current permission/fencing-epoch validation at the final boundary;
 2. the final boundary acceptance/rejection decision;
-3. durable terminal-outcome commitment for a resolved handoff.
+3. durable terminal-outcome commitment C for a resolved handoff.
+
+R is the later recovery/reconciliation commit when an earlier attempt remained unresolved; R may include C when evidence becomes conclusive, but its commit chronology is not the F/B event-order proof.
 
 This is a required logical property, not a prescribed implementation. A design must demonstrate how the authority retains serialization across the actual transport boundary and crash/recovery paths. Merely placing a database transaction around an application send call is insufficient.
 
@@ -291,8 +294,8 @@ Preconditions:
 Effects:
 - query/reconcile the original attempt under the same logical ordering authority;
 - validate authenticity, attempt binding, scope, epoch, boundary semantics, and replay identity;
-- preserve separate evidence for B's event order and R's commit chronology;
-- resolve only to EGRESS_CROSSED or RELEASE_SUPPRESSED when evidence is sufficient;
+- preserve separate evidence for B's event order, C's terminal-outcome commit, and R's recovery/reconciliation chronology;
+- resolve only when evidence is sufficient; if B is proven after F, record factual EGRESS_CROSSED with CONTRACT_VIOLATION rather than suppression or a compliant-success disposition;
 - otherwise retain UNKNOWN and mark PENDING or UNRESOLVABLE.
 
 Recovery must never create a replacement attempt to clear an unresolved outcome. It must never reopen a fenced permission.
@@ -335,8 +338,8 @@ The following invariants are mandatory acceptance properties for any future impl
 These expressions state intended properties in a temporal-logic style. They are not executable model-checker input and do not assert that a model checker has been run.
 
 - **Fence persistence:** `FENCED(scope) => always FENCED(scope)` unless a distinct, authorized new grant creates a new permission epoch under the governing policy.
-- **No stale release:** `FENCE_COMMITTED(scope, e+1) => no later B may use epoch e`.
-- **Immediate withdrawal independence:** `FENCE_COMMITTED => WITHDRAWAL_ACK does not depend on R`.
+- **No stale release:** `FENCE_COMMITTED(scope, e+1) => no later compliant B may use epoch e`; an observed violating B remains a factual egress event and raises CONTRACT_VIOLATION.
+- **Immediate withdrawal independence:** `FENCE_COMMITTED => WITHDRAWAL_ACK does not depend on C or R`.
 - **Unknown non-promotion:** `UNKNOWN => not EGRESS_CROSSED and not RELEASE_SUPPRESSED` until sufficient evidence resolves the original attempt.
 - **No replacement:** `UNKNOWN(attempt_id) => no new attempt may supersede it for the same unresolved protected operation/scope`.
 - **Idempotent recovery:** repeated reconciliation of the same evidence for the same attempt cannot create a second terminal event.
