@@ -2040,3 +2040,32 @@ because your account is locked due to a billing issue» (seen on KB #307 and on 
 
 **Not changed:** no setting, no variable, no switch. Nothing on a database. `LIFE_AMOUNTS_AS_RANGE`,
 `LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved.
+
+## 55. #576 Runtime Verified — the first complete-day line (10 Dec)
+
+The owner's Railway screen of `tec-life-service`, deployment `800306ef` (Active, 8 Dec 09:00 GMT+2), Deploy Logs
+filtered on `"goal comparison"`:
+
+```
+[GoalCompareService] goal comparison 2026-12-09 (complete day): clean — 5 goals, 4 rows, 0 π writes that day
+```
+
+- It was written on 10 Dec at 00:01:03 UTC, the service's own time.
+- **It settles §53's open point.**
+  - The old code would have written `2026-12-10`, with no `(complete day)`. Only #576's code writes this line.
+  - So the active deployment runs #576 (`045f1429`). The full SHA is still not shown; the behaviour proves it.
+- **The hour is 00:01, not 00:16.**
+  - The hourly run keeps the minute the service started. This deployment started at 07:01 UTC on 8 Dec.
+  - The «00:16» in §53 came from the deployment before it.
+- **It is the only `goal comparison` line since 8 Dec 09:00 GMT+2.**
+  - 8 Dec already had an old-rule row, and a row is never rewritten.
+  - So 9 Dec is the first complete day, as §53 expected.
+
+**W10.**
+- Day 1 of 9 – 15 Dec has **0 π writes**.
+- The gate needs π writes on at least 3 of the 7 days. So 3 of the remaining 6 (10 – 15 Dec) must have real π use,
+  or the read on 16 Dec says the gate is not met.
+- `clean`: the comparison found no mismatch.
+- The count of goals has grown from 2 (7 Dec) to 5, with no π written.
+
+**Not changed:** nothing. A screen was read; no setting, no variable, no script.
