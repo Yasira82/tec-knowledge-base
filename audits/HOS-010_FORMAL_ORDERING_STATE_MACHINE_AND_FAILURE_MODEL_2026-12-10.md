@@ -68,9 +68,10 @@ The model uses three state dimensions rather than one overloaded status.
 |---|---|---|
 | `PERMITTED(e)` | Current authoritative permission epoch is e and no withdrawal fence is effective for this scope | May proceed only with current authority and final-boundary validation |
 | `FENCED(e+1)` | Durable withdrawal fence committed; epoch advanced or equivalent restriction made effective | Deny new protected processing and final handoffs using revoked permission |
-| `FENCE_UNCONFIRMED` | Withdrawal requested but authoritative fence could not be durably committed | Do not claim effective withdrawal; fail closed for protected processing and handoffs |
+| `FENCE_UNCONFIRMED` | Authority definitively confirms that the requested fence was not committed | Do not claim effective withdrawal; fail closed for protected processing and handoffs |
+| `FENCE_COMMIT_UNKNOWN` | Fence commit request may have committed, but the caller lacks authoritative confirmation | Do not claim effective withdrawal until same-request status/query proves durable F; fail closed for protected processing and handoffs |
 
-A request or UI action is not itself a fence. The effective state changes only when the authoritative fence is durable.
+A request or UI action is not itself a fence. The effective state changes only when the authoritative fence is durable. A lost/ambiguous commit response is not proof of either commit or non-commit; preserve `FENCE_COMMIT_UNKNOWN` and query the same withdrawal request identity before resolving it.
 
 **B. Boundary outcome and order**
 
@@ -283,7 +284,7 @@ Effects, as one logical permission transition:
 
 The transition does not wait for any prior attempt's R. If a prior attempt is unresolved, its state remains UNKNOWN/PENDING and the acknowledgement separately communicates that fact.
 
-If the authority cannot commit F, use `FENCE_UNCONFIRMED`; do not acknowledge effective withdrawal. Protected processing and handoffs remain fail-closed.
+If the authority definitively cannot commit F, use `FENCE_UNCONFIRMED`; do not acknowledge effective withdrawal. If the commit result is ambiguous (for example, the response is lost after the request may have committed), use `FENCE_COMMIT_UNKNOWN`, query the same withdrawal request identity, and do not acknowledge effective withdrawal until durable F is confirmed. Protected processing and handoffs remain fail-closed in both states.
 
 ### T-07 — Same-attempt recovery
 
