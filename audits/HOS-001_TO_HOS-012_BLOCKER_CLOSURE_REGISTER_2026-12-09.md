@@ -1,10 +1,13 @@
 # HOS-001–HOS-012 Blocker Closure Register
 
-**Date:** 2026-12-09  
+**Date:** 2026-12-10  
 **Status:** Working register — internal triage only; not an approval record  
 **Branch:** `docs/hos-005-010-dependency-map`  
 **Related PR:** #310 (Draft; open; unmerged)  
 **Source review:** `HOS-001_TO_HOS-012_RTM_COVERAGE_REVIEW_2026-12-09.md` at blob `09713ae428eb62760f20751f6476fae5ca557e8b`  
+**Latest dependency-ordered review:** `HOS_DEPENDENCY_ORDERED_ENGINEERING_REVIEW_2026-12-10.md`  
+**Current HOS-001:** v0.3; RTM §8 description aligned to RTM v2.9  
+**Current HOS-012:** v0.3; emergency-change policy gap explicitly marked OPEN / NOT EFFECTIVE  
 **RTM baseline:** v2.9 at blob `1e92fd898ce7f69f3b966ab2fd311c2983767352` (2,261 atomic rows; all Proposed; owners TBD; acceptance evidence Pending)
 
 > This register classifies the blockers already recorded in the source review. It does not close findings, assign real people, accept ADRs, approve documents, authorize implementation, or claim tests/evidence that have not been produced.
@@ -29,7 +32,7 @@
 
 | ID | Severity / state | Primary class | What remains to close | Required accountable role(s) / evidence | Next action |
 |---|---|---|---|---|---|
-| HOS-XDOC-001 | BLOCKER / OPEN | A | Resolve Identity/C-17 consent-state authority, LifeConsent capability ownership, and its relationship to the Egress/Withdrawal Ordering Authority. ADR-HOS-001/003 remain PROPOSED. | Authorized identity/consent policy decision authority; security/privacy review; explicit ADR decision and downstream reconciliation. | Obtain the authority decision and record the exact responsibility split; do not infer that permission authority and egress-ordering authority are the same or separate. |
+| HOS-XDOC-001 | BLOCKER / OPEN | A | Resolve Identity/C-17 consent-state authority, LifeConsent capability ownership, and its relationship to the Egress/Withdrawal Ordering Authority. The authority packet now separates these three responsibilities and defines the decision sequence; it selects no model. ADR-HOS-001/003 remain PROPOSED. | Authorized identity/consent policy decision authority; security/privacy review; explicit ADR decision and downstream reconciliation. | Obtain the authority decision and record the exact responsibility split; do not infer that permission authority and egress-ordering authority are the same or separate. |
 | HOS-XDOC-002 | BLOCKER / OPEN; draft-text omissions remediated | B + C + A | HOS-010 v0.5 text now covers provisional token lifecycle, final-boundary revalidation, stale-token/queue suppression, in-flight states, metadata, and thirteen concurrency cases. Independent semantic review, selected-adapter feasibility, contract/negative-path tests, and owner acceptance remain absent. | Independent security/integration reviewer; named interface/operations owners; selected adapter evidence; contract and negative-path test results. | Keep text remediation recorded as partial only; prepare a test/evidence plan and request independent review after an adapter/test target is selected. |
 | HOS-COV-001 | BLOCKER / OPEN | B + A + C | HOS-004 source traceability is substantially remediated (247 rows; 25 acceptance scenarios and 13 concurrency cases mapped). Independent clause/scenario review, ADR-HOS-003 resolution, cross-document owner/contract acceptance, and evidence remain pending. | Independent evidence/provenance reviewer; ADR-HOS-003 authority; HOS-009/HOS-010 owners; evidence for applicable controls. | Do not add rows without a specific uncovered clause; obtain an independent review plan and resolve the decision dependencies. |
 | HOS-COV-002 | BLOCKER / OPEN | A + C + B | HOS-009 source traceability is remediated at draft level. C-17/C-00/C-47/C-68/C-69 source/authority reconciliation, consent authority, data-use inventory, provider due diligence, retention/erasure evidence, named operations owners, independent privacy/legal review, and acceptance remain open. | Identity/consent authority; privacy/legal reviewer; provider/account evidence owner; retention/erasure and audit-sink operators. | Build a source-of-truth and evidence inventory. Do not assert provider retention/ZDR/training settings without account- and endpoint-specific evidence. |
@@ -41,7 +44,7 @@
 | HOS-COV-008 | MAJOR / OPEN | A + B + C | HOS-007 source traceability is remediated at draft level. First OR use case is unselected or undeferred, independent OR specialist review is absent, mathematical formulation/reference cases are not approved, solver/PoC evidence is absent, and owners/acceptance remain TBD. | Product Owner; qualified OR specialist; solver/PoC owner; data/permission owner; domain approver. | Obtain an explicit first-use-case select/defer decision, then commission formulation review and a bounded PoC evidence plan. |
 | HOS-COV-009 | MAJOR / OPEN | D + B + A | HOS-008 source traceability is remediated at draft level. Independent UX/content review, current-screen/component audit, accessibility scope and assistive-technology tests, responsive/localization/RTL tests, representative-user study, contract evidence, owners, and acceptance remain open. | UX/content owner; accessibility specialist; localization/RTL test owner; research owner; privacy/integration owners. | Create a single UX validation plan with test matrix, usability thresholds, issue severity/remediation, and retest criteria. |
 | HOS-COV-010 | MAJOR / OPEN | A + B | ADR record schema/lifecycle traceability is mapped. Authorized decision authorities/reviewers, assessed alternatives/rationale, decision evidence, resolution of ADR-HOS-001/002/003, change-control reconciliation, independent governance review, and owner approval remain open. | Named ADR decision authority and required reviewer for each ADR; governance owner. | Create an authority/alternatives/evidence worksheet for each ADR; do not change any ADR from PROPOSED without explicit authority and evidence. |
-| HOS-COV-011 | MAJOR / OPEN | A + B | HOS-012 change/release traceability is mapped. Architecture/domain/release/emergency/policy authorities, independent amendment reviewer, evidence thresholds, environment controls, separation of duties, evidence retention, emergency-change minimum controls/timebox/escalation, and policy-owner acceptance remain open. | HOS-012 policy owner; architecture owner; domain approvers; release and emergency authorities; independent policy reviewer. | Obtain a policy-owner disposition on whether emergency controls belong in HOS-012 or a mandatory runbook; keep any proposed amendment ineffective until approved. |
+| HOS-COV-011 | MAJOR / OPEN | A + B | HOS-012 v0.3 §9.1 explicitly records the emergency-change policy-definition gap as OPEN / NOT EFFECTIVE: non-waivable minimum controls, maximum retrospective completion window, and missed-window escalation/containment remain undefined. Architecture/domain/release/emergency/policy authorities, independent amendment reviewer, evidence thresholds, environment controls, separation of duties, evidence retention, and policy-owner acceptance remain open. | HOS-012 policy owner; architecture owner; domain approvers; release and emergency authorities; independent policy reviewer. | Obtain a policy-owner disposition on whether emergency controls belong in HOS-012 or a mandatory runbook; keep any proposed amendment ineffective until approved. |
 
 ## 4. Sequencing and dependency order
 
@@ -60,7 +63,7 @@ The next internal work package is to build two decision/evidence packets without
 - **Verification packet:** HOS-XDOC-002 / HOS-COV-003 adapter and negative-path test matrix, plus independent reviewer scope and evidence requirements.
 - **Reviewer sourcing packet:** `audits/HOS_SPECIALIST_REVIEWER_ACQUISITION_AND_ACCEPTANCE_PLAN_2026-12-09.md` defines role profiles, qualification evidence, independence rules, a candidate rubric, and a reusable review request. It identifies no candidates and does not appoint anyone.
 
-The HOS-012 emergency-change gap is recorded as a policy-owner question, not silently resolved by this register.
+The HOS-012 emergency-change gap is recorded in HOS-012 v0.3 §9.1 and the authority packet §5 as a policy-owner question, not silently resolved by this register. No numeric deadline, control baseline, or escalation authority is invented or approved.
 
 ## 6. Current disposition
 
