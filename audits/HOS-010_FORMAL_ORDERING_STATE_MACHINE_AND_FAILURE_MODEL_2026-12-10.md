@@ -136,7 +136,7 @@ The following is a logical lifecycle. Implementations may use different internal
 | `QUEUED` | Result remains in application/server-controlled buffering | `FINAL_CHECK`, `SUPPRESSED`, `UNKNOWN` |
 | `FINAL_CHECK` | Same logical ordering authority is asked to validate the token at final handoff | `BOUNDARY_ACCEPTED_PENDING_COMMIT`, `SUPPRESSED`, `UNKNOWN` |
 | `BOUNDARY_ACCEPTED_PENDING_COMMIT` | Boundary acceptance evidence exists, but durable terminal-outcome commit is not yet confirmed | `EGRESS_CROSSED`, `UNKNOWN` |
-| `EGRESS_CROSSED` | Exact attempt's boundary acceptance and required event order are verifiably established; terminal outcome committed | Terminal |
+| `EGRESS_CROSSED` | Exact attempt's factual boundary acceptance is verifiably established and terminal outcome committed; complianceDisposition separately records COMPLIANT or CONTRACT_VIOLATION | Terminal factual outcome |
 | `SUPPRESSED` | Exact attempt is affirmatively proven not to have crossed B and terminal suppression is committed | Terminal |
 | `UNKNOWN` | Acceptance or event ordering cannot be established | `RECONCILING`, `UNRESOLVABLE` |
 | `RECONCILING` | Recovery operates on the original attempt under the same logical ordering authority | `EGRESS_CROSSED`, `SUPPRESSED`, `UNRESOLVABLE` |
@@ -149,9 +149,10 @@ The following is a logical lifecycle. Implementations may use different internal
 | State | Entry condition | Permitted next states |
 |---|---|---|
 | `WITHDRAWAL_REQUESTED` | User or authorized actor requests withdrawal | `FENCE_COMMITTING`, `FENCE_UNCONFIRMED` |
-| `FENCE_COMMITTING` | Authoritative permission/ordering authority processes the request | `FENCED`, `FENCE_UNCONFIRMED` |
+| `FENCE_COMMITTING` | Authoritative permission/ordering authority processes the request | `FENCED`, `FENCE_UNCONFIRMED`, `FENCE_COMMIT_UNKNOWN` |
 | `FENCED` | Durable fence and epoch/version change are committed | Terminal for this withdrawal event |
-| `FENCE_UNCONFIRMED` | Authority unavailable or commit cannot be proven | Retry/escalation only under approved policy; no effective-withdrawal acknowledgement |
+| `FENCE_UNCONFIRMED` | Authority definitively confirms the fence was not committed | Retry/escalation only under approved policy; no effective-withdrawal acknowledgement |
+| `FENCE_COMMIT_UNKNOWN` | Fence may have committed, but response/query evidence is ambiguous | Query the same withdrawal request identity; resolve only to `FENCED` with durable proof or `FENCE_UNCONFIRMED` with definitive non-commit proof |
 
 When `FENCED` is reached, the system acknowledges effective withdrawal immediately. If any earlier attempt is `UNKNOWN` or `RECONCILING`, the acknowledgement may disclose pending reconciliation but must not wait for it.
 
@@ -411,7 +412,7 @@ The exact retry policy, timeout, evidence retention, escalation deadline, and te
 | Fence committed | Durable authoritative fence result, epoch/version change, authority identity/reference | UI click, request receipt, local cache update |
 | Final denial / suppression | Final authority decision plus boundary-level affirmative non-acceptance evidence | Queue removal, cancellation request, missing callback |
 | Boundary accepted | Verifiable receipt for exact attempt and defined payload unit/boundary | Send invocation, local return, generic HTTP/broker success |
-| B before F | Independently verifiable event-order relation under approved protocol | Wall-clock timestamp, callback arrival, R commit sequence |
+| B before F | Independently verifiable event-order relation under approved protocol | Wall-clock timestamp, callback arrival, C/R commit sequence |
 | Same-attempt recovery | Durable/queryable evidence bound to original attempt/scope/epoch | In-memory callback or new attempt identity |
 | Withdrawal acknowledged | Proof that F is durable | Pending request or unavailable authority |
 | Reconciliation resolved | Validated receipt/order evidence plus durable terminal commit | Log line or best-effort audit write |
@@ -437,6 +438,7 @@ This table maps existing HOS-010 §13.8 cases A–M to the abstract model. It do
 | K — retry while prior attempt unresolved | T-07; INV-07/09 | No replacement attempt identity |
 | L — withdrawal during UNKNOWN | T-06/T-07; INV-08 | F and acknowledgement do not wait for reconciliation |
 | M — timeout/outage/missing receipt | T-06/T-07/T-08; INV-06/07/08/13 | UNKNOWN never becomes SUPPRESSED merely due to timeout/outage |
+| EWG-17c — ambiguous fence commit response (proposed fixture extension) | T-06; INV-01/08/13 | No effective-withdrawal acknowledgement until same-request query proves durable F |
 
 All EWG cases and subcases remain NOT RUN. A future executable test plan must preserve deterministic fixtures, exact pass/fail/inconclusive outcomes, boundary-level positive/negative evidence, and independent review.
 
