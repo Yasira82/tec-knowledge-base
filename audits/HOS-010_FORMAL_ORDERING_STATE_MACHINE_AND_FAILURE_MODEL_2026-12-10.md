@@ -49,6 +49,7 @@ For this abstract model, let:
 - `scope` identify one governed permission scope;
 - `epoch` be the monotonically changing permission/fencing version for that scope, or an equivalent authority-controlled version;
 - `attempt_id` be an immutable identity for one protected release attempt;
+- `withdrawal_request_id` be a stable identity for one withdrawal-fence request, retained for same-request status recovery;
 - `run_id` be an opaque analysis-run reference;
 - `token_epoch` be the epoch bound to the provisional eligibility token;
 - `F` denote the durable withdrawal-fence event;
@@ -60,7 +61,7 @@ These symbols are semantic references, not proposed physical fields or implement
 
 ### 3.2 Independent state dimensions
 
-The model uses three state dimensions rather than one overloaded status.
+The model uses independent state dimensions rather than one overloaded status.
 
 **A. Permission state**
 
@@ -94,6 +95,17 @@ The relation `AFTER_FENCE` is a detected contract violation/security incident. P
 | `UNRESOLVABLE` | Approved recovery has exhausted available evidence or cannot establish the result; UNKNOWN remains |
 
 Reconciliation state does not control whether withdrawal is effective. In particular, `PENDING` is not a pending-withdrawal state.
+
+**D. Terminal commit and compliance disposition**
+
+| Dimension | Values | Meaning |
+|---|---|---|
+| Terminal-outcome commit C | `NOT_COMMITTED`, `COMMITTED`, `COMMIT_UNKNOWN` | Whether a conclusive terminal outcome has a durable commit reference; a commit response can itself be ambiguous |
+| Compliance disposition | `COMPLIANT`, `CONTRACT_VIOLATION`, `UNRESOLVED` | Whether the observed boundary event complied with the approved fence/final-validation contract; this never overwrites the factual boundary outcome |
+
+**E. Withdrawal acknowledgement / request knowledge**
+
+The model must separately track whether F is confirmed durable, definitively not committed, or has an ambiguous commit result, and whether acknowledgement status is ready, delivery-pending, or delivered. A lost response after a possible commit is `FENCE_COMMIT_UNKNOWN`, not proof of non-commit.
 
 ### 3.3 Derived integration outcomes
 
@@ -170,11 +182,12 @@ The diagram is a conceptual transition map, not an executable model or a stateme
 
 ## 5. Serialization and event-order contract
 
-### 5.1 Three separate linearization/evidence facts
+### 5.1 Four separate event/commit facts
 
 - **F — Fence commit:** the authoritative permission restriction becomes durable and effective.
-- **B — Boundary acceptance/rejection:** the exact protected payload unit is accepted at, or affirmatively rejected before, the Server Egress Boundary.
-- **R — Reconciliation commit:** the durable record of the resolved outcome and evidence.
+- **B — Boundary acceptance/rejection:** the factual acceptance or affirmative rejection of the exact protected payload unit at the Server Egress Boundary.
+- **C — Terminal-outcome commit:** the durable commit of a conclusive attempt outcome, serialized with final validation and B for a normal resolved handoff.
+- **R — Recovery/reconciliation commit:** the later durable recovery record for a previously unresolved attempt; it may include C when evidence becomes conclusive, but its commit chronology remains distinct from the original F/B event order.
 
 The model must preserve the actual relation between F and B independently of C and R. C records a conclusive terminal outcome. R records later recovery/reconciliation of a previously unresolved attempt and may include C when evidence becomes conclusive. Neither C nor R commit chronology proves the original F/B event order.
 
@@ -184,7 +197,7 @@ The model must preserve the actual relation between F and B independently of C a
 |---|---|---|
 | No withdrawal; final validation current; B accepted | B accepted under current permission | `EGRESS_CROSSED` after durable terminal commit |
 | F commits before final handoff | F precedes final boundary decision | Reject stale token; prove no B; `RELEASE_SUPPRESSED` |
-| B accepted before F; receipt reconciled after F | B `BEFORE_FENCE`; R later | Preserve `EGRESS_CROSSED` before `WITHDRAWAL_ACCEPTED` in the event-order relation; retain later R chronology separately |
+| B accepted before F; receipt reconciled after F | B `BEFORE_FENCE`; C/R later | Preserve `EGRESS_CROSSED` before `WITHDRAWAL_ACCEPTED` in the event-order relation; retain C/R commit chronology separately |
 | F commits while attempt is queued | F precedes final boundary operation | Cancel/suppress queued result; no protected B |
 | Attempt is in flight and relation cannot be proved | F durable; B/order unresolved | Acknowledge withdrawal; attempt `EGRESS_OUTCOME_UNKNOWN`; block subsequent protected handoffs in scope |
 | B acceptance known but order relative to F unresolved | B `ACCEPTED`; relation `UNRESOLVED` | Keep `EGRESS_OUTCOME_UNKNOWN`; do not report a resolved `EGRESS_CROSSED` outcome |
@@ -263,11 +276,11 @@ A prior request-start check, serialization, queue insertion, or `RELEASE_AUTHORI
 
 ### T-05 — Durable terminal outcome
 
-For a resolved handoff, the authority must durably commit exactly one terminal outcome for the original attempt:
-- `EGRESS_CROSSED`, supported by verifiable boundary acceptance and required event order; or
-- `RELEASE_SUPPRESSED`, supported by affirmative evidence that the attempt did not cross B.
+For a conclusive attempt, the authority must durably commit exactly one terminal outcome C for the original attempt:
+- if B is verifiably accepted, preserve the factual `EGRESS_CROSSED` event; record `COMPLIANT` only when the required F/B relation and final-validation contract are satisfied, and record `CONTRACT_VIOLATION` when B is proven after F or required validation is absent/mismatched;
+- `RELEASE_SUPPRESSED` is permitted only with affirmative evidence that the attempt did not cross B.
 
-If the transport attempt occurred but the terminal commit is absent or ambiguous, do not infer either terminal outcome. Preserve UNKNOWN and reconcile the original attempt.
+If the boundary outcome or F/B relation remains ambiguous, do not invent a terminal outcome. Preserve `EGRESS_OUTCOME_UNKNOWN` and reconcile the original attempt. C's durable commit chronology does not prove B/F event order.
 
 ### T-06 — Withdrawal fence
 
@@ -328,7 +341,7 @@ The following invariants are mandatory acceptance properties for any future impl
 | INV-08 | Withdrawal independence | R/PENDING/UNRESOLVABLE cannot delay F or effective-withdrawal acknowledgement after F is durable |
 | INV-09 | Same-attempt recovery | Recovery preserves original attempt identity and never substitutes a new identity |
 | INV-10 | Single terminal outcome | At most one committed terminal outcome per original attempt; duplicate/replayed evidence is idempotent |
-| INV-11 | Separate order and commit chronology | R sequence does not prove B/F order unless an approved protocol establishes that mapping |
+| INV-11 | Separate order and commit chronology | Neither C nor R commit sequence proves B/F event order unless an approved protocol establishes that mapping |
 | INV-12 | Scope isolation | A fence or UNKNOWN condition applies to its defined permission scope; no unsupported global ordering is inferred |
 | INV-13 | Fail closed on authority loss | Missing/ambiguous authority, scope, epoch, or final-boundary validation denies protected processing/handoff |
 | INV-14 | No recall claim | A proven prior B cannot be described as recalled by a later F |
