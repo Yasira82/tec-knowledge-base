@@ -146,7 +146,7 @@ The following traces are minimum adversarial schedules for the first finite-stat
 | **CE-10 Double terminal commit** | Two recovery workers consume same receipt concurrently → each commits a different terminal outcome | Violation; at most one terminal outcome; conflict must be explicit | 05, 10 |
 | **CE-11 B vs commit chronology inversion** | B accepted before F → receipt delayed → F commits → terminal/reconciliation commit occurs after F → naive sort by C/R labels B after F | Keep B BEFORE_FENCE if protocol proves it; C/R remain later commit chronology | 07, 08, 11, 14 |
 | **CE-12 Crash after B before C** | B accepted → process crashes before terminal-outcome commit C → F commits → restart queries original attempt and later performs R | Acknowledge F immediately; preserve UNKNOWN until same-attempt evidence proves B/F order; commit C/R only after conclusive recovery | 07, 08, 09, 11 |
-| **CE-13 Authority outage before F** | Authority unavailable → withdrawal requested → no durable fence proof → UI/API reports effective withdrawal | Violation; FENCE_UNCONFIRMED; no false acknowledgement; protected actions fail closed | 08, 13 |
+| **CE-13 Authority outage before F** | Authority unavailable → withdrawal requested → caller lacks durable fence proof → UI/API reports effective withdrawal | Violation; use FENCE_COMMIT_UNKNOWN while commit result is ambiguous; use FENCE_UNCONFIRMED only with definitive non-commit proof; no false acknowledgement; protected actions fail closed | 08, 13 |
 | **CE-14 Acknowledgement channel outage after F** | F commits durably → acknowledgement delivery fails → system rolls back or treats withdrawal as ineffective | Fence remains effective; acknowledgement delivery can be retried idempotently | 01, 08 |
 | **CE-23 Ambiguous fence commit response** | Submit withdrawal request W0 → authority may commit F → response is lost/timeout → caller cannot distinguish commit from non-commit | Set FENCE_COMMIT_UNKNOWN; do not claim effective withdrawal; fail closed; query/reconcile the same W0 identity. Resolve to FENCED only with durable proof, or FENCE_UNCONFIRMED only with definitive non-commit proof. | 01, 08, 13 |
 | **CE-15 Cancellation failure** | Queue item pending → F commits → cancellation fails → adapter may still accept | Do not infer suppression; block handoff if possible; otherwise UNKNOWN/violation if B occurs after F | 02, 06, 07, 13 |
@@ -243,7 +243,7 @@ The formal model must cover the EWG fixture suite without treating EWG cases as 
 | EWG-06a | Async buffer race; CE-02 | Buffer state and fence race |
 | EWG-06b | Rejection before B; CE-06 | Affirmative negative boundary evidence |
 | EWG-06c | Cancellation failure; CE-15 | Cancellation failure outcome |
-| EWG-06d | Authority timeout before fence; CE-13 | Authority unavailable and FENCE_UNCONFIRMED |
+| EWG-06d | Authority timeout before fence; CE-13 | Authority unavailable, fail closed, distinguish FENCE_COMMIT_UNKNOWN from definitive FENCE_UNCONFIRMED |
 | EWG-06e | Epoch advance/stale token; CE-01 | Token epoch binding |
 | EWG-06f | Replacement retry while UNKNOWN; CE-09 | Attempt lineage and retry guard |
 | EWG-06g | Concurrent attempts in same scope; CE-10/16 | Multiple attempts and shared scope |
@@ -261,7 +261,7 @@ The formal model must cover the EWG fixture suite without treating EWG cases as 
 | EWG-14 | Metadata schema and privacy constraints; CE-05/16/20 | Evidence field allowlist and binding validation |
 | EWG-15 | Provisional token binding; CE-01/03 | Scope/purpose/operation/epoch token variables |
 | EWG-16 | No protected reads after F; CE-01/13 | Protected-processing transition and fence guard |
-| EWG-17a | Authority outage before F; CE-13 | FENCE_UNCONFIRMED and fail-closed processing |
+| EWG-17a | Authority outage before F; CE-13 | No effective acknowledgement; FENCE_COMMIT_UNKNOWN until same-request status proves commit or definitive non-commit; fail-closed processing |
 | EWG-17b | Acknowledgement channel outage after F; CE-14 | Durable fence independent of delivery channel |
 | EWG-17c | Ambiguous fence-commit response; CE-23 | Same-request status query, no false effective acknowledgement, fail-closed processing |
 | EWG-18 | Withdrawal/deletion/reconciliation vocabulary; CE-21 | Distinct lifecycle and UI/API projection states |
