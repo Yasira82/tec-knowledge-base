@@ -129,3 +129,15 @@ The logical Egress/Withdrawal Ordering Authority, permission-state authority, re
 - Implementation/release authorization: **NONE**.
 
 This addendum is a documentation-level testability audit. It does not execute, pass, fail, approve, or close any test, requirement, blocker, ADR, or HOS document.
+
+## 8. G0 follow-up — ambiguous fence-commit response (2026-12-10)
+
+The formal abstract-contract review identified a distinct failure case not covered by the earlier EWG-17 split:
+
+- **EWG-17a:** authority unavailable before any durable fence — withdrawal remains unconfirmed.
+- **EWG-17b:** fence is durably committed but acknowledgement delivery is unavailable — withdrawal remains effective.
+- **EWG-17c (proposed):** the fence request may have committed, but the response is lost or times out, so the caller cannot distinguish commit from non-commit.
+
+EWG-17c requires a stable withdrawal-request identity and an authoritative status/query operation for that same request. The expected result is FENCE_COMMIT_UNKNOWN, no effective-withdrawal acknowledgement until durable F is confirmed, and fail-closed protected processing/handoffs while the result remains ambiguous. Resolve to FENCED only with durable commit evidence, or to FENCE_UNCONFIRMED only with definitive non-commit evidence.
+
+This is a documentation-level fixture extension. The idempotency and query contract, authority owner, and operational fault-injection environment remain TBD. **EWG-17c is NOT RUN**; this addendum does not close HOS-XDOC-002, HOS-COV-003, or any other blocker.
