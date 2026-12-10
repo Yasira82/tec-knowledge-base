@@ -1,5 +1,6 @@
-# HOS Authority Decision Packet — 2026-12-09
+# HOS Authority Decision Packet — 2026-12-10
 
+**Version:** 1.1  
 **Status:** PROPOSED WORKSHEET — no decision, authority assignment, or approval is made by this document  
 **Related register:** `HOS-001_TO_HOS-012_BLOCKER_CLOSURE_REGISTER_2026-12-09.md`  
 **Source ADR set:** HOS-011 v0.2, ADR-HOS-001/002/003  
@@ -63,6 +64,36 @@ The recovery/escalation, event-order/reconciliation, HOS-012 policy, and emergen
 - Explicit implementation gate disposition.
 
 **Until accepted:** Consent-dependent permission evaluation, consent mutation, withdrawal enforcement, and protected egress remain blocked from implementation authorization.
+
+### 2A. Authority-boundary decomposition — decision aid, not a selected model
+
+The source specifications describe three related but non-interchangeable responsibilities. This decomposition makes the decision boundary explicit; it does not assign them to one person, service, database, or team.
+
+| Responsibility | What the source documents establish | What remains unresolved | Required decision/evidence |
+|---|---|---|---|
+| Platform consent-state authority (C-17 / Identity domain) | HOS-009 §3 and §7.3 state that C-17 identifies the Identity domain as consent-state owner and references single write authority. | The authorized platform owner/mandate, exact permission-category write authority, and authoritative source details are not established in this packet. | Obtain the current authoritative C-17 owner/mandate and record the write authority for each permission category. |
+| LifeConsent capability | HOS-002 inventories an existing LifeConsent capability; HOS-009 §7.3 explicitly says its relationship to C-17 is unresolved. | Whether it is a user interaction surface, projection/read model, domain-owned permission capability, or another role. No option is selected. | Record its read/write permissions, data ownership, projection/replication semantics, and whether it can mutate authoritative state. |
+| Egress/Withdrawal Ordering Authority | HOS-004 §10.3 defines one logical authority that serializes the withdrawal fence and each final-handoff decision for the relevant scope. HOS-010 §§13.2/13.8–13.11 map the final-boundary revalidation and integration behavior. | The accountable decision owner, selected implementation boundary, relationship to the consent-state writer, and proof that a selected adapter can enforce the contract. | Name the decision owner; define the logical authority boundary; state whether it is co-located with or separate from the consent-state writer and why; then prove the selected design with adapter/contract/concurrency evidence. |
+
+**Non-conflation rules for the decision record:**
+
+- Ownership of the consent-state policy or authoritative write does not, by itself, prove ownership of final transport handoff ordering.
+- The LifeConsent product capability must not be assumed to be the authoritative writer merely because it exists in the Life inventory.
+- The Egress/Withdrawal Ordering Authority is a logical serialization responsibility; HOS-004 does not mandate that it be a specific microservice, database, lock, or infrastructure product.
+- If one component is proposed to perform multiple responsibilities, the decision must explicitly justify the authority boundary, failure domain, separation of duties, and evidence that the combined contract remains enforceable.
+- If responsibilities are split, the decision must specify consistency, version/fencing propagation, outage behavior, conflict resolution, and how final-boundary validation uses the authoritative permission state.
+- No protected processing or egress may rely on an inferred consent source or an unproven final-handoff mechanism.
+
+**Required decision sequence (no automatic approval):**
+
+1. Verify the current C-17 authority and its mandate from the platform governance source.
+2. Resolve the LifeConsent capability's exact role against that authority.
+3. Define who owns the logical withdrawal-fence/final-handoff ordering contract and its relationship to the consent-state authority.
+4. Have identity, privacy, platform, integration/security, and relevant operations specialists review the proposed split or consolidation.
+5. Independently verify the decision and reconcile the accepted result into HOS-002, HOS-004, HOS-009, HOS-010, HOS-011, and affected RTM rows.
+6. Only then assess implementation authorization; a decision record alone does not prove adapter feasibility or runtime enforcement.
+
+**Current disposition:** All three responsibility assignments remain unresolved for acceptance purposes. The Product Owner's Identity and Consent Decision Owner self-nomination remains a nomination only, subject to formal mandate, scope, specialist review, and independent verification. ADR-HOS-001 remains PROPOSED.
 
 ## 3. ADR-HOS-002 — Recovery and escalation ownership for EGRESS_OUTCOME_UNKNOWN
 
