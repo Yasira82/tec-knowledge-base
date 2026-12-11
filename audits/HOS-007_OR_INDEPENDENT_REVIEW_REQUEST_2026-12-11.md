@@ -150,7 +150,7 @@ Assess at minimum:
 - equal weights and multiple optima;
 - unused time when all maxima are met;
 - large but valid input values and numerical precision assumptions;
-- empty activity set, negative T, all-zero requested maxima, and a finite 1:1,000,000,000 weight-ratio fixture (OR-T33–OR-T37).
+- negative T, all-zero requested maxima, and a finite 1:1,000,000,000 weight-ratio fixture (OR-T33–OR-T37); the empty activity set is already listed above.
 
 For each issue, state expected classification and whether the proposed status contract is sufficient.
 
