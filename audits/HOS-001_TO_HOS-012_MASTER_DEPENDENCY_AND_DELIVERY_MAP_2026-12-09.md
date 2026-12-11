@@ -345,13 +345,13 @@ This map does not settle:
 - whether a State snapshot or any historical Human DNA Graph entity should enter the canonical model;
 - numeric evidence weights, confidence formulas, pattern thresholds, or universal freshness windows;
 - a universal engine list or one-engine-per-service architecture;
-- the exact OR use case, objective function, solver, or production performance targets;
+- the selected OR candidate's final mathematical formulation, objective/priority semantics, solver, or production performance targets;
 - final API paths, event names, transport technology, or service topology;
 - jurisdiction-specific retention periods or legal conclusions;
 - detailed UI layouts, copy, and visual design;
 - any implementation, migration, deployment, or production rollout.
 
-Each decision must be assigned to its owning document and authority before it is treated as settled.
+The first bounded TEC Life OR PoC candidate, **Goal and Time Allocation**, was selected by the Product Owner on 2026-12-11. This does not settle the mathematical formulation, solver, production targets, or approval/implementation gates. Each remaining decision must be assigned to its owning document and authority before it is treated as settled.
 
 ## 11. Repository and PR strategy
 
