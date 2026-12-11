@@ -36,6 +36,16 @@ A reviewer evaluates the decision and its evidence. A reviewer does not automati
 | RV-07 | Governance / change-control specialist | Policy governance, delegated authority, controlled amendments, emergency change, approval records, auditability, separation of duties. | HOS-012 policy ownership, non-waivable controls, retrospective completion window, escalation/containment, release and incident authority. | G0-D08 and governance aspects of G0-D05/G0-D06 | Policy-control review; role/authority completeness; effective approval requirements. | TBD — not appointed |
 | RV-08 | Independent cross-document assurance reviewer | Architecture assurance across identity, privacy, integration, operations, and requirements traceability; demonstrable independence from the reviewed work. | Cross-document consistency and evidence sufficiency across the selected G0 decisions, ADRs, state model, EWG, and RTM. | All applicable G0 decisions | Independent review report with findings, evidence references, limitations, and explicit disposition. | TBD — not appointed |
 
+## 2A. Separate HOS-007 specialist gate — outside G0 role count
+
+The HOS-007 independent Operations Research review is a **separate G3 specialist gate**, not one of the eight G0 decision-review roles and not a substitute for RV-08 independent cross-document assurance.
+
+| Role ID | Cross-reference | Required review role | Required competence / experience | Review scope | Minimum review output | Appointment status |
+|---|---|---|---|---|---|---|
+| OR-R01 | HOS-R08 in the Specialist Reviewer Acquisition Plan | Independent Operations Research / Mathematical Optimization Reviewer | Demonstrable OR or mathematical-optimization expertise; constrained and integer/mixed-integer optimization; objective/constraint verification; feasibility, boundedness, multiple optima, solver termination semantics, numerical validation, and independent hand-checking | HOS-007 v0.5; first-use-case decision brief v0.3; mathematical review package v0.4; findings F-01–F-12; frozen reference fixture; status contract; planned OR-T15–OR-T37 matrix | Attributable independent review with conflict declaration, exact baseline SHAs, independent derivation/reference calculation, severity-ranked findings, test-oracle assessment, limitations, and reasoned ACCEPT / ACCEPT WITH CONDITIONS / REVISE / REJECT disposition | TBD — not appointed |
+
+**Separation rule:** OR-R01 reviews the mathematical model and its OR evidence only. RV-08 remains responsible for the later independent cross-document assurance within its defined G0 scope. Neither role can satisfy the other's gate. The focused OR review may proceed before full-bundle third-party review because it is a prerequisite input to G3, not the deferred full-bundle assurance exercise. No solver selection, solver execution, test execution, implementation, or production authorization follows from the appointment or review alone.
+
 **Competence rule:** A title, certification, employer, or self-description alone is not sufficient evidence of competence. The appointment record must summarize relevant project experience or demonstrable work samples appropriate to the review scope. Do not request or store unnecessary sensitive personal information.
 
 ## 3. Decision-to-review coverage
@@ -135,6 +145,7 @@ Do not describe this workflow as executed until candidate identification, appoin
 | RV-06 Formal methods | TBD | No evidence | No | NOT APPOINTED |
 | RV-07 Governance / change control | TBD | No evidence | No | NOT APPOINTED |
 | RV-08 Independent cross-document assurance | TBD | No evidence | No | NOT APPOINTED |
+| OR-R01 Independent OR / mathematical optimization reviewer (separate G3 gate; not a G0 role) | TBD | No evidence | No | NOT APPOINTED |
 
 No outreach, candidate screening, appointment, or completed review is claimed by this document.
 
