@@ -103,7 +103,7 @@ Implementation requires:
 
 The following remain open until explicitly resolved in their owning documents:
 - authoritative consent-state ownership where C-17 and LifeConsent responsibilities intersect;
-- the first bounded Operations Research use case and its acceptance criteria;
+- Product Owner selection of **Goal and Time Allocation** as the first bounded TEC Life OR PoC candidate (2026-12-11); independent OR review, final formulation approval, PoC evidence, and acceptance criteria remain open;
 - operational ownership, escalation, and recovery policy for `EGRESS_OUTCOME_UNKNOWN`;
 - jurisdiction-specific privacy, retention, and deletion obligations;
 - release approval roles and separation of duties.
