@@ -1952,3 +1952,170 @@ reviewed, although the switch it designs is already on.
 
 **Not changed:** no setting, no variable, no script run, nothing on the database. `LIFE_MEASURES_ENABLED`, B-2 and
 `MEASUREMENTS` are not approved.
+
+## 54. The rest of 8 Dec — the privacy page, Decision A drafted, the cost method, the old log lines removed (#577), step 0 opened (#578)
+
+**Merged today after §53** (each by the owner's word, pinned to the reviewed head; GitHub's times, UTC):
+
+| PR | What | Merged | Commit |
+|---|---|---|---|
+| Tec-Life #158 | F1: one admin request for a non-admin; the expected 403 logged at info | 08:35:34 | `e848142a` |
+| Tec-Life #155 | the redesign design, rev. 6 (the rollback table §7.6) | 09:27:28 | `4a7a6c22` |
+| KB #305 | Decision A: A3 (large amounts as a range) — a **draft** policy and a proposed §5.4 amendment | 11:07:45 | `77c665ee` |
+| Tec-Life #159 | the privacy page: one provider (Anthropic), no fallback, global routing — as production is | 11:23:25 | `1489f644` |
+| KB #306 | the coach cost report: the method, fixed before the data | 11:58:46 | `6a454b51` |
+| tec-core-backend #577 | the old per-step log lines removed from `ask()`; `internal_error=` added | 12:21:47 | `b637033c` |
+| KB #307 | Decision A §6 item 5: an Arabic letter glued to a number, open before A3 | 15:29:37 | `4a92cf35` |
+
+- **KB #305 is a draft, not an approval** (reviewer, #578). The document is headed Draft and says it is not an
+  approval to change code. Its §6 is still open: 1a (any other data permission), 2 (the 2- and 7-year periods,
+  unsourced), 2a (where API data is stored), 5 (the glued Arabic letter).
+
+**#577 — the six old lines removed, one line added.**
+- Removed from `LifeTalkController.ask()` only: `life.<step> 200 …`, `empty stop=`, `empty again`, `skipped status=`,
+  `provider_error=`, `no_answer`. Each repeated a `life.attempt` line (#575).
+- **A gap the removal opened, closed in the same PR** (reviewer; the owner's separate approval). After an empty
+  answer's attempt line, nothing is pending; if `settle()` or the retry's `reserve()` threw, `catch` wrote nothing.
+  - `redis()`, `capKey()` and `dailyTokenCap()` run outside `try` in `usage.ts`, so «they never throw» is not a
+    guarantee from the code.
+  - Now `catch` writes `life.<step> internal_error=<ErrorName> model=…` when nothing is pending. The error's name
+    only, and no second attempt line.
+- `attempt()`, `notSent()`, `costLine()`, `providers.ts` and the prompts are unchanged, so the cost window is not
+  split (KB #306 §1).
+- Tests written first. Local only: 1470 passed, and the one failure is the 60-day snapshot date, which fails on
+  `main` too.
+
+**#577 deployed — Runtime Verified for the accepted path** (the owner's Railway screens of `tec-ai-service`):
+- The active deployment is shown as `9c7e7b5f`, «Deployment successful». Its title is #577's squash title.
+  `9c7e7b5f` is Railway's ID, not a commit; the full SHA was not shown.
+- «Starting Container» 12:22:48 UTC; `tec-ai-service listening` at **2026-12-08T12:22:49.739Z**.
+- The first requests after it:
+  - `904f9a47`: `understand`, `talk` and `proposal`, each `outcome=accepted` with `in`, `out` and `stop`. The cost
+    line has `calls=3 attempts=3 tokens=11086 reported_tokens=11086 unconfirmed=0 result=ok`, and
+    1320 + 8738 + 1028 = 11086.
+  - `d8ab5cd6`: `understand` and two `talk` passes (`retries=1`), 18867 in all, the sum checked.
+- None of the six old lines appears between them, and no `internal_error=`.
+- The logs show the internal database host; it is not copied here.
+
+**`tec-ai-service` deploys inside the cost window** (7 Dec 19:54:45 → 21 Dec 19:54:45 UTC), for the report (KB
+#306 §1). Neither splits it:
+- **#576** (`045f1429`). It changed only `tec-life-service`, but Railway redeploys `tec-ai-service` on any merge
+  to the monorepo. The time is not read exactly. The log range of the deployment it replaced (`ed9b90fb`) ends at
+  09:00 GMT+2, that is **about 07:00 UTC, 8 Dec**.
+- **#577** (`b637033c`): listening at 12:22:49.739 UTC, 8 Dec.
+
+**Railway's log retention — what is known.** At 13:21 UTC on 8 Dec, the owner opened `ed9b90fb`, #575's
+deployment, by then Removed.
+- Its Deploy Logs were all there, from «Starting Container» at 19:54:45 UTC on 7 Dec. That is the window's start.
+- They hold `life.attempt` and cost lines; one request's four attempts were checked against its cost line.
+- So the logs of a removed deployment are kept at least about 17.5 hours. The upper limit is **not known**.
+- The owner reports the export **done** (8 Dec). The exported files stay with the owner. The time of the export,
+  the deployments covered and the period covered are not recorded here yet.
+
+**#578 — step 0 of Decision A, open, not merged** (head `c255a991`):
+- **What it would change, once merged and deployed. It is not production's behaviour today.** `minimise` would hide
+  whole identifiers before any number span: 0a (a token beginning with two Latin letters and two digits arms its
+  clause) and 0b (mixed chains with 6+ digits).
+  - Not behind a switch, because it only hides more. No range and no A3.
+- Tests written first: every row of §3.1's table, the seven call sites, and the provider's request body and the
+  log lines on the wire. Removing 0a fails 43 tests, removing 0b 7, removing the join with today's spans 5.
+- **Review round 1** (reviewer):
+  - the description called KB #305 an approval; corrected;
+  - the chain gap was counted in UTF-16 units; it is now counted in Unicode characters, with a test written first;
+  - the glued Arabic letter was raised as a question; it is recorded as KB #307.
+- **The merge waits on two conditions:**
+  - the end of the cost window;
+  - **CI re-run and passing once GitHub billing is unlocked**. The billing stays postponed by the owner's decision
+    (8 Dec), and that is not a reason to relax the condition.
+
+**Open risk, kept on record until #578 is deployed:**
+- In production, an IBAN's country code, check digits and bank letters still reach the provider
+  (`GB82 WEST 1234 …` → `GB82 WEST [PHONE]`).
+- Its digits have been hidden since #573. **Hiding the digits is not full protection of an IBAN.**
+
+**CI.** Every GitHub Actions run, on every repository, ends `failure` without starting: «The job was not started
+because your account is locked due to a billing issue» (seen on KB #307 and on `main`'s `6a454b5`).
+- That `failure` says nothing about a change, for it or against it.
+- Local runs (`jest`, `tsc`, `eslint`, `preflight.sh`) are recorded as separate evidence, never as CI.
+
+**Not changed:** no setting, no variable, no switch. Nothing on a database. `LIFE_AMOUNTS_AS_RANGE`,
+`LIFE_MEASURES_ENABLED`, B-2 and `MEASUREMENTS` are not approved.
+
+## 55. #576 Runtime Verified — the first complete-day line (10 Dec)
+
+The owner's Railway screen of `tec-life-service`, deployment `800306ef` (Active, 8 Dec 09:00 GMT+2), Deploy Logs
+filtered on `"goal comparison"`:
+
+```
+[GoalCompareService] goal comparison 2026-12-09 (complete day): clean — 5 goals, 4 rows, 0 π writes that day
+```
+
+- It was written on 10 Dec at 00:01:03 UTC, the service's own time.
+- **It settles §53's open point.**
+  - The old code would have written `2026-12-10`, with no `(complete day)`. Only #576's code writes this line.
+  - So the active deployment runs #576 (`045f1429`). The full SHA is still not shown; the behaviour proves it.
+- **The hour is 00:01, not 00:16.**
+  - The hourly run keeps the minute the service started. This deployment started at 07:01 UTC on 8 Dec.
+  - The «00:16» in §53 came from the deployment before it.
+- **It is the only `goal comparison` line since 8 Dec 09:00 GMT+2.**
+  - 8 Dec already had an old-rule row, and a row is never rewritten.
+  - So 9 Dec is the first complete day, as §53 expected.
+
+**W10.**
+- Day 1 of 9 – 15 Dec has **0 π writes**.
+- The gate needs π writes on at least 3 of the 7 days. So 3 of the remaining 6 (10 – 15 Dec) must have real π use,
+  or the read on 16 Dec says the gate is not met.
+- `clean`: the comparison found no mismatch.
+- The count of goals has grown from 2 (7 Dec) to 5, with no π written.
+
+**Not changed:** nothing. A screen was read; no setting, no variable, no script.
+
+## 56. 10 – 11 Dec — the old design's e2e ported; F2 and save confirmation merged and deployed; F3 approved, waiting
+
+**Life (Tec-Life), merged by the owner's word, each squash pinned to its reviewed head:**
+
+| PR | What | Reviewed head | `main` |
+|---|---|---|---|
+| #166 | The old design's e2e flows, run on the redesign. Review R1: the IndexedDB check had been dropped. It is restored in all three G5 privacy tests; a test-side `indexedDB.open('leak')` made it fail | `4bf4c29` | `b417a84` (10 Dec 18:20 UTC) |
+| #167 | Two e2e races in `redesign.spec`. C1-advanced added its response listener after the response had landed and waited out 30 s; My mirror read its items before three reads arrived. Each reproduced on demand (3/3), then fixed (20/20, 30/30) | `81fc773` | `71dd13a` |
+| #162 | **F2**: a browser error's shape (never its message) to the server log `[life/client-error]`. Review: the 4 KB limit is now counted in bytes while the stream is read, and the 413 does not wait on the cancel | `cafea93` | `c1498c3` |
+| #160 | A proposal (goal or skill) counts as added only on `success === true` plus the created row's id. The second read (GET of the list) is removed: a failed read after a successful write would have said «not added» and invited a duplicate | `31b12d5` | `92cdd81` |
+| #161 | A journey summary counts as kept only on the same contract. The second read is removed; the `kept_day` retry is unchanged | `164b1b8` | `10696ec` (11 Dec 05:01 UTC) |
+
+**Deployed.** Vercel production built `10696ec`, state READY, created 11 Dec 05:01 UTC. The three deployments before it in the same minute were cancelled as superseded. The last deployment before these merges is `b417a84`.
+
+**Checks.** All local; GitHub Actions does not start (billing).
+- On `main` `10696ec`: vitest 1669/1669, tsc clean, `next build` passes.
+- Full e2e: 48/48, twice in a row.
+
+**Not yet Runtime Verified:**
+- **F2** has not been seen in production; no test error was sent there. Its 7-day read runs to about 18 Dec.
+- **#160 and #161** need the owner's check: a coach proposal added, and a summary kept, both still shown after a reload. The e2e backend is a fake. It shows the page reads back what was kept; it does not show the row persists in production.
+- **Not covered by #160 or #161:** an answer lost after the server saved stays undetermined. Closing that needs idempotency, which is a separate change.
+
+**Waiting.**
+- **#163 + tec-core-backend #580 (F3, `r_seen`).** The reviewer approved the code. Head `f94896f` is updated from `main`; the `NewApp.tsx` conflict with #162 was textual and both lines were kept.
+  - The day is reserved in `localStorage` (`<day>~<token>`) under a Web Lock before the count is sent.
+  - A browser without Web Locks sends nothing.
+  - The reservation is released only on 400 · 401 · 403 · 429. Each was traced to come before the count: the BFF, the gateway's `jwtAuthMiddleware` and `rateLimiter` (both registered before `registerProxies`), Life's CSRF middleware, and the service's checks.
+  - Every other answer, including a lost one, keeps the reservation for the day: an under-count, never a double count.
+  - To merge together after 21 Dec (the cost window).
+- **#165** (the week's trend sentence and the seven days for a screen reader) is updated from `main` (`a10c04c`). The earlier review found nothing blocking. It waits for a last check and the owner.
+
+**Reviewed, not merged:**
+- **tec-core-backend #579** («لا كده تمام» as agreement): frozen.
+  - It breaks multi-word agreement phrases: `joined` was rebuilt without its edge spaces, so `ठीक है` is no longer read.
+  - It reads polite refusals as agreement: «لا تمام», «لا ماشي».
+  - It pushes the prompt past its length test: 6698 characters against < 6100.
+  - It changes the prompt inside the cost window.
+- **TEC-AI-CORE** (a new, public repository):
+  - `main` holds a README only.
+  - PR #1 (`4473e57`, Draft): 32/32 tests pass locally.
+  - PR #2 (`d86dfe8`, 308 commits): 13 of 145 tests fail and tsc reports 4 errors; it adds an HTTP service with PostgreSQL.
+  - Recommendation, the owner's decision: make the repository private, close #2, archive it.
+- **KB #309 / #310 (HOS)**: report delivered. D1 – D4 are the owner's.
+- **KB #311**: `governance/REVIEW_PROTOCOL.md` (one page instead of a review system). Open.
+
+**W10.** The owner logged 1π on «توفير» on 10 Dec (about 04:21 UTC). π on 11 and 12 Dec is still needed for 3 of the 7 days. The read is on 16 Dec.
+
+**Not changed:** no Railway setting, no Vercel setting, no environment variable.
