@@ -374,7 +374,7 @@ HOS-007 is ready for owner review only when:
 ## 21. Approval record
 
 **Document:** HOS-007  
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
@@ -392,5 +392,5 @@ HOS-007 is ready for owner review only when:
 
 ## Source baseline correction — 2026-12-09
 
-The HOS-009 source baseline reference is corrected from v0.2 to current v0.3; no OR semantics, solver selection, or permission policy is changed.
+The HOS-009 source baseline reference is corrected from v0.2 to current v0.3; no OR semantics, solver selection, or permission policy is changed. The HOS-003 source baseline reference is aligned to v0.4; this reference correction does not change OR semantics, solver selection, or permission policy.
 This is a non-normative reference correction under HOS-012 cross-document reference consistency; it does not approve the upstream documents or authorize implementation.
