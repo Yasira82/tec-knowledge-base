@@ -233,17 +233,20 @@ The reviewer must be independent of this authoring/review workflow. No reviewer 
 
 | ID | Decision | Recommendation | State |
 |---|---|---|---|
-| O-01 | Available-time semantics | Net free minutes after user accounts for commitments | Proposed; owner confirmation required |
-| O-02 | Priority semantics | Numeric positive weights only in P0; ordinal-only unsupported | Proposed; owner confirmation required |
-| O-03 | Zero-weight handling | Reject active zero weights; explicit removal only | Proposed; owner confirmation required |
-| O-04 | Time granularity | Integer minutes; reject fractional values | Proposed; owner confirmation required |
-| O-05 | Multiple optima | Disclose; no hidden preference tie-break | Proposed; owner confirmation required |
+| O-01 | Available-time semantics | Net free minutes after user accounts for commitments | Accepted as provisional working rule — 2026-12-11 |
+| O-02 | Priority semantics | Numeric positive weights only in P0; ordinal-only unsupported | Accepted as provisional working rule — 2026-12-11 |
+| O-03 | Zero-weight handling | Reject active zero weights; explicit removal only | Accepted as provisional working rule — 2026-12-11 |
+| O-04 | Time granularity | Integer minutes; reject fractional values | Accepted as provisional working rule — 2026-12-11 |
+| O-05 | Multiple optima | Disclose; no hidden preference tie-break | Accepted as provisional working rule — 2026-12-11 |
+
+**Owner disposition — 2026-12-11:** The Product Owner confirmed “تمام” after the five proposed rules were presented as draft working assumptions. Accordingly, O-01 through O-05 are recorded as **ACCEPTED AS PROVISIONAL WORKING RULES** for the next review iteration. This is not final approval of the mathematical formulation, not approval of HOS-007, and not authorization to implement or select a solver.
 
 These refinements do not change the accepted use-case selection. They are mathematical-contract decisions and must be explicitly resolved before the formulation is considered approved.
 
 ## 10. Verification and authorization record
 
 - Product Owner accepted first candidate: YES — 2026-12-11.
+- Product Owner accepted O-01 through O-05 as provisional working rules: YES — 2026-12-11.
 - Review package drafted: YES.
 - Independent OR review: NOT PERFORMED; reviewer not appointed.
 - Mathematical formulation approved: NO.
