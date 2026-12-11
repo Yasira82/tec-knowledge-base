@@ -1389,7 +1389,7 @@ The current HOS-007 source is v0.4. Two downstream source-basis tables still ref
 - **HOS-008 §3:** HOS-007 v0.3 → v0.4. The source-baseline correction note was expanded accordingly. Updated file SHA: `8fea0d2c8f44cba65f28072260548f8f168b4a2e`; commit: `fb72992ad392fde5e334501cb29e754ff00a4f9d`.
 - **HOS-010 §3:** HOS-007 v0.3 → v0.4. A non-normative source-baseline correction note was added. Updated file SHA: `fa333f042476fa034073536f0a9e305f299a9566`; commit: `90498316c63fba692a8972f7eb80a887bee2ff06`.
 
-Both files were re-fetched after the writes. Each now contains HOS-007 v0.4 and no longer contains the stale HOS-007 v0.3 source-basis row.
+Both files were re-fetched after the writes. The HOS-007 source architecture is now v0.5; the current source-version references and independent-review baseline are aligned to that revision.
 
 ### 3. Residual cross-document and governance findings
 
