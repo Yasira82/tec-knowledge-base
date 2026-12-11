@@ -9,7 +9,7 @@
 **Latest formal abstract-contract review:** `HOS-010_FORMAL_ABSTRACT_CONTRACT_REVIEW_2026-12-10.md` (G0 BLOCKED / NOT APPROVED)  
 **Current HOS-001:** v0.3; RTM §8 description aligned to RTM v2.9  
 **Current HOS-012:** v0.3; emergency-change policy gap explicitly marked OPEN / NOT EFFECTIVE  
-**RTM baseline:** v2.9 at blob `1e92fd898ce7f69f3b966ab2fd311c2983767352` (2,261 atomic rows; all Proposed; owners TBD; acceptance evidence Pending)
+**RTM baseline:** v2.9 at blob `842633b934f8965d06f717f1bdacfa4c0b8ec8e1` (2,261 atomic rows; all Proposed; owners TBD; acceptance evidence Pending)
 
 > This register classifies the blockers already recorded in the source review. It does not close findings, assign real people, accept ADRs, approve documents, authorize implementation, or claim tests/evidence that have not been produced.
 
@@ -66,6 +66,16 @@ The next internal work package is to build two decision/evidence packets without
 - **Reviewer sourcing packet:** `audits/HOS_SPECIALIST_REVIEWER_ACQUISITION_AND_ACCEPTANCE_PLAN_2026-12-09.md` defines role profiles, qualification evidence, independence rules, a candidate rubric, and a reusable review request. It identifies no candidates and does not appoint anyone.
 
 The HOS-012 emergency-change gap is recorded in HOS-012 v0.3 §9.1 and the authority packet §5 as a policy-owner question, not silently resolved by this register. No numeric deadline, control baseline, or escalation authority is invented or approved.
+
+
+## 5.1 HOS-007 focused OR review package update — 2026-12-11
+
+- The first bounded candidate remains **Goal and Time Allocation**; Product Owner selection does not approve the model.
+- The decision brief is v0.3 and the mathematical review package is v0.4. The package records F-01–F-12 and planned synthetic tests OR-T15–OR-T37.
+- The missing-versus-malformed-weight distinction is now explicit: absent/unknown weight → `INSUFFICIENT_INPUT` with no solver run; supplied zero/negative/non-finite weight → `INVALID_FORMULATION`.
+- P0 defines one `r_i` as both requested-minute target and hard upper bound. A separate target and cap are outside this P0 model.
+- OR-T33–OR-T37 add deterministic oracles for missing weights, an empty activity set, negative time budget, all-zero requested maxima, and a large finite weight ratio.
+- These are documentation corrections and planned tests only. Independent OR review has not occurred; all PoC tests remain NOT RUN; solver selection/execution, implementation, and production use remain unauthorized. HOS-COV-008 remains MAJOR / OPEN.
 
 ## 6. Current disposition
 
