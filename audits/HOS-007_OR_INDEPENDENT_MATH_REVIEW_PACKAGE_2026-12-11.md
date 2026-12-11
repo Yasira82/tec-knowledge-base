@@ -229,7 +229,7 @@ The independent reviewer must record qualifications, review date, exact document
 
 The reviewer must be independent of this authoring/review workflow. No reviewer is appointed by this package.
 
-## 9. Owner decisions still required
+## 9. Owner decisions and provisional dispositions
 
 | ID | Decision | Recommendation | State |
 |---|---|---|---|
