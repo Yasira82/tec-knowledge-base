@@ -62,16 +62,14 @@ The review must identify and freeze the exact versions examined. The current bas
 - `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` — corrected candidate formulation, findings F-01–F-08, reference fixture, status contract, and planned tests OR-T15–OR-T32;
 - this review request.
 
-**Frozen review baseline commit:** `ac87e3418b9f352a6906e7381943d60cd43aac86` (PR #310 head immediately before this baseline-record update).  
+**Frozen review baseline commit:** `f33fd1cd37c3857410e56130303dabbfadac8b89` (PR #310 head containing the corrected v0.3 mathematical review package and the aligned v0.2 decision brief).  
 **Reviewed-file blob SHAs at that baseline:**
 - HOS-007 v0.4: `cc92a850ae58456d9d6c9a8ea05df31ecb4e46b7`
 - First-use-case decision brief v0.2: `dc5b6677c4624aff12a1b47a04bb34792dadd666`
-- Mathematical review package v0.2: `35dfbd765d98dfdf17b83c94c095359190580767`
-- This review request v0.2: `01d3283e4fdcc3eb74757792fd44027e3a517e14`
+- Mathematical review package v0.3: `08a59b71a01576901a2d226dfab7d16682f53251`
+- This review request v0.2: `b2f15775f4cd0779b9fda0ace8e09feaf2fee402`
 
 The baseline is immutable and identifies the exact reviewed contents. If the reviewer uses any later revision, record its exact commit and all corresponding blob SHAs; do not review a moving branch without recording the content examined.
-
-The reviewer must not inspect or rely on HOS-003 source contents or diffs; HOS-003 is excluded from this review workflow.
 
 ## 5. Model boundary to preserve during review
 
