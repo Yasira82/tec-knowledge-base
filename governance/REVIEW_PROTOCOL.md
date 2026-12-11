@@ -1,7 +1,7 @@
 # TEC Review Protocol
 
 > **Truth State:** [Current State] — it describes how changes are reviewed and merged today.
-> **Governance State:** [Draft] — written 10 December 2026, rev. 3 on 11 December; in force once the owner merges it.
+> **Governance State:** [Draft] — written 10 December 2026, rev. 4 on 11 December; in force once the owner merges it.
 > **Verification:** [Documentation Verified] — every rule below has been applied to real PRs
 > (for example tec-core-backend #576 and #577, and KB #307).
 > **Scope:** every change to every TEC repository: code, KB documents, and production settings.
@@ -51,14 +51,21 @@ meanings. RP-4 applies C-47's E1 to reviews rather than restating it.
   GitHub refuses that request (409, "Head branch was modified") when the PR's head is no longer that SHA, so a
   moved head is not merged. **This is the only way a merge is SHA-pinned.**
 - **The merge button in GitHub's web UI does not pin a SHA, and a manual check does not make it pinned:** the head
-  can move between the check and the click. A merge made there does **not** meet RP-1. It is recorded in the PR
-  as an **unpinned exception**, with:
-  - the merge commit;
-  - the head SHA that was merged.
-
-  If that head differs from the reviewed SHA, the difference is reviewed after the fact.
-- **After every merge, pinned or not,** the merging author checks that `main` contains the reviewed files as reviewed. That means
-  comparing the files the PR changed at the reviewed SHA with the same paths on `main` (RP-5).
+  can move between the check and the click. A merge made there does **not** meet RP-1. It is an **unpinned
+  exception**, handled in this order:
+  1. **Record it in the PR at once,** with three SHAs kept apart: the **reviewed** head, the **merged** head, and
+     the merge commit.
+  2. **If the merged head differs from the reviewed one,** the merge is **not approved**, whatever it contains,
+     until step 3 is done. The diff between the two heads is reviewed **at once**, before anything else is merged
+     to that branch.
+  3. **If the diff holds nothing beyond what was approved** (for example, only a merge of `main` that was itself
+     reviewed), the record says so and the merge stands. **If it holds anything not approved,** the owner decides between a revert of the merge commit and a
+     fix in a new PR. Each is its own approval, and until one ships, `main` is recorded as holding unreviewed
+     content. A post-merge review never stands in for the review the content needed before it entered `main`.
+- **After every merge, pinned or not,** the merging author compares `main` with what was **actually merged**: the
+  files the PR changed, at the **merged** head, against the same paths on `main` (RP-5). The record names the
+  reviewed head and the merged head separately. For a pinned merge they are the same SHA, and that equality is
+  the evidence.
 
 | Repository | Merge method |
 |---|---|
