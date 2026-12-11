@@ -1,10 +1,10 @@
 # TEC Life — Operations Research Architecture
 
 > **Document ID:** HOS-007  
-> **Version:** 0.4  
+> **Version:** 0.5  
 > **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 > **Governance State:** Pending Explicit Owner Approval  
-> **Date:** 2026-12-09  
+> **Date:** 2026-12-11  
 > **Implementation Authorization:** None
 
 ## 1. Purpose
@@ -77,7 +77,7 @@ Candidate problem classes, subject to product-owner approval and a bounded use c
 | Alternative comparison | Which feasible alternatives best match explicitly selected criteria? | Multi-criteria decision analysis | Hidden weights or presenting a ranking as objective truth |
 | Scenario exploration | How do outcomes vary under explicitly stated assumptions? | Simulation | Simulated outcomes mistaken for evidence or prediction |
 
-The first production candidate is not selected by this document. The owner must choose one narrow use case with clear input ownership, measurable output, and a low-risk human review boundary before a solver PoC.
+The Product Owner selected **Goal and Time Allocation** as the first bounded TEC Life OR PoC candidate on 2026-12-11. This is a candidate-selection decision only; it does not approve the mathematical formulation, appoint an independent reviewer, select a solver, authorize a PoC execution, or authorize implementation/production use.
 
 ## 6. Problem formulation contract
 
@@ -194,17 +194,18 @@ If any required check fails, return an input/model validation state. Do not run 
 
 The system must distinguish at least the following result classes:
 
-| Result class | Meaning | User-facing interpretation |
+| Result status | Meaning | Required interpretation |
 |---|---|---|
-| Optimal | Solver found an optimum under the specified model and solver tolerances | Best result found for this formulation, not universally best for the person |
-| Feasible, not proven optimal | A solution satisfies modeled constraints but optimality was not established | A feasible option, with optimality limitation disclosed |
-| Infeasible | No solution satisfies the encoded hard constraints | The current formulation has no feasible solution; inspect constraints/inputs |
-| Unbounded | The model permits objective improvement without a finite bound | Formulation defect or missing bound must be investigated |
-| Insufficient input | Required parameters are missing or unknown | No solver conclusion should be presented |
-| Invalid formulation | Model fails structural, unit, or semantic validation | Correct the formulation before execution |
-| Timeout / resource limit | Solver stopped before a conclusive status | Report incomplete status; do not call it infeasible or optimal |
-| Solver error / unavailable | Solver did not produce a valid result | No result; retry only under an approved idempotent run contract |
-| Approximate / heuristic | Method returns an approximation or heuristic candidate | Label approximation and quality limits explicitly |
+| `OPTIMAL` | Solver established an optimum for the exact model under declared tolerances | Best result for this formulation only; not universally best for the person |
+| `FEASIBLE_NOT_PROVEN_OPTIMAL` | A feasible incumbent exists, but optimality is not proven | Present only after independent validation of the incumbent and disclose the optimality limitation |
+| `INFEASIBLE` | No solution satisfies the encoded hard constraints | Inspect the formulation/constraints; do not infer that the real-world goal is impossible |
+| `INSUFFICIENT_INPUT` | Required inputs are missing, unknown, or unsupported | No allocation or solver conclusion |
+| `INVALID_FORMULATION` | Structural, unit, domain, or semantic validation failed | Correct the formulation before execution |
+| `UNBOUNDED` | Objective can improve without a finite bound | Treat as a model defect or missing-bound condition; no recommendation |
+| `TIMEOUT` | Solver stopped before a conclusive status | Not infeasible. Return `FEASIBLE_NOT_PROVEN_OPTIMAL` only when a feasible incumbent is supplied and independently validated; otherwise return `TIMEOUT` with no allocation |
+| `CANCELLED` | Run was cancelled before a valid terminal result | No allocation unless a separately validated incumbent is explicitly supported by the contract |
+| `APPROXIMATE_NOT_ALLOWED` | Only approximate/heuristic output is available while exact P0 output is required | Reject the approximation; do not present it as an approved result |
+| `ERROR` | Solver/runtime failed to produce a valid result | No result; retry only under an approved idempotent run contract |
 
 A solver status must be bound to the exact model and solver version. A solver response alone does not establish that the model correctly represents the user's real-world situation.
 
@@ -287,15 +288,18 @@ Synthetic test success establishes software behavior against the synthetic cases
 
 ## 15. Bounded first-use-case selection
 
-The owner must choose one first use case before a PoC. Candidate options from HOS-002 include:
+The Product Owner selected **Goal and Time Allocation** as the first bounded TEC Life OR PoC candidate on 2026-12-11. The initial candidate boundary is synthetic-data only and covers user-selected activities with a finite user-declared net free/allocatable integer-minute budget. The user accounts for fixed commitments before declaring that budget; P0 does not separately model, import, validate, or subtract commitments.
 
-| Candidate | Scope boundary | Minimum decision evidence |
-|---|---|---|
-| Goal and time allocation | Allocate declared available time among user-selected goals/activities | Availability, duration estimates, priorities, fixed commitments |
-| Resource scheduling | Schedule a bounded set of activities against declared constraints | Resource/time windows, dependencies, deadlines |
-| Planning alternatives | Compare a small set of user-specified alternatives | Explicit criteria, units/scales, user-approved priorities |
+| Input | P0 boundary |
+|---|---|
+| Activity set | Finite, non-empty set of user-selected activities |
+| Available time | User-declared net free/allocatable integer minutes |
+| Requested duration | Integer minutes per activity, interpreted as a requested/max allocation |
+| Minimum allocation | Optional explicitly declared integer-minute lower bound; zero where allowed |
+| Priority | Explicit finite strictly positive numeric weight; ordinal-only priorities are insufficient |
+| Allocation | Nonnegative integer minutes; fractional minutes are rejected, not rounded |
 
-No candidate is selected here. Selection must consider user value, input availability, privacy, mathematical tractability, reversibility, and a clear human-choice boundary.
+Resource scheduling and planning alternatives remain unselected candidate classes, not part of this first PoC. The selected candidate does not settle the objective's final mathematical approval, input eligibility, solver, or acceptance thresholds.
 
 ## 16. Relationship to TECO Decision Core
 
@@ -327,7 +331,7 @@ No shared database, runtime dependency, service call, SDK dependency, or shared 
 
 | ID | Decision | Why unresolved | Owner / next step |
 |---|---|---|---|
-| OR-01 | First approved use case | Candidate options exist; none selected | Product owner |
+| OR-01 | First approved use case | Candidate selected: Goal and Time Allocation (2026-12-11); independent review and formulation/PoC gates remain open | Product Owner; qualified OR specialist for independent review |
 | OR-02 | Objective(s) and user priority semantics | Depends on selected use case | Product owner and OR reviewer |
 | OR-03 | Hard-constraint taxonomy and conflict explanation | Domain-specific | OR reviewer |
 | OR-04 | Required input completeness and uncertainty policy | Depends on use case and sources | HOS-004/HOS-009 owners |
@@ -357,7 +361,7 @@ No shared database, runtime dependency, service call, SDK dependency, or shared 
 HOS-007 is ready for owner review only when:
 
 - [ ] OR is explicitly bounded to TEC Life planning use cases.
-- [ ] The first use case is selected or clearly deferred.
+- [x] The Product Owner selected Goal and Time Allocation as the first bounded PoC candidate on 2026-12-11; independent review, formulation approval, PoC evidence, and owner acceptance remain separate open gates.
 - [ ] Decision variables, domains, units, objectives, hard constraints, soft preferences, and assumptions are specified for the chosen use case.
 - [ ] Unknown required inputs are not treated as satisfied.
 - [ ] Solver outcomes distinguish optimal, feasible, infeasible, unbounded, insufficient, invalid, timeout, and error states.
@@ -383,7 +387,7 @@ HOS-007 is ready for owner review only when:
 - [ ] Mathematical formulation and solver-result semantics accepted.
 - [ ] Input eligibility, provenance, and uncertainty rules accepted.
 - [ ] Human review and execution boundary accepted.
-- [ ] First use case selected or explicitly deferred.
+- [x] First bounded candidate selected by Product Owner: Goal and Time Allocation (2026-12-11); mathematical approval and implementation authorization remain absent.
 - [ ] PoC and validation requirements accepted.
 - [ ] HOS-008 UX, HOS-010 integration, HOS-011 decision-record, and HOS-012 verification-evidence handoffs accepted.
 
