@@ -357,17 +357,18 @@ Where useful, allow inspection of:
 
 ### 11.3 Result-state mapping
 
-| Solver state | UI behavior |
+| HOS-007 result status | UI behavior |
 |---|---|
-| Optimal | State that an optimum was found for this model and its assumptions; do not call it universally best |
-| Feasible, not proven optimal | Present as a feasible option with limitation |
-| Infeasible | Explain that no solution satisfies the current hard constraints; offer review of inputs/constraints |
-| Unbounded | Do not present a recommendation; report model issue |
-| Insufficient input | Identify missing required inputs; do not execute solver conclusion |
-| Invalid formulation | Explain that the model needs correction |
-| Timeout/resource limit | State that no conclusive result was obtained |
-| Approximate/heuristic | Label approximation and limitations |
-| Solver unavailable/error | Show no result; do not substitute an AI-generated answer as a solver output |
+| `OPTIMAL` | State that an optimum was found for this model and its assumptions; do not call it universally best |
+| `FEASIBLE_NOT_PROVEN_OPTIMAL` | Present only a validated feasible incumbent; clearly state that optimality was not proven |
+| `INFEASIBLE` | Explain that no solution satisfies the current encoded hard constraints; offer review of inputs/constraints |
+| `UNBOUNDED` | Do not present a recommendation; report a formulation/bounds issue |
+| `INSUFFICIENT_INPUT` | Identify missing or unsupported required inputs; no allocation is shown |
+| `INVALID_FORMULATION` | Explain that the model needs correction; no allocation is shown |
+| `TIMEOUT` | State that no conclusive status was obtained. Do not call it infeasible. Show a feasible allocation only if the contract supplies an incumbent that has been independently validated and label it `FEASIBLE_NOT_PROVEN_OPTIMAL`; otherwise show no allocation |
+| `CANCELLED` | State that the run was cancelled; show no allocation unless a separately validated incumbent is explicitly supported by the contract |
+| `APPROXIMATE_NOT_ALLOWED` | Explain that only an approximation was available and P0 does not permit presenting it; show no allocation |
+| `ERROR` | Show no result; do not substitute an AI-generated answer as a solver output |
 
 ## 12. Interaction and system states
 
