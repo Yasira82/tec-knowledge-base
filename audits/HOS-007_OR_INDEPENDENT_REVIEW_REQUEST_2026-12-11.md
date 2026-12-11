@@ -1,7 +1,7 @@
 # HOS-007 — Independent Operations Research Review Request
 
 **Document ID:** HOS-007-OR-REVIEW-REQUEST-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 2026-12-11  
 **Status:** DRAFT — READY TO ISSUE TO A QUALIFIED INDEPENDENT REVIEWER  
 **Related workstream:** PR #310 — `docs/hos-005-010-dependency-map`  
@@ -62,7 +62,7 @@ The review must identify and freeze the exact versions examined. The current bas
 - `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` — corrected candidate formulation, findings F-01–F-08, reference fixture, status contract, and planned tests OR-T15–OR-T32;
 - this review request.
 
-**Current repository baseline at preparation:** PR #310 head `5bc4b262354f17016891c20256d4573b74da548a`. If the review starts from a later commit, record that exact commit and the blob SHAs of all reviewed files. Do not review a moving branch without recording the actual content examined.
+**Repository baseline:** to be frozen after the document corrections in this PR are complete. Before issuing the request, replace this line with the verified PR #310 head SHA and record the blob SHAs of all four reviewed files. If the review starts from a later commit, record that exact commit and the blob SHAs actually examined. Do not review a moving branch without recording the content examined.
 
 The reviewer must not inspect or rely on HOS-003 source contents or diffs; HOS-003 is excluded from this review workflow.
 
@@ -96,7 +96,7 @@ l_i\leq x_i\leq r_i\quad\forall i\in I
 x_i\in\mathbb{Z}_{\geq0}\quad\forall i\in I
 \]
 
-Provisional working rules recorded by the Product Owner (not final mathematical approval):
+Provisional working rules recorded by the Product Owner (not final mathematical approval and open to independent technical challenge):
 - available time means net free/allocatable time after the user accounts for commitments;
 - P0 accepts explicit numeric positive weights only; ordinal-only priority is unsupported;
 - an active zero-weight activity is invalid; removal must be explicit;
@@ -210,7 +210,7 @@ A reviewer recommendation does not automatically change the model. Any change mu
 | Implementation authorized | NO |
 | Production use authorized | NO |
 
-**Next action:** identify and appoint a qualified independent reviewer, provide the frozen review baseline, and obtain the review record described above. Until then, the independent-review gate remains OPEN.
+**Next action:** identify and appoint a qualified independent reviewer, freeze the exact revised file/commit baseline, provide the review package, and obtain the review record described above. The reviewer must assess O-01 through O-05 as provisional assumptions rather than treating them as final approvals. Until the review and separate Product Owner disposition are recorded, the independent-review gate remains OPEN.
 
 ---
 **Source basis:** HOS-007 v0.4; HOS-007-OR-DEC-001 v0.1; HOS-007-OR-REVIEW-001 v0.1. This request operationalizes the review process; it does not amend the source architecture or grant implementation authority.
