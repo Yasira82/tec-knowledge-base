@@ -16,7 +16,7 @@
 
 **READY FOR INDEPENDENT OR REVIEW — NOT FINALLY APPROVED.**
 
-The prior formulation inconsistencies identified in F-01–F-08 have been reconciled in the companion first-use-case decision brief v0.2 and this package's corrected candidate model/test matrix. O-01 through O-05 remain provisional working rules only. The qualified independent reviewer must critically assess the formulation, provisional rules, reference fixture, status contract, and test oracles before any final mathematical approval.
+The prior formulation inconsistencies identified in F-01–F-08 have been reconciled in the companion first-use-case decision brief v0.3 and this package's corrected candidate model/test matrix. This revision adds F-09–F-12 to resolve classification, parameter-semantics, test-oracle, and source-baseline gaps. O-01 through O-05 remain provisional working rules only. The qualified independent reviewer must critically assess the formulation, provisional rules, reference fixture, status contract, and test oracles before any final mathematical approval.
 
 No solver is selected. No solver or test was executed.
 
@@ -261,8 +261,6 @@ The independent reviewer must record qualifications, review date, exact document
 12. Are missing/unknown weights consistently distinguished from supplied malformed weights?
 13. Which assumptions need owner decisions?
 14. Does the formulation meet HOS-007 §§6–14 without implying implementation approval?
-11. Which assumptions need owner decisions?
-12. Does the formulation meet HOS-007 §§6–14 without implying implementation approval?
 
 The reviewer must be independent of this authoring/review workflow. No reviewer is appointed by this package.
 
