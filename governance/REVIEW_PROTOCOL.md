@@ -1,7 +1,8 @@
 # TEC Review Protocol
 
 > **Truth State:** [Current State] — it describes how changes are reviewed and merged today.
-> **Governance State:** [Draft] — written 10 December 2026; rev. 5 on 11 December.
+> **Governance State:** [Governance Approved] — written 10 December 2026; rev. 5 on 11 December. The owner approved
+> rev. 4 by merging KB #311 and rev. 5 by merging KB #315 (§2), and set this label on 11 December.
 > Rev. 4 is in force since the owner merged it (KB #311, `9bdaee7`, 11 December). Rev. 5 names who holds each
 > role (§2) and is in force since the owner merged it (KB #315, `db6910a`, 11 December).
 > **Verification:** [Documentation Verified] — every rule below has been applied to real PRs
