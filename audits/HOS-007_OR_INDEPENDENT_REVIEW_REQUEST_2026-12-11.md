@@ -1,7 +1,7 @@
 # HOS-007 — Independent Operations Research Review Request
 
 **Document ID:** HOS-007-OR-REVIEW-REQUEST-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2026-12-11  
 **Status:** DRAFT — READY TO ISSUE TO A QUALIFIED INDEPENDENT REVIEWER  
 **Related workstream:** PR #310 — `docs/hos-005-010-dependency-map`  
@@ -62,9 +62,9 @@ The review must identify and freeze the exact versions examined. The current bas
 - `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` — corrected candidate formulation, findings F-01–F-08, reference fixture, status contract, and planned tests OR-T15–OR-T32;
 - this review request.
 
-**Frozen review baseline commit:** `f33fd1cd37c3857410e56130303dabbfadac8b89` (PR #310 head containing the corrected v0.3 mathematical review package and the aligned v0.2 decision brief).  
+**Frozen review baseline commit:** `ec45c1f16c3e29a162f22eb3ae7d932b20680eaa` (PR #310 head after the cross-document candidate-selection and result-state reconciliation).  
 **Reviewed-file blob SHAs at that baseline:**
-- HOS-007 v0.4: `cc92a850ae58456d9d6c9a8ea05df31ecb4e46b7`
+- HOS-007 v0.5: `26958fd39ad40b69acc2e120604fc347b787e070`
 - First-use-case decision brief v0.2: `dc5b6677c4624aff12a1b47a04bb34792dadd666`
 - Mathematical review package v0.3: `08a59b71a01576901a2d226dfab7d16682f53251`
 
@@ -217,4 +217,4 @@ A reviewer recommendation does not automatically change the model. Any change mu
 **Next action:** identify and appoint a qualified independent reviewer, freeze the exact revised file/commit baseline, provide the review package, and obtain the review record described above. The reviewer must assess O-01 through O-05 as provisional assumptions rather than treating them as final approvals. Until the review and separate Product Owner disposition are recorded, the independent-review gate remains OPEN.
 
 ---
-**Source basis:** HOS-007 v0.4; HOS-007-OR-DEC-001 v0.1; HOS-007-OR-REVIEW-001 v0.1. This request operationalizes the review process; it does not amend the source architecture or grant implementation authority.
+**Source basis:** HOS-007 v0.5; HOS-007-OR-DEC-001 v0.2; HOS-007-OR-REVIEW-001 v0.3. This request operationalizes the review process; it does not appoint the reviewer, approve the mathematical model, or grant implementation authority.
