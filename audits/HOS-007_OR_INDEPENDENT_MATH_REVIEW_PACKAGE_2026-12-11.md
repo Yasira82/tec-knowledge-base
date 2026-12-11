@@ -107,9 +107,9 @@ The original matrix did not state deterministic expected classifications/results
 ### F-12 — Stale source-version references
 **Severity: MINOR**
 
-The earlier pre-correction review-package source basis and request referred to HOS-007 v0.4 and decision brief v0.1. This v0.4 package now uses HOS-007 v0.5 and decision brief v0.3; the frozen mathematical baseline and exact source blobs are recorded in the independent review request. F-12 is resolved at the document-reference level.
+The earlier review-package source-basis footer referred to HOS-007 v0.4 and decision brief v0.1, while the then-frozen review-request baseline already identified HOS-007 v0.5 and decision brief v0.2. The mismatch was in the package footer, not the request's frozen source versions. This v0.4 package now identifies HOS-007 v0.5 and decision brief v0.3; the exact aligned source baseline is frozen in the independent review request. F-12 is resolved at the document-reference level.
 
-**Correction:** align the package source basis to HOS-007 v0.5 and decision brief v0.3 after this correction. Freeze the exact revised model-source commit and blob SHAs in the review request; do not rely on a moving branch.
+**Correction:** the package source basis now identifies HOS-007 v0.5 and decision brief v0.3. The review request freezes the exact aligned model-source commit and blob SHAs, including this final package revision; do not rely on a moving branch.
 
 ## 4. Corrected candidate model — pending independent review
 
@@ -162,7 +162,7 @@ Mathematical properties:
 
 ## 5. Hand-checkable synthetic reference case — not a solver run
 
-| Activity | Requested max r_i | Minimum l_i | Weight w_i |
+| Activity | Requested target / hard upper bound r_i | Minimum l_i | Weight w_i |
 |---|---:|---:|---:|
 | A | 120 min | 0 min | 3 |
 | B | 90 min | 0 min | 2 |
