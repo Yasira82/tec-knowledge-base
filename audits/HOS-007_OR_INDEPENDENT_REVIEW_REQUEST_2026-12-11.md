@@ -1,11 +1,11 @@
 # HOS-007 — Independent Operations Research Review Request
 
 **Document ID:** HOS-007-OR-REVIEW-REQUEST-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 2026-12-11  
 **Status:** DRAFT — READY TO ISSUE TO A QUALIFIED INDEPENDENT REVIEWER  
 **Related workstream:** PR #310 — `docs/hos-005-010-dependency-map`  
-**Review target:** HOS-007 OR Mathematical Review Package, including its corrected candidate model and OR-T15–OR-T32 test matrix  
+**Review target:** HOS-007 OR Mathematical Review Package, including findings F-01–F-12, its corrected candidate model, reference fixture, status contract, and OR-T15–OR-T37 test matrix  
 **Implementation authorization:** NONE  
 **Solver selection/execution:** NONE
 
@@ -58,15 +58,15 @@ The reviewer must not be the sole author of the formulation, its implementation,
 The review must identify and freeze the exact versions examined. The current baseline is:
 
 - `audits/HOS-007_OPERATIONS_RESEARCH_ARCHITECTURE_2026-12-09.md` — HOS-007 v0.5;
-- `audits/HOS-007_OR_FIRST_USE_CASE_DECISION_BRIEF_2026-12-11.md` — first-use-case decision brief;
-- `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` — corrected candidate formulation, findings F-01–F-08, reference fixture, status contract, and planned tests OR-T15–OR-T32;
+- `audits/HOS-007_OR_FIRST_USE_CASE_DECISION_BRIEF_2026-12-11.md` — first-use-case decision brief v0.3;
+- `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` — mathematical review package v0.4, findings F-01–F-12, corrected candidate formulation, reference fixture, status contract, and planned tests OR-T15–OR-T37;
 - this review request.
 
-**Frozen review baseline commit:** `53ec28b812ce778603c38e55fb6299421a478b6b` (PR #310 head after HOS-007 v0.5, its aligned decision brief v0.2, and current source-reference reconciliation were committed).  
+**Frozen review baseline commit:** `e260e0b84a78274d8e4e71d78a45e3312fca63f0` (PR #310 head containing HOS-007 v0.5, decision brief v0.3, and mathematical review package v0.4).  
 **Reviewed-file blob SHAs at that baseline:**
 - HOS-007 v0.5: `26958fd39ad40b69acc2e120604fc347b787e070`
-- First-use-case decision brief v0.2: `9833c86bceebf6402f57513c4ab8be5df9ac548b`
-- Mathematical review package v0.3: `08a59b71a01576901a2d226dfab7d16682f53251`
+- First-use-case decision brief v0.3: `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`
+- Mathematical review package v0.4: `9e2943f6d1fb16a308a9445592398303008ac63e`
 
 The baseline is immutable and identifies the exact mathematical review targets. This request is the governing review instruction; its current revision is identified by the PR head, separately from the frozen model-source baseline. If the reviewer uses any later revision, record its exact commit and all corresponding blob SHAs; do not review a moving branch without recording the content examined.
 
@@ -77,9 +77,9 @@ The candidate model is a single-horizon allocation of integer minutes among a fi
 Inputs:
 - (I): finite, non-empty set of selected activities;
 - (T): user-declared free/allocatable integer minutes after the user has accounted for fixed commitments;
-- (r_i): requested/maximum integer minutes for activity (i);
+- (r_i): the single user-declared requested-minute target and hard upper bound for activity (i) in P0; a separate target and cap are out of scope;
 - (l_i): explicitly declared minimum integer minutes;
-- (w_i): finite, strictly positive, user-approved numeric weight for unmet requested minutes.
+- (w_i): finite, strictly positive, user-approved numeric weight for unmet requested minutes; if absent/unknown, classify as INSUFFICIENT_INPUT; if supplied as zero, negative, or non-finite, classify as INVALID_FORMULATION.
 
 Decision variables:
 - (x_i in \mathbb{Z}_{\geq 0}): allocated whole minutes for activity (i).
@@ -146,10 +146,11 @@ Assess at minimum:
 - (sum_i l_i>T);
 - (l_i>r_i);
 - fractional or negative inputs;
-- zero, negative, missing, or non-finite weights;
+- missing/unknown weights versus supplied zero, negative, NaN, or infinite weights;
 - equal weights and multiple optima;
 - unused time when all maxima are met;
-- large but valid input values and numerical precision assumptions.
+- large but valid input values and numerical precision assumptions;
+- empty activity set, negative T, all-zero requested maxima, and a finite 1:1,000,000,000 weight-ratio fixture (OR-T33–OR-T37).
 
 For each issue, state expected classification and whether the proposed status contract is sufficient.
 
@@ -164,7 +165,7 @@ For each issue, state expected classification and whether the proposed status co
 Assess OPTIMAL, FEASIBLE_NOT_PROVEN_OPTIMAL, INFEASIBLE, INSUFFICIENT_INPUT, INVALID_FORMULATION, UNBOUNDED, TIMEOUT, CANCELLED, ERROR, and APPROXIMATE_NOT_ALLOWED. Recommend precise distinctions and incumbent-validation requirements. In particular, explain why TIMEOUT is not equivalent to INFEASIBLE.
 
 ### E-06 — Test matrix review
-Review OR-T15–OR-T32 for coverage, correctness, missing tests, and test oracles. Add test IDs and expected outcomes for any gaps. Mark proposed tests as recommendations; do not claim they were executed.
+Review OR-T15–OR-T37 for coverage, correctness, missing tests, and test oracles. Add test IDs and expected outcomes for any gaps. Mark proposed tests as recommendations; do not claim they were executed.
 
 ### E-07 — Final independent opinion
 Provide a concise conclusion, material findings, required corrections, residual risks, and one of the four dispositions in §1.
@@ -217,4 +218,4 @@ A reviewer recommendation does not automatically change the model. Any change mu
 **Next action:** identify and appoint a qualified independent reviewer, freeze the exact revised file/commit baseline, provide the review package, and obtain the review record described above. The reviewer must assess O-01 through O-05 as provisional assumptions rather than treating them as final approvals. Until the review and separate Product Owner disposition are recorded, the independent-review gate remains OPEN.
 
 ---
-**Source basis:** HOS-007 v0.5; HOS-007-OR-DEC-001 v0.2; HOS-007-OR-REVIEW-001 v0.3. This request operationalizes the review process; it does not appoint the reviewer, approve the mathematical model, or grant implementation authority.
+**Source basis:** HOS-007 v0.5; HOS-007-OR-DEC-001 v0.3; HOS-007-OR-REVIEW-001 v0.4. This request operationalizes the review process; it does not appoint the reviewer, approve the mathematical model, or grant implementation authority.
