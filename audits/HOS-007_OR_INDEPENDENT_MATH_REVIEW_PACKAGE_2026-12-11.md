@@ -1,7 +1,7 @@
 # HOS-007 — OR Mathematical Review Package
 
 **Document ID:** HOS-007-OR-REVIEW-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 2026-12-11  
 **Status:** DRAFT — FOR INDEPENDENT OR REVIEW  
 **Related decision:** HOS-007-OR-DEC-001 — Goal and Time Allocation accepted as first bounded PoC candidate  
@@ -83,12 +83,40 @@ The P0 scope now states that the user supplies net free/allocatable minutes afte
 
 Multiplying every weight by the same positive constant does not change the optimizer set; relative ratios matter. The UI must not describe weights as an objective measurement of a person's values. The user must confirm their intended interpretation. Synthetic tests should vary relative weights and T and record when allocations change.
 
+### F-09 — Missing versus malformed active weights
+**Severity: MODERATE**
+
+The decision brief's input contract classified an unprovided weight as `INSUFFICIENT_INPUT`, while its interpretation and OR-T09 test grouped a missing weight with malformed supplied weights under `INVALID_FORMULATION`.
+
+**Correction:** a weight that is absent or unknown is `INSUFFICIENT_INPUT` and the solver is not invoked. A supplied zero, negative, NaN, or infinite weight is `INVALID_FORMULATION`. OR-T05/OR-T33 cover missing weights; OR-T09 covers supplied invalid weights.
+
+### F-10 — Requested target and hard upper-bound semantics
+**Severity: MODERATE**
+
+The notation described r_i as a requested duration or a maximum, leaving open whether P0 collected two separate values.
+
+**Correction:** P0 uses one value r_i for both the user's requested-minute target in the unmet-time objective and the hard upper bound x_i ≤ r_i. It does not collect a separate target and cap. A future model with distinct target and cap must be separately specified and reviewed.
+
+### F-11 — Missing synthetic edge-case oracles
+**Severity: MODERATE**
+
+The original matrix did not state deterministic expected classifications/results for an empty activity set, a negative time budget, all-zero requested maxima, or a deliberately large but finite relative-weight ratio.
+
+**Correction:** add OR-T33–OR-T37 with explicit fixtures, expected statuses, allocation, and/or objective checks. These remain planned tests, not executed evidence.
+
+### F-12 — Stale source-version references
+**Severity: MINOR**
+
+The review package source basis and review request referred to HOS-007 v0.4 and decision brief v0.1 even though the current source documents are HOS-007 v0.5 and decision brief v0.2.
+
+**Correction:** align the package source basis to HOS-007 v0.5 and decision brief v0.3 after this correction. Freeze the exact revised model-source commit and blob SHAs in the review request; do not rely on a moving branch.
+
 ## 4. Corrected candidate model — pending independent review
 
 Let:
 - I be the finite set of user-selected activities;
 - T be user-declared free/allocatable minutes for one selected horizon, after accounting for fixed commitments;
-- r_i be requested/maximum minutes for activity i;
+- r_i be the single user-declared requested-minute target and hard upper bound for activity i in P0; a separate target and cap are out of scope;
 - l_i be an explicitly declared minimum, defaulting to zero only where the approved contract permits;
 - w_i be an explicitly user-approved strictly positive weight for unmet requested minutes.
 
@@ -119,7 +147,7 @@ x_i \in \mathbb{Z}_{\geq0} \quad \forall i \in I
 Preconditions:
 - I is finite and non-empty;
 - 0 <= l_i <= r_i for each i;
-- all included weights are finite and strictly positive;
+- all included weights are finite and strictly positive; a missing/unknown weight is `INSUFFICIENT_INPUT`, while a supplied zero, negative, or non-finite weight is `INVALID_FORMULATION`;
 - the user accepts the meaning of weighted unmet requested time;
 - sum(l_i) <= T;
 - ordinal-only priorities are not converted into numeric weights.
@@ -209,6 +237,11 @@ All cases below are PLANNED — NOT EXECUTED.
 | OR-T30 | Change T by one minute near a binding bound | Verify feasibility and marginal allocation |
 | OR-T31 | Repeat identical fixture and model | Check repeatability; disclose alternate optima |
 | OR-T32 | Returned allocation violates a hard bound | Reject as ERROR / validation failure |
+| OR-T33 | An active activity has no supplied/known weight | INSUFFICIENT_INPUT; solver not invoked |
+| OR-T34 | Empty activity set (I = ∅) | INSUFFICIENT_INPUT; no model/solver run |
+| OR-T35 | Negative available-time budget (T < 0) | INVALID_FORMULATION; no rounding or coercion |
+| OR-T36 | Every requested maximum is zero, with T = 30 and valid positive weights | OPTIMAL with x_i = 0 for all activities; report 30 unused minutes and zero unmet minutes |
+| OR-T37 | Two activities have r = 1, l = 0, T = 1, and weights 1 versus 1,000,000,000 | Unique optimum allocates the minute to the higher-weight activity; independently verify objective and record numeric representation/tolerance |
 
 ## 8. Independent OR reviewer checklist
 
@@ -223,7 +256,11 @@ The independent reviewer must record qualifications, review date, exact document
 7. Are multiple-optimum and tie-handling rules sound?
 8. Is the worked reference fixture correct?
 9. Are status, timeout, cancellation, and incumbent-validation semantics adequate?
-10. Are sensitivity and repeatability tests sufficient?
+10. Are sensitivity and repeatability tests OR-T28–OR-T31 sufficient, including the large finite weight-ratio case OR-T37?
+11. Is the single dual-role r_i definition (requested target and hard upper bound) appropriate for P0?
+12. Are missing/unknown weights consistently distinguished from supplied malformed weights?
+13. Which assumptions need owner decisions?
+14. Does the formulation meet HOS-007 §§6–14 without implying implementation approval?
 11. Which assumptions need owner decisions?
 12. Does the formulation meet HOS-007 §§6–14 without implying implementation approval?
 
@@ -257,7 +294,7 @@ These refinements do not change the accepted use-case selection. O-01 through O-
 - Implementation authorized: NO.
 - Production use authorized: NO.
 
-**Next gate:** issue this exact revised formulation and test matrix for independent OR review. O-01 through O-05 are provisional working rules, not final mathematical approval; the reviewer must assess them and record any required changes. After the review disposition and owner response, freeze the accepted mathematical baseline. Solver candidates may be compared only after that review under HOS-007 §14. Any implementation requires separate authorization under HOS-012.
+**Next gate:** issue this exact v0.4 formulation and OR-T15–OR-T37 test matrix for independent OR review. O-01 through O-05 are provisional working rules, not final mathematical approval; the reviewer must assess them and record any required changes. After the review disposition and owner response, freeze the accepted mathematical baseline. Solver candidates may be compared only after that review under HOS-007 §14. Any implementation requires separate authorization under HOS-012.
 
 ---
-**Source basis:** HOS-007 v0.4 and HOS-007-OR-DEC-001 v0.1. This companion review package does not amend or approve either source document.
+**Source basis:** HOS-007 v0.5 and HOS-007-OR-DEC-001 v0.3. This companion review package does not amend or approve either source document.
