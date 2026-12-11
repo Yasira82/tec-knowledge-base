@@ -2203,6 +2203,9 @@ Runtime Verified**: the week line has not been seen on a phone.
 ## 58. 11 Dec, after §57 — addSkill fixed; π progress designed; «Me» made short and the side menu built
 
 **Merged by the owner's word.** Each merge went through the merge API, pinned to the reviewed head (RP-1).
+**Reviews:** every verdict in this section is the reviewer's engineering review, given in conversation and passed on
+by the owner. GitHub records no formal review on any of these four PRs: #170, #171, #581 and #582 each show 0
+reviews.
 The reviewed head and the merged head are recorded in separate columns. They are equal in every row
 because the merge was pinned, and `main` did not move between the review and the merge.
 
@@ -2210,7 +2213,7 @@ because the merge was pinned, and `main` did not move between the review and the
 |---|---|---|---|---|
 | tec-core-backend #581 | `addSkill`: two adds of one name at once no longer answer 500 (below) | `a63f212c8da97087df91a410ef58b9b24391e82f` | `a63f212c8da97087df91a410ef58b9b24391e82f` | `63bf2e4` (06:35 UTC) |
 | tec-core-backend #582 | `tec-life-service/docs/GOAL_PROGRESS_IDEMPOTENCY_DESIGN.md`, rev. 3: one tap logs π once. A design; nothing built | `7473f0a749d0a330d7207c69eded6a49be04999a` | `7473f0a749d0a330d7207c69eded6a49be04999a` | `1d3c092` (06:43 UTC) |
-| Tec-Life #170 | `docs/ME_DRAWER_DESIGN.md`: «Me» made short, the side menu like a chat app's. Approved as a design | `c9c7b83cb735a9baac20f40cfeb9ae2dd8db0266` | `c9c7b83cb735a9baac20f40cfeb9ae2dd8db0266` | `2df0035` (06:57 UTC) |
+| Tec-Life #170 | `docs/ME_DRAWER_DESIGN.md`: «Me» made short, the side menu like a chat app's. A design; the reviewer found no blocking finding | `c9c7b83cb735a9baac20f40cfeb9ae2dd8db0266` | `c9c7b83cb735a9baac20f40cfeb9ae2dd8db0266` | `2df0035` (06:57 UTC) |
 | Tec-Life #171 | #170 built, after four review rounds (below) | `192a42e716354bf772d1f2b108a7e9a2b4b04fb5` | `192a42e716354bf772d1f2b108a7e9a2b4b04fb5` | `40c7e18` (09:51 UTC, squash) |
 
 **After each merge,** `main` was compared with the merged head: identical. For #171, `git diff 192a42e 40c7e18`
@@ -2219,7 +2222,7 @@ was empty and the squash's parent was `2df0035`.
 **#171 was merged with GitHub reporting it `blocked`.** Its required checks (Verify, Playwright E2E, CodeQL) never
 started. Each job's annotation reads «The job was not started because your account is locked due to a billing
 issue», with no steps. I recommended waiting for CI, as for #578; the owner said «ادمج». The evidence is the local
-runs and the reviewer's approval, not CI.
+runs and the reviewer's engineering review (no blocking findings; no formal GitHub review recorded), not CI.
 
 ### tec-core-backend #581 — `addSkill`
 
@@ -2303,7 +2306,7 @@ runs and the reviewer's approval, not CI.
   - The catch-up save read a render-time copy of the turns, which may not hold the reply yet.
   - A test releasing both answers in one `act` reproduced it on that code.
   - Fixed: the held payload itself is saved (`missedTurns`).
-- **Round 4, `192a42e` — approved.**
+- **Round 4, `192a42e` — engineering review: no blocking findings.** No formal GitHub review submission was recorded.
   - The reviewer read the service-side lock independently: tec-core-backend `1d3c092`, `life.service.ts`,
     `consentWrite` line 522, `saveConversation` lines 2256–2261.
   - A save that locks first is deleted by the withdrawal; a withdrawal that locks first refuses the save.
