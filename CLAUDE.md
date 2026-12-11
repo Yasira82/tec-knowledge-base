@@ -75,6 +75,7 @@ graph and diffs them against what you committed. It has shipped red twice: once 
 | Pushing to the development branch and opening its PR are one step | Session 46 |
 | Check what `main` has, not what the PR says — a merge can race a push | Session 56q |
 | Merged ≠ deployed (Vercel's daily build quota) | Session 56q |
+| Roles: the owner decides; **Claude** plans and executes; **GPT** reviews and plans. Neither approves a merge, and each says when the other is wrong, with evidence | `governance/REVIEW_PROTOCOL.md` §2 |
 
 ## Authority hierarchy
 

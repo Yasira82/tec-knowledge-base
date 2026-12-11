@@ -1,7 +1,9 @@
 # TEC Review Protocol
 
 > **Truth State:** [Current State] — it describes how changes are reviewed and merged today.
-> **Governance State:** [Draft] — written 10 December 2026, rev. 4 on 11 December; in force once the owner merges it.
+> **Governance State:** [Draft] — written 10 December 2026; rev. 5 on 11 December.
+> Rev. 4 is in force since the owner merged it (KB #311, `9bdaee7`, 11 December). Rev. 5 names who holds each
+> role (§2) and is in force once the owner merges it.
 > **Verification:** [Documentation Verified] — every rule below has been applied to real PRs
 > (for example tec-core-backend #576 and #577, and KB #307).
 > **Scope:** every change to every TEC repository: code, KB documents, and production settings.
@@ -26,11 +28,20 @@ deliberate. When to reconsider is in §9.
 
 ## 2. Roles
 
-| Role | Does | Does not |
-|---|---|---|
-| **Owner** | Decides. Gives the only merge, deploy and production-change approval. | — |
-| **Reviewer** | Reviews content and evidence. Returns "approved on content" or "changes requested". | Approve a merge. Content approval is **not** merge approval. |
-| **Author** (a person or an AI session) | Writes the change and the evidence. Opens the PR. Merges only on the owner's explicit word. | Merge, deploy, or change production settings on its own judgement. |
+Three parties work on TEC. Each holds one role, set by the owner on 11 December 2026.
+
+| Role | Who | Does | Does not |
+|---|---|---|---|
+| **Owner** | The owner of these repositories | Decides. Gives the only merge, deploy and production-change approval. Passes reviews between the reviewer and the author. | — |
+| **Author — planning and execution** | **Claude** (Anthropic's Claude Code sessions) | Plans the work. Writes the change: code, documents, tests and evidence. Opens the PR, fixes what the review finds, and merges only on the owner's explicit word. Says when a review is wrong, with evidence (§8). | Merge, deploy, or change production settings on its own judgement. Approve its own work. |
+| **Reviewer — review and planning** | **GPT** (OpenAI's ChatGPT, through the owner) | Reviews content and evidence on a stated head SHA. Returns "approved on content" or "changes requested". Plans with the owner: what to build next, and in what order. | Write or push changes to a PR's branch: a needed change goes back to the author. Approve a merge. Content approval is **not** merge approval. |
+
+- **A verdict given in conversation is not a GitHub review.** When a record cites one, it says it came through the
+  owner and that GitHub shows no review (as in session-69 §58).
+- **Either side can be wrong.** The author answers a finding it thinks is wrong with evidence, and the reviewer does
+  the same with the author's claims. The owner decides what stands (§8).
+- **Work done before this split stays as it is.** The reviewer wrote and pushed the HOS drafts on KB #309 and #310's
+  branches (9 – 11 December); fixes to them are now the author's, on the author's own branches.
 
 Approval does not carry over. "Merge #307" approves #307 at its reviewed head, and nothing else.
 
