@@ -1,7 +1,7 @@
 # TEC Review Protocol
 
 > **Truth State:** [Current State] — it describes how changes are reviewed and merged today.
-> **Governance State:** [Draft] — written 10 December 2026, rev. 2 on 11 December; in force once the owner merges it.
+> **Governance State:** [Draft] — written 10 December 2026, rev. 3 on 11 December; in force once the owner merges it.
 > **Verification:** [Documentation Verified] — every rule below has been applied to real PRs
 > (for example tec-core-backend #576 and #577, and KB #307).
 > **Scope:** every change to every TEC repository: code, KB documents, and production settings.
@@ -49,10 +49,15 @@ meanings. RP-4 applies C-47's E1 to reviews rather than restating it.
   ```
 
   GitHub refuses that request (409, "Head branch was modified") when the PR's head is no longer that SHA, so a
-  moved head is not merged. **The merge button in GitHub's web UI does not take a SHA and does not pin
-  anything.** A merge made there is not pinned, and RP-1 is met only if the person merging first checks that the
-  PR's head equals the reviewed SHA.
-- **After the merge,** the merging author checks that `main` contains the reviewed files as reviewed. That means
+  moved head is not merged. **This is the only way a merge is SHA-pinned.**
+- **The merge button in GitHub's web UI does not pin a SHA, and a manual check does not make it pinned:** the head
+  can move between the check and the click. A merge made there does **not** meet RP-1. It is recorded in the PR
+  as an **unpinned exception**, with:
+  - the merge commit;
+  - the head SHA that was merged.
+
+  If that head differs from the reviewed SHA, the difference is reviewed after the fact.
+- **After every merge, pinned or not,** the merging author checks that `main` contains the reviewed files as reviewed. That means
   comparing the files the PR changed at the reviewed SHA with the same paths on `main` (RP-5).
 
 | Repository | Merge method |
