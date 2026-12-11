@@ -1,10 +1,10 @@
 # HOS Authority Decision Packet — 2026-12-10
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** PROPOSED WORKSHEET — no decision, authority assignment, or approval is made by this document  
 **Related register:** `HOS-001_TO_HOS-012_BLOCKER_CLOSURE_REGISTER_2026-12-09.md`  
 **Source ADR set:** HOS-011 v0.2, ADR-HOS-001/002/003  
-**Related policy:** HOS-012 v0.2  
+**Related policy:** HOS-012 v0.3  
 **Purpose:** Prepare the minimum decision questions, authority roles, affected artifacts, and acceptance evidence needed to unblock the recorded governance findings.
 
 > Complete this packet only with the people or roles formally authorized by the project governance. A contributor, reviewer, repository administrator, or person able to merge a PR is not automatically the decision authority. Blank fields are intentionally unresolved.
@@ -166,7 +166,7 @@ The formal review added a proposed EWG-17c fixture for ambiguous fence-commit re
 
 ## 5. HOS-012 — Emergency-change policy disposition
 
-**Current state:** HOS-012 v0.2 remains DRAFT; no effective approval record.
+**Current state:** HOS-012 v0.3 remains DRAFT; no effective approval record.
 
 The current review records three policy-definition questions. The policy owner must decide whether these belong in HOS-012 itself or in a mandatory emergency-change runbook governed by HOS-012:
 
