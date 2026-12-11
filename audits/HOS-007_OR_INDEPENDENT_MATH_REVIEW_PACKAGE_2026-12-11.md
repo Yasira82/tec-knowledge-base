@@ -22,7 +22,7 @@ No solver is selected. No solver or test was executed.
 
 ## 2. Source-derived requirements
 
-HOS-007 v0.4 requires an inspectable model with explicit variables, domains, units, objectives, hard constraints, soft preferences, assumptions, missing-data handling, model/solver version, limits, and result interpretation. It prohibits hidden weights and silent relaxation of hard constraints. Unknown required inputs cannot be treated as satisfied.
+HOS-007 v0.5 requires an inspectable model with explicit variables, domains, units, objectives, hard constraints, soft preferences, assumptions, missing-data handling, model/solver version, limits, and result interpretation. It prohibits hidden weights and silent relaxation of hard constraints. Unknown required inputs cannot be treated as satisfied.
 
 HOS-007 §10 also distinguishes optimal, feasible-not-proven-optimal, infeasible, unbounded, insufficient input, invalid formulation, timeout/resource limit, solver error/unavailable, and approximate/heuristic outcomes. Sections 11–14 require result validation, human choice, failure handling, and a PoC with independent formulation review, known feasible/infeasible cases, reference calculations, repeatability, timeout/error/cancellation, sensitivity, provenance, and no production data unless separately authorized.
 
@@ -107,7 +107,7 @@ The original matrix did not state deterministic expected classifications/results
 ### F-12 — Stale source-version references
 **Severity: MINOR**
 
-The review package source basis and review request referred to HOS-007 v0.4 and decision brief v0.1 even though the current source documents are HOS-007 v0.5 and decision brief v0.2.
+The earlier pre-correction review-package source basis and request referred to HOS-007 v0.4 and decision brief v0.1. This v0.4 package now uses HOS-007 v0.5 and decision brief v0.3; the frozen mathematical baseline and exact source blobs are recorded in the independent review request. F-12 is resolved at the document-reference level.
 
 **Correction:** align the package source basis to HOS-007 v0.5 and decision brief v0.3 after this correction. Freeze the exact revised model-source commit and blob SHAs in the review request; do not rely on a moving branch.
 
