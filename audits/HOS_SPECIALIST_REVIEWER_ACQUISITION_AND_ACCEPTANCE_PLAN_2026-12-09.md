@@ -29,6 +29,8 @@ No individual or organization is presumed to have agreed to participate.
 
 A single person may cover more than one compatible specialist role only after conflict and competence assessment. A decision author cannot independently verify that same decision. The same individual must not be counted twice to satisfy a required independent-review gate.
 
+**Cross-document role mapping:** HOS-R08 is the acquisition-plan identifier for the separate `OR-R01` role in `HOS_G0_SPECIALIST_REVIEWER_APPOINTMENT_MATRIX_2026-12-10.md`. OR-R01 is a focused G3/HOS-007 specialist gate outside the eight G0 roles; it is neither an additional G0 decision role nor a replacement for RV-08 independent cross-document assurance. The focused OR review may proceed before the deferred full-bundle third-party review, and its completion does not close G0 or authorize implementation.
+
 ## 3. Qualification evidence required from each candidate
 
 Before appointment, request only evidence relevant to the proposed role:
