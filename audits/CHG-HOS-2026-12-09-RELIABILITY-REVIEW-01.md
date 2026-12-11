@@ -281,3 +281,22 @@ This documentation-only update makes the focused HOS-007 independent OR review r
 **Governance interpretation:** HOS-R08 is the acquisition-plan identifier; OR-R01 is its appointment-matrix identifier. OR-R01 is a focused G3/HOS-007 specialist review gate and is not counted among the eight G0 roles. It does not replace RV-08 independent cross-document assurance. The focused mathematical review may proceed before the deferred full-bundle third-party review because it is an upstream G3 prerequisite.
 
 No person has been identified, appointed, or accepted. No independent OR review has occurred. OR-T15–OR-T37 remain planned, not executed. No solver has been selected or run. No implementation, production use, or release is authorized. HOS-COV-008 remains MAJOR / OPEN; internal readiness remains 0/12.
+
+
+### HOS-007 independent OR reviewer handoff package — PR #310 — 2026-12-11
+
+Prepared a controlled reviewer handoff package without appointing a reviewer or changing the mathematical source baseline.
+
+| Artifact | Change | Resulting blob SHA |
+|---|---|---|
+| `HOS-007_OR_INDEPENDENT_REVIEW_REQUEST_2026-12-11.md` | Version 0.4 → 0.5; added handoff index, reviewer checklist, handoff acceptance control, and sequencing/change-control rules | `4342a0353ea0f6ae61d2f74981c8480b66c79dd3` |
+| `HOS-007_OR_INDEPENDENT_REVIEW_REPORT_TEMPLATE_2026-12-11.md` | New blank attributable report template covering qualifications, conflicts, exact baseline, derivation, reference calculation, findings, test-oracle review, status contract, disposition, and non-approvals | `fa26251ec59276ad8789a8334dc73549c08456d1` |
+
+**New report template commit:** `d2f9c50d0ca8c7de459eb4e427a8c69db590098c`.  
+**Updated review request commit:** `2dffebd089ca28d5821e0eaed752a8ede7af4948`.
+
+The immutable mathematical-source baseline remains commit `7d9f07b009e2d75ecd3508c4f308c74c865b8f2e` with HOS-007 v0.5 blob `26958fd39ad40b69acc2e120604fc347b787e070`, Decision Brief v0.3 blob `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`, and Mathematical Review Package v0.4 blob `5faf1edab43572956b9c42174a03b8177d783112`. The new template and request revisions are process artifacts; they do not amend those model sources.
+
+**Handoff control state:** package PREPARED; not issued to an identified reviewer; reviewer NOT APPOINTED; conflict declaration NOT RECEIVED; independent review NOT PERFORMED; report NOT SUBMITTED. OR-T15–OR-T37 remain PLANNED / NOT EXECUTED. No solver selected or executed, no implementation or production authorization. HOS-COV-008 remains MAJOR / OPEN; internal readiness remains 0/12.
+
+This is documentation-only work. No tests, preflight, CI, solver, runtime, or implementation checks were run.
