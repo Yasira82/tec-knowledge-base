@@ -74,10 +74,10 @@ This is a candidate formulation for independent OR review, not an approved norma
 
 Let:
 - (i \in I) identify each user-selected activity.
-- (T\) be the user-declared available time budget in minutes for the selected horizon.
-- (r_i\) be the user-declared requested or maximum minutes for activity (i).
-- (w_i\) be an explicitly user-approved non-negative priority weight for activity (i).
-- (l_i\) be an optional user-declared minimum allocation; default is zero only when the user has not requested a minimum and the model contract explicitly permits that default.
+- (T\) be the user-declared net free/allocatable integer minutes for the selected horizon, after the user accounts for fixed commitments. P0 does not import or separately subtract commitments.
+- (r_i\) be the user-declared requested or maximum integer minutes for activity (i).
+- (w_i\) be a finite, explicitly user-approved strictly positive numeric weight for unmet requested minutes for activity (i).
+- (l_i\) be an explicitly declared minimum integer allocation; zero is permitted only where the user has not requested a positive minimum and the model contract allows zero.
 
 All values must have a source, timestamp, unit, and permission basis. Unknown required values remain unknown; they are not treated as satisfied.
 
