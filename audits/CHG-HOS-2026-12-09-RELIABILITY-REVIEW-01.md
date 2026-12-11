@@ -244,3 +244,21 @@ After the prior snapshot at `852195ef0504bf1472a0e88e68970dcde32b8c96`, a target
 - F-09 through F-11 and OR-T33–OR-T37 were already present in the v0.4 package before this correction; this follow-up does not claim new mathematical changes or test execution.
 
 This is a documentation-only correction. Independent OR review remains NOT PERFORMED; solver selection/execution, PoC test execution, preflight, CI success, runtime verification, implementation authorization, and production authorization remain unclaimed. PR #310 remains stacked on PR #309 and Draft.
+
+
+### Final OR source-baseline reconciliation — PR #310 — 2026-12-11
+
+This addendum supersedes the OR package/request blob references in the earlier `9a165...` inventory and the intermediate post-snapshot note above. Those entries are retained as historical snapshots; they are not the current OR review baseline.
+
+**Snapshot commit before this change-record update:** `ba3d8d7e8ee6ffb2513733e6bad2aa17fd8135bd`.
+
+| OR review artifact | Version | Current blob SHA at snapshot |
+|---|---:|---|
+| HOS-007 architecture | 0.5 | `26958fd39ad40b69acc2e120604fc347b787e070` |
+| First-use-case decision brief | 0.3 | `7ee23ea1b4b2ad51d1158256c4e40c0beac32615` |
+| Mathematical review package | 0.4 | `5faf1edab43572956b9c42174a03b8177d783112` |
+| Independent OR review request | 0.4 | `9e4b1e3f3d5d6ee25c485aff571516f1f742f759` |
+
+The review request now freezes the final mathematical source baseline at commit `7d9f07b009e2d75ecd3508c4f308c74c865b8f2e`, containing HOS-007 v0.5, decision brief v0.3, and the final mathematical review package v0.4. The exact source blobs are HOS-007 `26958fd39ad40b69acc2e120604fc347b787e070`, decision brief `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`, and mathematical package `5faf1edab43572956b9c42174a03b8177d783112`.
+
+F-09–F-12 are documented; OR-T33–OR-T37 are planned only. The source baseline is frozen for an independent reviewer. No independent OR review, solver run, synthetic test execution, implementation, or production authorization is claimed. PR #310 remains Draft and stacked on PR #309.
