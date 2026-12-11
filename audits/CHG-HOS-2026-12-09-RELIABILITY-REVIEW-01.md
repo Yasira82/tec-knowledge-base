@@ -165,9 +165,9 @@ Until the required approvals and evidence are recorded, this change remains **PR
 
 RTM v0.8 content blob: `ceec5d4098e0719eed89689c82060ee2ca3b60c7`.
 
-### Current branch-head version reconciliation — PR #310 — 2026-12-11
+### Historical branch-head version reconciliation — PR #310 — 2026-12-11 (superseded)
 
-This subsection is a current-state reconciliation at PR #310 head `ec59dc0610ad579a506764ff1073aa22de0a0737`. It does not rewrite the historical snapshots above. Earlier version statements (including the initial `0.2` and RTM `v0.4` references) describe earlier review points and must not be used as the current branch-head inventory.
+This subsection records the branch-head snapshot at PR #310 commit `ec59dc0610ad579a506764ff1073aa22de0a0737`. It is retained as historical evidence and is superseded by the later reconciliation below. It does not rewrite the historical snapshots above.
 
 **Current HOS document versions and content blobs verified at the stated head:**
 
@@ -195,3 +195,37 @@ The RTM at this head contains 2,261 atomic rows across 37 parent groups. All row
 - HOS-004 remains in the parent PR #309 scope and is not represented as a PR #310-owned specification.
 
 No approval, test execution, CI success, preflight, runtime verification, implementation, release authorization, or merge is implied by this reconciliation.
+
+
+### Superseding PR #310 branch-head reconciliation — 2026-12-11
+
+This is the latest verified source/blob inventory before this change-record update. It supersedes the earlier `ec59dc...` snapshot above and the older RTM blob reference `1e92fd...` in prior review notes.
+
+**Snapshot commit:** `852195ef0504bf1472a0e88e68970dcde32b8c96`  
+**PR #310 base:** `docs/hos-002-v0.5-ux-architecture` at `bba83dd1289fb6a07d1aef61e9ad83ddd4329664`  
+**PR #310 head at snapshot:** `docs/hos-005-010-dependency-map` at the snapshot commit above.
+
+| Artifact | Current version | Content blob SHA |
+|---|---:|---|
+| HOS-001 | 0.3 | `c327c0c3eea2d8748b4616df1ea06c9c23a8b022` |
+| HOS-002 (status-label change only in #310; full document belongs to parent #309) | 0.5 | `3e3df41a75c83daf9252324dceb4988da25e1562` |
+| HOS-005 | 0.3 | `7ff06f7cbe20c7e539e05a7a01fd7620d9bd3103` |
+| HOS-006 | 0.2 | `6b3c22ac931a3f1405161375e76d3a3021992c92` |
+| HOS-007 | 0.5 | `26958fd39ad40b69acc2e120604fc347b787e070` |
+| HOS-008 | 0.4 | `2a75ad5bf46388e7f3a18179c015521f474a288d` |
+| HOS-009 | 0.3 | `fe1f7c06df3edfdd1ba77211f211e50d199484c2` |
+| HOS-010 | 0.5 | `fa333f042476fa034073536f0a9e305f299a9566` |
+| HOS-011 | 0.2 | `6dd1ddc54893e320a6702eae63e8a19b0afb7dae` |
+| HOS-012 | 0.3 | `a4a25e6333598e6fd6c25b64b2025ed48e716643` |
+| Companion RTM | 2.9 | `842633b934f8965d06f717f1bdacfa4c0b8ec8e1` |
+| OR first-use-case decision brief | 0.3 | `7ee23ea1b4b2ad51d1158256c4e40c0beac32615` |
+| OR mathematical review package | 0.4 | `24fee5d72dc67ba5246057f9bae13c00bd9529a2` |
+| Independent OR review request | 0.4 | `59e28261d2fcd5c877d072c482d5dfc1a7012894` |
+| RTM coverage review | — | `0fed55cd2ec40ff96e0223d9cbc12ee389c78eb6` |
+| Blocker closure register | — | `e1ae4f022df2eb4c0a34c46bb86391fa3ec7f385` |
+
+**RTM structural verification at the snapshot:** 2,261 atomic rows; 2,261 unique IDs; 37 parent groups; eight data columns per atomic row; exact parent-child membership; all rows Proposed; all owners TBD; all acceptance evidence Pending. No duplicate IDs or parent-child membership mismatches were found.
+
+**OR correction state:** decision brief v0.3, mathematical review package v0.4, and independent review request v0.4 reconcile F-09–F-12 and planned tests OR-T33–OR-T37. The review request freezes the exact mathematical source baseline at commit `e260e0b84a78274d8e4e71d78a45e3312fca63f0`; its model-source blobs are HOS-007 v0.5 `26958fd39ad40b69acc2e120604fc347b787e070`, decision brief v0.3 `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`, and mathematical package v0.4 `9e2943f6d1fb16a308a9445592398303008ac63e`. Later editorial cleanup to the review package/request does not change those frozen model-source blobs.
+
+This reconciliation is documentation and repository-state verification only. It does not claim independent OR review, solver execution, PoC test execution, CI success, preflight, runtime verification, owner approval, implementation authorization, or release authorization. Internal readiness remains 0/12; HOS-COV-008 remains OPEN.
