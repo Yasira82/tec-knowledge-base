@@ -62,13 +62,13 @@ The review must identify and freeze the exact versions examined. The current bas
 - `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` — mathematical review package v0.4, findings F-01–F-12, corrected candidate formulation, reference fixture, status contract, and planned tests OR-T15–OR-T37;
 - this review request.
 
-**Frozen review baseline commit:** `e260e0b84a78274d8e4e71d78a45e3312fca63f0` (PR #310 head containing HOS-007 v0.5, decision brief v0.3, and mathematical review package v0.4).  
+**Frozen review baseline commit:** `4cde97933b0dc091e5c44b96881ddb05abe78f34` (PR #310 head containing HOS-007 v0.5, decision brief v0.3, and mathematical review package v0.4).  
 **Reviewed-file blob SHAs at that baseline:**
 - HOS-007 v0.5: `26958fd39ad40b69acc2e120604fc347b787e070`
 - First-use-case decision brief v0.3: `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`
-- Mathematical review package v0.4: `9e2943f6d1fb16a308a9445592398303008ac63e`
+- Mathematical review package v0.4: `24fee5d72dc67ba5246057f9bae13c00bd9529a2`
 
-The baseline is immutable and identifies the exact mathematical review targets. This request is the governing review instruction; its current revision is identified by the PR head, separately from the frozen model-source baseline. If the reviewer uses any later revision, record its exact commit and all corresponding blob SHAs; do not review a moving branch without recording the content examined.
+The baseline is immutable and identifies the exact mathematical review targets, including the final editorially reconciled v0.4 review package. This request is the governing review instruction; its current revision is identified by the PR head, separately from the frozen model-source baseline. If the reviewer uses any later mathematical-source revision, record its exact commit and all corresponding blob SHAs; do not review a moving branch without recording the content examined.
 
 ## 5. Model boundary to preserve during review
 
