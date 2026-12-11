@@ -1,0 +1,234 @@
+# HOS-007 — First OR Use-Case Decision Brief
+
+**Document ID:** HOS-007-OR-DEC-001  
+**Version:** 0.1  
+**Date:** 2026-12-11  
+**Status:** PROPOSED — OWNER DECISION REQUIRED  
+**Parent:** HOS-007 Operations Research Architecture v0.4  
+**Workstream:** PR #310 — `docs/hos-005-010-dependency-map`  
+**Decision authority:** Product Owner — not yet recorded as an accepted decision  
+**Implementation authorization:** None
+
+> This brief recommends a bounded first Operations Research (OR) proof-of-concept candidate. It does not select the candidate on behalf of the authorized Product Owner, approve HOS-007, select a solver technology, or authorize implementation or production use.
+
+## 1. Decision requested
+
+The authorized Product Owner is asked to decide whether the first TEC Life OR proof of concept should be limited to:
+
+**Goal and Time Allocation:** allocate a user-declared finite time budget across a small set of user-selected goals or activities, subject to explicit availability, minimum/maximum allocation bounds, fixed commitments, and user-approved priorities.
+
+The decision must be recorded as one of:
+- **ACCEPT** — approve this bounded candidate for a synthetic-data PoC specification and independent mathematical review.
+- **DEFER** — retain OR-01 as open and record the reason or missing prerequisite.
+- **REJECT** — reject this candidate and record the rationale before another candidate is assessed.
+
+Silence, PR mergeability, document review, or a successful synthetic test does not constitute acceptance.
+
+## 2. Recommendation and rationale
+
+**Recommendation: ACCEPT as the first PoC candidate, subject to the explicit owner decision above.**
+
+Reasons:
+1. **Bounded scope:** one finite time budget, a small user-selected activity set, and a defined planning period.
+2. **Measurable outputs:** allocated minutes per activity, unused time, unmet requested time, and constraint validation.
+3. **Synthetic testability:** known feasible, infeasible, boundary, and missing-input cases can be constructed without production or personal records.
+4. **Reversibility:** the result is a planning proposal only; no calendar, reminder, commitment, or external action is created.
+5. **Human-choice boundary:** the user reviews, edits, rejects, or chooses the allocation. The solver does not create a Human Decision.
+6. **Privacy boundary:** the first PoC can use synthetic data only. It does not require historical Life records, sensitive attributes, inferred traits, or external processors.
+
+This is a recommendation, not evidence that the use case has already been selected or validated.
+
+## 3. Candidate comparison
+
+| Candidate | Scope / evidence burden | Main risk | Initial assessment |
+|---|---|---|---|
+| Goal and time allocation | Finite time budget, selected activities, availability, requested durations, explicit priorities | Invented capacity or hidden priority weights | **Recommended** — simplest bounded mathematical pilot |
+| Resource scheduling | Resource/time windows, dependencies, deadlines, duration estimates | Missing dependencies and schedule feasibility complexity | Defer until schedule data ownership is established |
+| Planning alternatives | Small alternative set, criteria, units/scales, user-approved priorities | Hidden weights and misleading objective ranking | Defer until criteria and comparison semantics are approved |
+
+The comparison is qualitative and does not claim measured user value or solver performance.
+
+## 4. Proposed P0 scope
+
+### Included
+- One user-initiated planning request.
+- A bounded planning horizon explicitly selected by the user.
+- A small set of user-selected goals or activities.
+- User-declared available minutes for the horizon.
+- User-declared requested minutes or maximum allocation per activity.
+- Explicit user-selected priority weights or an explicitly chosen priority ordering.
+- Optional minimum allocations only where the user explicitly declares them.
+- A result showing allocations, unused time, unmet requested time, assumptions, and solver status.
+- A review/edit/reject/choose interaction; choosing remains a separate human action.
+
+### Excluded
+- Automatic import of calendar, health, financial, location, or behavioral data.
+- Inferred availability, priorities, motivation, ability, or personal traits.
+- Recommendations about which life goal is morally or objectively superior.
+- Multi-period optimization, recurring schedules, dependencies, deadlines, or resource scheduling.
+- Simulation, prediction, stochastic optimization, or machine-learning ranking.
+- Automatic creation of reminders, commitments, calendar events, or external actions.
+- Production data, provider integrations, persistent storage, or a new service/database.
+- Any TECO Decision Core dependency or shared decision engine.
+
+## 5. Proposed mathematical formulation
+
+This is a candidate formulation for independent OR review, not an approved normative model.
+
+### Sets and parameters
+
+Let:
+- (i \in I) identify each user-selected activity.
+- (T\) be the user-declared available time budget in minutes for the selected horizon.
+- (r_i\) be the user-declared requested or maximum minutes for activity (i).
+- (w_i\) be an explicitly user-approved non-negative priority weight for activity (i).
+- (l_i\) be an optional user-declared minimum allocation; default is zero only when the user has not requested a minimum and the model contract explicitly permits that default.
+
+All values must have a source, timestamp, unit, and permission basis. Unknown required values remain unknown; they are not treated as satisfied.
+
+### Decision variables
+
+(x_i\) = minutes allocated to activity (i).
+
+For an integer-minute P0:
+- (x_i \in \mathbb{Z}_{\geq 0}\).
+- (l_i \leq x_i \leq r_i\).
+
+### Candidate objective
+
+Minimize weighted unmet requested time:
+
+\[
+\min \sum_{i\in I} w_i(r_i-x_i)
+\]
+
+subject to:
+
+\[
+\sum_{i\in I}x_i \leq T
+\]
+
+and:
+
+\[
+l_i \leq x_i \leq r_i,\quad x_i\in\mathbb{Z}_{\geq0}
+\]
+
+This formulation is valid only if the user explicitly accepts the meaning of the weights and the interpretation of unmet requested time. It must not silently infer weights or optimize engagement, retention, revenue, or provider cost.
+
+If the user does not provide an explicit priority ordering or weights, the system must not invent them. It should request clarification or return **INSUFFICIENT INPUT**.
+
+### Interpretation limits
+
+- A feasible allocation is optimal only for this exact mathematical formulation and solver configuration.
+- The result does not establish that requested durations are realistic or that the selected activities are beneficial.
+- The solver cannot determine the user's true priorities.
+- If required availability, duration, or priority data is unknown, no positive feasibility assumption is allowed.
+- If minimum allocations exceed the declared budget, the model is infeasible; it must not silently relax minima.
+- If all weights are zero or the objective is otherwise under-specified, reject the formulation or request explicit objective clarification rather than inventing a tie-break policy.
+
+## 6. Input and validation contract
+
+Before solver execution, validate:
+1. The user explicitly initiated the request and selected the planning horizon.
+2. The available-time budget is declared, finite, non-negative, and expressed in minutes.
+3. Each activity belongs to the user-selected scope.
+4. Each requested/maximum duration is declared and non-negative.
+5. Priority weights or an explicit priority ordering are supplied and accepted by the user.
+6. Minimum allocations, if any, are declared and do not exceed corresponding maximums.
+7. Units and time horizon are consistent.
+8. Required input permission/eligibility is established; the P0 synthetic pilot uses no personal source records.
+9. The model version, objective, assumptions, limits, and solver identity are recorded.
+
+If a required condition fails, return a validation/insufficient-input state and do not run the solver.
+
+## 7. Required result contract
+
+The result must include:
+- run ID and model version;
+- solver/method identity and version;
+- status: OPTIMAL, FEASIBLE_NOT_PROVEN_OPTIMAL, INFEASIBLE, INSUFFICIENT_INPUT, INVALID_FORMULATION, TIMEOUT, or ERROR;
+- allocated minutes per activity;
+- unused available minutes;
+- unmet requested minutes per activity;
+- binding constraints where supported;
+- objective value and explicit weight interpretation;
+- input provenance, units, assumptions, and limitations;
+- whether the result is synthetic-test-only or based on separately authorized inputs.
+
+The UI must never call an AI-generated suggestion a solver result. A solver result must never be represented as a Human Decision.
+
+## 8. Synthetic PoC acceptance plan
+
+All tests below are **planned and NOT RUN**.
+
+| ID | Case | Expected result |
+|---|---|---|
+| OR-T01 | Available time exceeds total requested time | All requested allocations can be met; unused time is reported |
+| OR-T02 | Available time is less than total requested time, with explicit unequal weights | Allocation satisfies all hard bounds and objective is independently checked |
+| OR-T03 | Minimum allocations exceed available time | INFEASIBLE; no silent relaxation |
+| OR-T04 | Missing available-time budget | INSUFFICIENT_INPUT; solver not executed |
+| OR-T05 | Missing priorities/weights where required | INSUFFICIENT_INPUT; no inferred ranking |
+| OR-T06 | Negative duration or invalid unit | INVALID_FORMULATION |
+| OR-T07 | Zero available time and zero minimum allocations | Valid zero allocation, if the model contract permits it |
+| OR-T08 | Boundary: allocation equals a declared maximum | Feasible and within tolerance |
+| OR-T09 | All weights zero or objective under-specified | Reject or request clarification; no hidden tie-break |
+| OR-T10 | Solver timeout/error | No allocation presented as a conclusive result |
+| OR-T11 | Independent reference calculation | Solver output matches independently verified result within declared integer/solver tolerance |
+| OR-T12 | User edits an input and requests a new run | New run/model-input identity; prior result is not silently overwritten |
+| OR-T13 | User rejects the result | No Human Decision or external action is created |
+| OR-T14 | Synthetic fixture contains unknown required data | Unknown is not treated as satisfied |
+
+Acceptance requires recorded execution artifacts, not a checklist marked complete by assertion. Synthetic success proves only behavior on those synthetic cases.
+
+## 9. Independent review and evidence gates
+
+Before any implementation or solver selection:
+1. A qualified OR reviewer independently reviews the objective, variables, constraints, edge cases, and interpretation.
+2. The Product Owner explicitly accepts or rejects the candidate and objective semantics.
+3. HOS-004/HOS-009 owners confirm input provenance and permission requirements for any later non-synthetic pilot.
+4. HOS-008 UX review confirms presentation of assumptions, trade-offs, insufficient input, infeasibility, timeout, and user choice.
+5. HOS-006/HOS-010 owners confirm that no runtime/service/API boundary is implied by this brief.
+6. Solver candidates are compared only after the formulation and acceptance cases are approved.
+7. Any implementation requires a separate authorization under HOS-012.
+
+No named reviewer or owner is appointed by this brief.
+
+## 10. Open decisions mapped to HOS-007
+
+| HOS-007 decision | Proposed disposition | Authority / evidence still required |
+|---|---|---|
+| OR-01 First use case | Recommend Goal and Time Allocation | Explicit Product Owner decision |
+| OR-02 Objective and priority semantics | Weighted unmet requested time, only with explicit user-approved weights | Product Owner and qualified OR reviewer |
+| OR-03 Hard constraints | Declared time budget, per-activity bounds, optional explicit minimums | Qualified OR reviewer |
+| OR-04 Input completeness and uncertainty | Fail closed for unknown required inputs; synthetic P0 first | HOS-004/HOS-009 owners |
+| OR-05 Solver technology | No selection | Comparative PoC after formulation review |
+| OR-06 Tolerances and limits | Integer minutes proposed; runtime limits not yet set | OR reviewer and engineering |
+| OR-07 Sensitivity/robustness | Test sensitivity to declared weights and available-time changes | OR reviewer and HOS-008 |
+| OR-08 Simulation | Not required for this P0 | Product Owner may revisit separately |
+| OR-09 Retention | No production persistence proposed for synthetic P0 | HOS-009 owner |
+| OR-10 Runtime/integration | No new runtime or service authorized | HOS-006/HOS-010 owners |
+
+## 11. Decision and approval record
+
+**Decision:** PENDING  
+**Product Owner:** NOT RECORDED  
+**Independent OR reviewer:** NOT APPOINTED  
+**Mathematical formulation:** PROPOSED — NOT APPROVED  
+**Solver technology:** NOT SELECTED  
+**PoC tests:** PLANNED — NOT RUN  
+**Implementation authorization:** NONE  
+**Production authorization:** NONE
+
+| Decision field | Record |
+|---|---|
+| Disposition | ACCEPT / DEFER / REJECT — pending authorized owner |
+| Rationale | Pending |
+| Accepted objective semantics | Pending |
+| Required reviewers | Pending assignment |
+| Date / evidence reference | Pending |
+
+**Stop condition:** Until the decision authority is identified and the candidate is explicitly accepted, OR-01 remains OPEN. No solver implementation, new service, schema, API, provider, or production data use is authorized.
+
+---
+**Source basis:** HOS-002 v0.5, HOS-006 v0.2, HOS-007 v0.4, HOS-008 v0.4, HOS-009 v0.3, HOS-011 proposed ADR process, and HOS-012 change/approval gates. This brief does not amend or approve those source documents.
