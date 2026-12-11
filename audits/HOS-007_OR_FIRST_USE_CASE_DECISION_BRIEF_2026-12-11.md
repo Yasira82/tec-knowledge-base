@@ -3,30 +3,25 @@
 **Document ID:** HOS-007-OR-DEC-001  
 **Version:** 0.1  
 **Date:** 2026-12-11  
-**Status:** PROPOSED — OWNER DECISION REQUIRED  
+**Status:** OWNER ACCEPTED — INDEPENDENT OR REVIEW PENDING  
 **Parent:** HOS-007 Operations Research Architecture v0.4  
 **Workstream:** PR #310 — `docs/hos-005-010-dependency-map`  
-**Decision authority:** Product Owner — not yet recorded as an accepted decision  
+**Decision authority:** Product Owner — explicit acceptance recorded on 2026-12-11  
 **Implementation authorization:** None
 
-> This brief recommends a bounded first Operations Research (OR) proof-of-concept candidate. It does not select the candidate on behalf of the authorized Product Owner, approve HOS-007, select a solver technology, or authorize implementation or production use.
+ > This brief records the Product Owner's acceptance of the bounded first Operations Research (OR) PoC candidate. It does not approve HOS-007 as a whole, approve the mathematical formulation, select a solver technology, or authorize implementation or production use.
 
 ## 1. Decision requested
 
-The authorized Product Owner is asked to decide whether the first TEC Life OR proof of concept should be limited to:
+The Product Owner has accepted that the first TEC Life OR proof of concept should be limited to:
 
 **Goal and Time Allocation:** allocate a user-declared finite time budget across a small set of user-selected goals or activities, subject to explicit availability, minimum/maximum allocation bounds, fixed commitments, and user-approved priorities.
 
-The decision must be recorded as one of:
-- **ACCEPT** — approve this bounded candidate for a synthetic-data PoC specification and independent mathematical review.
-- **DEFER** — retain OR-01 as open and record the reason or missing prerequisite.
-- **REJECT** — reject this candidate and record the rationale before another candidate is assessed.
-
-Silence, PR mergeability, document review, or a successful synthetic test does not constitute acceptance.
+**Recorded disposition: ACCEPT.** This acceptance authorizes progression to the synthetic-data PoC specification and independent mathematical review only. It does not authorize solver selection, implementation, production data use, or production deployment.
 
 ## 2. Recommendation and rationale
 
-**Recommendation: ACCEPT as the first PoC candidate, subject to the explicit owner decision above.**
+**Owner decision: ACCEPT.** Goal and Time Allocation is selected as the first bounded PoC candidate, subject to independent mathematical review.
 
 Reasons:
 1. **Bounded scope:** one finite time budget, a small user-selected activity set, and a defined planning period.
@@ -36,7 +31,7 @@ Reasons:
 5. **Human-choice boundary:** the user reviews, edits, rejects, or chooses the allocation. The solver does not create a Human Decision.
 6. **Privacy boundary:** the first PoC can use synthetic data only. It does not require historical Life records, sensitive attributes, inferred traits, or external processors.
 
-This is a recommendation, not evidence that the use case has already been selected or validated.
+The use case has been selected by the Product Owner; it has not yet been mathematically validated.
 
 ## 3. Candidate comparison
 
@@ -211,8 +206,8 @@ No named reviewer or owner is appointed by this brief.
 
 ## 11. Decision and approval record
 
-**Decision:** PENDING  
-**Product Owner:** NOT RECORDED  
+**Decision:** ACCEPT — Goal and Time Allocation as the first bounded PoC candidate  
+**Product Owner:** ACCEPTED explicitly on 2026-12-11 (recorded from the owner's confirmation in this conversation)  
 **Independent OR reviewer:** NOT APPOINTED  
 **Mathematical formulation:** PROPOSED — NOT APPROVED  
 **Solver technology:** NOT SELECTED  
@@ -222,13 +217,14 @@ No named reviewer or owner is appointed by this brief.
 
 | Decision field | Record |
 |---|---|
-| Disposition | ACCEPT / DEFER / REJECT — pending authorized owner |
-| Rationale | Pending |
-| Accepted objective semantics | Pending |
-| Required reviewers | Pending assignment |
-| Date / evidence reference | Pending |
+| Disposition | ACCEPT |
+| Rationale | Bounded, measurable, synthetic-testable, reversible planning proposal with a separate human-choice boundary |
+| Accepted scope | Goal and Time Allocation as the first bounded PoC candidate; synthetic data only |
+| Accepted objective semantics | Candidate weighted unmet-requested-time formulation remains subject to independent OR review; not approved as final |
+| Required reviewers | Qualified independent OR reviewer still to be appointed |
+| Date / evidence reference | 2026-12-11 — explicit Product Owner confirmation recorded in the project conversation |
 
-**Stop condition:** Until the decision authority is identified and the candidate is explicitly accepted, OR-01 remains OPEN. No solver implementation, new service, schema, API, provider, or production data use is authorized.
+**Gate status:** OR-01 candidate selection is ACCEPTED. Mathematical formulation review and required owner reviews remain open. No solver technology, solver implementation, new service, schema, API, provider integration, or production data use is authorized. Any implementation requires separate authorization under HOS-012.
 
 ---
 **Source basis:** HOS-002 v0.5, HOS-006 v0.2, HOS-007 v0.4, HOS-008 v0.4, HOS-009 v0.3, HOS-011 proposed ADR process, and HOS-012 change/approval gates. This brief does not amend or approve those source documents.
