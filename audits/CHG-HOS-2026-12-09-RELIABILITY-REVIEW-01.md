@@ -262,3 +262,22 @@ This addendum supersedes the OR package/request blob references in the earlier `
 The review request now freezes the final mathematical source baseline at commit `7d9f07b009e2d75ecd3508c4f308c74c865b8f2e`, containing HOS-007 v0.5, decision brief v0.3, and the final mathematical review package v0.4. The exact source blobs are HOS-007 `26958fd39ad40b69acc2e120604fc347b787e070`, decision brief `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`, and mathematical package `5faf1edab43572956b9c42174a03b8177d783112`.
 
 F-09–F-12 are documented; OR-T33–OR-T37 are planned only. The source baseline is frozen for an independent reviewer. No independent OR review, solver run, synthetic test execution, implementation, or production authorization is claimed. PR #310 remains Draft and stacked on PR #309.
+
+
+
+### HOS-007 reviewer-role cross-document reconciliation — PR #310 — 2026-12-11
+
+This documentation-only update makes the focused HOS-007 independent OR review role explicit and reconciles its relationship to the existing G0 reviewer matrix.
+
+| Changed artifact | Change | Resulting blob SHA |
+|---|---|---|
+| `HOS_SPECIALIST_REVIEWER_ACQUISITION_AND_ACCEPTANCE_PLAN_2026-12-09.md` | HOS-R08 role; cross-reference to separate OR-R01 gate | `4ba653fa7f2e3eac4df03b12069e0e85b619a9cd` |
+| `HOS_G0_SPECIALIST_REVIEWER_APPOINTMENT_MATRIX_2026-12-10.md` | Added OR-R01 as a separate G3 specialist gate outside the eight G0 roles; clarified it does not replace RV-08 | `40bc5786f9d08efee46d75e451ff4fd8fad4e03d` |
+| `HOS-001_TO_HOS-012_BLOCKER_CLOSURE_REGISTER_2026-12-09.md` | Recorded the HOS-R08 / OR-R01 mapping and distinguished focused G3 review from deferred full-bundle review | `eaef8358638c9a9799fe5e47fd1a92d2f5629cbf` |
+| `HOS_DEPENDENCY_ORDERED_ENGINEERING_REVIEW_2026-12-10.md` | DOR-007 now names the exact reviewer role, review evidence, and dependency distinction | `5d3dddb11611c3fd93f58b7c26443c205520586b` |
+
+**Commit sequence:** matrix `e86c4b77f3605e71946e9515a5aefb36961a2eef`; acquisition plan `48e2a4719a1de21015e73735150950947fcfc2b1`; blocker register `6140c65e6cc36f968970285e3279d0de136e1a4a`; dependency review `34feea8f7144dc4196a530ef1df414d47207f79a`.
+
+**Governance interpretation:** HOS-R08 is the acquisition-plan identifier; OR-R01 is its appointment-matrix identifier. OR-R01 is a focused G3/HOS-007 specialist review gate and is not counted among the eight G0 roles. It does not replace RV-08 independent cross-document assurance. The focused mathematical review may proceed before the deferred full-bundle third-party review because it is an upstream G3 prerequisite.
+
+No person has been identified, appointed, or accepted. No independent OR review has occurred. OR-T15–OR-T37 remain planned, not executed. No solver has been selected or run. No implementation, production use, or release is authorized. HOS-COV-008 remains MAJOR / OPEN; internal readiness remains 0/12.
