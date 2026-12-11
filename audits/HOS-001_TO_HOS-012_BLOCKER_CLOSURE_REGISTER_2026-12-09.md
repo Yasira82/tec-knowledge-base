@@ -75,6 +75,7 @@ The HOS-012 emergency-change gap is recorded in HOS-012 v0.3 §9.1 and the autho
 - The missing-versus-malformed-weight distinction is now explicit: absent/unknown weight → `INSUFFICIENT_INPUT` with no solver run; supplied zero/negative/non-finite weight → `INVALID_FORMULATION`.
 - P0 defines one `r_i` as both requested-minute target and hard upper bound. A separate target and cap are outside this P0 model.
 - OR-T33–OR-T37 add deterministic oracles for missing weights, an empty activity set, negative time budget, all-zero requested maxima, and a large finite weight ratio.
+- Reviewer acquisition is now explicit: HOS-R08 in the acquisition plan maps to OR-R01 in the G0 reviewer appointment matrix as a separate focused G3/HOS-007 specialist gate. OR-R01 is not one of the G0 roles and does not replace RV-08 cross-document assurance. The focused mathematical review may proceed now; the later full-bundle third-party review remains deferred until the internal-readiness condition is met.
 - These are documentation corrections and planned tests only. Independent OR review has not occurred; all PoC tests remain NOT RUN; solver selection/execution, implementation, and production use remain unauthorized. HOS-COV-008 remains MAJOR / OPEN.
 
 ## 6. Current disposition
