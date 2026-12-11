@@ -67,9 +67,8 @@ The review must identify and freeze the exact versions examined. The current bas
 - HOS-007 v0.4: `cc92a850ae58456d9d6c9a8ea05df31ecb4e46b7`
 - First-use-case decision brief v0.2: `dc5b6677c4624aff12a1b47a04bb34792dadd666`
 - Mathematical review package v0.3: `08a59b71a01576901a2d226dfab7d16682f53251`
-- This review request v0.2: `b2f15775f4cd0779b9fda0ace8e09feaf2fee402`
 
-The baseline is immutable and identifies the exact reviewed contents. If the reviewer uses any later revision, record its exact commit and all corresponding blob SHAs; do not review a moving branch without recording the content examined.
+The baseline is immutable and identifies the exact mathematical review targets. This request is the governing review instruction; its current revision is identified by the PR head, separately from the frozen model-source baseline. If the reviewer uses any later revision, record its exact commit and all corresponding blob SHAs; do not review a moving branch without recording the content examined.
 
 ## 5. Model boundary to preserve during review
 
