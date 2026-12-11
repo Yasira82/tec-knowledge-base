@@ -88,20 +88,20 @@ The following are required logical contracts. They are not final endpoint names 
 
 | Contract ID | Producer → Consumer | Purpose | Required semantics |
 |---|---|---|---|
-| IC-01 Source Reference Resolution | Life source owner → Evidence capability | Resolve source identity and permitted metadata | Ownership, source revision/time, availability, permission scope |
-| IC-02 Permission Evaluation | Authoritative permission owner → requesting capability | Determine whether a purpose/data operation is permitted | Current state, scope, version/fencing token, fail-closed unknown |
-| IC-03 Source Lifecycle Change | Source/permission owner → dependent capabilities | Notify deletion, withdrawal, restriction, correction, or revision | Authoritative change identity, affected scope, ordering/version, deduplication |
-| IC-04 Analysis Run Submission | Orchestrator → Evidence/analysis capability | Request bounded analysis | Purpose, eligible source manifest, method/version, context/time scope |
-| IC-05 Analysis Result | Analysis capability → consumer/UI | Return derived statements and status | Provenance, evidence assessment, limitations, eligibility and display state |
-| IC-06 Proposal Handoff | Development capability → Review & Choice | Present optional proposal | Basis, assumptions, risks, optionality, evaluation criteria |
-| IC-07 Human Decision Record | Review & Choice → owning Life domain | Record explicit user choice | User attribution, proposal/version reference, choice type, time, scope |
-| IC-08 OR Run | OR capability → solver execution boundary | Execute a validated mathematical model | Model/version, variables, objective, constraints, eligible inputs, run limits |
-| IC-09 OR Result | Solver boundary → OR/UI | Return solver outcome | Solver identity/version, exact model reference, status, tolerances, limitations |
-| IC-10 Action Authorization | User/authorization owner → execution boundary | Permit a consequential action | Explicit action scope, actor, consequence summary, expiry/nonce where applicable |
-| IC-11 Action Outcome | Execution owner → Life Core/follow-up | Record action and outcome | Action identity, outcome source, time, status, idempotency |
-| IC-12 Protected Egress | Application release path ↔ transport adapter/order authority | Final protected handoff | Fencing token, release identity, final check, verifiable transport receipt |
-| IC-13 Withdrawal Fence | User/permission owner → egress/order authority and consumers | Stop future protected processing/handoffs | Durable immediate fence, permission epoch/version, acknowledgement, pending prior reconciliation |
-| IC-14 Audit Evidence | Governed operation → audit owner | Record minimum control evidence | Purpose-bound metadata, actor authority, outcome, correlation, retention class |
+| INT-01 Source Reference Resolution | Life source owner → Evidence capability | Resolve source identity and permitted metadata | Ownership, source revision/time, availability, permission scope |
+| INT-02 Permission Evaluation | Authoritative permission owner → requesting capability | Determine whether a purpose/data operation is permitted | Current state, scope, version/fencing token, fail-closed unknown |
+| INT-03 Source Lifecycle Change | Source/permission owner → dependent capabilities | Notify deletion, withdrawal, restriction, correction, or revision | Authoritative change identity, affected scope, ordering/version, deduplication |
+| INT-04 Analysis Run Submission | Orchestrator → Evidence/analysis capability | Request bounded analysis | Purpose, eligible source manifest, method/version, context/time scope |
+| INT-05 Analysis Result | Analysis capability → consumer/UI | Return derived statements and status | Provenance, evidence assessment, limitations, eligibility and display state |
+| INT-06 Proposal Handoff | Development capability → Review & Choice | Present optional proposal | Basis, assumptions, risks, optionality, evaluation criteria |
+| INT-07 Human Decision Record | Review & Choice → owning Life domain | Record explicit user choice | User attribution, proposal/version reference, choice type, time, scope |
+| INT-08 OR Run | OR capability → solver execution boundary | Execute a validated mathematical model | Model/version, variables, objective, constraints, eligible inputs, run limits |
+| INT-09 OR Result | Solver boundary → OR/UI | Return solver outcome | Solver identity/version, exact model reference, status, tolerances, limitations |
+| INT-10 Action Authorization | User/authorization owner → execution boundary | Permit a consequential action | Explicit action scope, actor, consequence summary, expiry/nonce where applicable |
+| INT-11 Action Outcome | Execution owner → Life Core/follow-up | Record action and outcome | Action identity, outcome source, time, status, idempotency |
+| INT-12 Protected Egress | Application release path ↔ transport adapter/order authority | Final protected handoff | Fencing token, release identity, final check, verifiable transport receipt |
+| INT-13 Withdrawal Fence | User/permission owner → egress/order authority and consumers | Stop future protected processing/handoffs | Durable immediate fence, permission epoch/version, acknowledgement, pending prior reconciliation |
+| INT-14 Audit Evidence | Governed operation → audit owner | Record minimum control evidence | Purpose-bound metadata, actor authority, outcome, correlation, retention class |
 
 Each contract must have a named producer owner, consumer owner, data classification, purpose, authorization rule, version, failure semantics, and verification evidence before implementation.
 
