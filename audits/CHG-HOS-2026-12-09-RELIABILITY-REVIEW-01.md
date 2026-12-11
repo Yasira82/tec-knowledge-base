@@ -201,7 +201,7 @@ No approval, test execution, CI success, preflight, runtime verification, implem
 
 This is the latest verified source/blob inventory before this change-record update. It supersedes the earlier `ec59dc...` snapshot above and the older RTM blob reference `1e92fd...` in prior review notes.
 
-**Snapshot commit:** `852195ef0504bf1472a0e88e68970dcde32b8c96`  
+**Snapshot commit:** `9a1653d150582729ca2458f65861756b5c255ed4`  
 **PR #310 base:** `docs/hos-002-v0.5-ux-architecture` at `bba83dd1289fb6a07d1aef61e9ad83ddd4329664`  
 **PR #310 head at snapshot:** `docs/hos-005-010-dependency-map` at the snapshot commit above.
 
@@ -220,12 +220,12 @@ This is the latest verified source/blob inventory before this change-record upda
 | Companion RTM | 2.9 | `842633b934f8965d06f717f1bdacfa4c0b8ec8e1` |
 | OR first-use-case decision brief | 0.3 | `7ee23ea1b4b2ad51d1158256c4e40c0beac32615` |
 | OR mathematical review package | 0.4 | `24fee5d72dc67ba5246057f9bae13c00bd9529a2` |
-| Independent OR review request | 0.4 | `59e28261d2fcd5c877d072c482d5dfc1a7012894` |
+| Independent OR review request | 0.4 | `1b19ebddf4e02a7e7e07c1befb329bb9e85654ac` |
 | RTM coverage review | — | `0fed55cd2ec40ff96e0223d9cbc12ee389c78eb6` |
 | Blocker closure register | — | `e1ae4f022df2eb4c0a34c46bb86391fa3ec7f385` |
 
 **RTM structural verification at the snapshot:** 2,261 atomic rows; 2,261 unique IDs; 37 parent groups; eight data columns per atomic row; exact parent-child membership; all rows Proposed; all owners TBD; all acceptance evidence Pending. No duplicate IDs or parent-child membership mismatches were found.
 
-**OR correction state:** decision brief v0.3, mathematical review package v0.4, and independent review request v0.4 reconcile F-09–F-12 and planned tests OR-T33–OR-T37. The review request freezes the exact mathematical source baseline at commit `e260e0b84a78274d8e4e71d78a45e3312fca63f0`; its model-source blobs are HOS-007 v0.5 `26958fd39ad40b69acc2e120604fc347b787e070`, decision brief v0.3 `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`, and mathematical package v0.4 `9e2943f6d1fb16a308a9445592398303008ac63e`. Later editorial cleanup to the review package/request does not change those frozen model-source blobs.
+**OR correction state:** decision brief v0.3, mathematical review package v0.4, and independent review request v0.4 reconcile F-09–F-12 and planned tests OR-T33–OR-T37. The review request freezes the final mathematical source baseline at commit `4cde97933b0dc091e5c44b96881ddb05abe78f34`; its model-source blobs are HOS-007 v0.5 `26958fd39ad40b69acc2e120604fc347b787e070`, decision brief v0.3 `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`, and mathematical package v0.4 `24fee5d72dc67ba5246057f9bae13c00bd9529a2`. The review request itself is versioned separately on the PR head.
 
 This reconciliation is documentation and repository-state verification only. It does not claim independent OR review, solver execution, PoC test execution, CI success, preflight, runtime verification, owner approval, implementation authorization, or release authorization. Internal readiness remains 0/12; HOS-COV-008 remains OPEN.
