@@ -1,7 +1,7 @@
 # HOS-007 — OR Mathematical Review Package
 
 **Document ID:** HOS-007-OR-REVIEW-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2026-12-11  
 **Status:** DRAFT — FOR INDEPENDENT OR REVIEW  
 **Related decision:** HOS-007-OR-DEC-001 — Goal and Time Allocation accepted as first bounded PoC candidate  
@@ -14,9 +14,9 @@
 
 ## 1. Review disposition
 
-**REVISE BEFORE INDEPENDENT REVIEW.**
+**READY FOR INDEPENDENT OR REVIEW — NOT FINALLY APPROVED.**
 
-The use case is sufficiently bounded for a synthetic-data study, but the current candidate formulation has unresolved semantics. This package records the findings, a corrected candidate model, a hand-checkable reference fixture, additional test cases, and decisions requiring explicit owner disposition.
+The prior formulation inconsistencies identified in F-01–F-08 have been reconciled in the companion first-use-case decision brief v0.2 and this package's corrected candidate model/test matrix. O-01 through O-05 remain provisional working rules only. The qualified independent reviewer must critically assess the formulation, provisional rules, reference fixture, status contract, and test oracles before any final mathematical approval.
 
 No solver is selected. No solver or test was executed.
 
