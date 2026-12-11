@@ -2069,3 +2069,53 @@ filtered on `"goal comparison"`:
 - The count of goals has grown from 2 (7 Dec) to 5, with no π written.
 
 **Not changed:** nothing. A screen was read; no setting, no variable, no script.
+
+## 56. 10 – 11 Dec — the old design's e2e ported; F2 and save confirmation merged and deployed; F3 approved, waiting
+
+**Life (Tec-Life), merged by the owner's word, each squash pinned to its reviewed head:**
+
+| PR | What | Reviewed head | `main` |
+|---|---|---|---|
+| #166 | The old design's e2e flows, run on the redesign. Review R1: the IndexedDB check had been dropped. It is restored in all three G5 privacy tests; a test-side `indexedDB.open('leak')` made it fail | `4bf4c29` | `b417a84` (10 Dec 18:20 UTC) |
+| #167 | Two e2e races in `redesign.spec`. C1-advanced added its response listener after the response had landed and waited out 30 s; My mirror read its items before three reads arrived. Each reproduced on demand (3/3), then fixed (20/20, 30/30) | `81fc773` | `71dd13a` |
+| #162 | **F2**: a browser error's shape (never its message) to the server log `[life/client-error]`. Review: the 4 KB limit is now counted in bytes while the stream is read, and the 413 does not wait on the cancel | `cafea93` | `c1498c3` |
+| #160 | A proposal (goal or skill) counts as added only on `success === true` plus the created row's id. The second read (GET of the list) is removed: a failed read after a successful write would have said «not added» and invited a duplicate | `31b12d5` | `92cdd81` |
+| #161 | A journey summary counts as kept only on the same contract. The second read is removed; the `kept_day` retry is unchanged | `164b1b8` | `10696ec` (11 Dec 05:01 UTC) |
+
+**Deployed.** Vercel production built `10696ec`, state READY, created 11 Dec 05:01 UTC. The three deployments before it in the same minute were cancelled as superseded. The last deployment before these merges is `b417a84`.
+
+**Checks.** All local; GitHub Actions does not start (billing).
+- On `main` `10696ec`: vitest 1669/1669, tsc clean, `next build` passes.
+- Full e2e: 48/48, twice in a row.
+
+**Not yet Runtime Verified:**
+- **F2** has not been seen in production; no test error was sent there. Its 7-day read runs to about 18 Dec.
+- **#160 and #161** need the owner's check: a coach proposal added, and a summary kept, both still shown after a reload. The e2e backend is a fake. It shows the page reads back what was kept; it does not show the row persists in production.
+- **Not covered by #160 or #161:** an answer lost after the server saved stays undetermined. Closing that needs idempotency, which is a separate change.
+
+**Waiting.**
+- **#163 + tec-core-backend #580 (F3, `r_seen`).** The reviewer approved the code. Head `f94896f` is updated from `main`; the `NewApp.tsx` conflict with #162 was textual and both lines were kept.
+  - The day is reserved in `localStorage` (`<day>~<token>`) under a Web Lock before the count is sent.
+  - A browser without Web Locks sends nothing.
+  - The reservation is released only on 400 · 401 · 403 · 429. Each was traced to come before the count: the BFF, the gateway's `jwtAuthMiddleware` and `rateLimiter` (both registered before `registerProxies`), Life's CSRF middleware, and the service's checks.
+  - Every other answer, including a lost one, keeps the reservation for the day: an under-count, never a double count.
+  - To merge together after 21 Dec (the cost window).
+- **#165** (the week's trend sentence and the seven days for a screen reader) is updated from `main` (`a10c04c`). The earlier review found nothing blocking. It waits for a last check and the owner.
+
+**Reviewed, not merged:**
+- **tec-core-backend #579** («لا كده تمام» as agreement): frozen.
+  - It breaks multi-word agreement phrases: `joined` was rebuilt without its edge spaces, so `ठीक है` is no longer read.
+  - It reads polite refusals as agreement: «لا تمام», «لا ماشي».
+  - It pushes the prompt past its length test: 6698 characters against < 6100.
+  - It changes the prompt inside the cost window.
+- **TEC-AI-CORE** (a new, public repository):
+  - `main` holds a README only.
+  - PR #1 (`4473e57`, Draft): 32/32 tests pass locally.
+  - PR #2 (`d86dfe8`, 308 commits): 13 of 145 tests fail and tsc reports 4 errors; it adds an HTTP service with PostgreSQL.
+  - Recommendation, the owner's decision: make the repository private, close #2, archive it.
+- **KB #309 / #310 (HOS)**: report delivered. D1 – D4 are the owner's.
+- **KB #311**: `governance/REVIEW_PROTOCOL.md` (one page instead of a review system). Open.
+
+**W10.** The owner logged 1π on «توفير» on 10 Dec (about 04:21 UTC). π on 11 and 12 Dec is still needed for 3 of the 7 days. The read is on 16 Dec.
+
+**Not changed:** no Railway setting, no Vercel setting, no environment variable.
