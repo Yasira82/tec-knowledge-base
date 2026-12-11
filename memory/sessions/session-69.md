@@ -2199,3 +2199,137 @@ Runtime Verified**: the week line has not been seen on a phone.
 - #578 waits for 21 Dec and CI.
 
 **Not changed:** no Railway setting, no Vercel setting, no environment variable.
+
+## 58. 11 Dec, after §57 — addSkill fixed; π progress designed; «Me» made short and the side menu built
+
+**Merged by the owner's word.** Each merge went through the merge API, pinned to the reviewed head (RP-1).
+**Reviews:** every verdict in this section is the reviewer's engineering review, given in conversation and passed on
+by the owner. GitHub records no formal review on any of these four PRs: #170, #171, #581 and #582 each show 0
+reviews.
+The reviewed head and the merged head are recorded in separate columns. They are equal in every row
+because the merge was pinned, and `main` did not move between the review and the merge.
+
+| PR | What | Reviewed head | Merged head | Commit on `main` |
+|---|---|---|---|---|
+| tec-core-backend #581 | `addSkill`: two adds of one name at once no longer answer 500 (below) | `a63f212c8da97087df91a410ef58b9b24391e82f` | `a63f212c8da97087df91a410ef58b9b24391e82f` | `63bf2e4` (06:35 UTC) |
+| tec-core-backend #582 | `tec-life-service/docs/GOAL_PROGRESS_IDEMPOTENCY_DESIGN.md`, rev. 3: one tap logs π once. A design; nothing built | `7473f0a749d0a330d7207c69eded6a49be04999a` | `7473f0a749d0a330d7207c69eded6a49be04999a` | `1d3c092` (06:43 UTC) |
+| Tec-Life #170 | `docs/ME_DRAWER_DESIGN.md`: «Me» made short, the side menu like a chat app's. A design; the reviewer found no blocking finding | `c9c7b83cb735a9baac20f40cfeb9ae2dd8db0266` | `c9c7b83cb735a9baac20f40cfeb9ae2dd8db0266` | `2df0035` (06:57 UTC) |
+| Tec-Life #171 | #170 built, after four review rounds (below) | `192a42e716354bf772d1f2b108a7e9a2b4b04fb5` | `192a42e716354bf772d1f2b108a7e9a2b4b04fb5` | `40c7e18` (09:51 UTC, squash) |
+
+**After each merge,** `main` was compared with the merged head: identical. For #171, `git diff 192a42e 40c7e18`
+was empty and the squash's parent was `2df0035`.
+
+**#171 was merged with GitHub reporting it `blocked`.** Its required checks (Verify, Playwright E2E, CodeQL) never
+started. Each job's annotation reads «The job was not started because your account is locked due to a billing
+issue», with no steps. I recommended waiting for CI, as for #578; the owner said «ادمج». The evidence is the local
+runs and the reviewer's engineering review (no blocking findings; no formal GitHub review recorded), not CI.
+
+### tec-core-backend #581 — `addSkill`
+
+- **The bug:** two adds of one name at once ran `findUnique` → `create`, and the second answered with an uncaught
+  `P2002` (500).
+- **The fix, in `life.service.ts`:**
+  - a `P2002` on exactly the `(user_id, name_key)` index (`life_skills_user_id_name_key_key`, or those two fields
+    in any order) is answered as a re-add of the row that won;
+  - the level is raised by a **conditional** write, `updateMany WHERE id AND level IN (<levels below>)`, so it
+    never goes down;
+  - a row deleted meanwhile is a 404.
+- **The race reproduced on the old code:** EXPERT was written back to PROFICIENT.
+- **Tests:** `life-skills.spec.ts` and `skills-race-db.spec.ts`, on PostgreSQL 18.6, locally.
+- **Not Runtime Verified.** The owner's Railway check of the `tec-life-service` deployment is open.
+
+### tec-core-backend #582 — π progress, designed
+
+- One key per submitted amount, looked up under the goal's `FOR UPDATE`.
+- A `P2002` across goals is read again outside the aborted transaction (step 5):
+  - the same goal → a replay;
+  - another goal → 422;
+  - no row → rethrown.
+- **D-P1:** a zero move writes no row and keeps no key.
+- **D-P2:** `PROGRESS_LOGGED` only when it moved; `GOAL_REACHED` only when this request crosses into the target.
+- **The reviewer's one recommendation**, for the build PR: a goal that is not ACTIVE, crossing the target, gives
+  `PROGRESS_LOGGED` ×1 and `GOAL_REACHED` ×0.
+- Built after 21 Dec, with #169.
+
+### Tec-Life #170 → #171 — «Me» made short; the side menu
+
+**The owner's decisions (11 Dec), fixed in #170:**
+- Four tabs; ☰ in the header of all four; removed from the coach card.
+- The menu opens from the reading side.
+- 44×44 for every control.
+- Nothing is read before it is opened.
+- One Settings destination; delete last before log out.
+- The old design and T1 untouched.
+- **D-M1:** the budget stays in Me.
+- **D-M2:** Me shows identity and Becoming, a skills summary, the journey's counts, the budget and «All settings».
+- **D-M3:** «your words return» and «patterns in your days» go under one privacy sheet, three separate sections,
+  consents and stores unchanged.
+
+**What #171 built:**
+- **The menu:** `SideMenu`, with:
+  - New conversation;
+  - My journey, Skills, Privacy and what the coach reads, Life Pro;
+  - the kept conversations;
+  - the identity row, with ⚙️.
+
+  An item closes the menu and returns focus to ☰ before its sheet opens, so only one layer shows.
+- **The sheets:**
+  - `SettingsSheet`, opened from ⚙️ and from «All settings»;
+  - `PrivacySheet`;
+  - the summaries and Life Pro, each in its own sheet.
+- **Me:** short.
+- **`meVersion`:**
+  - a deletion in the privacy sheet re-reads Me's counts;
+  - JOURNEY's also re-reads «I'm becoming…»;
+  - the newest read wins.
+- **The tab under the privacy sheet** is mounted again when the sheet closes. Me is not; it refreshes through
+  `meVersion`.
+- **Copy:** in the 12 languages (`src/lib/life/menu-copy.ts`).
+
+**The review rounds:**
+- **Round 1, `8e789a0` — Request Changes. Two findings:**
+  1. **A conversation in progress did not follow the privacy sheet.** Fixed: `privacyVersion` re-reads its
+     journey and its full-conversation setting without a remount.
+  2. **Buttons under 44×44** inside an opened summary.
+     - **Withdrawn in round 2.** The app's one rule, `src/app/layout.tsx:72–75`, already makes every button,
+       select and switch at least 44×44 and every field 16 px, in both designs.
+     - A new e2e test opens a summary and measures five states. It fails when that rule is removed.
+     - My own round-1 note that these controls were «not covered» was wrong and was withdrawn.
+- **Round 2, `1be0549` — Request Changes.**
+  - The race: a reply sent before a withdrawal and answered after it was saved, from the closure's old state.
+  - Fixed:
+    - the decision lives in a ref, read when the save happens;
+    - a re-read closes saving at once;
+    - a reply held back is saved once if the answer is ON, and never if it is OFF or unreadable;
+    - the old journey is hidden meanwhile.
+- **Round 3, `d7692e9` — Request Changes.**
+  - The catch-up save read a render-time copy of the turns, which may not hold the reply yet.
+  - A test releasing both answers in one `act` reproduced it on that code.
+  - Fixed: the held payload itself is saved (`missedTurns`).
+- **Round 4, `192a42e` — engineering review: no blocking findings.** No formal GitHub review submission was recorded.
+  - The reviewer read the service-side lock independently: tec-core-backend `1d3c092`, `life.service.ts`,
+    `consentWrite` line 522, `saveConversation` lines 2256–2261.
+  - A save that locks first is deleted by the withdrawal; a withdrawal that locks first refuses the save.
+- **Every guard added in rounds 2 – 4** was removed in turn, and a test failed each time.
+
+**Checks on `192a42e`, all local:**
+- tsc 0; lint 0 errors (the one warning, in `eslint.config.mjs`, is on `main` before this PR).
+- vitest 1695/1695; `next build` passes; Playwright 51/51 twice.
+
+**Deployed:** Vercel production built `40c7e18`, deployment status `success`. It reaches the people the redesign
+switch is on for.
+
+**Not Runtime Verified.** The owner's phone check is open:
+- Arabic and English on Android Pi Browser, and iPhone if available;
+- the menu's side, Me, Settings from both ways in;
+- turning off full conversations inside an open conversation.
+
+**Open, unchanged from §57:**
+- The owner's production check of #160, #161 and #165.
+- W10: the read on 16 Dec.
+- F2's 7-day read, about 18 Dec, then T1 (#168).
+- #163 with #580, and #169 with #582, after 21 Dec.
+- #578 waits for 21 Dec and CI; #579 is frozen.
+- The owner's decisions on HOS D1 – D4, TEC-AI-CORE and the GitHub billing.
+
+**Not changed:** no Railway setting, no Vercel setting, no environment variable.
