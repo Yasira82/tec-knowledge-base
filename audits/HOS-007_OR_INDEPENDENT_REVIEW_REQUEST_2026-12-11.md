@@ -57,7 +57,7 @@ The reviewer must not be the sole author of the formulation, its implementation,
 
 The review must identify and freeze the exact versions examined. The current baseline is:
 
-- `audits/HOS-007_OPERATIONS_RESEARCH_ARCHITECTURE_2026-12-09.md` — HOS-007 v0.4;
+- `audits/HOS-007_OPERATIONS_RESEARCH_ARCHITECTURE_2026-12-09.md` — HOS-007 v0.5;
 - `audits/HOS-007_OR_FIRST_USE_CASE_DECISION_BRIEF_2026-12-11.md` — first-use-case decision brief;
 - `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` — corrected candidate formulation, findings F-01–F-08, reference fixture, status contract, and planned tests OR-T15–OR-T32;
 - this review request.
