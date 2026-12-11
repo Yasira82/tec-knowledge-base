@@ -2333,3 +2333,160 @@ switch is on for.
 - The owner's decisions on HOS D1 – D4, TEC-AI-CORE and the GitHub billing.
 
 **Not changed:** no Railway setting, no Vercel setting, no environment variable.
+
+## 59. 11 Dec, after §58 — the three roles in force; #309 / #310 reviewed; the `503 reason=` lines analysed
+
+**Merged by the owner's word.** Each merge went through the merge API, pinned to the reviewed head (RP-1). The
+reviewed head and the merged head are in separate columns. They are equal in both rows, and `main` did not move
+between the review and the merge: each merge commit's first parent is the PR's base as GitHub records it (`ab779b7`
+for #313, `7493336` for #315).
+
+| PR | What | Reviewed head | Merged head | Commit on `main` |
+|---|---|---|---|---|
+| KB #313 | §58 and C-02 in place | `4424be89f01297ddd2729a097fb1a9efa779ab3d` | `4424be89f01297ddd2729a097fb1a9efa779ab3d` | `7493336` |
+| KB #315 | `governance/REVIEW_PROTOCOL.md` §2 names who holds each role; rev. 5; one row in `CLAUDE.md` | `b92b8b87668a7f96a6f2aab71eaf28e62f9d18a4` | `b92b8b87668a7f96a6f2aab71eaf28e62f9d18a4` | `db6910a` |
+
+**Reviews of #313 and #315:** every verdict is GPT's, given in conversation and passed on by the owner. GitHub records
+no formal review on these PRs.
+
+**After each merge,** `main` was compared with the merged head: identical.
+- `preflight.sh` on `main` at `7493336` and at `db6910a`: 24/24 both times. These are author-reported local
+  preflight results, recorded in the session log, and not independently reproducible from the PR checks.
+- GitHub Actions did not run, because of the billing lock.
+
+### The three roles (KB #315), in force since `db6910a`
+
+The owner set them on 11 Dec; `REVIEW_PROTOCOL.md` §2 is their only source.
+- **The owner** decides, and gives the only merge, deploy and production approval.
+- **Claude** (Claude Code) plans and executes.
+- **GPT** (ChatGPT, through the owner) reviews and plans. It does not write or push to a PR's branch.
+- Neither Claude nor GPT approves a merge.
+- Each says when the other is wrong, with evidence.
+
+**Review of #315, four rounds:**
+- **R-315-01:** the header now says rev. 4 has been in force since KB #311 (`9bdaee7`), and rev. 5 is in force once
+  #315 is merged.
+  - The rev. 4 clause had been stale since #311 merged. GPT's review did not identify that, and the author fixed it
+    in the same change.
+- **R-315-02:** each head's CI run is documented in the PR, from that run's own check-run annotations.
+  - Run `48767178520` on `bd88ba6`, and run `48768400438` on `b92b8b8`.
+  - **Every GitHub Actions job:** «The job was not started because your account is locked due to a billing issue».
+    GitHub recorded start and completion timestamps 1 – 4 s apart, and no execution steps.
+  - **One `neutral` check** came from another integration, Cursor Automation: «Free trial usage limit reached».
+    It is not GitHub Actions and not one of the three roles.
+- **The last round changed the PR description only,** to say "timestamps recorded" rather than "started and
+  completed". GPT gave no final verdict on that round before the merge. The files merged are the head GPT had
+  accepted on content. The owner merged under §8.
+- **Open, found after the merge (GPT):** the header of `REVIEW_PROTOCOL.md` on `main` still says rev. 5 «is in
+  force once the owner merges it». It has been in force since `db6910a`. The header is corrected in its own
+  governance change; until then, it is stale.
+
+### KB #309 and #310 (HOS) — engineering findings; disposition: Request Changes
+
+**Three kinds of work, kept apart:**
+- **Authoring:** GPT wrote the drafts and pushed them to the two branches (9 – 11 Dec).
+- **Review:**
+  - **GPT's reviews.** The owner also asked GPT to review #309 and #310, in GPT's own conversation. Those reviews are
+    not reproduced here.
+  - **Claude's engineering review.** The owner asked Claude for one on 11 Dec («اعمل مراجعة هندسية شاملة علي pr
+    309 و 310»), before the roles were set. The findings below (B1, M1 – M5) are from that review only. Its report
+    is in Claude's session log. The public trace for B1 is KB #314, whose description opens «B1 from the
+    engineering review of #309 / #310».
+  - GitHub records no formal review and no comment on #309 or #310.
+- **Fixes:** under §2, Claude executes them, on its own branches. The drafts already written stay as they are.
+
+**Verified:**
+- The frozen HOS-007 baseline: commit `7d9f07b`, blobs `26958fd`, `7ee23ea` and `5faf1ed`, identical at the frozen
+  commit and at #310's head.
+- The worked OR example: 3(0) + 2(30) + 1(60) = 120, and optimal.
+- No new C-number. No internal link to a missing file. Every document is Draft or Proposed.
+
+**Findings:**
+- **B1, blocking:** `preflight.sh` on `main` + #309 + #310 was **23/24**.
+  - `evals/check-session-canonical.sh:66` matches `C-[0-9]{1,3}` with no word boundary, so ids of the form
+    `IC-nn` and `P1-SEC-nn` counted as citations of C-docs that do not exist: 17 false hits in 3 files. (The
+    examples are written with `nn` here because this record is checked by the same rule.)
+  - Proposed fix in **KB #314** (head `3f46470`, stacked on #310): `IC-NN` → `INT-NN`, and `P1-SEC-NN` →
+    `P1-SECURITY-NN`. Only the ids changed; the frozen sources were not touched. Preflight on the proposed content
+    went to 24/24.
+  - GPT accepted it on content. It is **not merged**, and waits for M4.
+  - Latent ids of the same kind still pass only by chance: `XDOC-` ×62, `DEC-` ×4, `UNC-` ×2. The durable fix, a
+    word boundary in the checker, is a separate governance change.
+- **M1:** 39 HOS-related artifacts in `audits/`, outside C-57: 12 numbered HOS specifications (HOS-001 – HOS-012)
+  and 27 supporting artifacts.
+  - HOS-012 cites none of C-75, C-64 and `REVIEW_PROTOCOL.md`.
+  - HOS-009 cites neither C-106 nor C-123.
+- **M2:** 2 of the 39 carry the Truth Framework labels (`Truth State`): HOS-003 and HOS-004. Found with a text
+  search for «Truth State» over the 39 files at #310's head `b172e40`.
+- **M3:** no reconciliation or traceability between HOS-003 and the Problem State O1 + O2 specification (KB #292).
+  It is not shown to be a contradiction. The first place to reconcile:
+  - HOS-003 classifies information as `Declared` / `Inferred` / `Unknown`;
+  - O1 + O2 uses `explicit` / `inferred` / `unknown` / `corrected`;
+  - HOS-003 has no `corrected` state, and names the first state differently.
+- **M4:** #310 is stacked on #309.
+  - At the review, #309's base was 17 commits behind `main`.
+  - Against `main` at `db6910a`, both branches are 20 commits behind, and #310 is 324 commits ahead.
+  - All 324 are unsigned: `git log --format=%G? main..b172e40` gives `N` for each of the 324. #310's head was
+    still `b172e40` when this was checked.
+- **M5:** 13,305 lines in one review unit.
+
+**Open:** M1 – M5 are the owner's decisions. #314 is not merged before M4.
+
+### The `503 reason=` lines — analysed; no change
+
+**Why they remain:** tec-core-backend #577 (8 Dec) removed the six per-step lines and kept the three
+`life.<step> 503 reason=…` lines. That was a scope decision, not a reversal of the attempt-log design §3 – §4, which
+still has them removed after the transition. The gap had not been recorded.
+
+**How they map to `life.attempt`:**
+- `daily_cap` and `cap_unavailable` are semantically represented by `life.attempt … outcome=not_sent why=…`.
+- `not_configured` also carries `provider=`, which `notSent()` does not, so there the replacement is **not
+  equivalent**.
+
+**Who reads them:**
+- No automated consumer was found in the repositories and files searched: tec-core-backend (source, scripts,
+  workflows), Tec-Life, Tec-App and the KB. This is not proof that no external consumer exists.
+- The cost method excludes these lines (KB #306 §2.3).
+- Two tests assert them:
+  - `life-attempt-log.spec.ts:307`, which counts them;
+  - `life-cost-cap.spec.ts:141`, which matches `reason=cap_unavailable`.
+
+**Decision (owner, 11 Dec):**
+- No code, test, PR or deploy change.
+- The lines stay until the cost window closes: **21 Dec 2026, 19:54:45 UTC** (KB #306 §1).
+- After that, the removal is reviewed separately, and that review must keep the provider name. Whether by
+  `provider=` in `notSent()` or by keeping the `not_configured` line is not decided.
+- The tests change only after the removal is approved.
+
+### Corrections
+
+- **The work map named a «remove the old cost lines» PR as still open.** It was not: #577 did it on 8 Dec (§54).
+  The branch made for it was deleted unpushed.
+- **The first note on the `503 reason=` lines said «4 tests» assert them.** It is 2 assertions and 3 comments,
+  corrected in the analysis before any decision.
+
+### Open
+
+§58's open items, plus the decisions this section added.
+
+- The owner's production checks:
+  - #171 on the phone;
+  - #160, #161 and #165;
+  - #581 on Railway.
+- W10: π on 11 and 12 Dec, and the read on 16 Dec.
+- F2's 7-day read, about 18 Dec, then T1 (#168).
+- After 21 Dec:
+  - #163 with #580;
+  - #169 with #582;
+  - the `503 reason=` review;
+  - #578, if CI runs;
+  - #579 reworked.
+- The owner's decisions:
+  - HOS D1 – D4;
+  - TEC-AI-CORE;
+  - GitHub billing;
+  - M1 – M5;
+  - the checker's word boundary;
+  - whether Cursor Automation stays installed on the KB.
+
+**Not changed:** no Railway setting, no Vercel setting, no environment variable.
