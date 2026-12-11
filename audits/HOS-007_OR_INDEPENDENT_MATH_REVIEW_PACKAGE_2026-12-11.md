@@ -257,7 +257,7 @@ These refinements do not change the accepted use-case selection. O-01 through O-
 - Implementation authorized: NO.
 - Production use authorized: NO.
 
-**Next gate:** issue this exact revised formulation and test matrix for independent OR review. O-01 through O-05 are provisional working rules, not final mathematical approval; the reviewer must assess them and record any required changes. After the review disposition and owner response, freeze the accepted mathematical baseline. Solver candidates may be compared only after that review under HOS-007 §14. Any implementation requires separate authorization under HOS-012. Solver candidates may be compared only after that review under HOS-007 §14. Any implementation requires separate authorization under HOS-012.
+**Next gate:** issue this exact revised formulation and test matrix for independent OR review. O-01 through O-05 are provisional working rules, not final mathematical approval; the reviewer must assess them and record any required changes. After the review disposition and owner response, freeze the accepted mathematical baseline. Solver candidates may be compared only after that review under HOS-007 §14. Any implementation requires separate authorization under HOS-012.
 
 ---
 **Source basis:** HOS-007 v0.4 and HOS-007-OR-DEC-001 v0.1. This companion review package does not amend or approve either source document.
