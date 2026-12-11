@@ -1425,3 +1425,22 @@ PR #310 remains open, Draft, and unmerged. Its recorded base SHA is `823ffe0f0db
 - No automated tests, preflight, CI, runtime, adapter, solver, UX/usability, accessibility, deployment, migration, or production verification was executed. No implementation, merge, release, or deployment authorization is granted.
 
 **Disposition:** This pass confirms the principal cross-document boundaries and corrects two stale HOS-007 source-version references. It does not close any HOS-COV or HOS-XDOC finding and does not advance any document or RTM status.
+
+
+## Superseding branch-head source and RTM reconciliation — PR #310 — 2026-12-11
+
+This subsection supersedes earlier statements in this review that described HOS-007 v0.4 or RTM blob `1e92fd898ce7f69f3b966ab2fd311c2983767352` as current. Those values remain historical snapshots only.
+
+**Snapshot commit:** `42162dacf20079363e853dacb7539f6427c21ed0` (PR #310 head at the time of this reconciliation).
+
+- HOS-007 is **v0.5**, blob `26958fd39ad40b69acc2e120604fc347b787e070`.
+- HOS-008 is **v0.4**, blob `2a75ad5bf46388e7f3a18179c015521f474a288d`.
+- HOS-010 is **v0.5**, blob `fa333f042476fa034073536f0a9e305f299a9566`.
+- First-use-case decision brief is **v0.3**, blob `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`.
+- OR mathematical review package is **v0.4**, blob `9e2943f6d1fb16a308a9445592398303008ac63e`.
+- Independent OR review request is **v0.4**, blob `8f29c874f36ac58228ac9338f5c9ae2e863f95fd`.
+- Companion RTM is **v2.9**, blob `842633b934f8965d06f717f1bdacfa4c0b8ec8e1`.
+
+**RTM structural recheck at this snapshot:** 2,261 atomic rows; 2,261 unique IDs; 37 unique parent groups; eight data columns per atomic row; exact parent-to-child membership; all statuses Proposed; all accountable owners TBD; all acceptance-evidence fields Pending. No duplicate IDs or parent-child membership mismatches were found.
+
+The OR package changes reconcile documentation and planned test oracles only. They do not represent independent mathematical review, solver execution, PoC test execution, implementation, or approval. Internal readiness remains 0/12; HOS-COV-008 remains open.
