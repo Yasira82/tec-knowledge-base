@@ -30,7 +30,10 @@ The 39 files listed in §3 are published in `audits/` **as drafts**.
 The documents cite each other by commit and blob SHA, to record the exact content each review examined.
 
 - Many cited objects are **earlier versions** that exist in the history of KB #309 and #310, not in the files
-  published here. On GitHub they remain reachable through `refs/pull/309/head` and `refs/pull/310/head`.
+  published here. Whether they are also in `main`'s history depends on how the set is merged (the owner's decision).
+- If they are not in `main`'s history, they are currently reachable on GitHub through `refs/pull/309/head` and
+  `refs/pull/310/head`. These are GitHub references available today; they are **not** a guaranteed permanent
+  archive.
 - The frozen HOS-007 OR baseline is commit `7d9f07b009e2d75ecd3508c4f308c74c865b8f2e`, with blobs `26958fd`
   (HOS-007), `7ee23ea` (decision brief) and `5faf1ed` (math review package). Those three files are published
   unchanged.
