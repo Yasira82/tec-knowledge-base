@@ -1,7 +1,7 @@
 # TEC Life — Human OS Domain Model & Ontology
 
 **Document ID:** HOS-003  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 2026-12-09  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
@@ -248,6 +248,32 @@ Rules:
 - Do not promise a follow-up without a real mechanism.
 - Missing follow-up is unknown unless the system has reliable evidence that the follow-up was due and not completed.
 - Follow-up records do not automatically prove causality or success.
+
+### 5.15 Explicit non-examples by canonical concept
+
+The following non-examples are part of the semantic boundary for each canonical concept. They supplement, rather than replace, the definitions and rules in §§5.1–5.14.
+
+| Canonical concept | Explicit non-example |
+|---|---|
+| Source Record | A derived Observation, Pattern, or summary is not the original source record and does not become a second authoritative source merely because it copies source content. |
+| Declaration | A person's declaration is not independent verification of every external cause or interpretation associated with what was declared. |
+| Event | Multiple records describing the same underlying occurrence are not automatically multiple independent Events. |
+| Context | A context dimension is not a universal fixed taxonomy or a permanent identity label. |
+| Goal | A user-controlled Goal is not an inferred intention, consent, commitment, or authorization to execute an action. |
+| Declared Intention | A Declared Intention is not an inferred intention or proof that an action occurred. |
+| Inferred Intention | An Inferred Intention is not a user declaration, commitment, consent, or authorization. |
+| Evidence Reference | An Evidence Reference is not copied source content, a UI display-readiness flag, or an interpretation-confidence score. |
+| Observation | An Observation is not the original source event, a universal Pattern, a permanent trait, or a final causal explanation. |
+| Pattern | A Pattern is not a single event, duplicate copies of one source, a diagnosis, a fixed identity label, or a universal threshold result. |
+| Interpretation | An Interpretation is not a verified Fact, diagnosis, or causal conclusion established only by sequence or correlation. |
+| Development Proposal | A Development Proposal is not a Fact, diagnosis, obligation, active commitment, or Human Decision. |
+| Human Review | Human Review is not consent to persist or execute a decision. |
+| Human Decision | A Human Decision is not a system recommendation and does not by itself authorize an external action. |
+| Selected Step | A Selected Step is not proof that an Action was executed. |
+| Action | An Action is not proof that its intended Outcome occurred or that causation was established. |
+| Outcome | An Outcome is not causal proof merely because it followed an Action. |
+| Reflection | A system-generated or AI-authored summary is not the person's Reflection unless the person explicitly adopts or edits it. |
+| Follow-up Reference | A Follow-up Reference is not proof that a reminder, scheduled review, or future contact mechanism exists. |
 
 ## 6. Canonical epistemic distinctions
 
@@ -512,7 +538,7 @@ HOS-003 is ready for owner approval only when:
 ## 17. Approval record
 
 **Document:** HOS-003  
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** DRAFT — FOR ARCHITECTURAL REVIEW  
 **Governance State:** Pending Explicit Owner Approval  
 **Implementation Authorization:** None
