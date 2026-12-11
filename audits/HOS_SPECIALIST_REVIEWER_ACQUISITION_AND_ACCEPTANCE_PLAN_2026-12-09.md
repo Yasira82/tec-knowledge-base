@@ -25,6 +25,7 @@ No individual or organization is presumed to have agreed to participate.
 | HOS-R05 | Operations / Integration Test Owner | Hands-on integration and contract testing; async systems, transport/adapter behavior, fault injection, negative-path testing, reproducible test environments and evidence capture | Own test execution for EWG-01..18 after an adapter and test target are selected |
 | HOS-R06 | HOS-012 Policy / Change-Control Owner | Experience governing software change, release management, emergency changes, separation of duties, rollback controls, evidence retention and policy lifecycle | Decide policy ownership and disposition of emergency-change control gaps |
 | HOS-R07 | UX / Accessibility / Research Reviewer(s) | Relevant professional experience in usability research, accessibility evaluation, assistive technology, responsive/localized/RTL interfaces and research ethics | HOS-COV-004 and HOS-COV-009 evidence review and study design |
+| HOS-R08 | Independent Operations Research / Mathematical Optimization Reviewer | Demonstrable OR, mathematical optimization, or equivalent applied expertise; constrained optimization formulation; integer/linear or mixed-integer programming; objective/constraint validation; feasibility, boundedness, degeneracy/multiple optima; solver termination and numerical-validation semantics; independent hand-checking of small reference cases | HOS-007 first-use-case formulation, decision brief, mathematical review package F-01–F-12, reference fixture, status contract, and OR-T15–OR-T37 planned test matrix |
 
 A single person may cover more than one compatible specialist role only after conflict and competence assessment. A decision author cannot independently verify that same decision. The same individual must not be counted twice to satisfy a required independent-review gate.
 
@@ -86,11 +87,12 @@ The reviewer must not have authored the decision under review, be accountable fo
 
 To minimize cost and avoid engaging every specialist at once:
 
-1. Source R01 and R02 first because ADR-HOS-002 and ADR-HOS-003 are authority dependencies for recovery and event chronology.
-2. Source R03 and R04 for privacy/security and independent architecture/evidence assurance. Confirm independence before assigning review work.
-3. Source R05 only after the accountable architecture/operations owners select an adapter and reproducible test target. Do not commission execution against an unspecified adapter.
-4. Source R06 to resolve HOS-012 policy ownership and emergency/change-control questions.
-5. Source R07 when the UX/research validation scope and artifacts are ready for meaningful evaluation.
+1. Source R08 as a focused, independent specialist gate for HOS-007 before any solver selection or implementation. This review can proceed against the frozen synthetic-only mathematical baseline and does not require a solver or runtime implementation.
+2. Source R01 and R02 because ADR-HOS-002 and ADR-HOS-003 are authority dependencies for recovery and event chronology.
+3. Source R03 and R04 for privacy/security and independent architecture/evidence assurance. Confirm independence before assigning review work.
+4. Source R05 only after the accountable architecture/operations owners select an adapter and reproducible test target. Do not commission execution against an unspecified adapter.
+5. Source R06 to resolve HOS-012 policy ownership and emergency/change-control questions.
+6. Source R07 when the UX/research validation scope and artifacts are ready for meaningful evaluation.
 
 This order is a procurement sequence, not a change in blocker severity or document priority.
 
@@ -129,10 +131,13 @@ The engagement does not presume approval of any architecture decision or impleme
 - Do not change ADR-HOS-001/002/003 from PROPOSED without the authorized decision, rationale, affected-document reconciliation and required reviews.
 - Do not change HOS-012 from DRAFT without its policy owner, approvals and evidence.
 - Do not advance the 0/12 readiness count based on this plan.
+- HOS-R08 must be a real, named, qualified person with a documented conflict/independence assessment; another model, assistant session, author self-review, or solver vendor affiliation alone does not satisfy the independent OR gate.
+- The HOS-007 review must identify the exact frozen baseline, examine the objective/variables/constraints and all F-01–F-12 findings, independently hand-check the reference fixture, assess OR-T15–OR-T37 as planned oracles (without claiming they were executed), and return a reasoned ACCEPT / ACCEPT WITH CONDITIONS / REVISE / REJECT disposition with findings and limitations.
+- Do not mark OR-T15–OR-T37 executed unless reproducible test artifacts are actually run and recorded. A mathematical review is not a substitute for execution evidence.
 - HOS-003 content remains excluded; this plan does not inspect or interpret it.
 
 ## 10. Current disposition and next action
 
-**Disposition:** Role profiles and candidate qualification criteria are prepared. No candidates are identified or appointed. No reviewer has accepted an engagement. No blocker is closed and no document is approved by this plan.
+**Disposition:** Role profiles and candidate qualification criteria are prepared, including the newly explicit HOS-R08 independent OR / mathematical optimization reviewer role. No candidates are identified or appointed. No reviewer has accepted an engagement. No blocker is closed and no document is approved by this plan.
 
-**Next action:** The Product Owner may use §7 to invite candidates and collect qualification evidence. Once a candidate is supplied, assess that candidate against the relevant role profile and independence criteria before any appointment or repository status change.
+**Next action:** The Product Owner may use §7 to invite candidates and collect qualification evidence. For HOS-R08, issue the dedicated `HOS-007_OR_INDEPENDENT_REVIEW_REQUEST_2026-12-11.md` against its frozen commit/blob baseline. Once a candidate is supplied, assess the candidate against the relevant role profile and independence criteria before any appointment or repository status change.
