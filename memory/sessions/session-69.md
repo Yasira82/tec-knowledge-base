@@ -2119,3 +2119,83 @@ filtered on `"goal comparison"`:
 **W10.** The owner logged 1π on «توفير» on 10 Dec (about 04:21 UTC). π on 11 and 12 Dec is still needed for 3 of the 7 days. The read is on 16 Dec.
 
 **Not changed:** no Railway setting, no Vercel setting, no environment variable.
+
+## 57. 11 Dec, after §56 — #165 and #308 merged; the review protocol in force; T1 and idempotent saves designed
+
+**Merged by the owner's word.** Each merge went through the merge API, pinned to the reviewed head, which is the
+review protocol's RP-1. The reviewed head and the merged head are recorded in separate columns, as RP-1 asks.
+They are equal in all three rows because the merge was pinned.
+
+| PR | What | Reviewed head | Merged head | Merge commit on `main` |
+|---|---|---|---|---|
+| Tec-Life #165 | The redesign says what the old step card said: the week's trend sentence, and each of the seven days for a screen reader. Updated from `main`, no conflict | `a10c04cc2bf8e774570e31bfd5f48d63779106a2` | `a10c04cc2bf8e774570e31bfd5f48d63779106a2` | `1fe53d8` (05:20 UTC) |
+| KB #308 | §54 – §56 and C-02 in place. The reviewer asked for its description to be updated; it was, but the merge came on the owner's word before the reviewer's re-check. The content was the reviewed `e279680` | `e279680e382ea277813424cf37410eaef1769b02` | `e279680e382ea277813424cf37410eaef1769b02` | `6bad61a` (05:20 UTC) |
+| KB #311 | `governance/REVIEW_PROTOCOL.md`, four review rounds (see below) | `21c7810975f84817b9c6a5672a2ded37824f72e6` | `21c7810975f84817b9c6a5672a2ded37824f72e6` | `9bdaee7` (06:15 UTC) |
+
+**#165 deployed.** Vercel production built `1fe53d8`, state READY, created 11 Dec 05:20 UTC. It is **not yet
+Runtime Verified**: the week line has not been seen on a phone.
+
+**After each merge,** the files the PR changed were compared, at the merged head, with `main`: identical.
+- KB: `preflight.sh` ran 24/24 on `main` itself, after each merge.
+- Tec-Life (#165): vitest 1674/1674, tsc clean, `next build` passes, full e2e 48/48.
+- All local; CI is billing-locked.
+
+**The review protocol (KB #311) is in force.** Four rounds:
+- **Rev. 2:**
+  - The rule ids became **RP-1 – RP-5**, because C-47 §10 already uses E1 – E3 with other meanings. RP-4 cites
+    C-47's E1 instead of restating it.
+  - RP-1 names the mechanism: the merge API with `sha=<reviewed head>`, which GitHub refuses (409) when the head
+    has moved.
+  - RP-3 separates the expected effect, assessed before the merge, from Runtime Verified, observed after the deploy.
+  - RP-5 adds that "mergeable" does not mean up to date with `main`.
+- **Rev. 3:** a web-UI merge is not SHA-pinned, even after a manual check, so it does not meet RP-1. It is an
+  unpinned exception.
+- **Rev. 4:** an unpinned merge is recorded with the reviewed head, the merged head and the merge commit.
+  - If the heads differ, the merge is not approved until their diff is reviewed.
+  - Anything unapproved goes to the owner's choice of a revert or a fix, and `main` is recorded as holding
+    unreviewed content until then.
+  - `main` is compared with the **merged** head after every merge.
+
+**Designs approved as designs only.** None is merged or built.
+- **Tec-Life #168, T1 (the sign-in door)**, head `051988d`:
+  - Design: `everyone: true` will cover the door too. No token, or one that does not verify → `NewApp`, whose
+    `SignInGate` is the same component. The reason is a new one, `everyone_door`.
+  - List-only mode, the switch off, an unreadable config, and a token with no `JWT_SECRET` stay as they are.
+  - The env rollback keeps its meaning.
+  - A separate e2e config with `everyone` on.
+  - Built after F2's 7-day read, about 18 Dec.
+- **D-T1-1, inside #163** (head `726565c`, approved by the reviewer):
+  - F3's count moved into `RedesignSeenToday`, rendered inside `SignInGate`, so a visitor at the door sends no
+    `r_seen`.
+  - Unit tests use the real gate and watch the requests.
+  - An e2e test in Chromium: at the door, 0 `r_seen`; signed in, 1. Passed 5/5. The previous head sent 1 at the
+    door in each of 3 runs.
+  - vitest 1694/1694, full e2e 51/51 twice.
+  - #163's final review and its merge, with tec-core-backend #580, come after 21 Dec.
+- **Tec-Life #169, idempotent saves**, head `cfe01d2`, rev. 3:
+  - An `Idempotency-Key` (UUID v4, one per intent) stored in a new nullable `client_key` column on `life_goals`
+    and `life_journey_entries`, with a unique `(user_id, client_key)` index.
+  - A conflict returns the existing row with `replayed: true`. The replay read is a new query, always filtered by
+    the verified owner.
+  - The service returns `{ row, replayed }`, so the controller skips the second `j_kept`. There is no second
+    audit row and no second `recordIntent`.
+  - **The index is the guarantee on every path.** `createGoal`'s direct `prisma.lifeGoal.create` takes no lock,
+    and `personWrite`'s lock is SHARED.
+  - The key is linked to a person's row and follows its access, retention and deletion. It is never logged.
+  - D-I1 – D-I3 were agreed by the reviewer, with conditions.
+  - **Skills, as the code is:** `addSkill` is `findUnique` → `update` / `create`, not an `upsert`. The unique
+    `(user_id, name_key)` index prevents a duplicate row. A concurrent add can still answer with an uncaught
+    `P2002`, a separate small fix.
+  - **π progress logging can double** and needs its own design.
+  - Built after 21 Dec: tec-core-backend first, then Tec-Life.
+
+**Open, unchanged:**
+- The owner's production check of #160, #161 and #165.
+- W10: π on 11 and 12 Dec; the read on 16 Dec.
+- F2's 7-day read, about 18 Dec.
+- The iPhone check.
+- The owner's decisions on HOS D1 – D4, TEC-AI-CORE and the GitHub billing.
+- #579 frozen.
+- #578 waits for 21 Dec and CI.
+
+**Not changed:** no Railway setting, no Vercel setting, no environment variable.
