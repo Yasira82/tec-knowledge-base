@@ -229,3 +229,18 @@ This is the latest verified source/blob inventory before this change-record upda
 **OR correction state:** decision brief v0.3, mathematical review package v0.4, and independent review request v0.4 reconcile F-09–F-12 and planned tests OR-T33–OR-T37. The review request freezes the final mathematical source baseline at commit `4cde97933b0dc091e5c44b96881ddb05abe78f34`; its model-source blobs are HOS-007 v0.5 `26958fd39ad40b69acc2e120604fc347b787e070`, decision brief v0.3 `7ee23ea1b4b2ad51d1158256c4e40c0beac32615`, and mathematical package v0.4 `24fee5d72dc67ba5246057f9bae13c00bd9529a2`. The review request itself is versioned separately on the PR head.
 
 This reconciliation is documentation and repository-state verification only. It does not claim independent OR review, solver execution, PoC test execution, CI success, preflight, runtime verification, owner approval, implementation authorization, or release authorization. Internal readiness remains 0/12; HOS-COV-008 remains OPEN.
+
+
+### Post-snapshot source-reference correction — PR #310 — 2026-12-11
+
+After the prior snapshot at `852195ef0504bf1472a0e88e68970dcde32b8c96`, a targeted source-reference correction was committed:
+
+- Correction commit: `799e4cd81259565ef3a0d172324fa704858d6b1b`.
+- Changed artifact: `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` only.
+- New package blob: `e2c3ee36f0c291e539cb6b4b9dc6f82d39c17482` (version remains v0.4; editorial/source-reference correction only).
+- Corrected the source-derived requirement reference from HOS-007 v0.4 to HOS-007 v0.5.
+- Rewrote the F-12 history/correction note to distinguish the earlier stale references (HOS-007 v0.4 / decision brief v0.1) from the current package source basis (HOS-007 v0.5 / decision brief v0.3).
+- The frozen mathematical source baseline remains commit `e260e0b84a78274d8e4e71d78a45e3312fca63f0`; the model content and decision brief were not changed by this follow-up.
+- F-09 through F-11 and OR-T33–OR-T37 were already present in the v0.4 package before this correction; this follow-up does not claim new mathematical changes or test execution.
+
+This is a documentation-only correction. Independent OR review remains NOT PERFORMED; solver selection/execution, PoC test execution, preflight, CI success, runtime verification, implementation authorization, and production authorization remain unclaimed. PR #310 remains stacked on PR #309 and Draft.
