@@ -1,7 +1,7 @@
 # TEC Review Protocol
 
 > **Truth State:** [Current State] — it describes how changes are reviewed and merged today.
-> **Governance State:** [Draft] — written 10 December 2026; in force once the owner merges it.
+> **Governance State:** [Draft] — written 10 December 2026, rev. 2 on 11 December; in force once the owner merges it.
 > **Verification:** [Documentation Verified] — every rule below has been applied to real PRs
 > (for example tec-core-backend #576 and #577, and KB #307).
 > **Scope:** every change to every TEC repository: code, KB documents, and production settings.
@@ -34,39 +34,59 @@ deliberate. When to reconsider is in §9.
 
 Approval does not carry over. "Merge #307" approves #307 at its reviewed head, and nothing else.
 
-## 3. Evidence rules
+## 3. Review rules (RP-1 – RP-5)
 
-**E1: Pin everything to a SHA.**
-- A review names the head SHA it reviewed.
-- The merge is pinned to that SHA. If the head moved, the merge fails instead of merging unreviewed code.
+These rules use their own prefix, **RP**, because C-47 §10 already names its evidence rules E1 – E3, with other
+meanings. RP-4 applies C-47's E1 to reviews rather than restating it.
+
+**RP-1: Pin the review and the merge to a SHA.**
+- A review names the full head SHA it reviewed.
 - A new push after a review means a new review of the new SHA.
+- **How the merge is pinned, and only this way:** through GitHub's merge API with the reviewed SHA,
+
+  ```
+  PUT /repos/{owner}/{repo}/pulls/{number}/merge   with  sha=<the reviewed head SHA>
+  ```
+
+  GitHub refuses that request (409, "Head branch was modified") when the PR's head is no longer that SHA, so a
+  moved head is not merged. **The merge button in GitHub's web UI does not take a SHA and does not pin
+  anything.** A merge made there is not pinned, and RP-1 is met only if the person merging first checks that the
+  PR's head equals the reviewed SHA.
+- **After the merge,** the merging author checks that `main` contains the reviewed files as reviewed. That means
+  comparing the files the PR changed at the reviewed SHA with the same paths on `main` (RP-5).
 
 | Repository | Merge method |
 |---|---|
 | KB | merge commit |
 | Code repos | squash |
 
-**E2: Say where a check ran.**
+**RP-2: Say where a check ran.**
 - "Tests pass" is incomplete. Write "tests pass **locally** on `<sha>`" or "CI green on `<sha>`".
 - A local run is evidence, but it is not CI. Never present one as the other.
 - When CI cannot run (for example, GitHub Actions is billing-locked), say so in the PR.
 - A PR whose rule requires CI waits for CI, however good the local run is.
 
-**E3: Tests are not production.**
-- A change is **Runtime Verified** only when production shows it. That means a log line, a
-  response or a stored row, together with the deployment ID and the time.
-- Merged is not deployed (some apps are limited by Vercel's daily build quota), and deployed is
-  not verified.
-- Read the production effect of a change before it merges, not after.
+**RP-3: Tests are not production. Before the merge, assess. After the deploy, verify.**
+- **Before the merge,** the review states the **expected** production effect:
+  - what changes for users;
+  - what the change touches in production (data, settings, deploy order);
+  - how it is rolled back.
 
-**E4: Unknown stays unknown.**
+  This is an assessment, not a verification.
+- **After the deploy,** a change is **Runtime Verified** only when production shows it: a log line, a response or
+  a stored row, with the deployment ID and the time.
+- Merged is not deployed (some apps are limited by Vercel's daily build quota), and deployed is not verified.
+
+**RP-4: Unknown stays unknown.** This is C-47 §10 E1 applied to reviews.
 - A check that was not run is reported as **not run**, never as passed.
 - Missing evidence is never filled with an estimate that reads like a fact.
 - When a figure *is* an estimate, say how it was estimated.
 
-**E5: Check `main`, not the PR text.**
+**RP-5: Check `main`, not the PR text.**
 - A PR body can be stale, and a merge can race a push.
 - Before you state what shipped, read what `main` contains.
+- "Mergeable" on GitHub means "no textual conflict". It does not mean the branch contains the latest `main`. When
+  the base has moved, the PR is updated from `main` and re-checked before the merge.
 
 ## 4. What a review report contains
 
@@ -132,5 +152,5 @@ Consider one only when at least one of these is true:
 - reviewers from outside the core team review TEC code;
 - an auditor, partner or regulator asks for signed proof of what was reviewed.
 
-Until then, §3's SHA pinning is the proof. An extra service would add keys, a database
+Until then, RP-1's SHA pinning is the proof. An extra service would add keys, a database
 and an attack surface without making that proof stronger.
