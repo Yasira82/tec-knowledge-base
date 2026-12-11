@@ -4,7 +4,7 @@
 **Version:** 0.2  
 **Date:** 2026-12-11  
 **Status:** OWNER ACCEPTED — PROVISIONAL MODEL RULES RECORDED; INDEPENDENT OR REVIEW PENDING  
-**Parent:** HOS-007 Operations Research Architecture v0.4  
+**Parent:** HOS-007 Operations Research Architecture v0.5  
 **Workstream:** PR #310 — `docs/hos-005-010-dependency-map`  
 **Decision authority:** Product Owner — explicit acceptance recorded on 2026-12-11  
 **Implementation authorization:** None
