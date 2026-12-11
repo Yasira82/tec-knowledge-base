@@ -1,9 +1,9 @@
 # HOS-007 — Independent Operations Research Review Request
 
 **Document ID:** HOS-007-OR-REVIEW-REQUEST-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Date:** 2026-12-11  
-**Status:** DRAFT — READY TO ISSUE TO A QUALIFIED INDEPENDENT REVIEWER  
+**Status:** DRAFT — HANDOFF PACKAGE PREPARED; REVIEWER NOT APPOINTED  
 **Related workstream:** PR #310 — `docs/hos-005-010-dependency-map`  
 **Review target:** HOS-007 OR Mathematical Review Package, including findings F-01–F-12, its corrected candidate model, reference fixture, status contract, and OR-T15–OR-T37 test matrix  
 **Implementation authorization:** NONE  
@@ -219,3 +219,69 @@ A reviewer recommendation does not automatically change the model. Any change mu
 
 ---
 **Source basis:** HOS-007 v0.5; HOS-007-OR-DEC-001 v0.3; HOS-007-OR-REVIEW-001 v0.4. This request operationalizes the review process; it does not appoint the reviewer, approve the mathematical model, or grant implementation authority.
+
+
+## 10. Controlled reviewer handoff package
+
+The handoff is a two-layer package: the immutable mathematical source baseline and the separately versioned review instructions / reporting template.
+
+### 10.1 Handoff index
+
+| Order | Artifact | Purpose | Version / immutable identifier |
+|---:|---|---|---|
+| 1 | `audits/HOS-007_OPERATIONS_RESEARCH_ARCHITECTURE_2026-12-09.md` | Normative HOS-007 OR architecture and boundaries | v0.5; blob `26958fd39ad40b69acc2e120604fc347b787e070` |
+| 2 | `audits/HOS-007_OR_FIRST_USE_CASE_DECISION_BRIEF_2026-12-11.md` | Product Owner's bounded candidate and provisional rules | v0.3; blob `7ee23ea1b4b2ad51d1158256c4e40c0beac32615` |
+| 3 | `audits/HOS-007_OR_INDEPENDENT_MATH_REVIEW_PACKAGE_2026-12-11.md` | Corrected model, F-01–F-12, hand-checkable fixture, status contract, OR-T15–OR-T37 | v0.4; blob `5faf1edab43572956b9c42174a03b8177d783112` |
+| 4 | This request | Review scope, qualifications, independence, evidence and gate criteria | v0.5; separately versioned on PR #310 |
+| 5 | `audits/HOS-007_OR_INDEPENDENT_REVIEW_REPORT_TEMPLATE_2026-12-11.md` | Structured report form for attributable reviewer findings and disposition | Template v0.1; blank by design |
+
+**Frozen mathematical-source commit:** `7d9f07b009e2d75ecd3508c4f308c74c865b8f2e`.
+
+The three source blobs in rows 1–3 are the controlling mathematical inputs. The request and report template are process artifacts and may receive editorial revisions; their exact revisions must be recorded in the reviewer's completed report. A process-artifact update does not silently change the mathematical-source baseline.
+
+### 10.2 Reviewer execution checklist
+
+Before starting:
+- [ ] Confirm that the reviewer meets §2 and can independently assess integer optimization.
+- [ ] Complete the conflict-of-interest declaration in §3.
+- [ ] Record the exact source commit and verify all three source blob SHAs in §4 / §10.1.
+- [ ] Record the exact request and report-template revisions received.
+- [ ] Agree the publication form of reviewer attribution; do not omit attribution from the controlled record.
+
+During review:
+- [ ] Independently derive the model rather than merely paraphrasing it.
+- [ ] Independently calculate the reference fixture and show every allocation/objective step.
+- [ ] Assess all edge cases in §6 E-03, including the OR-T33–OR-T37 oracles.
+- [ ] Assess all result statuses and incumbent-validation rules in §6 E-05.
+- [ ] Review OR-T15–OR-T37 as test designs; identify oracle defects and coverage gaps.
+- [ ] Challenge O-01 through O-05 as provisional assumptions.
+- [ ] Record findings with severity, exact evidence, impact, and required correction.
+- [ ] Distinguish mathematical defects, owner decisions, and implementation/solver concerns.
+
+Before submitting:
+- [ ] Complete the report template or provide an equivalent attributable report containing every required field.
+- [ ] Select exactly one disposition and support it with reasoning.
+- [ ] State all limitations, exclusions, and residual risks.
+- [ ] Confirm that no solver, implementation, production use, or release is approved by implication.
+- [ ] Identify whether any mathematical-source change requires a new baseline and re-review.
+
+### 10.3 Handoff acceptance control
+
+The package is considered **prepared for handoff**, not issued or accepted, when:
+- the source baseline is immutable and the three source blobs match;
+- the request identifies reviewer qualifications, independence, review evidence, and gate criteria;
+- the report template is available;
+- the receiving reviewer is subsequently identified and appointed through the applicable governance record.
+
+Current state: package prepared; reviewer not identified or appointed; no conflict declaration received; no review performed; no report submitted.
+
+## 11. Review sequencing and change control
+
+1. Appoint a qualified independent OR reviewer under the OR-R01 / HOS-R08 role mapping. Do not treat an authoring-workflow re-read as independent review.
+2. Provide the complete handoff package in §10 and record the exact versions delivered.
+3. The reviewer submits an attributable report. Findings are triaged by the accountable owner; the reviewer must not silently edit the controlled model baseline.
+4. Any accepted mathematical correction is made in a new versioned source artifact with a new commit/blob baseline. If semantics change, obtain targeted re-review of the changed model and affected tests.
+5. The Product Owner records a separate disposition after the independent opinion and findings are addressed.
+6. Only after the mathematical gate is closed may solver-candidate evaluation proceed under HOS-007 §14, subject to separate authorization. Solver selection, execution, implementation, production data, and deployment remain separate gates.
+
+**No tests have been executed by preparing this handoff.** OR-T15–OR-T37 remain PLANNED — NOT EXECUTED. No reviewer is appointed, no solver is selected or run, HOS-COV-008 remains MAJOR / OPEN, and implementation / production authorization remains NONE.
