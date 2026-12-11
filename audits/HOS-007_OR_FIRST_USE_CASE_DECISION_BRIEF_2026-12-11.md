@@ -142,7 +142,7 @@ If a required condition fails, return a validation/insufficient-input state and 
 The result must include:
 - run ID and model version;
 - solver/method identity and version;
-- status: OPTIMAL, FEASIBLE_NOT_PROVEN_OPTIMAL, INFEASIBLE, INSUFFICIENT_INPUT, INVALID_FORMULATION, TIMEOUT, or ERROR;
+- status: OPTIMAL, FEASIBLE_NOT_PROVEN_OPTIMAL, INFEASIBLE, INSUFFICIENT_INPUT, INVALID_FORMULATION, UNBOUNDED, TIMEOUT, CANCELLED (if supported), ERROR, or APPROXIMATE_NOT_ALLOWED;
 - allocated minutes per activity;
 - unused available minutes;
 - unmet requested minutes per activity;
@@ -151,7 +151,7 @@ The result must include:
 - input provenance, units, assumptions, and limitations;
 - whether the result is synthetic-test-only or based on separately authorized inputs.
 
-The UI must never call an AI-generated suggestion a solver result. A solver result must never be represented as a Human Decision.
+UNBOUNDED is abnormal for this finite-bounds model and requires investigation. TIMEOUT is not INFEASIBLE; a timeout may return FEASIBLE_NOT_PROVEN_OPTIMAL only when a feasible incumbent is supplied and independently validated, otherwise return TIMEOUT without an allocation. CANCELLED is distinct from timeout when cancellation is supported. Approximate/heuristic output is rejected in the exact P0 path unless separately approved. The UI must never call an AI-generated suggestion a solver result. A solver result must never be represented as a Human Decision.
 
 ## 8. Synthetic PoC acceptance plan
 
