@@ -42,7 +42,7 @@ This document is a UX architecture specification. It is not a final visual desig
 | HOS-004 v0.6 | Provenance, eligibility, uncertainty, invalidation, and withdrawal/egress pending state |
 | HOS-005 v0.3 | Lifecycle transitions and explicit human-choice boundary |
 | HOS-006 v0.2 | Logical capability and engine boundaries |
-| HOS-007 v0.4 | OR problem/result semantics and solver status |
+| HOS-007 v0.5 | OR problem/result semantics and solver status |
 | HOS-009 v0.3 | Permission, withdrawal, deletion, retention, processor, and governance policy |
 | HOS-010 v0.5 | Interface states, pending/timeout/reconciliation, and integration failure semantics |
 
