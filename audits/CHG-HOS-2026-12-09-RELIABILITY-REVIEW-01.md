@@ -164,3 +164,34 @@ Until the required approvals and evidence are recorded, this change remains **PR
 - No implementation, test execution, CI, preflight, runtime, usability, accessibility, solver, or release verification is claimed.
 
 RTM v0.8 content blob: `ceec5d4098e0719eed89689c82060ee2ca3b60c7`.
+
+### Current branch-head version reconciliation — PR #310 — 2026-12-11
+
+This subsection is a current-state reconciliation at PR #310 head `ec59dc0610ad579a506764ff1073aa22de0a0737`. It does not rewrite the historical snapshots above. Earlier version statements (including the initial `0.2` and RTM `v0.4` references) describe earlier review points and must not be used as the current branch-head inventory.
+
+**Current HOS document versions and content blobs verified at the stated head:**
+
+| Artifact | Current version | Content blob SHA |
+|---|---:|---|
+| HOS-001 | 0.3 | `463b42f1dbcdf96e5f28d4406bdf816168c9c8df` |
+| HOS-002 | 0.5 | `3e3df41a75c83daf9252324dceb4988da25e1562` |
+| HOS-005 | 0.3 | `7ff06f7cbe20c7e539e05a7a01fd7620d9bd3103` |
+| HOS-006 | 0.2 | `6b3c22ac931a3f1405161375e76d3a3021992c92` |
+| HOS-007 | 0.4 | `cc92a850ae58456d9d6c9a8ea05df31ecb4e46b7` |
+| HOS-008 | 0.4 | `8fea0d2c8f44cba65f28072260548f8f168b4a2e` |
+| HOS-009 | 0.3 | `fe1f7c06df3edfdd1ba77211f211e50d199484c2` |
+| HOS-010 | 0.5 | `fa333f042476fa034073536f0a9e305f299a9566` |
+| HOS-011 | 0.2 | `6dd1ddc54893e320a6702eae63e8a19b0afb7dae` |
+| HOS-012 | 0.3 | `a4a25e6333598e6fd6c25b64b2025ed48e716643` |
+| Companion RTM | 2.9 | `1e92fd898ce7f69f3b966ab2fd311c2983767352` |
+
+The RTM at this head contains 2,261 atomic rows across 37 parent groups. All rows remain Proposed; accountable owners remain TBD; acceptance evidence remains Pending. Internal readiness remains 0/12. This is a version/blob inventory and does not constitute semantic approval or evidence closure.
+
+**PR #310 scope clarification:**
+
+- PR #310 carries HOS-001 and HOS-005–HOS-012 plus companion governance/review artifacts.
+- HOS-002 is also present in the PR #310 diff as a narrowly scoped status-label normalization: both status locations changed from `DRAFT — FINAL APPROVAL CANDIDATE` to `DRAFT — FOR ARCHITECTURAL REVIEW`. HOS-002 remains a parent-stack artifact associated with PR #309; PR #310 does not claim ownership of the full HOS-002 specification.
+- HOS-003 source content and diffs remain excluded from this review workflow. No HOS-003 version/content claim is made in this reconciliation.
+- HOS-004 remains in the parent PR #309 scope and is not represented as a PR #310-owned specification.
+
+No approval, test execution, CI success, preflight, runtime verification, implementation, release authorization, or merge is implied by this reconciliation.
