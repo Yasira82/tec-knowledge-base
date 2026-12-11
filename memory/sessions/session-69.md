@@ -2123,13 +2123,14 @@ filtered on `"goal comparison"`:
 ## 57. 11 Dec, after §56 — #165 and #308 merged; the review protocol in force; T1 and idempotent saves designed
 
 **Merged by the owner's word.** Each merge went through the merge API, pinned to the reviewed head, which is the
-review protocol's RP-1.
+review protocol's RP-1. The reviewed head and the merged head are recorded in separate columns, as RP-1 asks.
+They are equal in all three rows because the merge was pinned.
 
-| PR | What | Reviewed = merged head | `main` |
-|---|---|---|---|
-| Tec-Life #165 | The redesign says what the old step card said: the week's trend sentence, and each of the seven days for a screen reader. Updated from `main`, no conflict | `a10c04c` | `1fe53d8` (05:20 UTC) |
-| KB #308 | §54 – §56 and C-02 in place. The reviewer asked for its description to be updated; it was, but the merge came on the owner's word before the reviewer's re-check. The content was the reviewed `e279680` | `e279680` | `6bad61a` (05:20 UTC) |
-| KB #311 | `governance/REVIEW_PROTOCOL.md`, four review rounds (see below) | `21c7810` | `9bdaee7` (06:15 UTC) |
+| PR | What | Reviewed head | Merged head | Merge commit on `main` |
+|---|---|---|---|---|
+| Tec-Life #165 | The redesign says what the old step card said: the week's trend sentence, and each of the seven days for a screen reader. Updated from `main`, no conflict | `a10c04cc2bf8e774570e31bfd5f48d63779106a2` | `a10c04cc2bf8e774570e31bfd5f48d63779106a2` | `1fe53d8` (05:20 UTC) |
+| KB #308 | §54 – §56 and C-02 in place. The reviewer asked for its description to be updated; it was, but the merge came on the owner's word before the reviewer's re-check. The content was the reviewed `e279680` | `e279680e382ea277813424cf37410eaef1769b02` | `e279680e382ea277813424cf37410eaef1769b02` | `6bad61a` (05:20 UTC) |
+| KB #311 | `governance/REVIEW_PROTOCOL.md`, four review rounds (see below) | `21c7810975f84817b9c6a5672a2ded37824f72e6` | `21c7810975f84817b9c6a5672a2ded37824f72e6` | `9bdaee7` (06:15 UTC) |
 
 **#165 deployed.** Vercel production built `1fe53d8`, state READY, created 11 Dec 05:20 UTC. It is **not yet
 Runtime Verified**: the week line has not been seen on a phone.
