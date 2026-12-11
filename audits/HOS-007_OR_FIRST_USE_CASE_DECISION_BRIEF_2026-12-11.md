@@ -1,9 +1,9 @@
 # HOS-007 — First OR Use-Case Decision Brief
 
 **Document ID:** HOS-007-OR-DEC-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 2026-12-11  
-**Status:** OWNER ACCEPTED — INDEPENDENT OR REVIEW PENDING  
+**Status:** OWNER ACCEPTED — PROVISIONAL MODEL RULES RECORDED; INDEPENDENT OR REVIEW PENDING  
 **Parent:** HOS-007 Operations Research Architecture v0.4  
 **Workstream:** PR #310 — `docs/hos-005-010-dependency-map`  
 **Decision authority:** Product Owner — explicit acceptance recorded on 2026-12-11  
@@ -15,7 +15,7 @@
 
 The Product Owner has accepted that the first TEC Life OR proof of concept should be limited to:
 
-**Goal and Time Allocation:** allocate a user-declared finite time budget across a small set of user-selected goals or activities, subject to explicit availability, minimum/maximum allocation bounds, fixed commitments, and user-approved priorities.
+**Goal and Time Allocation:** allocate a user-declared finite time budget across a small set of user-selected goals or activities, subject to a user-declared net free-time budget after the user accounts for fixed commitments, integer-minute minimum/maximum allocation bounds, and explicit positive numeric priority weights.
 
 **Recorded disposition: ACCEPT.** This acceptance authorizes progression to the synthetic-data PoC specification and independent mathematical review only. It does not authorize solver selection, implementation, production data use, or production deployment.
 
@@ -49,9 +49,9 @@ The comparison is qualitative and does not claim measured user value or solver p
 - One user-initiated planning request.
 - A bounded planning horizon explicitly selected by the user.
 - A small set of user-selected goals or activities.
-- User-declared available minutes for the horizon.
+- User-declared net free/allocatable integer minutes for the horizon, after the user accounts for fixed commitments; commitments are not separately imported or subtracted by P0.
 - User-declared requested minutes or maximum allocation per activity.
-- Explicit user-selected priority weights or an explicitly chosen priority ordering.
+- Explicit finite, strictly positive numeric weights approved by the user for every active activity; ordinal-only priority input is insufficient for this weighted-sum model.
 - Optional minimum allocations only where the user explicitly declares them.
 - A result showing allocations, unused time, unmet requested time, assumptions, and solver status.
 - A review/edit/reject/choose interaction; choosing remains a separate human action.
@@ -111,7 +111,7 @@ l_i \leq x_i \leq r_i,\quad x_i\in\mathbb{Z}_{\geq0}
 
 This formulation is valid only if the user explicitly accepts the meaning of the weights and the interpretation of unmet requested time. It must not silently infer weights or optimize engagement, retention, revenue, or provider cost.
 
-If the user does not provide an explicit priority ordering or weights, the system must not invent them. It should request clarification or return **INSUFFICIENT INPUT**.
+P0 accepts explicit numeric weights only for this weighted-sum objective. If only an ordinal priority order is provided, return **INSUFFICIENT INPUT**; never convert an ordinal order into invented numeric weights. A lexicographic objective would be a separate model requiring its own specification and review.
 
 ### Interpretation limits
 
@@ -120,17 +120,17 @@ If the user does not provide an explicit priority ordering or weights, the syste
 - The solver cannot determine the user's true priorities.
 - If required availability, duration, or priority data is unknown, no positive feasibility assumption is allowed.
 - If minimum allocations exceed the declared budget, the model is infeasible; it must not silently relax minima.
-- If all weights are zero or the objective is otherwise under-specified, reject the formulation or request explicit objective clarification rather than inventing a tie-break policy.
+- Every activity in the active set must have a finite, strictly positive weight. An active zero, negative, missing, or non-finite weight is **INVALID FORMULATION**. If the user does not wish to prioritize an activity, it must be explicitly removed before model construction. Equal positive weights may still produce multiple optima; disclose non-uniqueness and do not invent a tie-break.
 
 ## 6. Input and validation contract
 
 Before solver execution, validate:
 1. The user explicitly initiated the request and selected the planning horizon.
-2. The available-time budget is declared, finite, non-negative, and expressed in minutes.
+2. The available-time budget is declared as net free/allocatable time after the user accounts for fixed commitments; it must be finite, non-negative, and an integer number of minutes. P0 does not import or separately subtract commitments.
 3. Each activity belongs to the user-selected scope.
-4. Each requested/maximum duration is declared and non-negative.
-5. Priority weights or an explicit priority ordering are supplied and accepted by the user.
-6. Minimum allocations, if any, are declared and do not exceed corresponding maximums.
+4. Each requested/maximum duration is declared, finite, non-negative, and an integer number of minutes.
+5. Each active activity has a finite, strictly positive numeric weight explicitly supplied and accepted by the user; ordinal-only priorities return INSUFFICIENT_INPUT.
+6. Minimum allocations are declared as finite non-negative integer minutes and do not exceed corresponding maximums.
 7. Units and time horizon are consistent.
 8. Required input permission/eligibility is established; the P0 synthetic pilot uses no personal source records.
 9. The model version, objective, assumptions, limits, and solver identity are recorded.
@@ -167,7 +167,7 @@ All tests below are **planned and NOT RUN**.
 | OR-T06 | Negative duration or invalid unit | INVALID_FORMULATION |
 | OR-T07 | Zero available time and zero minimum allocations | Valid zero allocation, if the model contract permits it |
 | OR-T08 | Boundary: allocation equals a declared maximum | Feasible and within tolerance |
-| OR-T09 | All weights zero or objective under-specified | Reject or request clarification; no hidden tie-break |
+| OR-T09 | Active activity has zero, negative, missing, or non-finite weight | INVALID_FORMULATION; explicit removal must occur before model construction |
 | OR-T10 | Solver timeout/error | No allocation presented as a conclusive result |
 | OR-T11 | Independent reference calculation | Solver output matches independently verified result within declared integer/solver tolerance |
 | OR-T12 | User edits an input and requests a new run | New run/model-input identity; prior result is not silently overwritten |
@@ -224,7 +224,7 @@ No named reviewer or owner is appointed by this brief.
 | Required reviewers | Qualified independent OR reviewer still to be appointed |
 | Date / evidence reference | 2026-12-11 — explicit Product Owner confirmation recorded in the project conversation |
 
-**Gate status:** OR-01 candidate selection is ACCEPTED. Mathematical formulation review and required owner reviews remain open. No solver technology, solver implementation, new service, schema, API, provider integration, or production data use is authorized. Any implementation requires separate authorization under HOS-012.
+**Gate status:** OR-01 candidate selection is ACCEPTED. O-01 through O-05 are accepted only as provisional working rules for the next review iteration. Mathematical formulation approval and independent OR review remain open. No solver technology, solver implementation, new service, schema, API, provider integration, or production data use is authorized. Any implementation requires separate authorization under HOS-012.
 
 ---
 **Source basis:** HOS-002 v0.5, HOS-006 v0.2, HOS-007 v0.4, HOS-008 v0.4, HOS-009 v0.3, HOS-011 proposed ADR process, and HOS-012 change/approval gates. This brief does not amend or approve those source documents.
