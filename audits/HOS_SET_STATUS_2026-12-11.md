@@ -2,7 +2,8 @@
 
 > **Truth State:** [Current State] — describes how the HOS documents are published on `main`.
 > **Governance State:** [Draft] — the owner's M1 decision (11 December 2026); this page carries it.
-> **Verification:** [Documentation Verified] — the table below is copied from each file's own status line.
+> **Verification:** [Documentation Verified] — scope: only that the table in §3 reproduces each file's own status
+> line. The content of the 39 files is **not** verified by this page.
 > **Status:** DRAFT — a status page for the set; it approves nothing.
 
 ## 1. What publishing these files means
@@ -16,6 +17,9 @@ The 39 files listed in §3 are published in `audits/` **as drafts**.
   - `OWNER ACCEPTED` in `HOS-007_OR_FIRST_USE_CASE_DECISION_BRIEF_2026-12-11.md` (a frozen file) records the
     owner's acceptance of that brief's provisional rules. It does not approve the HOS documents, and it does not
     authorize implementation.
+  - `Product Owner approved the governance direction` in `HOS_GOVERNANCE_MODEL_V1_PROPOSED_2026-12-09.md` records
+    the owner's acceptance of the governance direction only. It does not approve the proposed document as a whole,
+    appoint specialists, complete independent reviews, approve the HOS architecture, or authorize implementation.
   - `REVIEW COMPLETED — G0 BLOCKED / NOT APPROVED` means that review finished. It does not mean G0 passed.
   - `PROPOSED`, `NOT APPROVED`, `TEMPLATE` and `Working register` stay internal document states. None of them is
     an approval.
