@@ -2338,7 +2338,8 @@ switch is on for.
 
 **Merged by the owner's word.** Each merge went through the merge API, pinned to the reviewed head (RP-1). The
 reviewed head and the merged head are in separate columns. They are equal in both rows, and `main` did not move
-between the review and the merge.
+between the review and the merge: each merge commit's first parent is the PR's base as GitHub records it (`ab779b7`
+for #313, `7493336` for #315).
 
 | PR | What | Reviewed head | Merged head | Commit on `main` |
 |---|---|---|---|---|
@@ -2380,7 +2381,7 @@ The owner set them on 11 Dec; `REVIEW_PROTOCOL.md` §2 is their only source.
   force once the owner merges it». It has been in force since `db6910a`. The header is corrected in its own
   governance change; until then, it is stale.
 
-### KB #309 and #310 (HOS) — the findings recorded here; Request Changes
+### KB #309 and #310 (HOS) — engineering findings; disposition: Request Changes
 
 **Three kinds of work, kept apart:**
 - **Authoring:** GPT wrote the drafts and pushed them to the two branches (9 – 11 Dec).
