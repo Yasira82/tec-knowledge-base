@@ -382,7 +382,7 @@ This register records the current internal review state of the twelve normative 
 
 | Document | Current version | Internal review state | Principal outstanding work |
 |---|---:|---|---|
-| HOS-001 — Human OS Master Architecture | 0.2 | Reviewed / findings open | Reconcile unresolved authorities and confirm that subordinate-document readiness, RTM coverage, and approval gates are represented consistently. |
+| HOS-001 — Human OS Master Architecture | 0.3 | Reviewed / findings open | Reconcile unresolved authorities and confirm that subordinate-document readiness, RTM coverage, and approval gates are represented consistently. |
 | HOS-002 — System Inventory, Gap Analysis & UX Requirements | 0.5 | Reviewed / findings open | Reconcile inventory evidence and exact source revisions; complete journey/state/deliverable traceability; UX and accessibility validation remain future evidence, not claims. |
 | HOS-003 — Domain Model & Ontology | 0.4 | Source crosswalk expanded / independent review open | §5.15 supplies 19 concept non-examples; 200 RTM rows cover concepts, historical concepts/relationships, current relationship catalogue, Life mappings, invariants, risks, and acceptance criteria. Owner/evidence review remains pending. |
 | HOS-004 — Evidence & Provenance Architecture | 0.6 | Remediation mapped / internal verification pending | RTM v0.6 contains 240 rows, including individual concurrency and acceptance-scenario rows. Complete the internal clause-to-row check; external independent review is deferred until all twelve documents reach internal readiness. |
