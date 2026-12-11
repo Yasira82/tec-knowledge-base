@@ -1,7 +1,7 @@
 # HOS-007 — OR Mathematical Review Package
 
 **Document ID:** HOS-007-OR-REVIEW-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 2026-12-11  
 **Status:** DRAFT — FOR INDEPENDENT OR REVIEW  
 **Related decision:** HOS-007-OR-DEC-001 — Goal and Time Allocation accepted as first bounded PoC candidate  
@@ -31,28 +31,28 @@ HOS-007 §10 also distinguishes optimal, feasible-not-proven-optimal, infeasible
 ### F-01 — Available time versus fixed commitments
 **Severity: MAJOR**
 
-The decision brief mentions fixed commitments, but the proposed constraint only uses T. It does not define whether T is gross availability or free time after commitments.
+The prior decision brief mentioned fixed commitments but did not define whether T was gross availability or net free time after commitments.
 
 **Correction recommended for P0:** define T as user-declared allocatable/free minutes for the selected horizon, after the user has accounted for fixed commitments. Do not import calendars or model commitments separately. This avoids both allocating already-committed time and double-subtracting commitments.
 
 ### F-02 — Numeric weights versus ordinal priority order
 **Severity: MAJOR**
 
-The brief allows numeric weights or an explicit priority ordering, but the objective only supports numeric weights. An ordinal order does not specify cardinal trade-off ratios. Converting A > B > C into weights such as 3, 2, 1 would invent preference intensity.
+The prior decision brief allowed numeric weights or an explicit priority ordering, but the weighted-sum objective only supports cardinal numeric weights. An ordinal order does not specify cardinal trade-off ratios. Converting A > B > C into weights such as 3, 2, 1 would invent preference intensity.
 
 **Correction recommended for P0:** accept only explicit numeric weights for this weighted-sum model. An ordinal-only input returns INSUFFICIENT_INPUT. A lexicographic objective must be specified and reviewed as a separate model; do not convert order into weights.
 
 ### F-03 — Zero weights create arbitrary allocations
 **Severity: MAJOR**
 
-The current domain permits w_i >= 0. An activity with zero weight does not affect the objective, so its allocation may be arbitrary and multiple optima can arise.
+The prior decision brief permitted non-negative weights. An activity with zero weight does not affect the objective, so its allocation may be arbitrary and multiple optima can arise.
 
 **Correction recommended for P0:** require finite, explicitly user-approved w_i > 0 for every activity in the active set. An activity the user does not wish to prioritize must be explicitly removed from the active set before model construction. Equal positive weights may still yield multiple optima; disclose non-uniqueness and do not invent a preference tie-break.
 
 ### F-04 — Integer-minute consistency
 **Severity: MODERATE**
 
-The decision variable is integer minutes, but the brief does not explicitly constrain T, r_i, and l_i to integer minutes.
+The prior decision brief defined integer decision variables but did not explicitly constrain T, r_i, and l_i to integer minutes.
 
 **Correction recommended:** all time inputs are finite, non-negative integer minutes. Reject fractional minutes; do not silently round. Any future conversion rule requires separate versioned approval.
 
@@ -76,7 +76,7 @@ The decision brief omits UNBOUNDED and does not explicitly define cancellation o
 ### F-07 — Fixed-commitment wording consistency
 **Severity: MODERATE**
 
-The P0 scope should state that the user supplies free/allocatable minutes after accounting for commitments. It should not imply that the PoC independently models or validates fixed commitments.
+The P0 scope now states that the user supplies net free/allocatable minutes after accounting for commitments. It must not imply that the PoC independently models, imports, validates, or subtracts fixed commitments.
 
 ### F-08 — Weight interpretation and sensitivity
 **Severity: MODERATE**
@@ -194,7 +194,7 @@ All cases below are PLANNED — NOT EXECUTED.
 | OR-T15 | User declares free time after accounting for commitments | Use net free time once; no second subtraction |
 | OR-T16 | Fractional-minute T, r_i, or l_i | INVALID_FORMULATION; no silent rounding |
 | OR-T17 | Ordinal priorities only, no numeric weights | INSUFFICIENT_INPUT; no manufactured weights |
-| OR-T18 | Active activity has zero weight | INVALID_FORMULATION or explicit removal before model construction |
+| OR-T18 | Active activity has zero weight | INVALID_FORMULATION; explicit removal must occur before model construction and before the model receives the active set |
 | OR-T19 | Equal positive weights create multiple optima | Disclose non-uniqueness; no preference tie-break |
 | OR-T20 | Available time exceeds all requested maxima | Meet maxima and report unused time |
 | OR-T21 | Sum of minimums equals T | Feasible boundary solution |
@@ -241,7 +241,7 @@ The reviewer must be independent of this authoring/review workflow. No reviewer 
 
 **Owner disposition — 2026-12-11:** The Product Owner confirmed “تمام” after the five proposed rules were presented as draft working assumptions. Accordingly, O-01 through O-05 are recorded as **ACCEPTED AS PROVISIONAL WORKING RULES** for the next review iteration. This is not final approval of the mathematical formulation, not approval of HOS-007, and not authorization to implement or select a solver.
 
-These refinements do not change the accepted use-case selection. They are mathematical-contract decisions and must be explicitly resolved before the formulation is considered approved.
+These refinements do not change the accepted use-case selection. O-01 through O-05 are now recorded as provisional working rules only. The independent reviewer must assess them critically; any proposed deviation must be explicit, justified, and reflected in the model and test oracles before final mathematical approval.
 
 ## 10. Verification and authorization record
 
@@ -257,7 +257,7 @@ These refinements do not change the accepted use-case selection. They are mathem
 - Implementation authorized: NO.
 - Production use authorized: NO.
 
-**Next gate:** resolve O-01 through O-05, then obtain independent OR review of the exact revised formulation and test matrix. Solver candidates may be compared only after that review under HOS-007 §14. Any implementation requires separate authorization under HOS-012.
+**Next gate:** issue this exact revised formulation and test matrix for independent OR review. O-01 through O-05 are provisional working rules, not final mathematical approval; the reviewer must assess them and record any required changes. After the review disposition and owner response, freeze the accepted mathematical baseline. Solver candidates may be compared only after that review under HOS-007 §14. Any implementation requires separate authorization under HOS-012. Solver candidates may be compared only after that review under HOS-007 §14. Any implementation requires separate authorization under HOS-012.
 
 ---
 **Source basis:** HOS-007 v0.4 and HOS-007-OR-DEC-001 v0.1. This companion review package does not amend or approve either source document.
