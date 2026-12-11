@@ -227,4 +227,4 @@ No named reviewer or owner is appointed by this brief.
 **Gate status:** OR-01 candidate selection is ACCEPTED. O-01 through O-05 are accepted only as provisional working rules for the next review iteration. Mathematical formulation approval and independent OR review remain open. No solver technology, solver implementation, new service, schema, API, provider integration, or production data use is authorized. Any implementation requires separate authorization under HOS-012.
 
 ---
-**Source basis:** HOS-002 v0.5, HOS-006 v0.2, HOS-007 v0.4, HOS-008 v0.4, HOS-009 v0.3, HOS-011 proposed ADR process, and HOS-012 change/approval gates. This brief does not amend or approve those source documents.
+**Source basis:** HOS-002 v0.5, HOS-006 v0.2, HOS-007 v0.5, HOS-008 v0.4, HOS-009 v0.3, HOS-011 proposed ADR process, and HOS-012 change/approval gates. This brief does not amend or approve those source documents.
