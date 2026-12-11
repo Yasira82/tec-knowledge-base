@@ -106,7 +106,7 @@ The document defines capability and responsibility boundaries, but accountable e
 
 The Product Owner selected **Goal and Time Allocation** as the first bounded TEC Life OR PoC candidate on 2026-12-11. This resolves candidate selection only. No independent OR specialist review, final mathematical formulation approval, approved reference cases, solver/PoC execution, or permission-safe data eligibility evidence is established.
 
-**Required evidence:** A qualified independent OR specialist reviews variables, objectives, hard constraints, soft preferences, assumptions, units, infeasibility/unknown behavior, and evaluation criteria; the Product Owner separately records formulation disposition; a bounded synthetic-data PoC plan defines reproducible reference cases and acceptance thresholds; permission/data eligibility and accountable owners are documented.
+**Required evidence:** Appoint a qualified independent OR specialist under HOS-R08 (acquisition-plan role), cross-referenced as OR-R01 (separate G3 specialist gate, outside the G0 role count and not a substitute for RV-08). The reviewer must examine variables, objectives, hard constraints, soft preferences, assumptions, units, infeasibility/unknown behavior, reference calculations, status semantics, and the planned test oracles against the frozen baseline; return an attributable, conflict-declared report with severity-ranked findings and a reasoned disposition. The Product Owner separately records formulation disposition; a bounded synthetic-data PoC plan defines reproducible reference cases and acceptance thresholds; permission/data eligibility and accountable owners are documented. This focused HOS-007 review is an internal prerequisite gate and may proceed before the deferred full-bundle third-party review. It does not imply that OR-T15–OR-T37 have been executed.
 
 **Disposition:** OPEN.
 
@@ -160,7 +160,7 @@ The current RTM v2.9 structural check reports 2,261 unique atomic rows, 37 paren
 1. Correct the non-normative RTM description in HOS-001 §8, preserving the explicit caveat that traceability is not acceptance.
 2. Resolve the authority questions in the authority packet without conflating identity/consent authority with egress ordering.
 3. Obtain a policy-owner disposition for the HOS-012 emergency-change controls.
-4. Source and qualify the required specialist decision owners, independent reviewers, and test owners using the existing acquisition plan. No candidate is currently appointed.
+4. Source and qualify the required specialist decision owners, independent reviewers, and test owners using the acquisition plan. Prioritize the focused HOS-R08 / OR-R01 independent OR review for G3; keep it distinct from RV-08 and the later full-bundle third-party review. No candidate is currently appointed.
 5. Select an adapter/test target only after the required interface and operations ownership is established; then execute the HOS-010 negative-path/concurrency evidence plan.
 6. Complete the HOS-004/HOS-005/HOS-006/HOS-007/HOS-008 evidence and independent-review packages in dependency order.
 7. Reconcile all accepted decisions into the affected documents and RTM; then reassess readiness. External third-party review remains deferred until the internal readiness gates are met.
