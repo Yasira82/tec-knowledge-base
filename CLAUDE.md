@@ -23,7 +23,7 @@ Centralized knowledge base for the TEC Federated Platform Ecosystem.
 | `audits/` | Dated audits and plans (e.g. `KB_REMEDIATION_PLAN_2026-09-24.md`) |
 | `evals/` · `scripts/` | The gates CI runs · the generators and checkers |
 | `runtime-evidence/` | Records from production, bound to the C-docs they prove |
-| `governance/` | `TEC_GOVERNANCE_CHARTER_v1.2.md` |
+| `governance/` | `TEC_GOVERNANCE_CHARTER_v1.2.md` · `REVIEW_PROTOCOL.md` (how a change is reviewed and merged) |
 | `marketing/` | Launch kit (executes C-133; SSoT = tec-app registry `valueProp`) |
 | `skills/` · `agents/` · `commands/` | Claude Code plugin content |
 
@@ -75,6 +75,7 @@ graph and diffs them against what you committed. It has shipped red twice: once 
 | Pushing to the development branch and opening its PR are one step | Session 46 |
 | Check what `main` has, not what the PR says — a merge can race a push | Session 56q |
 | Merged ≠ deployed (Vercel's daily build quota) | Session 56q |
+| Roles: the owner decides; **Claude** plans and executes; **GPT** reviews and plans. Neither approves a merge, and each says when the other is wrong, with evidence | `governance/REVIEW_PROTOCOL.md` §2 |
 
 ## Authority hierarchy
 
