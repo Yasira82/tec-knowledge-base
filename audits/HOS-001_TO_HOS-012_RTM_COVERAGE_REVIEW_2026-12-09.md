@@ -2,6 +2,7 @@
 
 > **Review ID:** HOS-RTM-COV-2026-12-09-01  
 > **Review date:** 2026-12-09  
+> **Status:** DRAFT — published as a draft (see `HOS_SET_STATUS_2026-12-11.md`); not an approval record  
 > **Baseline:** PR #309 + stacked PR #310, branch `docs/hos-005-010-dependency-map`  
 > **RTM reviewed:** `HOS-001_TO_HOS-012_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-09.md`, latest reviewed version 2.9 (blob `1e92fd898ce7f69f3b966ab2fd311c2983767352`)  
 > **RTM inventory at initial review:** 280 atomic rows; 36 parent lineage groups. Latest post-remediation inventory: 2261 atomic rows; 37 parent lineage groups  
