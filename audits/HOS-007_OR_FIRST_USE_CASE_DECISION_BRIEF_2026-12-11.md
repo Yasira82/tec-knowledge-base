@@ -1,7 +1,7 @@
 # HOS-007 — First OR Use-Case Decision Brief
 
 **Document ID:** HOS-007-OR-DEC-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2026-12-11  
 **Status:** OWNER ACCEPTED — PROVISIONAL MODEL RULES RECORDED; INDEPENDENT OR REVIEW PENDING  
 **Parent:** HOS-007 Operations Research Architecture v0.5  
@@ -75,7 +75,7 @@ This is a candidate formulation for independent OR review, not an approved norma
 Let:
 - (i \in I) identify each user-selected activity.
 - (T\) be the user-declared net free/allocatable integer minutes for the selected horizon, after the user accounts for fixed commitments. P0 does not import or separately subtract commitments.
-- (r_i\) be the user-declared requested or maximum integer minutes for activity (i).
+- (r_i\) be the single user-declared requested-minute target and hard upper bound for activity (i) in P0. P0 deliberately uses one value for both roles; it does not collect a separate requested target and independent cap. If a later use case needs distinct target and cap values, it requires a separately specified and reviewed model.
 - (w_i\) be a finite, explicitly user-approved strictly positive numeric weight for unmet requested minutes for activity (i).
 - (l_i\) be an explicitly declared minimum integer allocation; zero is permitted only where the user has not requested a positive minimum and the model contract allows zero.
 
@@ -120,7 +120,7 @@ P0 accepts explicit numeric weights only for this weighted-sum objective. If onl
 - The solver cannot determine the user's true priorities.
 - If required availability, duration, or priority data is unknown, no positive feasibility assumption is allowed.
 - If minimum allocations exceed the declared budget, the model is infeasible; it must not silently relax minima.
-- Every activity in the active set must have a finite, strictly positive weight. An active zero, negative, missing, or non-finite weight is **INVALID FORMULATION**. If the user does not wish to prioritize an activity, it must be explicitly removed before model construction. Equal positive weights may still produce multiple optima; disclose non-uniqueness and do not invent a tie-break.
+- Every activity in the active set must have a finite, strictly positive weight. A weight that is not supplied or remains unknown is **INSUFFICIENT INPUT**; do not invoke the solver. A supplied zero, negative, or non-finite weight is **INVALID FORMULATION**. If the user does not wish to prioritize an activity, it must be explicitly removed before model construction. Equal positive weights may still produce multiple optima; disclose non-uniqueness and do not invent a tie-break.
 
 ## 6. Input and validation contract
 
@@ -135,7 +135,7 @@ Before solver execution, validate:
 8. Required input permission/eligibility is established; the P0 synthetic pilot uses no personal source records.
 9. The model version, objective, assumptions, limits, and solver identity are recorded.
 
-If a required condition fails, return a validation/insufficient-input state and do not run the solver.
+If a required value is missing or unknown, return **INSUFFICIENT_INPUT** and do not run the solver. If a supplied value violates a domain, unit, finiteness, or bounds rule, return **INVALID_FORMULATION** and do not run the solver. If valid hard constraints cannot be jointly satisfied, return **INFEASIBLE**.
 
 ## 7. Required result contract
 
@@ -167,7 +167,12 @@ All tests below are **planned and NOT RUN**.
 | OR-T06 | Negative duration or invalid unit | INVALID_FORMULATION |
 | OR-T07 | Zero available time and zero minimum allocations | Valid zero allocation, if the model contract permits it |
 | OR-T08 | Boundary: allocation equals a declared maximum | Feasible and within tolerance |
-| OR-T09 | Active activity has zero, negative, missing, or non-finite weight | INVALID_FORMULATION; explicit removal must occur before model construction |
+| OR-T09 | Active activity has a supplied zero, negative, or non-finite weight | INVALID_FORMULATION; explicit removal must occur before model construction |
+| OR-T33 | An active activity has no supplied/known weight | INSUFFICIENT_INPUT; solver not invoked |
+| OR-T34 | Empty activity set (I = ∅) | INSUFFICIENT_INPUT; no model/solver run |
+| OR-T35 | Negative available-time budget (T < 0) | INVALID_FORMULATION; no rounding or coercion |
+| OR-T36 | Every requested maximum is zero, with T = 30 and valid positive weights | OPTIMAL with x_i = 0 for all activities; report 30 unused minutes and zero unmet minutes |
+| OR-T37 | Two activities have r = 1, l = 0, T = 1, and weights 1 versus 1,000,000,000 | Unique optimum allocates the minute to the higher-weight activity; independently verify objective and record numeric representation/tolerance |
 | OR-T10 | Solver timeout/error | No allocation presented as a conclusive result |
 | OR-T11 | Independent reference calculation | Solver output matches independently verified result within declared integer/solver tolerance |
 | OR-T12 | User edits an input and requests a new run | New run/model-input identity; prior result is not silently overwritten |
