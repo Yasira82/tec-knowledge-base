@@ -23,7 +23,7 @@ Centralized knowledge base for the TEC Federated Platform Ecosystem.
 | `audits/` | Dated audits and plans (e.g. `KB_REMEDIATION_PLAN_2026-09-24.md`) |
 | `evals/` · `scripts/` | The gates CI runs · the generators and checkers |
 | `runtime-evidence/` | Records from production, bound to the C-docs they prove |
-| `governance/` | `TEC_GOVERNANCE_CHARTER_v1.2.md` |
+| `governance/` | `TEC_GOVERNANCE_CHARTER_v1.2.md` · `REVIEW_PROTOCOL.md` (how a change is reviewed and merged) |
 | `marketing/` | Launch kit (executes C-133; SSoT = tec-app registry `valueProp`) |
 | `skills/` · `agents/` · `commands/` | Claude Code plugin content |
 
