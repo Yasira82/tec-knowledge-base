@@ -99,14 +99,14 @@ The document defines capability and responsibility boundaries, but accountable e
 
 **Disposition:** OPEN. No provider behavior, fallback guarantee, or runtime boundary is verified by this review.
 
-### DOR-007 — HOS-007 has no bounded first OR use case or approved PoC evidence
+### DOR-007 — HOS-007 candidate selected; independent review and PoC evidence remain open
 
 **Classification:** OWNER DECISION REQUIRED + INDEPENDENT SPECIALIST REVIEW REQUIRED + IMPLEMENTATION/TEST EVIDENCE REQUIRED  
 **Severity:** MAJOR — HOS-COV-008.
 
-The OR specification separates mathematical feasibility, product proposals, and human decisions, but the first bounded use case remains unselected or undeferred. No approved mathematical formulation, reference cases, solver/PoC execution, or specialist review is evidenced.
+The Product Owner selected **Goal and Time Allocation** as the first bounded TEC Life OR PoC candidate on 2026-12-11. This resolves candidate selection only. No independent OR specialist review, final mathematical formulation approval, approved reference cases, solver/PoC execution, or permission-safe data eligibility evidence is established.
 
-**Required decision/evidence:** Product Owner selects or explicitly defers the first use case; a qualified OR specialist reviews variables, objectives, hard constraints, soft preferences, assumptions, units, infeasibility/unknown behavior, and evaluation criteria; a bounded PoC plan defines reproducible reference cases and acceptance thresholds.
+**Required evidence:** A qualified independent OR specialist reviews variables, objectives, hard constraints, soft preferences, assumptions, units, infeasibility/unknown behavior, and evaluation criteria; the Product Owner separately records formulation disposition; a bounded synthetic-data PoC plan defines reproducible reference cases and acceptance thresholds; permission/data eligibility and accountable owners are documented.
 
 **Disposition:** OPEN.
 
@@ -150,7 +150,7 @@ The current RTM v2.9 structural check reports 2,261 unique atomic rows, 37 paren
 | G0 — Architecture and control foundation | HOS-001, HOS-002, HOS-004, HOS-011 framework, HOS-012 framework | PARTIAL — boundary and document roles are clear; HOS-001 RTM description needs correction; governance and evidence gates remain open |
 | G1 — Cross-cutting policy and lifecycle | HOS-005 + HOS-009 | PARTIAL — textual semantics align; permission authority, handoffs, evidence, and independent review remain open |
 | G2 — Capability responsibilities | HOS-006 | PARTIAL — architecture described; owners and implementation evidence missing |
-| G3 — OR specialization | HOS-007 | BLOCKED — first use case and specialist/PoC evidence unresolved |
+| G3 — OR specialization | HOS-007 | BLOCKED — candidate selected; independent specialist review, final formulation approval, permission-safe inputs, and solver/PoC evidence unresolved |
 | G4 — Integration contracts | HOS-010 | BLOCKED — upstream authority and selected-adapter/test evidence missing |
 | G5 — UX translation | HOS-008 | BLOCKED — upstream contracts and UX/accessibility/research evidence missing |
 | G6 — Governance and release acceptance | HOS-011 + HOS-012 | BLOCKED — ADRs unresolved; policy owner/reviewer and emergency controls missing |
