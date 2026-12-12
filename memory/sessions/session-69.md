@@ -2722,7 +2722,7 @@ through the API. Vercel's production branch was read by Claude (read only): for 
 approval; for the other projects on the owner's «اعمله زي nexus», taken as covering the same read — recorded here as
 Claude's reading of that instruction.
 
-**Phase A evidence for every repository** (API, 12 Dec): no other long-lived branch than `main` (agents' branches, and a
+**Phase A evidence for the 26 repositories checked before the change** (API, 12 Dec): no other long-lived branch than `main` (agents' branches, and a
 few human-named working branches the owner confirmed are not important); Vercel's production deployments all from
 `main` in every entry that could be read — for the last 7 projects, 95 of the 100 entries returned; 5 had truncated
 fields and could not be checked, so for those 5 the branch is Unknown; recent merges squash, signed by GitHub;
