@@ -2600,3 +2600,71 @@ are unsigned (§59, M4).
 - M2, M3 and M5 (§59) — the owner's decisions; M1 and M4 are settled above.
 
 **Not changed:** no Railway setting, no Vercel setting, no environment variable, no other repository.
+
+## 61. 12 Dec, after §60 — KB #319 merged; the fleet's rulesets inspected; a remediation plan drafted; a correction to §60
+
+### KB #319 — §60 and C-02's pointer
+
+**Merged by the owner's word** through the merge API as a merge commit (RP-1, KB). The call was `gh api -X PUT
+repos/yasira82/tec-knowledge-base/pulls/319/merge -f sha=50fbb88cf36877c23536a9580611c3043938ab2e -f
+merge_method=merge`; the source is the command as Claude ran it, in Claude's session log.
+
+| Base (first parent) | Reviewed head = merged head (second parent) | Merge commit | Merged (UTC) |
+|---|---|---|---|
+| `f9892c56ea17c5709603433bc9236eb74b84ec7e` | `50fbb88cf36877c23536a9580611c3043938ab2e` | `688e3b62b7a93db0473da2ba1334bec69216cbdb` | 12 Dec 04:01:57 |
+
+- **Review:** GPT, in conversation, passed on by the owner: changes requested on `7cf0125` (R1 – R5), approved on
+  content on `50fbb88`. GitHub records no formal review.
+- **Before the merge:** `mergeable_state=unstable` — checks that did not start (below); the ruleset requires no status
+  check, so no bypass was needed.
+- **After the merge:** `main` identical to `50fbb88`. `preflight.sh` on `main`: 24/24 — a local run, not CI.
+- **CI on `50fbb88`:** run `48927537920`. GitHub created the run and its 22 jobs and marked each `failure`; every
+  job's annotation reads «The job was not started because your account is locked due to a billing issue»; each has 0
+  steps and no runner. Cursor Automation: `neutral`, «Free trial usage limit reached». The PR description was
+  corrected to say so, with the owner's approval; the head did not change.
+
+### The fleet's rulesets — read-only inspection
+
+`audits/REPOSITORY_RULESETS_INSPECTION_2026-12-12.md`. The 27 repositories other than the KB, read through the API on
+12 Dec; nothing changed.
+- 11 with an active ruleset, 2 disabled (tec-nexus, tec-zone), 13 with none; tec-core-backend's rulesets are
+  unavailable on the current plan. Every ruleset is repository-level.
+- Every bypass actor is `always`. Claude's app is on 10 of the 11 active lists and both disabled ones. This is the
+  configuration, not its use: bypass usage is suspected but has not been verified from merge or audit logs.
+- Classic branch protection answered 403 for all 27 — a limit of this integration, not evidence of absence.
+
+**Review (GPT, in conversation):** rev. 1 changes requested (each ruleset's source; last-push with 0 approvals;
+`code_scanning`'s tool; `bypass_mode`; configured vs shown to block; merge methods). Rev. 2 **approved on content,
+scoped** — the reviewer did not re-run the API reads; the raw JSON stays in Claude's session.
+
+### The remediation plan — drafted, not approved for execution
+
+`audits/REPOSITORY_GOVERNANCE_REMEDIATION_PLAN_2026-12-12.md`, rev. 4. Phase A (A1 – A7) is read only; no change in a
+repository before every applicable Phase A item is answered for it; each step is its own approval, made by the owner
+in GitHub's settings.
+- A7 (branch inventory) is partly done: no release, staging or production branch exists in any of the 27; which
+  branch each Vercel project deploys, and whether the human-named branches are in use, are not settled. Reading
+  Vercel needs the owner's separate approval.
+
+**Review (GPT, in conversation):** rev. 1 – 3 changes requested; rev. 4 **approved on content, scoped**, as a Draft.
+That approval is not an approval to change any ruleset, role or integration.
+
+**Changed when filed:** the two files are the reviewed revisions with only these edits — Truth Framework labels in
+each header (the inspection's Verification `[Runtime Verified]`, scoped to the API reads of 12 Dec); the plan's
+header as a quote block; the paths of the two files; one sentence in the inspection's §5 naming the plan's path; one
+clause in the plan's §4 («even then, each step needs its own approval»).
+
+### Correction to §60
+
+§60 says, in «Why it had to change», that code-owner review «cannot be given» because the PRs are opened from the
+owner's own account. **That is not verified.** The KB has `.github/CODEOWNERS`; who owns which paths, and whether a
+code owner other than the PR's author exists, was not checked. The sentence is an inference. This correction does not
+claim the opposite.
+
+### Open
+
+§60's open items, plus:
+- #309 and #310 — still open; closing them is the owner's decision;
+- the remediation plan's Phase A: A1 – A5 for the owner to read; A7's Vercel half after a separate approval.
+
+**Not changed:** no ruleset, branch protection, role, integration, Railway or Vercel setting, no other repository.
