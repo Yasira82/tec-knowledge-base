@@ -2490,3 +2490,98 @@ still has them removed after the transition. The gap had not been recorded.
   - whether Cursor Automation stays installed on the KB.
 
 **Not changed:** no Railway setting, no Vercel setting, no environment variable.
+
+## 60. 11 – 12 Dec, after §59 — #317, #318 and #314 merged; `main`'s ruleset changed; the earlier merges and the bypass
+
+**Merged by the owner's word.** Each merge went through the merge API as a merge commit (RP-1, KB), pinned to the
+reviewed head. In every row the merged head equals the reviewed head, and the merge commit's first parent is the PR's
+base as GitHub records it, so `main` did not move between the review and the merge.
+
+| PR | What | Base (first parent) | Reviewed head = merged head | Merge commit | Merged (UTC) |
+|---|---|---|---|---|---|
+| KB #317 | `REVIEW_PROTOCOL.md` header: rev. 5 in force since KB #315 (`db6910a`) | `a35c8c4576fc3aaf92958d439cdafdb040e0089a` | `825b99024bec25072bd34ec6a1535a2e3d85856f` | `3eecf882ee3fdf12fce4f990ee41ac285b73d143` | 11 Dec 11:56:24 |
+| KB #318 | `REVIEW_PROTOCOL.md`: `Governance State: [Governance Approved]`, scoped to rev. 4 (KB #311) and rev. 5 (KB #315) | `3eecf882ee3fdf12fce4f990ee41ac285b73d143` | `60072b0971f0418903edc94d1ca72634bc555bf7` | `f550b65f82e6db2568ad6d72b4f8b86bc84946b2` | 11 Dec 12:06:41 |
+| KB #314 | The 39 HOS drafts of #309 / #310 published in `audits/` as drafts; B1 ids renamed; `audits/HOS_SET_STATUS_2026-12-11.md` | `f550b65f82e6db2568ad6d72b4f8b86bc84946b2` | `c8382486f5858f3233c071fa40dd6b86cdd39a36` | `f9892c56ea17c5709603433bc9236eb74b84ec7e` | 12 Dec 03:18:38 |
+
+**Reviews:** every verdict is GPT's, given in conversation and passed on by the owner. GitHub records no formal review
+on #317, #318 or #314.
+
+**After each merge,** `main` was compared with the merged head: identical (`git diff <merged head> origin/main` empty).
+
+### KB #314 — what it settled, and what it did not
+
+- **M4, settled by the owner:** a merge commit, not a squash. A squash would have dropped from `main`'s history the 49
+  commit SHAs the HOS documents cite, which existed only in the history of #309 / #310.
+- **History kept:** `git merge-base --is-ancestor <sha> origin/main` is true for the frozen HOS-007 baseline
+  `7d9f07b009e2d75ecd3508c4f308c74c865b8f2e`, for #309's head `bba83dd1289fb6a07d1aef61e9ad83ddd4329664` and for
+  #310's head `b172e4037fde29dd82cf3dbc20401477a05853fa`.
+- **The frozen files unchanged:** on `main` at `f9892c5` the three HOS-007 files have the frozen blobs — HOS-007
+  `26958fd`, the decision brief `7ee23ea`, the independent math package `5faf1ed`.
+- **No bypass:** before the merge GitHub reported `mergeable_state=clean` under the ruleset as changed below. The merge
+  needed no bypass.
+- **M1, settled by the owner:** the drafts live in `audits/`, under the conditions in `HOS_SET_STATUS` §1 — drafts
+  are not approval, no C-number, HOS-003 excluded, a later move is a path change.
+- **Not changed by the merge:** every one of the 39 files keeps its own status line. None is raised from Draft or
+  Proposed, and merging #314 approves no document's content. `HOS_SET_STATUS` §3 copies the status lines; its
+  `[Documentation Verified]` covers that copy only.
+- **Still open:** #309 and #310. Closing them as covered by #314 is the owner's decision. It would be an
+  administrative act, and would not change the status of any document.
+
+### `main`'s ruleset (17653553) — changed by the owner
+
+The owner made the changes in GitHub's ruleset settings. The times are the ruleset's `updated_at`, read through the
+API after each change. GitHub's ruleset history endpoint answers 403 to this integration, so there is no
+version-by-version record here beyond these reads.
+
+**Before (read 11 Dec, before 13:16):**
+- Targets: `~ALL`.
+- Rules: `deletion` · `non_fast_forward` · `update` · `required_linear_history` · `required_deployments` (empty) ·
+  `required_signatures` · `code_scanning` (CodeQL) · `code_quality` · `copilot_code_review` · `pull_request`
+  (with code-owner review, last-push approval, stale-review dismissal, conversation resolution and approval for
+  unattributed changes).
+- Bypass, all `always`: the repository roles Maintain, Write and Admin, and six integrations — Vercel, Copilot code
+  review, Copilot cloud agent, ChatGPT Codex Connector, Claude and Cursor.
+
+**Why it had to change:** several of those rules could not be met. CodeQL does not run while GitHub billing is locked;
+the PRs are opened from the owner's own account, so code-owner review and last-push approval cannot be given; and the
+commits of #309 / #310 are unsigned (§59, M4).
+
+| `updated_at` (UTC) | Change | Read after it |
+|---|---|---|
+| 11 Dec 13:16:35 | Targets `~ALL` → `~DEFAULT_BRANCH`. Removed: linear history, required signatures, `code_scanning`, `code_quality`, `copilot_code_review`, and inside `pull_request` code-owner review, last-push approval, stale-review dismissal, conversation resolution and unattributed-changes approval | #314 still `blocked`: `update` (Restrict updates) remained |
+| 11 Dec 13:19:25 | Removed `update` | #314 `clean` |
+| 12 Dec 03:15:39 | Bypass list narrowed to the Admin role only | `RepositoryRole:5`, `always`, the only actor |
+
+**After (read 12 Dec, after #314's merge):** targets `~DEFAULT_BRANCH`; rules `deletion` · `non_fast_forward` ·
+`required_deployments` (empty) · `pull_request` (0 approvals); bypass: Admin only.
+
+- **Outside the steps Claude listed:** the removals of stale-review dismissal, conversation resolution and
+  unattributed-changes approval. They are recorded as the owner's changes, and none of them can be met or not met by
+  a PR with no reviews in any case.
+- **What remains protected:** `main` cannot be deleted or force-pushed, and every change reaches it through a PR.
+
+### The earlier merges and the bypass
+
+- **Every merge into the KB's `main` through the API before 11 Dec 13:19:25 UTC went through the bypass,
+  implicitly.** Under the ruleset as it then stood, required signatures, CodeQL and code-owner review could not be
+  met, yet those merges were accepted. The account that merged holds the Admin role, which was on the bypass list.
+- This session's merges in that window include KB #313, #315, #316, #317 and #318. This is inferred from the ruleset
+  and the merges' acceptance; GitHub showed no bypass prompt, and no bypass record was read.
+- The rule «a bypass needs the owner's explicit decision» was set during this work (11 Dec). The implicit bypasses
+  before it are recorded here and were not separately approved.
+- **KB #314 is not one of them:** it was merged after 13:19:25 with the ruleset satisfied (above).
+- Only the KB's ruleset was read. The rulesets of the other repositories have not been checked.
+
+### Verification
+
+- `scripts/preflight.sh` on `main` at `f9892c5`: **24/24**. This is a local run, reported by the author. It is not
+  CI: GitHub Actions does not start while billing is locked.
+
+### Open
+
+§59's open items, plus:
+- #309 and #310: close as covered by #314, or not — the owner's decision;
+- a read-only check of the rulesets of the other repositories, without any change;
+- M2, M3 and M5 (§59) — the owner's decisions; M1 and M4 are settled above.
+
+**Not changed:** no Railway setting, no Vercel setting, no environment variable, no other repository.
