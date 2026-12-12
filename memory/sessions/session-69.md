@@ -2977,3 +2977,61 @@ tracing for it, were each recorded in the revision that fixed them. The main one
 
 Apart from this record's own branch, which is pushed only with its PR and only on the owner's approval, the only push
 was `claude/refresh-rotation-design` (#583).
+
+## 64. 12 Dec, after §63 — KB #322 merged; the Life redesign checked on the owner's phone
+
+### KB #322 — §63
+
+Merged through the merge API as a merge commit (RP-1, KB), pinned to the reviewed head.
+
+| Base (first parent) | Reviewed head = merged head | Merge commit | Merged (UTC) |
+|---|---|---|---|
+| `7984961b88b39466b4fbaf3a37f5fa152cd1edcc` | `79a6081` | `5e6b2ee578dc1f0a5eed324ecd86fa92c158e5bd` | 12 Dec 13:45:03 |
+
+- **Review:** GPT, in conversation. Round 1: two fixes (the last line's push claim; the order of #583's review),
+  amended before any push. Round 2: accepted. GitHub records no formal review.
+- **After (RP-5):** `main` identical to `79a6081`, the blobs the same; `preflight.sh` 24/24, a local run.
+- **CI:** not started (billing).
+
+### The Life redesign on the owner's phone — 12 Dec
+
+The owner's Android phone, signed in to `life.tecosystem.app/app`, local time 3:55 – 3:59, by screenshots sent in
+conversation. The address bar shows ⚠; the owner attributes it to the app not yet being approved by Pi's Core Team.
+Claude did not examine it.
+
+**Runtime Verified (Tec-Life `main` `40c7e18`, deployed 11 Dec):**
+
+| PR | What was seen |
+|---|---|
+| #165 | The week's trend sentence on Today |
+| #171 — the menu | ☰ opens the side menu: New conversation, My journey («رحلتي»), Skills, Privacy and what the coach reads, Life Pro, and the kept conversations with their dates and message counts |
+| #171 — «رحلتي» | The sheet opened from the menu lists 8 kept summaries, newest first (9 Dec → 19 Oct), each foldable, with «Download (JSON)» |
+| #171 — «Me» | Short, as D-M2 fixed it: Skills (one skill, its level), the journey's card «٨ ملخصات · ١٥ محادثة» with «افتح رحلتي», the budget, «All settings». The card's count matches the sheet's |
+| — | Arabic digits in the goals |
+
+The owner also edited a goal and added a skill from Skills › Manage; both saved («كلو تمام»).
+
+**Not Runtime Verified by these checks — a correction.** Claude asked the owner to «edit a goal or a setting and
+save» as the check of #160 and #161. That was wrong: #160 changes how a **coach proposal** (goal or skill) counts as
+added, and #161 how a **journey summary** counts as kept (§56). Editing a goal and adding a skill from Skills use
+neither path. The 8 summaries shown were all kept before #161 was deployed (the newest is 9 Dec).
+- **#160 and #161 still need:** in a coach conversation, add a proposed goal or skill, and keep the conversation's
+  summary; both still shown after a reload.
+- **tec-core-backend #581:** a single skill add answers in production. The race it fixes (two adds of one name at
+  once) is covered by local tests only, and the owner's Railway check that its commit is the one deployed is still
+  open. Not Runtime Verified.
+
+**Seen, not a defect.** The oldest summary (19 Oct) is in formal Arabic and the third person («يريد أن يعود…»); the
+others address the person in Egyptian Arabic («أنت عايز…»). It predates the change of voice. A kept summary is
+shown as it was kept.
+
+**Decided (owner, 12 Dec):** the item stays «رحلتي». No rename to «ملخصاتي».
+
+### Open
+
+§63's open items, less #165 and #171's runtime check, plus:
+- the owner's check of #160 and #161 as described above;
+- #581's Railway check.
+
+**Not changed by Claude:** no push other than this record's own branch, which is pushed only with its PR and only
+on the owner's approval; no Railway, Vercel, Redis or GitHub setting.
