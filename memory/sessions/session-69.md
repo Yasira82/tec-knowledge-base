@@ -2815,3 +2815,165 @@ not changed on 12 Dec.
 
 **Not changed by Claude:** no ruleset, branch protection, role, integration, Railway or Vercel setting was changed by
 Claude; every ruleset change above is the owner's, in GitHub's settings.
+
+## 63. 12 Dec, after §62 — KB #321 merged; the old PRs verified; the Tec-Nexus trial; the refresh rotation design (tec-core-backend #583)
+
+### KB #321 — §62
+
+Merged through the merge API as a merge commit (RP-1, KB), pinned to the reviewed head.
+
+| Base (first parent) | Reviewed head = merged head | Merge commit | Merged (UTC) |
+|---|---|---|---|
+| `542b502b2dd128e45a52100b6acecdb1a0d0e46b` | `9a7c14e3c3fad0547ad964b27424c965db693486` | `7984961b88b39466b4fbaf3a37f5fa152cd1edcc` | 12 Dec 09:27:32 |
+
+- **Review:** GPT, in conversation. Rounds 1 – 3: P1 – P7, then the Phase A heading. Accepted on `9a7c14e`. GitHub
+  records no formal review.
+- **After (RP-5):** `main` identical to `9a7c14e`, the blobs the same; `preflight.sh` 24/24, a local run.
+- **CI:** run `48957351234`, 22 jobs not started (billing).
+- Recorded here instead of in a PR of its own: the owner approved deferring this record to the next real work.
+
+### The old `claude/tec-knowledge-base-review-6wzngc` PRs — verified, and a correction
+
+**Correction.** Claude first classed 19 of the 23 open PRs on that branch as «likely superseded», from their titles
+matching later work. That was wrong. The owner objected («ال prs ديه كلها شغل عملناه ازاي عاوز تغلقو ونعيد الشغل من
+الاول ؟»), and GPT recommended verifying before closing anything. The verification showed:
+- **Group A (19):** Nexus #53, Zone #73, Fundx #46, system #54, Estate #53, Explorer #65, Alert #57, Dx #55, Nx #51,
+  Titan #48, Vip #48, Elite #49, Insure #51, Epic #59, Legend #52, Connection #98, Analytics- #69, Nbf #32,
+  Brookfield #28.
+  - Each carries the engineering audit's fixes (17 TEC-AUDIT commits), none of which is in `main`'s last 100 commits.
+  - Each also carries `zod` ^3 → ^4.6.7, `happy-dom` ^18 → ^21.0.4 and `@yasser172/tec-sdk` ^1.2.2 → ^1.4.0.
+  - `src/lib/gateway-fetch.ts` is absent on `main`.
+  - Titan #48, Nbf #32 and Brookfield #28 have a merge conflict.
+- **Group B (4), all HOLD:** Tec-App #325, KB #228, tec-core-backend #505, Life #111.
+- **No PR was closed.** Each is kept until its work is moved or decided.
+
+**«Mergeable» is not «safe»** (shown by the trial below). GitHub calls 16 of the 19 mergeable. For Tec-Nexus #53,
+`git merge-tree` merges it with no conflict, **and the result enforces a named `connect-src` list without
+`socialchain.app`**. That would bring back the Pi sign-in break of #324, with CI not running to show it.
+
+### The Tec-Nexus trial — local only
+
+The owner and GPT approved it with limits: a local branch and the checks; no push, no PR, no edit to #53, no merge,
+no deploy, and none of the other 18 before the result is reviewed. All of these were kept.
+
+| Item | Value |
+|---|---|
+| `main` | `e02b0b78199f9b78ee822a577c2731d165ac5723` |
+| PR #53 head | `7380d2abe84264411b4df571b1a000bf52c53551` (untouched) |
+| trial branch (local) | `claude/nexus-audit-trial`, head `57d0382d0cd40708e3c1e7b49cca8bfb9cad1a1c` |
+| trial vs `main` | 67 files, +2421 −422 |
+
+- **Picked:** 19 of #53's 21 commits, each patch-id identical to its source (manifest and patches given to GPT, who
+  recomputed them).
+  - **Excluded:** `41cc7ee` and `7380d2a`, the arrival commits. Every file they touch is byte-identical on `main`
+    through #54.
+- **Added in the trial (5):**
+  - `20c28a4` reverts `cae1af0`. `main` already decided on an enforced `'self' https: wss:` with the named list
+    Report-Only (#57, #58), after the enforced list broke Pi sign-in (#324);
+  - `c02b6e8` adds the `sso-once` mock to the refresh-token test, as `main`'s other sso tests have it. A negative
+    control shows `replayed` and `unavailable` are still refused;
+  - `71e9980` (P1-4): a paid, active Pro answer without a boolean `isExpired` reads FREE;
+  - `9ded8ed` (P1-3): a refresh answer without a rotated refresh token is `unavailable`, not a success;
+  - `57d0382`: two of `main`'s refresh fixtures now carry the rotated token, as auth-service always sends it.
+- **Checks at `57d0382` (local; CI not run):**
+
+  | Check | Result |
+  |---|---|
+  | `npm ci` | pass |
+  | lint | pass (0 errors, 1 warning that predates the trial) |
+  | vitest with the coverage floor | pass, 46 files / 265 tests |
+  | build | pass |
+  | typecheck | 1 error, `src/__tests__/pinet-frame.test.ts:18`, the **same on `main`** (from #60) |
+
+- **`npm audit`:**
+
+  | | Critical | High | Moderate | Total |
+  |---|---|---|---|---|
+  | all deps, main → trial | 2 → 1 | 18 → 9 | 38 → 38 | 58 → 48 |
+  | production, main → trial | 0 → 0 | 16 → 7 | 31 → 30 | 47 → 37 |
+
+  - The new advisory is `@vitest/coverage-v8` (moderate, dev only).
+  - 7 production Highs remain.
+- **Security finding — deferred, not closed:** TEC-AUDIT-0018 (`connect-src`). Nexus enforces `'self' https: wss:`.
+  An injected script could post the script-readable `tec_access_token` (ADR-001) to any https host until the named
+  list can be enforced.
+- **Open from GPT's review of the trial:**
+  - **P1-1:** the apps' single-flight refresh holds only inside one instance. Traced to auth-service, below.
+  - **P1-2:** the refresh token inside the URL JWT from `pi-login`, which is already on `main`. GPT recommends an
+    exchange code issued and consumed by auth-service. It needs its own design (D-5).
+- The trial is not approved as the model for the other 18 yet.
+
+### The refresh rotation design — tec-core-backend #583
+
+**Why:** P1-1 traced to `refreshToken()`, which reads `blacklist:<token>` and then writes it in two commands. Two
+concurrent requests can fork one refresh token into two live sessions.
+
+**Process:** 23 revisions, each reviewed by GPT on the file itself. Claude's own errors, found by the review or by
+tracing for it, were each recorded in the revision that fixed them. The main ones:
+- an unproved network bound (rev. 11);
+- a case-C proof that missed an interleaving (rev. 13);
+- a lifetime wait that protected nothing once CLAIM read `blacklist:` for good (rev. 10);
+- `ACL LOAD` replacing every user (rev. 16);
+- one `CLIENT SETINFO` call where ioredis sends two (rev. 17).
+
+**The owner's decisions:**
+
+| # | Decision |
+|---|---|
+| D-1 – D-7, D-9, D-11, D-12 | approved as proposed |
+| **D-8** (Redis durability) | **not approved** on rev. 18 (the canary is not a proof of no loss). Reworked: T-1 topology; a restart gate bound to `run_id`; R-2 for a clean recovery with positive provenance; R-1 otherwise. (a), (c), (d) approved as design; **(b) `always` vs `everysec` deferred until O-8** |
+| **D-13** (the old/new race) | **refused.** Replaced by a sequential cutover: a refresh gate the operator opens only after the Redis fence. A rollback reverses it |
+| D-14 | O-8, measure `always` first — approved |
+
+**The PR:**
+- The designated branch carries tec-core-backend **#505** (HOLD), so pushing there would have changed #505. **The
+  owner chose a new branch from `main`**: `claude/refresh-rotation-design`.
+- One file: `tec-auth-service/docs/REFRESH_ROTATION_DESIGN.md` (1617 lines), Rev. 23, with the status lines set to
+  «Design Approved — owner, as a design only».
+- **Merged by the owner's word** («ادمج #583») as a squash, pinned:
+
+| Base | Head | Squash on `main` | Merged (UTC) |
+|---|---|---|---|
+| `1d3c092dd449029092b03e165e853fdb4bef5376` | `cc604abc66a0427daca0a27c01a25ff204e81d8d` | `8480a29719816b6015445edd02dd6646fa53047d` | 12 Dec 13:12:20 |
+
+- **After:** the file's blob on `main` equals the head's (`6fe0b29`). #505 is unchanged at `fdd7b47`. No check run
+  started on `cc604ab` (billing).
+- **Review before the merge:** GPT reviewed every revision on the file itself, and closed the review on Rev. 23 with
+  no open finding. The merged file is Rev. 23 with only its two status lines changed ([Draft] → Design Approved, and
+  the status sentence). That difference was sent to GPT with the merged file.
+- **A further look after it:** that send asked for a further, separate look at the merged file. The owner merged
+  before that further look answered. Any change it asks for is a new PR.
+- **Not approved by it:** implementation, deployment, D-8(b). **Ops checks O-1 – O-8 not done**, still [Assumed].
+- **Found on the way, each a separate change** (named C1 – C6 in the design's §5, not KB C-docs):
+  - **C1 / C6 (Hub):** four server paths drop the rotated refresh token, and some turn a 503 into a 401.
+  - **C2 (Hub):** `admin/auth-debug` spends the admin's real refresh token.
+  - **C3 (template apps):** `resolve-incomplete` can never refresh.
+  - **C5 (23 apps + tec-auth):** an unused helper logs out on any non-OK answer.
+  - **Logout** never revokes a refresh token.
+
+### Open
+
+§62's open items, plus:
+- **the Tec-Nexus trial:**
+  - its approval as the model;
+  - P1-1, now designed in #583 but not built;
+  - P1-2 (the exchange code);
+  - TEC-AUDIT-0018;
+  - the 7 production Highs;
+- **the other 18 Group A PRs:** not started; the method is decided after the trial;
+- **Group B (4):** HOLD;
+- **the refresh rotation work, each step its own approval:**
+  1. C1 + C6 (one Hub PR), C2, C5;
+  2. ops checks O-1 – O-8;
+  3. step 0 (ACL users);
+  4. the implementation;
+  5. the cutover;
+- **after GPT's further look at the merged file:** any change it asks for, as a new PR.
+
+**Not changed by Claude:**
+- no push to any `claude/tec-knowledge-base-review-6wzngc` branch;
+- no edit to PR #53 or #505;
+- no Railway, Vercel, Redis or GitHub setting.
+
+Apart from this record's own branch, which is pushed only with its PR and only on the owner's approval, the only push
+was `claude/refresh-rotation-design` (#583).
