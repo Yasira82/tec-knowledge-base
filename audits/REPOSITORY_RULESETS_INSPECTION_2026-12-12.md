@@ -2,7 +2,7 @@
 
 > **Truth State:** [Current State] — GitHub's repository settings as its API returned them on 12 December 2026.
 > **Governance State:** [Draft] — reviewed by GPT and approved on content, scoped (session-69 §61); not an approval of any change.
-> **Verification:** [Runtime Verified] — scope: only the API reads listed under Method, on 12 December 2026. Everything marked Unknown or Not shown is not verified.
+> **Verification:** Direct GitHub API reads — scope limited to the endpoints listed under Method, on 12 December 2026. No runtime behavior or execution was tested. Everything marked Unknown or Not shown is not verified.
 > **Status:** DRAFT — findings; nothing was changed: no ruleset, no branch protection, no merge, no bypass.
 **Rev. 2** answers the review of rev. 1 (source of each ruleset; last-push with 0 approvals; `code_scanning` tools; `bypass_mode`; configured vs shown to block; merge methods), and adds the classic-protection attempt and the CODEOWNERS check.
 

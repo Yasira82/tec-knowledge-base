@@ -2650,7 +2650,7 @@ in GitHub's settings.
 That approval is not an approval to change any ruleset, role or integration.
 
 **Changed when filed:** the two files are the reviewed revisions with only these edits — Truth Framework labels in
-each header (the inspection's Verification `[Runtime Verified]`, scoped to the API reads of 12 Dec); the plan's
+each header (the inspection's Verification carries no closed-list label: «Direct GitHub API reads», scoped to the endpoints under Method on 12 Dec, with no runtime behavior tested — a reading of settings is neither `[Runtime Verified]` nor `[Documentation Verified]`); the plan's
 header as a quote block; the paths of the two files; one sentence in the inspection's §5 naming the plan's path; one
 clause in the plan's §4 («even then, each step needs its own approval»).
 
