@@ -2668,3 +2668,142 @@ claim the opposite.
 - the remediation plan's Phase A: A1 – A5 for the owner to read; A7's Vercel half after a separate approval.
 
 **Not changed:** no ruleset, branch protection, role, integration, Railway or Vercel setting, no other repository.
+
+## 62. 12 Dec, after §61 — KB #320 merged; #309 / #310 settled; the fleet's rulesets brought to one template; corrections to §60 – §61
+
+### KB #320 — the inspection, the plan, §61
+
+**Merged by the owner's word** through the merge API as a merge commit (RP-1, KB), pinned:
+`sha=d077e6f161177051fa40b77b6ced823bf485c0a2` — the source is the command as Claude ran it, in Claude's session log.
+
+| Base (first parent) | Reviewed head = merged head (second parent) | Merge commit | Merged (UTC) |
+|---|---|---|---|
+| `688e3b62b7a93db0473da2ba1334bec69216cbdb` | `d077e6f161177051fa40b77b6ced823bf485c0a2` | `542b502b2dd128e45a52100b6acecdb1a0d0e46b` | 12 Dec 04:51:06 |
+
+- **Review:** GPT, in conversation: changes requested on `f321405` (the inspection's Verification line), approved on
+  content on `d077e6f`. GitHub records no formal review.
+- **Before:** `mergeable_state=unstable` — checks that did not start; the ruleset requires no status check; no bypass.
+- **After (RP-5):** `main` identical to `d077e6f`; the four files have the same blobs as the merged head.
+  `preflight.sh` on `main`: 24/24 — a local run, not CI.
+- **CI on `d077e6f`:** run `48932671789`, 22 jobs, each `failure` with «The job was not started because your account is
+  locked due to a billing issue»; 0 steps, no runner. Cursor Automation `neutral` («Free trial usage limit reached»).
+
+### #309 and #310 — corrected
+
+| PR | State | How |
+|---|---|---|
+| #309 | **merged** | Closed by GitHub at 12 Dec 03:18:40 UTC, the moment #314 merged: its head `bba83dd` became part of `main`'s history, and GitHub marks such a PR merged (closing commit `f9892c5`). Nobody acted on it |
+| #310 | **closed** (not merged) | By the owner's decision, as covered by #314, after a check: head `b172e40` is in `main`'s history; of its 37 files, 32 are on `main` byte for byte and 5 differ only by #314's documented edits (the B1 id renames; a draft status line). One comment on the PR says so; closing it changes no document's status |
+| #320 | merged | above |
+
+**Correction:** §60 and §61 say «#309 and #310 — still open». For #309 that was already untrue when §60 was written
+(after 03:18:40); for #310 it stayed true until the owner closed it. The earlier sections are left as written.
+
+### The fleet's rulesets — what was done
+
+**The template** is `audits/TEC_NEXUS_RULESET_PROPOSAL_2026-12-12.md`, rev. 4: GPT reviewed rev. 1 – 4 in conversation
+(rev. 1 – 3 changes requested; rev. 4 accepted with no engineering objection); **the owner approved rev. 4.** In short:
+- target `main` only (`~DEFAULT_BRANCH`);
+- rules: Restrict deletions · Block force pushes · Require linear history · Require a pull request;
+- the PR rule: 0 approvals; dismiss stale approvals on; conversation resolution on; code-owner, last-push and
+  unattributed-changes approval off; **squash only**;
+- **bypass list empty** — the owner included. The emergency path is disabling the ruleset.
+- Removed where present: Restrict updates, required deployments (empty list), required signatures, code scanning
+  (CodeQL), code quality, code coverage, Copilot review. Signatures and the analysis rules return only when they are
+  shown satisfiable (billing; agents' unsigned branch commits).
+
+**Who did what:** the owner made every change in GitHub's settings. Claude read the evidence before and checked after,
+through the API. Vercel's production branch was read by Claude (read only): for Tec-Nexus on the owner's explicit
+approval; for the other projects on the owner's «اعمله زي nexus», taken as covering the same read — recorded here as
+Claude's reading of that instruction.
+
+**Phase A evidence for every repository** (API, 12 Dec): no other long-lived branch than `main` (agents' branches, and a
+few human-named working branches the owner confirmed are not important); Vercel's production deployments all from
+`main` (for 7 projects, 95 of 100 entries readable; 5 had truncated fields); recent merges squash, signed by GitHub;
+no workflow that pushes to `main` (`publish.yml` runs after a merge; `release.yml` on tags; `fleet-drift` opens issues).
+A1 / A4: the owner's screenshots for core-backend, Nexus, Zone, Fundx, system and Estate; for the others, the owner's
+statement that he checked (no classic rule, no collaborator). A2 (Rule insights): Unknown — not reached; the API
+answered 403.
+
+**Result, read through the API after the changes** (`updated_at` observed, UTC; 4 rules, bypass empty, target `main`,
+every PR setting as the template, and the four rules in force on `main` sourced from that ruleset — in every row):
+
+| Repository | Ruleset | Before | Done | `updated_at` |
+|---|---|---|---|---|
+| Tec-Nexus | `18529219` | disabled, 11 rules, 9 bypass | edited in three saves, then enabled | 07:20:49 |
+| Tec-Zone | `18507741` | disabled, same | edited in one save, then enabled | 07:37:50 |
+| Tec-Fundx | `29351735` | none | created | 07:45:51 |
+| Tec-system | `29352241` | none | created | 07:52:02 |
+| Tec-Estate | `29352532` | none | created | 07:56:57 |
+| Tec-Explorer | `29352843` | none | created | 08:01:35 |
+| Tec-Alert | `29353136` | none | created | 08:04:40 |
+| Tec-Dx | `29353250` | none | created; merge methods corrected | 08:19:18 |
+| Tec-Nx | `29353337` | none | created | 08:07:19 |
+| Tec-Titan | `29353457` | none | created | 08:08:57 |
+| Tec-Vip | `29353578` | none | created | 08:10:36 |
+| Tec-Epic | `29353671` | none | created | 08:12:06 |
+| Tec-Insure | `29353726` | none | created | 08:13:20 |
+| Tec-Elite | `29353816` | none | created | 08:14:35 |
+| Tec-Legend | `29353955` | none | created | 08:16:02 |
+| Tec-Connection | `18500835` | active, 9 rules, 4 bypass, `~ALL` | edited, kept active | 08:26:54 |
+| Tec-Assets | `15664924` | same shape | edited | 08:28:26 |
+| Tec-Commerce | `15931923` | same shape | edited | 08:29:55 |
+| Tec-Ecommerce | `17349458` | active, **no PR rule** | edited; PR rule added | 08:32:53 |
+| Tec-Analytics- | `18207345` | active, 10 rules, 10 bypass | edited | 08:36:05 |
+| Tec-App | `15662577` | active, 9 rules, 3 bypass | edited | 08:39:02 |
+| tec-template-base | `15674252` | active, 10 rules, 5 bypass | edited | 08:42:25 |
+| Tec-ui | `17362467` | active, 10 rules, 8 bypass | edited | 08:44:21 |
+| Tec-Nbf | `29355676` | (not inspected before) | created | 08:46:24 |
+| Tec-Brookfield | `29355708` | (not inspected before) | created | 08:47:40 |
+| Tec-Life | `18479715` | active, 9 rules, 4 bypass | edited | 08:48:40 |
+| tec-auth | `17941715` | active, 10 rules, 6 bypass (Role 4, not 5) | edited | 08:49:53 |
+| TEC-SDK | `17239115` | active, 10 rules, 5 bypass | edited (renamed `TEC-SDK` → `main`) | 08:51:28 |
+
+- **Open PRs after the changes:** none blocked by a rule. Those that cannot merge are `dirty` (a merge conflict) — most
+  are the old `claude/tec-knowledge-base-review-6wzngc` PRs (e.g. Nexus #53, Zone #73, Titan #48). Not a ruleset
+  question; whether to close them is the owner's.
+- **Not yet verified:** a merge under the new rules. The first real squash merge in each repository is the evidence.
+- Tec-Nbf and Tec-Brookfield were outside this session's scope; they were attached read-only to check them.
+
+**tec-core-backend (A5):** private; GitHub's banner: «Your rulesets won't be enforced on this private repository until
+you move to GitHub Team organization account.» One ruleset `main`, configured `Active`, 9 rules, bypass Maintain ·
+Repository admin · Vercel · Claude (all «Always allow»), targets Default + All; no classic rule. **The owner's interim
+decision:** accept and document — not an accepted final state. Configured rules are not enforced protection; manual
+review and merge discipline is not equivalent to protection GitHub enforces. Nothing was edited; it is not made public;
+no move to GitHub Team before its cost is assessed and the CodeQL / signature rules are adjusted for it.
+
+**The KB is not on the template.** Its ruleset (§60) keeps the Admin role on the bypass list, allows merge commits
+(RP-1: the KB merges with merge commits), has no linear-history rule and keeps `required_deployments` (empty). It was
+not changed on 12 Dec.
+
+### Deviations from the written steps
+
+- **Tec-Nexus, the save of steps 3 – 4:** the page showed 8 bypass actors while the API had 9; saving it removed Cursor
+  (`1210556`) — a change outside that step, in the direction of step 5. Since then the page and the API are compared
+  before a save.
+- **Tec-Zone:** edits were begun on the page before its evidence was gathered; they were reverted unsaved, and redone
+  after.
+- **Tec-Nexus was enabled** by the owner a moment before the written steps for it arrived; the result matches the
+  design.
+- **Tec-Fundx and Tec-system** were created Active at once, without the Disabled stage, and their A1 / A4 screenshots
+  came after. **The owner then decided** that the remaining repositories without a ruleset are created Active at once,
+  checked immediately after, and any difference corrected — recorded as the owner's decision, not a deviation.
+- **«Any difference → disable» was revised for Tec-Dx:** one setting (merge methods) differed; disabling would have
+  removed all protection for one field of limited effect, so it was corrected instead, and re-checked.
+
+### Corrections
+
+- **In conversation, Claude counted the KB among the repositories «protected and on the template».** It is protected,
+  but not on the template (above).
+- **§60's code-owner sentence** — corrected in §61.
+
+### Open
+
+§61's open items, plus:
+- the old `claude/tec-knowledge-base-review-6wzngc` PRs across the fleet — close or keep, the owner's;
+- tec-core-backend — the interim decision stands until the owner decides on the plan;
+- when GitHub billing returns: whether CodeQL and signatures come back, repository by repository;
+- the first squash merge under the new rules, per repository — the evidence that merging works.
+
+**Not changed by Claude:** no ruleset, branch protection, role, integration, Railway or Vercel setting was changed by
+Claude; every ruleset change above is the owner's, in GitHub's settings.

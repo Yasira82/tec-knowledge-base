@@ -3,6 +3,7 @@
 > **Truth State:** [Planned State] — nothing here is done.
 > **Governance State:** [Draft] — reviewed by GPT and approved on content, scoped (session-69 §61); not an authorization to change anything.
 > **Verification:** [Documentation Verified], scoped: the "Current State" column restates `audits/REPOSITORY_RULESETS_INSPECTION_2026-12-12.md` (rev. 2) (approved on content, scoped), and §1's A7 restates a branch listing read on 12 Dec. The proposals are not verified.
+> **Status, 12 Dec 2026:** applied to 28 repositories with the template of `audits/TEC_NEXUS_RULESET_PROPOSAL_2026-12-12.md` (rev. 4); for 24 of them under the owner's decision to proceed faster than §3.1's order. tec-core-backend: interim decision (A5). The record is session-69 §62; this plan's text is unchanged.
 > **Who acts:** every change is made by the owner in GitHub's settings, one approval per step and per repository. Claude only reads and records. GPT reviews.
 > **Rev. 4** answers the review of rev. 3: the PR rule's guarantee narrowed to actors not using a bypass; `exempt` described by what GitHub documents; the P2 wording kept to «Possible».
 > **Rev. 3** answered the review of rev. 2: the `exempt` bypass mode added; A5 in the execution gate; every applicable rule in the Blockers column; what a 0-approval PR rule does and does not enforce; last-push and code-owner review in separate rows.
