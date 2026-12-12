@@ -2702,24 +2702,30 @@ claim the opposite.
 ### The fleet's rulesets — what was done
 
 **The template** is `audits/TEC_NEXUS_RULESET_PROPOSAL_2026-12-12.md`, rev. 4: GPT reviewed rev. 1 – 4 in conversation
-(rev. 1 – 3 changes requested; rev. 4 accepted with no engineering objection); **the owner approved rev. 4.** In short:
+(rev. 1 – 3 changes requested; rev. 4 accepted with no engineering objection); **the owner approved rev. 4** in
+conversation on 12 Dec — «اعتمدت Rev.4، واقرأ Production Branch من Vercel». In short:
 - target `main` only (`~DEFAULT_BRANCH`);
 - rules: Restrict deletions · Block force pushes · Require linear history · Require a pull request;
 - the PR rule: 0 approvals; dismiss stale approvals on; conversation resolution on; code-owner, last-push and
   unattributed-changes approval off; **squash only**;
-- **bypass list empty** — the owner included. The emergency path is disabling the ruleset.
+- **bypass list empty** — including for the repository owner. The emergency path is disabling the ruleset.
+- **Admin bypass:** rev. 4 §7 left open whether the owner keeps a Repository admin entry (recommended: no). The owner
+  approved rev. 4 and, at Tec-Nexus step 5, removed the Repository admin entry («شيلتو»); every ruleset since was made
+  with none.
 - Removed where present: Restrict updates, required deployments (empty list), required signatures, code scanning
   (CodeQL), code quality, code coverage, Copilot review. Signatures and the analysis rules return only when they are
   shown satisfiable (billing; agents' unsigned branch commits).
 
-**Who did what:** the owner made every change in GitHub's settings. Claude read the evidence before and checked after,
+**Who did what:** the owner made every change in GitHub's settings — in Tec-Nbf and Tec-Brookfield too (the owner:
+«خلصت الخمسة الباقيين و كمان nbf و Brookfield»). Claude read the evidence before and checked after,
 through the API. Vercel's production branch was read by Claude (read only): for Tec-Nexus on the owner's explicit
 approval; for the other projects on the owner's «اعمله زي nexus», taken as covering the same read — recorded here as
 Claude's reading of that instruction.
 
 **Phase A evidence for every repository** (API, 12 Dec): no other long-lived branch than `main` (agents' branches, and a
 few human-named working branches the owner confirmed are not important); Vercel's production deployments all from
-`main` (for 7 projects, 95 of 100 entries readable; 5 had truncated fields); recent merges squash, signed by GitHub;
+`main` in every entry that could be read — for the last 7 projects, 95 of the 100 entries returned; 5 had truncated
+fields and could not be checked, so for those 5 the branch is Unknown; recent merges squash, signed by GitHub;
 no workflow that pushes to `main` (`publish.yml` runs after a merge; `release.yml` on tags; `fleet-drift` opens issues).
 A1 / A4: the owner's screenshots for core-backend, Nexus, Zone, Fundx, system and Estate; for the others, the owner's
 statement that he checked (no classic rule, no collaborator). A2 (Rule insights): Unknown — not reached; the API
@@ -2763,7 +2769,9 @@ every PR setting as the template, and the four rules in force on `main` sourced 
   are the old `claude/tec-knowledge-base-review-6wzngc` PRs (e.g. Nexus #53, Zone #73, Titan #48). Not a ruleset
   question; whether to close them is the owner's.
 - **Not yet verified:** a merge under the new rules. The first real squash merge in each repository is the evidence.
-- Tec-Nbf and Tec-Brookfield were outside this session's scope; they were attached read-only to check them.
+- Tec-Nbf and Tec-Brookfield were outside this session's GitHub scope, so Claude gathered no evidence for them before
+  the change; the owner created their rulesets, and Claude attached them read-only only to read the result. Counted:
+  **28 repositories now carry the template — 26 with evidence gathered before the change, 2 checked only after it.**
 
 **tec-core-backend (A5):** private; GitHub's banner: «Your rulesets won't be enforced on this private repository until
 you move to GitHub Team organization account.» One ruleset `main`, configured `Active`, 9 rules, bypass Maintain ·
