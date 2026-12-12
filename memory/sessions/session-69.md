@@ -2493,9 +2493,14 @@ still has them removed after the transition. The gap had not been recorded.
 
 ## 60. 11 – 12 Dec, after §59 — #317, #318 and #314 merged; `main`'s ruleset changed; the earlier merges and the bypass
 
-**Merged by the owner's word.** Each merge went through the merge API as a merge commit (RP-1, KB), pinned to the
-reviewed head. In every row the merged head equals the reviewed head, and the merge commit's first parent is the PR's
-base as GitHub records it, so `main` did not move between the review and the merge.
+**Merged by the owner's word,** each through the merge API as a merge commit (RP-1, KB). Two things are shown, from
+two kinds of evidence:
+- **The request was pinned.** Each call was `gh api -X PUT repos/yasira82/tec-knowledge-base/pulls/<n>/merge -f
+  sha=<reviewed head> -f merge_method=merge`, with the `sha` values in the table's head column. The source is the
+  command as Claude ran it, in Claude's session log; GitHub keeps no record of the parameters a merge call was sent.
+- **The result matches.** Read from the API afterwards: in every row the merged head equals the reviewed head, and
+  the merge commit's first parent is the PR's base as GitHub records it, so `main` did not move between the review
+  and the merge.
 
 | PR | What | Base (first parent) | Reviewed head = merged head | Merge commit | Merged (UTC) |
 |---|---|---|---|---|---|
@@ -2529,46 +2534,56 @@ on #317, #318 or #314.
 
 ### `main`'s ruleset (17653553) — changed by the owner
 
-The owner made the changes in GitHub's ruleset settings. The times are the ruleset's `updated_at`, read through the
-API after each change. GitHub's ruleset history endpoint answers 403 to this integration, so there is no
-version-by-version record here beyond these reads.
+The owner made the changes in GitHub's ruleset settings.
 
-**Before (read 11 Dec, before 13:16):**
-- Targets: `~ALL`.
-- Rules: `deletion` · `non_fast_forward` · `update` · `required_linear_history` · `required_deployments` (empty) ·
-  `required_signatures` · `code_scanning` (CodeQL) · `code_quality` · `copilot_code_review` · `pull_request`
-  (with code-owner review, last-push approval, stale-review dismissal, conversation resolution and approval for
-  unattributed changes).
-- Bypass, all `always`: the repository roles Maintain, Write and Admin, and six integrations — Vercel, Copilot code
-  review, Copilot cloud agent, ChatGPT Codex Connector, Claude and Cursor.
+**What the times are:** each is the ruleset's `updated_at` as observed in an API read after the owner said a change
+was made. It is the time of the last update recorded at that read. It does not show when each item in a row was
+changed: if the owner made several edits between two reads, they share one observed time. GitHub's ruleset history
+endpoint answers 403 to this integration, so no version-by-version record was read.
+
+**Before (read 11 Dec, before 13:16).** The evidence is of three kinds, kept apart:
+- **From the API read:**
+  - targets `~ALL`;
+  - rules `deletion` · `non_fast_forward` · `update` · `required_linear_history` · `required_deployments` (empty) ·
+    `required_signatures` · `code_scanning` (CodeQL) · `code_quality` · `copilot_code_review` · `pull_request`;
+  - inside `pull_request`, `dismiss_stale_reviews_on_push=true` and `require_code_owner_review=true`;
+  - bypass, all `always`: the repository roles 2, 4 and 5 (Maintain, Write, Admin), and six integrations.
+- **Not seen in that read:** the rest of `pull_request`'s parameters. The read's output was cut off after
+  `require_code_owner_review`.
+- **From the session summary and the owner's screenshots, not from an API read:**
+  - that last-push approval, conversation resolution and unattributed-changes approval were required;
+  - the names of the six integrations: Vercel, Copilot code review, Copilot cloud agent, ChatGPT Codex Connector,
+    Claude and Cursor.
 
 **Why it had to change:** several of those rules could not be met. CodeQL does not run while GitHub billing is locked;
-the PRs are opened from the owner's own account, so code-owner review and last-push approval cannot be given; and the
-commits of #309 / #310 are unsigned (§59, M4).
+the PRs are opened from the owner's own account, so code-owner review cannot be given; and the commits of #309 / #310
+are unsigned (§59, M4).
 
-| `updated_at` (UTC) | Change | Read after it |
+| `updated_at` observed (UTC) | Changes seen in the read, against the read before | Read after it |
 |---|---|---|
-| 11 Dec 13:16:35 | Targets `~ALL` → `~DEFAULT_BRANCH`. Removed: linear history, required signatures, `code_scanning`, `code_quality`, `copilot_code_review`, and inside `pull_request` code-owner review, last-push approval, stale-review dismissal, conversation resolution and unattributed-changes approval | #314 still `blocked`: `update` (Restrict updates) remained |
-| 11 Dec 13:19:25 | Removed `update` | #314 `clean` |
-| 12 Dec 03:15:39 | Bypass list narrowed to the Admin role only | `RepositoryRole:5`, `always`, the only actor |
+| 11 Dec 13:16:35 | Targets `~ALL` → `~DEFAULT_BRANCH`. Gone: linear history, required signatures, `code_scanning`, `code_quality`, `copilot_code_review`. Inside `pull_request`, every requirement now `false`: stale-review dismissal, code-owner review, last-push approval, unattributed-changes approval and conversation resolution | #314 still `blocked`: `update` (Restrict updates) remained |
+| 11 Dec 13:19:25 | Gone: `update` | #314 `clean` |
+| 12 Dec 03:15:39 | Bypass list: the Admin role only | `RepositoryRole:5`, `always`, the only actor |
 
 **After (read 12 Dec, after #314's merge):** targets `~DEFAULT_BRANCH`; rules `deletion` · `non_fast_forward` ·
 `required_deployments` (empty) · `pull_request` (0 approvals); bypass: Admin only.
 
-- **Outside the steps Claude listed:** the removals of stale-review dismissal, conversation resolution and
-  unattributed-changes approval. They are recorded as the owner's changes, and none of them can be met or not met by
-  a PR with no reviews in any case.
+- **Outside the steps Claude listed:** stale-review dismissal, conversation resolution and unattributed-changes
+  approval are now `false`. Claude's steps did not include them. They are recorded as the owner's changes.
 - **What remains protected:** `main` cannot be deleted or force-pushed, and every change reaches it through a PR.
 
 ### The earlier merges and the bypass
 
-- **Every merge into the KB's `main` through the API before 11 Dec 13:19:25 UTC went through the bypass,
-  implicitly.** Under the ruleset as it then stood, required signatures, CodeQL and code-owner review could not be
-  met, yet those merges were accepted. The account that merged holds the Admin role, which was on the bypass list.
-- This session's merges in that window include KB #313, #315, #316, #317 and #318. This is inferred from the ruleset
-  and the merges' acceptance; GitHub showed no bypass prompt, and no bypass record was read.
-- The rule «a bypass needs the owner's explicit decision» was set during this work (11 Dec). The implicit bypasses
-  before it are recorded here and were not separately approved.
+- **Inferred, not recorded:** KB #313, #315, #316, #317 and #318, this session's API merges before 11 Dec 13:19:25
+  UTC, most likely went through the bypass implicitly.
+  - **What supports it:** under the ruleset as it then stood, required signatures, CodeQL and code-owner review could
+    not be met, yet each merge was accepted. The account that merged holds the Admin role, which was on the bypass
+    list.
+  - **What it does not show:** that GitHub recorded a bypass. GitHub showed no bypass prompt, and no bypass record was
+    read.
+  - **Scope:** these five merges only. Earlier merges into the KB's `main` were not listed or checked here.
+- The rule «a bypass needs the owner's explicit decision» was set during this work (11 Dec). The bypasses inferred
+  above came before it, and none was separately approved.
 - **KB #314 is not one of them:** it was merged after 13:19:25 with the ruleset satisfied (above).
 - Only the KB's ruleset was read. The rulesets of the other repositories have not been checked.
 
