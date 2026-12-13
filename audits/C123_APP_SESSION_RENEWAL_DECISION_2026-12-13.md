@@ -1,0 +1,163 @@
+# How should an app's session be renewed? — a decision for the owner (C-123)
+
+> C1, C3, C5 and C6 below are the refresh rotation design's names for its changes
+> (`tec-auth-service/docs/REFRESH_ROTATION_DESIGN.md` §5), not KB C-docs.
+
+**Status: [Draft] — for decision. Rev. 2** (13 Dec 2026). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
+(tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
+any app changes before the owner decides. Truth state of every fact below: [Code Verified]
+on `main` of each repo, 13 Dec 2026, unless marked otherwise. Nothing here is Runtime
+Verified.
+
+## 1. What is true today
+
+**Three different lifetimes — kept apart:**
+
+| What | Lifetime | Where it is set |
+|---|---|---|
+| The **access token** (signed) | `JWT_EXPIRES_IN`, default 24 h. The production value is not visible from the code (Railway) | auth-service |
+| The **session cookies** `tec_access_token`, `tec_user`, `tec_csrf` | 24 h (`Max-Age`) | each app's `sso-callback` (template-made apps) or `pi-login` (Commerce, Assets, Ecommerce) |
+| The **refresh token** (signed) | `JWT_REFRESH_EXPIRES_IN`, default 7 days; every rotation signs a new one for the full lifetime again | auth-service |
+| The **refresh cookie** `tec_refresh_token`, where an app stores one | Commerce 7 days, Assets 7 days, Ecommerce **24 h** | each of those apps' `pi-login` |
+
+**Where an app gets a refresh token — mostly nowhere.**
+
+| How the person arrived | Refresh token stored in the app? | Evidence |
+|---|---|---|
+| From the Hub (SSO handoff) | **No.** The Hub's one-time token carries `accessToken` and `user` only | Tec-App `api/auth/sso/route.ts` (`new SignJWT({ accessToken, user })`) |
+| Self sign-in, template-made apps (`pi-login` → own `sso-callback`) | **No.** `pi-login` puts `refreshToken` in the one-time token, but `sso-callback` never writes it | template `pi-login/route.ts:65-68`; `sso-callback/route.ts:208-210` writes three cookies |
+| Self sign-in, **Commerce · Assets · Ecommerce** (their own `pi-login`) | **Yes**, `tec_refresh_token` HttpOnly (see the lifetimes above) | each app's `pi-login/route.ts` |
+
+**The count, from a search of every app's `main` for a write of `tec_refresh_token`
+(13 Dec 2026):**
+- **20 apps never store a refresh token** — Alert, Analytics, Connection, Dx, Elite, Epic,
+  Estate, Explorer, Fundx, Insure, Legend, Life, Nexus, Nx, Titan, Vip, Zone, system,
+  Brookfield, NBF — and neither does the template. (Of these, 17 carry the template's
+  refresh route byte for byte; Analytics, Explorer and Life carry variants of it.)
+- **3 apps store one** — Commerce, Assets, Ecommerce.
+- The Hub is not counted: it is the renewer (Tec-App #334).
+
+So in those 20 apps **the session ends when the session cookies expire — 24 hours after the
+sign-in (their `Max-Age`) — or earlier if the access token's production lifetime is shorter
+(not visible from the code); then the person signs in again** — through the Hub or the app's own Pi sign-in.
+
+**The refresh route those 20 apps carry cannot work in any case.** It sends the ACCESS token
+in `Authorization`; auth-service reads the refresh token from `Authorization` only
+(`auth.controller.ts:33-41`), so it refuses (401 «Invalid or expired refresh token» / «Not a
+refresh token»). Shown with auth-service's real code on test tokens, 13 Dec 2026. Only
+`refreshAccessToken()` in `pi-auth.ts` calls it, and nothing calls that.
+
+**Commerce is the exception, and is being fixed on its own** (Tec-Commerce #101, `a76481f`
+→ `8f19474`): it stores a refresh token, its page calls the route on every 401, and the
+route sent the token where auth-service does not read it. That fix does not depend on this
+decision. Assets and Ecommerce store a refresh token too, but nothing calls their refresh
+routes today (only the unused `refreshAccessToken()`); each gets its own fix after
+Commerce's review.
+
+## 2. The decision
+
+### Option A — each app renews its own session
+
+The app stores the refresh token at sign-in and renews through its own refresh route.
+
+What it needs:
+1. **A refresh token the app can store — from every entry.** A self sign-in has one. A
+   Hub handoff does not: the Hub would have to put a refresh token in the one-time SSO
+   token (a change to the SSO contract — C-123, every app, an ADR), or the app would have
+   to obtain its own (e.g. a server-to-server exchange of the SSO token for a pair — the
+   exchange-code design already open for P1-2).
+2. **The cookie:** `tec_refresh_token`, HttpOnly, Secure, SameSite=None, Partitioned,
+   Path=/, host-only (no Domain — it must never be readable by another app's subdomain).
+   `Max-Age` no longer than the token's signed lifetime.
+3. **Lifetime and rotation:** single-use; the rotated pair written on every path that
+   spends it (the Hub's C1); a 30-day overall cap (the rotation design; not built);
+   concurrent spends handled in auth-service (#583's claim, not built).
+4. **Sign-out:** the app's logout route clears the cookie with the attributes it was
+   created with (Commerce #101 does this now), AND asks auth-service to revoke the token —
+   auth-service has no revoke on logout today, so a copied token keeps working until it
+   expires.
+5. **Failure handling:** 401 only ends the session; anything temporary is 503 + Retry-After,
+   nothing cleared (C6, as the Hub and Commerce do).
+6. **Every app, the same way:** the template's `sso-callback`, `refresh` and `logout`
+   routes, carried by `template-sync` (shared files), with a marker the fleet check reads.
+
+| | |
+|---|---|
+| Security | A long-lived credential now lives in ~20 more cookie jars. Each must be HttpOnly and host-only, rotated, revocable. Until auth-service revokes on logout and caps the session, a stolen token is good for up to its lifetime, renewed on every use |
+| Experience | No sign-in every time the session cookies expire (24 hours) while the person keeps using the app |
+| Cost | Template + ~20 app PRs; a Hub SSO change or the exchange-code design for Hub entries; auth-service revoke-on-logout and the 30-day cap become prerequisites, not follow-ups |
+| Upkeep | Every app is now a session holder to keep correct: rotation, clearing, failures |
+
+### Option B — the app session lasts the access token; the Hub stays the only renewer
+
+No refresh token in the apps (bar the three temporary exceptions, item 4). When the session cookies expire — 24 hours after the sign-in, or earlier if the access token's production lifetime is shorter — the person signs in again: from the Hub (the
+handoff needs no Pi prompt when the Hub's own session is alive — the Hub renews itself,
+#334) or with the app's own Pi sign-in.
+
+What it needs:
+1. **Remove the refresh path from the apps**, so nothing pretends to renew: the template's
+   `api/auth/refresh` route and `refreshAccessToken()` / `fetchWithAuth()` (kept only where a
+   refresh token is stored: Commerce, Assets, Ecommerce — see below). **Two conditions
+   before any removal:** (a) a search of each app's `main` shows no other caller of the route
+   or the helpers (today: only `refreshAccessToken()` itself, and the template's
+   `resolve-incomplete`, which sends the token as a Cookie and so never refreshes — C3);
+   (b) the expiry journey below passes.
+2. **Self sign-in stops passing `refreshToken`** into the one-time token (the template's
+   `pi-login`), since nothing stores it.
+3. **The expiry journey, proven — not assumed from the Hub's code.** When the access token
+   expires, the person goes from the app to the Hub and back to the app, signed in, once.
+   Tested as a journey, for each way it can end:
+   - the Hub's session is alive → back in the app, signed in, no Pi prompt;
+   - the Hub's session is gone → one Pi sign-in, then back in the app;
+   - the sign-in is refused or cancelled → the person stays on a sign-in screen they can act
+     on — **never a redirect loop** between the app and the Hub;
+   - a Hub blip (503) → a retry, not a sign-out.
+
+   The template's `SignInGate` / `self-sign-in` aim at this already («sign in once, never
+   loop»); the journey must be shown end to end, in Pi Browser as well as a desktop
+   browser, before Option B is counted as delivered.
+4. **The three apps that store a refresh token** (Commerce, Assets, Ecommerce) are
+   **temporary exceptions, not approved ones.** Storing a token does not earn the exception.
+   Each keeps renewing itself only once it is proven, separately, for:
+   - the refresh itself (the token sent where auth-service reads it);
+   - the rotation (the new refresh token written; the old one never used again);
+   - the sign-out (the cookie cleared with its creation attributes);
+   - refused (401) vs temporary (503) answers.
+
+   Commerce is being proven in #101. Until auth-service revokes on logout, each of them
+   carries that gap (a copied token keeps working after a sign-out). An app that cannot be
+   proven stops storing the token instead.
+
+| | |
+|---|---|
+| Security | Far fewer long-lived credentials: none in the 20 apps. The Hub holds one, and so do the three temporary exceptions (Commerce, Assets, Ecommerce) until each is proven or stops storing it (item 4). Smaller attack surface than Option A, not none |
+| Experience | A sign-in again at most once a day per app, quick when the Hub session is alive |
+| Cost | Small: removals in the template and its apps; the three exceptions decided one by one |
+| Upkeep | One renewer (the Hub) to keep correct |
+
+## 3. Recommendation (Claude) — not a decision
+
+**Option B as the direction — not yet a decision**, with Commerce, Assets and Ecommerce as
+temporary exceptions, each proven before it is kept (§2, Option B, 4). Reasons:
+- It matches what the apps actually do today — this is a removal of dead code, not a new
+  behaviour.
+- Option A's prerequisites (revoke on logout, the 30-day cap, concurrent spends) are not
+  built; shipping a refresh token into ~20 more apps before them widens the exposure the
+  rotation design exists to close.
+- Option A stays open: once the rotation work is in production and the exchange-code
+  design is done, it can be revisited with those guarantees in place.
+
+## 4. Not decided here — and not done by approving this document
+
+Approving this document builds none of the following; each stays separate work in
+auth-service, tracked on its own:
+- revoke on logout;
+- the 30-day overall session cap;
+- concurrent spends of one refresh token (#583's claim).
+
+Also not decided here:
+
+- Whether the Hub should ever hand a refresh token to an app (an SSO contract change —
+  needs an ADR).
+- The 30-day cap and revoke-on-logout (auth-service; the rotation design).
+- The `tec_user` account id after auth-service moves a session (Commerce #101 records it).
