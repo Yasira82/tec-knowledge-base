@@ -6,7 +6,7 @@
 > They are written without it here only because this KB reads a C, a hyphen and a number as a
 > C-doc reference. They are not KB C-docs; nothing was renamed in the design.
 
-**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3** (13 Dec 2026). Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
+**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3** (13 Dec 2026). Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
 (tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
 any app changes before the owner decides. Truth state of every fact below: [Code Verified]
 on `main` of each repo, 13 Dec 2026, unless marked otherwise. Nothing here is Runtime
@@ -154,7 +154,14 @@ PR, reviewed, merged only on the owner's word.
 **The owner's requirements, which every change under this decision must keep:**
 1. **An app opens from its own link,** and signs itself in.
 2. **An app opens from the Hub** (SSO).
-3. **The visit is counted.** A direct visit loads the Pi SDK, so Pi counts it; the app's arrival report runs.
+3. **The visit is counted.** These are two different counts, and each is tested on its own:
+   - **Pi's count.** Pi counts a Pi sign-in inside the app; the domain claim reads it. The template signs a
+     visitor in at most **once a day per device** (`src/lib/pi/counted-once.ts`), but a visitor with no session
+     always signs in, since that is also how they log in.
+   - **The platform's count.** `ArrivalReport` (`src/components/pioneer/ArrivalReport.tsx`) tells the platform
+     that a pioneer reached the app, **once per browsing session**.
+
+   [Code Verified: the template's `main` `92808e4`, 13 Dec 2026.] Loading the Pi SDK alone proves neither count.
 
 **Acceptance tests** (the reviewer's list). They run in Pi Browser, and they must pass before a change is
 counted as delivered:
@@ -162,20 +169,33 @@ counted as delivered:
 - opening the app from the Hub (SSO);
 - the session expiring after a direct visit → a Pi sign-in again, in the app;
 - the session expiring after a Hub entry → back to the Hub, and back to the app;
-- the visit counted on a direct open **and** on a sign-in again after an expiry;
+- **Pi's count, and the platform's count, checked separately.** Each in three cases: a direct open; a Hub entry;
+  a sign-in again after an expiry. For each case, the test states which count is expected to fire. Neither
+  count is doubled by a sign-in again: at most one Pi sign-in per device per day once the person is named, and
+  at most one arrival per browsing session;
 - no sign-in loop; the one-attempt-per-10-minutes guard works;
 - no refresh token stored in an app (bar the temporary exceptions, §2 B 4);
+- **Ecommerce, unproven.** It has its own Pi sign-in, but no automatic `self-sign-in`. It does not pass the
+  direct-visit expiry test just because it has a Pi sign-in. Before any change for Ecommerce under this
+  decision, decide one of two: it takes the template's `self-sign-in`, or its own path is specified and tested
+  against the same requirements;
 - **No Silent Failure:** a page whose essential data failed to load never shows an empty or «loaded» state.
   It shows a clear error with an action: «try again» for a temporary failure; «sign in» (or back to the Hub)
   for an ended session.
 
 **Not decided by this choice:**
+- **The temporary exceptions stay temporary.** Commerce, Assets and Ecommerce do not keep a refresh token
+  permanently without a separate decision (§2 B 4).
 - Commerce #101 stays open. It is not closed, and its route is not removed, until its callers are reviewed.
 - Each removal in §2 B 1 – 2 keeps its two conditions, (a) and (b).
-- **C5's helpers have no caller today.** That covers `refreshAccessToken()` / `fetchWithAuth()` in the template,
-  the 20 fleet apps, the Hub, Commerce, Assets and Ecommerce, and no app imports tec-auth's copy
-  (session-69 §65, with the commits searched). C5 was preventive, so removing those helpers breaks no current
-  path. That is still checked again at the time of removal.
+- **C5's helpers: no caller was found within the scope searched.** That scope was `refreshAccessToken()` /
+  `fetchWithAuth()` in the template, the 20 fleet apps, the Hub, Commerce, Assets and Ecommerce, plus any
+  import of tec-auth's copy from those trees (session-69 §65, with the commits searched). It is checked again
+  at the time of any removal.
+  - **tec-auth is a separate case.** Inside the package (`main` `fb447fc`), `fetchWithAuth()` calls
+    `refreshAccessToken()`, and both are exported from `src/index.ts` as the package's public API. Removing
+    them there is a breaking change, so it needs a major version and its own proof that no consumer depends on
+    them. It is not removed under this decision alone.
 - **Commerce's page design** (it fails silently after a refused refresh today) is the next document, written
   under this decision.
 
