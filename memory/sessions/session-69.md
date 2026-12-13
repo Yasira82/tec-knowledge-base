@@ -3035,3 +3035,155 @@ shown as it was kept.
 
 **Not changed by Claude:** no push other than this record's own branch, which is pushed only with its PR and only
 on the owner's approval; no Railway, Vercel, Redis or GitHub setting.
+
+## 65. 12 – 13 Dec, after §64 — the Hub's production was pinned to #331 for 16 days; found, fixed, promoted
+
+> **Names.** C1, C2, C5 and C6 below are changes from the refresh rotation design (tec-core-backend
+> `tec-auth-service/docs/REFRESH_ROTATION_DESIGN.md` §5.3), which writes them with a hyphen between the C and the
+> number. They are written without it here so the KB's gates do not read them as C-docs.
+
+### The Hub's production deployment — the incident
+
+**What was true from 27 Nov to 13 Dec.** `hub.tecosystem.app` was served by the #331 build: commit `abcda47`,
+built 21 Nov 10:50 UTC (deployment `isgou3tjw`). On 27 Nov the owner made an **Instant Rollback** to it. Vercel
+recorded the reason as: «Hub BFF calls fail: API_GATEWAY_URL empty in dpl_51h7 (relative /api/… URLs) — back to
+#331 deployment until the env var is fixed». An Instant Rollback also **turns off the automatic assignment of
+custom domains**, and it stayed off.
+
+**The consequence.** Every later merge to Tec-App `main` started a production build, and every build reported
+**Ready** (the GitHub commit status was `success`). But **none of them was assigned to `hub.tecosystem.app`**, so
+not one was live:
+
+| PR | Commit | Built (UTC) | Live? |
+|---|---|---|---|
+| #332 (the PiNet frame) | `3aeabd8` | 27 Nov, 4 builds | no |
+| #334 (C1 + C6) | `979968c` | 12 Dec 15:21 | no |
+| #335 (C2) | `738b7ee` | 12 Dec 15:35 | no |
+| #333 (the `pinet-frame` test) | `88cc3a7` | 13 Dec 07:52 | no |
+
+**A correction to this record's conversation.** On 12 Dec Claude reported #334 and #335 as «deployed». That was
+wrong. Both **built**, and both were **Ready**. Neither was **promoted to production**.
+
+> Three different facts must not be read as one. A **build success** means the code compiled. A deployment that is
+> **Ready** can serve a URL. A **production promotion** means the custom domain points to that deployment. After a
+> rollback, only the third one makes a change live.
+
+**The cause, found on 13 Dec.** The rollback's recorded reason («empty») was not the root cause.
+- **What the broken build said.** `GET /api/health` on the `88cc3a7` build (`bs6hlblha`) answered
+  `online: false` with «Failed to parse URL from https://api-gateway-production-6a68 .up.railway.app/health».
+  The Hub's `API_GATEWAY_URL` on Vercel held **a space before `.up.railway.app`**. Vercel showed the variable as
+  «Updated Nov 27», the day of the rollback.
+- **What the live build said.** The same check on `isgou3tjw` (#331, built before that edit) answered
+  `online: true`.
+- **Zone's variable was not affected.**
+  - **The deployment:** Tec-Zone `tec-zone-4bww4goiu`, commit `60023fd`, 13 Dec.
+  - **The route's source:** `src/app/api/ready/route.ts` **at `60023fd`** (blob `4807f51`, unchanged since
+    `fceb427`, 18 Sep). It fetches `${API_GATEWAY_URL}/health` and reports ready only on an `ok` answer. A
+    malformed URL makes the fetch throw, which reports not ready.
+  - **What it answered:** `ready: true`, its `api-gateway` check `ready: true` (about 08:15 UTC).
+  - **The conclusion:** Zone's gateway URL was valid for that deployment, at the time of the check. This shows that the fault was not one
+  value shared by every project. **It does not show** the state of the variable in the other apps, which were not
+  checked. (§42 had recorded Commerce and Assets missing the
+  same variable: a different fault, in other projects.)
+
+**The fix (13 Dec).** Each step was taken by the owner, on Vercel, from the phone. Claude read only. Claude has no
+permission to read the project's environment variables, and it changed no setting.
+
+| Step | What happened | Check |
+|---|---|---|
+| 1 | The owner re-typed `API_GATEWAY_URL` (Production and Preview) without the space | screenshot |
+| 2 | **Redeploy** of `88cc3a7`, the build cache off. The result was `p30c0b51a`, 08:24 UTC, «Production Staged» (custom domains not assigned) | Vercel API |
+| 3 | Claude checked `p30c0b51a` before it was promoted: `/api/health` → `online: true`, `buildSha 88cc3a7`, gateway `status: ok`; `/` → 200 | Vercel API |
+| 4 | The owner chose **Promote** on `p30c0b51a`. Its environment became «Production Current» | screenshots |
+| 5 | Claude checked `hub.tecosystem.app/api/health` → `online: true`, `buildSha 88cc3a7`. The CSP's `frame-ancestors` now includes `*.pinet.com pinet.com`, so #332 is live | Vercel API, about 10:04 UTC |
+| 6 | The owner opened the Hub on the phone (Pi Browser, 12:07 local) and was signed in: greeting, the wallet card, the navigation | screenshot |
+
+**Now live, from 13 Dec:** #332, #334 (C1 + C6), #335 (C2), #333.
+
+**Rollback path:** Instant Rollback to `isgou3tjw` (#331). That puts production back on the 21 Nov build, so it
+takes away everything in the current build (`88cc3a7`): #332, #334 and #335, and #333 (a change to a test file,
+which is in the build's source but is not a runtime feature).
+
+**Not yet verified:**
+- **#334 under a real expiry.** The session must renew once the access token has expired: sign in, leave the Hub
+  longer than the access token's lifetime, come back, and the session is still there, with no sign-in loop.
+- **The balance.** The owner's screenshot shows `0.00 π`. Whether that is the true balance is not yet confirmed by
+  the owner.
+- **The ⚠ in the address bar.** It is present here as it was in §64. Not examined.
+
+**Lessons:**
+- **After any rollback, a merge stops being a deploy.** From the moment of the rollback, «Ready» on a commit says
+  nothing about production. The production URL's `buildSha` is the check.
+- **A rollback's recorded reason is a hypothesis.** «Empty» was wrong, and the health endpoint's own error message
+  gave the real cause in one request.
+
+### Life #160 and #161 — Runtime Observed (12 Dec, after §64)
+
+These are the checks §64 named, on the owner's phone, by screenshots sent in conversation:
+- **#160:** a goal proposed by the coach was added, and it was shown in My goals.
+- **#161:** a conversation's summary was kept, and it was shown in «رحلتي» dated 12 Dec.
+
+**Not checked:** the reload after each one, which §64 asked for. It is not recorded in the screenshots, so neither
+change is recorded as Runtime Verified. It is still open.
+
+### Merged on 12 – 13 Dec (each by the owner's decision; reviewed by GPT in conversation; CI not started — billing)
+
+| Repository | PR | What | Merged commit | Production |
+|---|---|---|---|---|
+| Tec-Life | #172 | friction: «steps not followed up» waits one calendar day | `02ca851` | deployed 12 Dec |
+| Tec-App | #334 · #335 | C1 + C6 · C2 | `979968c` · `738b7ee` | live only from 13 Dec (above) |
+| tec-core-backend | #584 | design §5.1: the template's refresh route as it is on `main`, and the Nexus trial apart | `3f3fda9` | documentation |
+| tec-template-base | #65 | C5, plus the repair of `fleet()` (`fleetList`; broken since #56) | `92808e4` | template |
+| tec-auth · TEC-SDK · Tec-ui · tec-core-backend | #19 · #17 · #26 · #585 | npm Trusted Publishing; publishing by hand only (and a Release, in tec-auth) | `fb447fc` · `b6f6d66` · `3c47a33` · `9f51b2b` | nothing published; npm not set up yet. A new trusted publisher must complete its first successful publish within 48 hours, or it expires; once that first publish succeeds, this initial expiry no longer applies |
+| 24 repositories | `pinet-frame` | `(all[0]?.[1] ?? '')`; 20 fix TS2532, 4 unify a copy (no error there) | per PR | 23 builds Ready (the template has no deploy) |
+
+### C5: what it changes at runtime — a finding (13 Dec, the reviewer)
+
+- **The helpers have no callers.** `refreshAccessToken()` and `fetchWithAuth()`, the helpers C5 changed, are
+  called nowhere: not in the template, not in the 20 fleet apps, not in the Hub, Commerce, Assets or Ecommerce.
+  No app imports tec-auth's copy either.
+- **The scope of that search.** It searched for both names in non-test files, outside the helper's own file
+  (`src/lib-client/pi/pi-auth.ts`).
+  - tec-template-base `main` `92808e4`;
+  - the 20 fleet apps, each on its `main` as cloned on 13 Dec at 04:41 UTC (the commits are listed in tec-core-backend
+    #584's description);
+  - Tec-App `738b7ee`, Tec-Commerce `83ad55e` (and #101's head `8f19474`), Tec-Assets `1b1f772` and Tec-Ecommerce
+    `e44fad5`, each on `main`;
+  - for tec-auth's copy, an import of either name from `@yasser172/tec-auth` in the same trees.
+
+  A caller added after these commits would not be covered.
+- **What that means.** C5 has **no current runtime effect**, because neither helper has a caller. Its value is
+  **preventive**: it corrects the helper for future consumers. This does not mean sign-out behaviour is now the
+  same in every app: each app's own paths decide it, and they were not unified.
+- **Commerce's page refreshes on its own path.** `src/app/app/page.tsx` has its own `refreshToken()`, which returns
+  `res.ok`. After a 401 it refreshes, retries once, and on failure shows nothing (`catch { /* silent */ }`). It
+  never signs out.
+- **Consequence for Commerce #101.** Its value is the refresh route (refresh token as Bearer, both tokens
+  required, refusal → 401, anything else → 503). It is not C5.
+- **The reviewer's decision on #101 (13 Dec).** The evidence is **accepted for the route, within its scope**: the
+  19 full-cycle tests against a stand-in for auth-service, that stand-in matching auth-service's contract on
+  `main`, and the Hub running the same contract in production since 13 Dec.
+  - **It is not an end-to-end verification.** Commerce has not renewed a real session after an access token
+    expired, in Pi Browser, against the real gateway. That stays open, for a test account in a suitable
+    environment. No real user's session is put at risk for it.
+- **The page's silent failure is a separate decision.** After a refused refresh, Commerce's page shows nothing.
+  That is a defect in how the page handles the session, and it needs its own design. It is not a reason to doubt
+  the route.
+
+### Open
+
+§64's open items, plus:
+- **#334 under a real expiry**, as described above;
+- **the owner's balance and the ⚠ mark**, as described above;
+- **tec-template-base #66** (`pinet-frame.test.ts` into `template-sync.json`'s `shared`): reviewed, not merged;
+- **tec-auth #18** (1.2.1): not merged. A merge no longer publishes, since #19;
+- **Zone #82:** the code review is positive. A Preview test cannot exercise a helper that nothing calls;
+- **Commerce #101:** the route is accepted within its scope. The end-to-end renewal after a real expiry stays open
+  (a test account);
+- **Commerce's page**, which fails silently after a refused refresh: a separate decision and design;
+- **C5 is not propagated to the 18 other apps** (local branches, never pushed), by the reviewer's agreement: a
+  preventive change, and nothing there calls the helper;
+- **npm Trusted Publishing:** once billing is resolved, create each package's trusted publisher, then publish
+  within 48 hours. No old token or secret is deleted before all four have published.
+
+**Not changed by Claude:** no Vercel, Railway, npm or GitHub setting; no push other than PR branches.
