@@ -6,7 +6,7 @@
 > They are written without it here only because this KB reads a C, a hyphen and a number as a
 > C-doc reference. They are not KB C-docs; nothing was renamed in the design.
 
-**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.3** (13 Dec 2026). Rev. 3.3: rev. 3.2's «a Hub entry counts neither» was wrong, and the owner caught it. The Hub opens apps standalone, with no referrer — the apps grid, Founding 100, the campaign and the Quest — so those visits count. Only an entry that carries the Hub as referrer does not. Rev. 3.2: the expected result of each visit count, per case, from the code. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
+**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.4** (13 Dec 2026). Rev. 3.4: in the visit table, «already counted today» applies only when the person is named; a Pi sign-in is kept apart from a visit Pi credits. Rev. 3.3: rev. 3.2's «a Hub entry counts neither» was wrong, and the owner caught it. The Hub opens apps standalone, with no referrer — the apps grid, Founding 100, the campaign and the Quest — so those visits count. Only an entry that carries the Hub as referrer does not. Rev. 3.2: the expected result of each visit count, per case, from the code. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
 (tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
 any app changes before the owner decides. Truth state of every fact below: [Code Verified]
 on `main` of each repo, 13 Dec 2026, unless marked otherwise. Nothing here is Runtime
@@ -187,14 +187,33 @@ counted as delivered:
   through it) and comes back in the same tab. That tab is marked Hub-owned (`sso-callback`, `layout.tsx`;
   ADR-007).
 
-  | Case | Pi's count (a Pi sign-in in this app) | The platform's count (`ArrivalReport`) |
+  Two terms, kept apart:
+  - **«Named»** means that `/api/auth/me` returns a user. That route checks that the session cookies
+    (`tec_access_token`, `tec_user`) are **present**; it does not check that the token is still valid.
+    [Code Verified: the template's `me/route.ts`, `counted-once.ts` (`currentUsername` reads `/api/auth/me`;
+    `wasCounted` is false for an unnamed visitor).]
+  - **«Pi sign-in in this app»** means that `Pi.authenticate` runs and succeeds here: something the code does.
+    **«A visit Pi credits»** is Pi's decision, and it is not visible from the code. Pi's domain claim counts
+    unique KYC'd pioneers who signed in with Pi in the app; whether a second sign-in by the same person on the
+    same day changes anything is Pi's rule. That is to be confirmed from Pi Browser or Pi's own data, not
+    assumed.
+
+  | Case | Pi sign-in in this app | The platform's count (`ArrivalReport`) |
   |---|---|---|
-  | **Direct open** (its own link), first today, or the person not yet named | **Yes.** The warm-up runs `Pi.authenticate`, and the day is remembered | **Yes**, after that sign-in |
-  | **Opened from the Hub, standalone** (the grid, Founding 100, the campaign, the Quest), first today | **Yes**, as a direct open | **Yes** |
-  | **Either of the above, already counted today** on this device | **No new sign-in.** The handshake is skipped (`wasCounted`) | **Yes.** `announceCountedVisit()` reports it without a handshake |
+  | **Direct open** (its own link), the person not signed in here today on this device | **Yes.** The warm-up runs `Pi.authenticate`, and the day is remembered | **Yes**, after that sign-in |
+  | **Opened from the Hub, standalone** (the grid, Founding 100, the campaign, the Quest), the same condition | **Yes**, as a direct open | **Yes** |
+  | **Either of the above, the person *named* and already signed in here today** on this device | **No.** The handshake is skipped (`wasCounted`) | **Yes.** `announceCountedVisit()` reports it without a handshake |
+  | **Either of the above, *not named*** (no session cookies), even if signed in here earlier today | **Yes.** An unnamed visitor always signs in; that is also how they log in | **Yes** |
   | **Hub-referrer entry** (the app sent to the Hub and back, same tab) | **No.** A Hub-owned Pi session is never authenticated in (ADR-007) | **No.** It reports only after a Pi sign-in in this app (F3, #47) |
-  | **Sign-in again after an expiry**, when the app signs itself in (`self-sign-in`) | **Yes.** The person can no longer be named from the expired session | **Yes**, unless one was already sent from this tab in the last 10 minutes |
+  | **Sign-in again after an expiry**, when the app signs itself in (`self-sign-in`, which runs when `/api/auth/me` does not name the person) | **Yes**, a sign-in runs. **Whether Pi credits another visit** that day, when the person was already signed in earlier, **is not shown by the code** | **Yes**, unless one was already sent from this tab in the last 10 minutes |
   | **Sign-in again after an expiry**, when the app sends the person to the Hub and back | **No**, as for a Hub-referrer entry | **No** |
+
+  **A gap the table exposes.** Because «named» checks that the cookies are present, not that the token is
+  valid: if the access token expires while the session cookies are still present (a production token lifetime
+  shorter than the cookies' 24 hours), `/api/auth/me` still names the person. Then `self-sign-in` does nothing,
+  and the app's own requests are refused. Today the defaults are equal (24 h), so the gap is closed by the
+  configuration, not by the code. The production value of `JWT_EXPIRES_IN` is not visible from the code
+  (Railway). The acceptance test for an expiry must check this case.
 
   **No double count:** at most one arrival per tab per 10 minutes, which the backend upserts; and at most one
   remembered Pi sign-in per device per day once the person is named. Whether Pi counts a second handshake of the
