@@ -3075,7 +3075,7 @@ wrong. Both **built**, and both were **Ready**. Neither was **promoted to produc
   «Updated Nov 27», the day of the rollback.
 - **What the live build said.** The same check on `isgou3tjw` (#331, built before that edit) answered
   `online: true`.
-- **Zone's variable was not affected.**
+- **Zone's gateway URL was valid at the time of the check.**
   - **The deployment:** Tec-Zone `tec-zone-4bww4goiu`, commit `60023fd`, 13 Dec.
   - **The route's source:** `src/app/api/ready/route.ts` **at `60023fd`** (blob `4807f51`, unchanged since
     `fceb427`, 18 Sep). It fetches `${API_GATEWAY_URL}/health` and reports ready only on an `ok` answer. A
@@ -3098,7 +3098,8 @@ permission to read the project's environment variables, and it changed no settin
 | 5 | Claude checked `hub.tecosystem.app/api/health` → `online: true`, `buildSha 88cc3a7`. The CSP's `frame-ancestors` now includes `*.pinet.com pinet.com`, so #332 is live | Vercel API, about 10:04 UTC |
 | 6 | The owner opened the Hub on the phone (Pi Browser, 12:07 local) and was signed in: greeting, the wallet card, the navigation | screenshot |
 
-**Now live, from 13 Dec:** #332, #334 (C1 + C6), #335 (C2), #333.
+**In production from 13 Dec:** #332, #334 (C1 + C6) and #335 (C2). #333 is a change to a test file: it is in the
+source of the promoted build, but it is not a runtime feature.
 
 **Rollback path:** Instant Rollback to `isgou3tjw` (#331). That puts production back on the 21 Nov build, so it
 takes away everything in the current build (`88cc3a7`): #332, #334 and #335, and #333 (a change to a test file,
@@ -3112,8 +3113,9 @@ which is in the build's source but is not a runtime feature).
 - **The ⚠ in the address bar.** It is present here as it was in §64. Not examined.
 
 **Lessons:**
-- **After any rollback, a merge stops being a deploy.** From the moment of the rollback, «Ready» on a commit says
-  nothing about production. The production URL's `buildSha` is the check.
+- **After an Instant Rollback that leaves custom-domain assignment disabled, a merge is not proof of a production
+  deployment.** From that moment, «Ready» on a commit says nothing about production. The production URL's
+  `buildSha` is the check. (This was seen with Vercel's Instant Rollback; other kinds of rollback were not examined.)
 - **A rollback's recorded reason is a hypothesis.** «Empty» was wrong, and the health endpoint's own error message
   gave the real cause in one request.
 
