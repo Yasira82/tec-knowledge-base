@@ -6,7 +6,7 @@
 > They are written without it here only because this KB reads a C, a hyphen and a number as a
 > C-doc reference. They are not KB C-docs; nothing was renamed in the design.
 
-**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3** (13 Dec 2026). Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
+**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.2** (13 Dec 2026). Rev. 3.2: the expected result of each visit count, per case, from the code — a Hub entry counts neither. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
 (tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
 any app changes before the owner decides. Truth state of every fact below: [Code Verified]
 on `main` of each repo, 13 Dec 2026, unless marked otherwise. Nothing here is Runtime
@@ -169,10 +169,26 @@ counted as delivered:
 - opening the app from the Hub (SSO);
 - the session expiring after a direct visit → a Pi sign-in again, in the app;
 - the session expiring after a Hub entry → back to the Hub, and back to the app;
-- **Pi's count, and the platform's count, checked separately.** Each in three cases: a direct open; a Hub entry;
-  a sign-in again after an expiry. For each case, the test states which count is expected to fire. Neither
-  count is doubled by a sign-in again: at most one Pi sign-in per device per day once the person is named, and
-  at most one arrival per browsing session;
+- **Pi's count, and the platform's count, checked separately,** against these expected results. Each one is what
+  the code does today, on the template's `main` `92808e4`, in Pi Browser. [Code Verified: `PiWarmup.tsx`,
+  `pi-session.ts`, `counted-once.ts`, `ArrivalReport.tsx`.]
+
+  | Case | Pi's count (a Pi sign-in in this app) | The platform's count (`ArrivalReport`) |
+  |---|---|---|
+  | **Direct open, first today** (or the person not yet named) | **Yes.** The warm-up runs `Pi.authenticate`, and the day is remembered | **Yes**, after that sign-in |
+  | **Direct open, already counted today** on this device | **No new sign-in.** The handshake is skipped (`wasCounted`) | **Yes.** `announceCountedVisit()` reports it without a handshake |
+  | **Hub entry (SSO)** | **No.** A Hub-owned Pi session is never authenticated in (`__TEC_PI_FOREIGN_SESSION`; ADR-007) | **No.** It reports only after a Pi sign-in in this app (F3, #47). Only a later Pi action here, such as a payment tap, would count |
+  | **Sign-in again after an expiry, direct visit** | **Yes.** The person can no longer be named from the expired session, so the visitor is signed in again | **Yes**, unless one was already sent from this tab in the last 10 minutes |
+  | **Sign-in again after an expiry, Hub entry** | **No.** As for a Hub entry | **No.** As for a Hub entry |
+
+  **No double count:** at most one arrival per tab per 10 minutes, which the backend upserts; and at most one
+  remembered Pi sign-in per device per day once the person is named. Whether Pi counts a second handshake of the
+  same person on the same day is Pi's rule, and it is not visible from the code.
+
+  **For the owner.** Requirement 3, «the visit is counted», holds today for a **direct** visit. **A visit that
+  enters from the Hub is not counted by either count.** That is by design (ADR-007; F3, #47): Pi itself does
+  not count it. If Hub entries must count too, that is a separate decision, against ADR-007, and it is not part
+  of Option B;
 - no sign-in loop; the one-attempt-per-10-minutes guard works;
 - no refresh token stored in an app (bar the temporary exceptions, §2 B 4);
 - **Ecommerce, unproven.** It has its own Pi sign-in, but no automatic `self-sign-in`. It does not pass the
