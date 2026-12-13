@@ -6,7 +6,7 @@
 > They are written without it here only because this KB reads a C, a hyphen and a number as a
 > C-doc reference. They are not KB C-docs; nothing was renamed in the design.
 
-**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.4** (13 Dec 2026). Rev. 3.4: in the visit table, «already counted today» applies only when the person is named; a Pi sign-in is kept apart from a visit Pi credits. Rev. 3.3: rev. 3.2's «a Hub entry counts neither» was wrong, and the owner caught it. The Hub opens apps standalone, with no referrer — the apps grid, Founding 100, the campaign and the Quest — so those visits count. Only an entry that carries the Hub as referrer does not. Rev. 3.2: the expected result of each visit count, per case, from the code. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
+**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.5** (13 Dec 2026). Rev. 3.5: the production token lifetimes, read on Railway by the owner — the access token lives 7 days, longer than the 24-hour cookies, so rev. 3.4's gap does not occur in production; a 7-day access token recorded as an open security point. Rev. 3.4: in the visit table, «already counted today» applies only when the person is named; a Pi sign-in is kept apart from a visit Pi credits. Rev. 3.3: rev. 3.2's «a Hub entry counts neither» was wrong, and the owner caught it. The Hub opens apps standalone, with no referrer — the apps grid, Founding 100, the campaign and the Quest — so those visits count. Only an entry that carries the Hub as referrer does not. Rev. 3.2: the expected result of each visit count, per case, from the code. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
 (tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
 any app changes before the owner decides. Truth state of every fact below: [Code Verified]
 on `main` of each repo, 13 Dec 2026, unless marked otherwise. Nothing here is Runtime
@@ -18,9 +18,11 @@ Verified.
 
 | What | Lifetime | Where it is set |
 |---|---|---|
-| The **access token** (signed) | `JWT_EXPIRES_IN`, default 24 h. The production value is not visible from the code (Railway) | auth-service |
+| The **access token** (signed) | `JWT_EXPIRES_IN`: default 24 h; **in production `604800` = 7 days** | auth-service |
 | The **session cookies** `tec_access_token`, `tec_user`, `tec_csrf` | 24 h (`Max-Age`) | each app's `sso-callback` (template-made apps) or `pi-login` (Commerce, Assets, Ecommerce) |
-| The **refresh token** (signed) | `JWT_REFRESH_EXPIRES_IN`, default 7 days; every rotation signs a new one for the full lifetime again | auth-service |
+| The **refresh token** (signed) | `JWT_REFRESH_EXPIRES_IN`: default 7 days; **in production `7d`**. Every rotation signs a new one for the full lifetime again | auth-service |
+
+[Runtime Verified: the production values were read on Railway (auth-service › Variables) by the owner on 13 Dec 2026, by screenshot. auth-service reads exactly these two names (`auth.service.ts`, `parseExpiry`); the `TOKEN_EXPIRY` variable on the same service is not read by it.]
 | The **refresh cookie** `tec_refresh_token`, where an app stores one | Commerce 7 days, Assets 7 days, Ecommerce **24 h** | each of those apps' `pi-login` |
 
 **Where an app gets a refresh token — mostly nowhere.**
@@ -42,8 +44,8 @@ Verified.
   production was pinned to an older build; `memory/sessions/session-69.md` §65).
 
 So in those 20 apps **the session ends when the session cookies expire — 24 hours after the
-sign-in (their `Max-Age`) — or earlier if the access token's production lifetime is shorter
-(not visible from the code); then the person signs in again** — through the Hub or the app's own Pi sign-in.
+sign-in (their `Max-Age`). The access token outlives them: 7 days in production. Then the person signs in
+again** — through the Hub or the app's own Pi sign-in.
 
 **The refresh route those 20 apps carry cannot work in any case.** It sends the ACCESS token
 in `Authorization`; auth-service reads the refresh token from `Authorization` only
@@ -94,7 +96,7 @@ What it needs:
 
 ### Option B — the app session lasts the access token; the Hub stays the only renewer
 
-No refresh token in the apps (bar the three temporary exceptions, item 4). When the session cookies expire — 24 hours after the sign-in, or earlier if the access token's production lifetime is shorter — the person signs in again, by the way they came:
+No refresh token in the apps (bar the three temporary exceptions, item 4). When the session cookies expire — 24 hours after the sign-in; the access token itself lives 7 days in production — the person signs in again, by the way they came:
 - **opened from its own link, or from the Hub standalone** (the grid, Founding 100, the campaign, the Quest: a
   new tab with no referrer — §3): the app signs itself in again with Pi (`self-sign-in` → its own `pi-login` →
   its own `sso-callback`; C-123 §3). No trip to the Hub. The template guards it to one attempt per tab in 10
@@ -208,12 +210,17 @@ counted as delivered:
   | **Sign-in again after an expiry**, when the app signs itself in (`self-sign-in`, which runs when `/api/auth/me` does not name the person) | **Yes**, a sign-in runs. **Whether Pi credits another visit** that day, when the person was already signed in earlier, **is not shown by the code** | **Yes**, unless one was already sent from this tab in the last 10 minutes |
   | **Sign-in again after an expiry**, when the app sends the person to the Hub and back | **No**, as for a Hub-referrer entry | **No** |
 
-  **A gap the table exposes.** Because «named» checks that the cookies are present, not that the token is
-  valid: if the access token expires while the session cookies are still present (a production token lifetime
-  shorter than the cookies' 24 hours), `/api/auth/me` still names the person. Then `self-sign-in` does nothing,
-  and the app's own requests are refused. Today the defaults are equal (24 h), so the gap is closed by the
-  configuration, not by the code. The production value of `JWT_EXPIRES_IN` is not visible from the code
-  (Railway). The acceptance test for an expiry must check this case.
+  **The case the table had flagged, settled for production.** «Named» checks that the cookies are present, not
+  that the token is valid. That would matter if the access token expired while the session cookies were still
+  present. In production the access token lives **7 days**, against the cookies' **24 hours**, so the cookies
+  always go first, and «named» and «a valid token» agree. A change to either lifetime reopens this; the expiry
+  acceptance test keeps the case.
+
+  **An open security point, not decided here.** A 7-day access token is a bearer credential for a week: one
+  that is copied keeps working for up to 7 days, and a sign-out does not revoke it (§4). It also weakens what
+  refresh rotation adds, because the access token alone lasts as long as the refresh token. Shortening it is a
+  separate decision, with its own design. **Do not change it as a quick fix:** with a short access token, any
+  path that cannot renew would end sessions early.
 
   **No double count:** at most one arrival per tab per 10 minutes, which the backend upserts; and at most one
   remembered Pi sign-in per device per day once the person is named. Whether Pi counts a second handshake of the
@@ -266,6 +273,7 @@ temporary exceptions, each proven before it is kept (§2, Option B, 4). Reasons:
 Approving this document builds none of the following; each stays separate work in
 auth-service, tracked on its own:
 - revoke on logout;
+- the access token's lifetime: 7 days in production (§3, the open security point);
 - the 30-day overall session cap;
 - concurrent spends of one refresh token (#583's claim).
 
