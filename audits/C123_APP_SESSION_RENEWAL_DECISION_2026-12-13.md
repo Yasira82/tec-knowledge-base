@@ -6,7 +6,7 @@
 > They are written without it here only because this KB reads a C, a hyphen and a number as a
 > C-doc reference. They are not KB C-docs; nothing was renamed in the design.
 
-**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.5** (13 Dec 2026). Rev. 3.5: the production token lifetimes, read on Railway by the owner — the access token lives 7 days, longer than the 24-hour cookies, so rev. 3.4's gap does not occur in production; a 7-day access token recorded as an open security point. Rev. 3.4: in the visit table, «already counted today» applies only when the person is named; a Pi sign-in is kept apart from a visit Pi credits. Rev. 3.3: rev. 3.2's «a Hub entry counts neither» was wrong, and the owner caught it. The Hub opens apps standalone, with no referrer — the apps grid, Founding 100, the campaign and the Quest — so those visits count. Only an entry that carries the Hub as referrer does not. Rev. 3.2: the expected result of each visit count, per case, from the code. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
+**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.6** (13 Dec 2026). Rev. 3.6: Option B's title names the architectural difference (no refresh token in the apps); the expiry-order sentence limited to what the lifetimes show. Rev. 3.5: the production token lifetimes, read on Railway by the owner — the access token lives 7 days, longer than the 24-hour cookies, so rev. 3.4's gap does not occur in production; a 7-day access token recorded as an open security point. Rev. 3.4: in the visit table, «already counted today» applies only when the person is named; a Pi sign-in is kept apart from a visit Pi credits. Rev. 3.3: rev. 3.2's «a Hub entry counts neither» was wrong, and the owner caught it. The Hub opens apps standalone, with no referrer — the apps grid, Founding 100, the campaign and the Quest — so those visits count. Only an entry that carries the Hub as referrer does not. Rev. 3.2: the expected result of each visit count, per case, from the code. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
 (tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
 any app changes before the owner decides. Truth state of every fact below: [Code Verified]
 on `main` of each repo, 13 Dec 2026, unless marked otherwise. Nothing here is Runtime
@@ -94,7 +94,7 @@ What it needs:
 | Cost | Template + ~20 app PRs; a Hub SSO change or the exchange-code design for Hub entries; auth-service revoke-on-logout and the 30-day cap become prerequisites, not follow-ups |
 | Upkeep | Every app is now a session holder to keep correct: rotation, clearing, failures |
 
-### Option B — the app session lasts the access token; the Hub stays the only renewer
+### Option B — apps hold no refresh token; the Hub stays the only renewer
 
 No refresh token in the apps (bar the three temporary exceptions, item 4). When the session cookies expire — 24 hours after the sign-in; the access token itself lives 7 days in production — the person signs in again, by the way they came:
 - **opened from its own link, or from the Hub standalone** (the grid, Founding 100, the campaign, the Quest: a
@@ -212,8 +212,9 @@ counted as delivered:
 
   **The case the table had flagged, settled for production.** «Named» checks that the cookies are present, not
   that the token is valid. That would matter if the access token expired while the session cookies were still
-  present. In production the access token lives **7 days**, against the cookies' **24 hours**, so the cookies
-  always go first, and «named» and «a valid token» agree. A change to either lifetime reopens this; the expiry
+  present. In production, the session cookies expire after **24 hours**, while the access token's configured lifetime is
+  **7 days**. This removes the specific expiry-order gap described above, assuming the token has not otherwise
+  become invalid (for example, a changed signing secret). A change to either lifetime reopens this; the expiry
   acceptance test keeps the case.
 
   **An open security point, not decided here.** A 7-day access token is a bearer credential for a week: one
