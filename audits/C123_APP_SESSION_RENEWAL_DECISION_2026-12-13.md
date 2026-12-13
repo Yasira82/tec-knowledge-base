@@ -6,7 +6,7 @@
 > They are written without it here only because this KB reads a C, a hyphen and a number as a
 > C-doc reference. They are not KB C-docs; nothing was renamed in the design.
 
-**Status: [Draft] — for decision. Rev. 2** (13 Dec 2026). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
+**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3** (13 Dec 2026). Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
 (tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
 any app changes before the owner decides. Truth state of every fact below: [Code Verified]
 on `main` of each repo, 13 Dec 2026, unless marked otherwise. Nothing here is Runtime
@@ -38,7 +38,8 @@ Verified.
   Brookfield, NBF — and neither does the template. (Of these, 17 carry the template's
   refresh route byte for byte; Analytics, Explorer and Life carry variants of it.)
 - **3 apps store one** — Commerce, Assets, Ecommerce.
-- The Hub is not counted: it is the renewer (Tec-App #334).
+- The Hub is not counted: it is the renewer (Tec-App #334, in production from 13 Dec — before that the Hub's
+  production was pinned to an older build; `memory/sessions/session-69.md` §65).
 
 So in those 20 apps **the session ends when the session cookies expire — 24 hours after the
 sign-in (their `Max-Age`) — or earlier if the access token's production lifetime is shorter
@@ -93,9 +94,14 @@ What it needs:
 
 ### Option B — the app session lasts the access token; the Hub stays the only renewer
 
-No refresh token in the apps (bar the three temporary exceptions, item 4). When the session cookies expire — 24 hours after the sign-in, or earlier if the access token's production lifetime is shorter — the person signs in again: from the Hub (the
-handoff needs no Pi prompt when the Hub's own session is alive — the Hub renews itself,
-#334) or with the app's own Pi sign-in.
+No refresh token in the apps (bar the three temporary exceptions, item 4). When the session cookies expire — 24 hours after the sign-in, or earlier if the access token's production lifetime is shorter — the person signs in again, by the way they came:
+- **opened from its own link:** the app signs itself in again with Pi (`self-sign-in` → its own `pi-login` →
+  its own `sso-callback`; C-123 §3). No trip to the Hub. The template guards it to one attempt per tab in 10
+  minutes, so a refused cookie cannot loop. [Code Verified: the template and the 20 fleet apps carry
+  `src/lib/pi/self-sign-in.ts`; Commerce and Assets carry it too. Ecommerce has its own Pi sign-in but no
+  automatic one — to be checked.]
+- **opened from the Hub:** back to the Hub (the handoff needs no Pi prompt when the Hub's own session is
+  alive — the Hub renews itself, #334).
 
 What it needs:
 1. **Remove the refresh path from the apps**, so nothing pretends to renew: the template's
@@ -107,8 +113,9 @@ What it needs:
    (b) the expiry journey below passes.
 2. **Self sign-in stops passing `refreshToken`** into the one-time token (the template's
    `pi-login`), since nothing stores it.
-3. **The expiry journey, proven — not assumed from the Hub's code.** When the access token
-   expires, the person goes from the app to the Hub and back to the app, signed in, once.
+3. **The expiry journey, proven — not assumed from the code.** For an app opened from its own link: when
+   the session expires, the app signs itself in again with Pi, once, and the person stays in the app. For an
+   app opened from the Hub: the person goes from the app to the Hub and back to the app, signed in, once.
    Tested as a journey, for each way it can end:
    - the Hub's session is alive → back in the app, signed in, no Pi prompt;
    - the Hub's session is gone → one Pi sign-in, then back in the app;
@@ -138,7 +145,41 @@ What it needs:
 | Cost | Small: removals in the template and its apps; the three exceptions decided one by one |
 | Upkeep | One renewer (the Hub) to keep correct |
 
-## 3. Recommendation (Claude) — not a decision
+## 3. Decision (owner, 13 Dec 2026) — Option B as the direction
+
+The owner chose **Option B** as the direction, after the reviewer (GPT) and Claude both recommended it. This
+records the direction. It does not approve this document, and it builds nothing: each change below is its own
+PR, reviewed, merged only on the owner's word.
+
+**The owner's requirements, which every change under this decision must keep:**
+1. **An app opens from its own link,** and signs itself in.
+2. **An app opens from the Hub** (SSO).
+3. **The visit is counted.** A direct visit loads the Pi SDK, so Pi counts it; the app's arrival report runs.
+
+**Acceptance tests** (the reviewer's list). They run in Pi Browser, and they must pass before a change is
+counted as delivered:
+- opening the app directly, and signing in;
+- opening the app from the Hub (SSO);
+- the session expiring after a direct visit → a Pi sign-in again, in the app;
+- the session expiring after a Hub entry → back to the Hub, and back to the app;
+- the visit counted on a direct open **and** on a sign-in again after an expiry;
+- no sign-in loop; the one-attempt-per-10-minutes guard works;
+- no refresh token stored in an app (bar the temporary exceptions, §2 B 4);
+- **No Silent Failure:** a page whose essential data failed to load never shows an empty or «loaded» state.
+  It shows a clear error with an action: «try again» for a temporary failure; «sign in» (or back to the Hub)
+  for an ended session.
+
+**Not decided by this choice:**
+- Commerce #101 stays open. It is not closed, and its route is not removed, until its callers are reviewed.
+- Each removal in §2 B 1 – 2 keeps its two conditions, (a) and (b).
+- **C5's helpers have no caller today.** That covers `refreshAccessToken()` / `fetchWithAuth()` in the template,
+  the 20 fleet apps, the Hub, Commerce, Assets and Ecommerce, and no app imports tec-auth's copy
+  (session-69 §65, with the commits searched). C5 was preventive, so removing those helpers breaks no current
+  path. That is still checked again at the time of removal.
+- **Commerce's page design** (it fails silently after a refused refresh today) is the next document, written
+  under this decision.
+
+## 3a. Recommendation (Claude) — kept as written before the decision
 
 **Option B as the direction — not yet a decision**, with Commerce, Assets and Ecommerce as
 temporary exceptions, each proven before it is kept (§2, Option B, 4). Reasons:
