@@ -6,7 +6,7 @@
 > They are written without it here only because this KB reads a C, a hyphen and a number as a
 > C-doc reference. They are not KB C-docs; nothing was renamed in the design.
 
-**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.2** (13 Dec 2026). Rev. 3.2: the expected result of each visit count, per case, from the code — a Hub entry counts neither. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
+**Status: [Draft] — the owner chose Option B as the direction on 13 Dec 2026 (§3); nothing is built, and this document is not approved by that choice. Rev. 3.3** (13 Dec 2026). Rev. 3.3: rev. 3.2's «a Hub entry counts neither» was wrong, and the owner caught it. The Hub opens apps standalone, with no referrer — the apps grid, Founding 100, the campaign and the Quest — so those visits count. Only an entry that carries the Hub as referrer does not. Rev. 3.2: the expected result of each visit count, per case, from the code. Rev. 3.1: the reviewer's notes on rev. 3 — Ecommerce marked unproven; the two visit counts separated; C5's claim narrowed to the scope searched. Rev. 3: the owner's decision and requirements (§3); the direct-visit path in Option B; facts brought to 13 Dec (C5's helpers have no caller; the Hub's #334 in production from 13 Dec). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
 (tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
 any app changes before the owner decides. Truth state of every fact below: [Code Verified]
 on `main` of each repo, 13 Dec 2026, unless marked otherwise. Nothing here is Runtime
@@ -95,13 +95,15 @@ What it needs:
 ### Option B — the app session lasts the access token; the Hub stays the only renewer
 
 No refresh token in the apps (bar the three temporary exceptions, item 4). When the session cookies expire — 24 hours after the sign-in, or earlier if the access token's production lifetime is shorter — the person signs in again, by the way they came:
-- **opened from its own link:** the app signs itself in again with Pi (`self-sign-in` → its own `pi-login` →
+- **opened from its own link, or from the Hub standalone** (the grid, Founding 100, the campaign, the Quest: a
+  new tab with no referrer — §3): the app signs itself in again with Pi (`self-sign-in` → its own `pi-login` →
   its own `sso-callback`; C-123 §3). No trip to the Hub. The template guards it to one attempt per tab in 10
   minutes, so a refused cookie cannot loop. [Code Verified: the template and the 20 fleet apps carry
   `src/lib/pi/self-sign-in.ts`; Commerce and Assets carry it too. Ecommerce has its own Pi sign-in but no
   automatic one — to be checked.]
-- **opened from the Hub:** back to the Hub (the handoff needs no Pi prompt when the Hub's own session is
-  alive — the Hub renews itself, #334).
+- **entered with the Hub as referrer** (sent to the Hub and back in the same tab — the tab is Hub-owned): back to
+  the Hub. The handoff needs no Pi prompt when the Hub's own session is alive, since the Hub renews itself
+  (#334). Such a visit is not counted for the app (§3).
 
 What it needs:
 1. **Remove the refresh path from the apps**, so nothing pretends to renew: the template's
@@ -113,9 +115,10 @@ What it needs:
    (b) the expiry journey below passes.
 2. **Self sign-in stops passing `refreshToken`** into the one-time token (the template's
    `pi-login`), since nothing stores it.
-3. **The expiry journey, proven — not assumed from the code.** For an app opened from its own link: when
-   the session expires, the app signs itself in again with Pi, once, and the person stays in the app. For an
-   app opened from the Hub: the person goes from the app to the Hub and back to the app, signed in, once.
+3. **The expiry journey, proven — not assumed from the code.** For an app opened from its own link or from the Hub
+   standalone: when the session expires, the app signs itself in again with Pi, once, and the person stays in
+   the app. For an app entered with the Hub as referrer: the person goes from the app to the Hub and back to the
+   app, signed in, once.
    Tested as a journey, for each way it can end:
    - the Hub's session is alive → back in the app, signed in, no Pi prompt;
    - the Hub's session is gone → one Pi sign-in, then back in the app;
@@ -166,29 +169,41 @@ PR, reviewed, merged only on the owner's word.
 **Acceptance tests** (the reviewer's list). They run in Pi Browser, and they must pass before a change is
 counted as delivered:
 - opening the app directly, and signing in;
-- opening the app from the Hub (SSO);
-- the session expiring after a direct visit → a Pi sign-in again, in the app;
-- the session expiring after a Hub entry → back to the Hub, and back to the app;
+- opening the app from the Hub: the grid, Founding 100, the campaign, the Quest (standalone, signed in by the
+  one-time link);
+- the session expiring after a direct visit, or a standalone visit from the Hub → a Pi sign-in again, in the
+  app;
+- the session expiring after a Hub-referrer entry → back to the Hub, and back to the app;
 - **Pi's count, and the platform's count, checked separately,** against these expected results. Each one is what
   the code does today, on the template's `main` `92808e4`, in Pi Browser. [Code Verified: `PiWarmup.tsx`,
   `pi-session.ts`, `counted-once.ts`, `ArrivalReport.tsx`.]
 
+  **How an app is entered from the Hub.** The Hub opens an app that has its own domain **standalone**: in a new
+  tab, with `rel="noopener noreferrer"`, and with a one-time sign-in link to the app's own `sso-callback`
+  (C-123 §12). This holds for the apps grid (`HubAppsGrid.tsx`, `Launch`), for Founding 100 (`PioneersClient.tsx`),
+  and for the campaign and the Quest (`PickMissions.tsx`, `campaign/page.tsx`). [Code Verified: Tec-App `main`
+  `88cc3a7`.] With no Hub referrer, the app does not mark the tab Hub-owned. It signs in with Pi itself, and the
+  visit is the app's. A **Hub-referrer entry** is different: the app reaches the Hub (for example, to sign in
+  through it) and comes back in the same tab. That tab is marked Hub-owned (`sso-callback`, `layout.tsx`;
+  ADR-007).
+
   | Case | Pi's count (a Pi sign-in in this app) | The platform's count (`ArrivalReport`) |
   |---|---|---|
-  | **Direct open, first today** (or the person not yet named) | **Yes.** The warm-up runs `Pi.authenticate`, and the day is remembered | **Yes**, after that sign-in |
-  | **Direct open, already counted today** on this device | **No new sign-in.** The handshake is skipped (`wasCounted`) | **Yes.** `announceCountedVisit()` reports it without a handshake |
-  | **Hub entry (SSO)** | **No.** A Hub-owned Pi session is never authenticated in (`__TEC_PI_FOREIGN_SESSION`; ADR-007) | **No.** It reports only after a Pi sign-in in this app (F3, #47). Only a later Pi action here, such as a payment tap, would count |
-  | **Sign-in again after an expiry, direct visit** | **Yes.** The person can no longer be named from the expired session, so the visitor is signed in again | **Yes**, unless one was already sent from this tab in the last 10 minutes |
-  | **Sign-in again after an expiry, Hub entry** | **No.** As for a Hub entry | **No.** As for a Hub entry |
+  | **Direct open** (its own link), first today, or the person not yet named | **Yes.** The warm-up runs `Pi.authenticate`, and the day is remembered | **Yes**, after that sign-in |
+  | **Opened from the Hub, standalone** (the grid, Founding 100, the campaign, the Quest), first today | **Yes**, as a direct open | **Yes** |
+  | **Either of the above, already counted today** on this device | **No new sign-in.** The handshake is skipped (`wasCounted`) | **Yes.** `announceCountedVisit()` reports it without a handshake |
+  | **Hub-referrer entry** (the app sent to the Hub and back, same tab) | **No.** A Hub-owned Pi session is never authenticated in (ADR-007) | **No.** It reports only after a Pi sign-in in this app (F3, #47) |
+  | **Sign-in again after an expiry**, when the app signs itself in (`self-sign-in`) | **Yes.** The person can no longer be named from the expired session | **Yes**, unless one was already sent from this tab in the last 10 minutes |
+  | **Sign-in again after an expiry**, when the app sends the person to the Hub and back | **No**, as for a Hub-referrer entry | **No** |
 
   **No double count:** at most one arrival per tab per 10 minutes, which the backend upserts; and at most one
   remembered Pi sign-in per device per day once the person is named. Whether Pi counts a second handshake of the
   same person on the same day is Pi's rule, and it is not visible from the code.
 
-  **For the owner.** Requirement 3, «the visit is counted», holds today for a **direct** visit. **A visit that
-  enters from the Hub is not counted by either count.** That is by design (ADR-007; F3, #47): Pi itself does
-  not count it. If Hub entries must count too, that is a separate decision, against ADR-007, and it is not part
-  of Option B;
+  **What follows for Option B.** Requirement 3 holds for every way the Hub opens an app today. A visit is lost
+  only when an app sends the person to the Hub and back in the same tab. So when a session expires in an app
+  that was opened standalone, the app should sign itself in again with Pi (`self-sign-in`), not send the person
+  to the Hub: that is the path that keeps the visit counted;
 - no sign-in loop; the one-attempt-per-10-minutes guard works;
 - no refresh token stored in an app (bar the temporary exceptions, §2 B 4);
 - **Ecommerce, unproven.** It has its own Pi sign-in, but no automatic `self-sign-in`. It does not pass the
