@@ -1,10 +1,10 @@
 # How should an app's session be renewed? — a decision for the owner (C-123)
 
-> **Names.** C1, C3, C5 and C6 below are the refresh rotation design's changes, which the
-> design itself writes **C-1, C-3, C-5, C-6** (`tec-auth-service/docs/REFRESH_ROTATION_DESIGN.md`
-> §5.3 — search there with the hyphen). They are written without it here only because this
-> KB reads any `C-<number>` as a C-doc reference. They are not KB C-docs; nothing was renamed
-> in the design.
+> **Names.** C1, C3, C5 and C6 below are the refresh rotation design's changes. The design
+> itself writes each **with a hyphen between the C and the number**
+> (`tec-auth-service/docs/REFRESH_ROTATION_DESIGN.md` §5.3 — search there with the hyphen).
+> They are written without it here only because this KB reads a C, a hyphen and a number as a
+> C-doc reference. They are not KB C-docs; nothing was renamed in the design.
 
 **Status: [Draft] — for decision. Rev. 2** (13 Dec 2026). Rev. 1: the reviewer's four notes applied, and a correction — Life does NOT store a refresh token (rev. 0 said it did). Rev. 2: three exceptions, not four, in Option B's cost; Option B's security stated with the exceptions; «24 hours» tied to the session cookies, not to the token's production lifetime. Written 13 Dec 2026, from the refresh rotation work
 (tec-core-backend `REFRESH_ROTATION_DESIGN.md`, C5 pilot, Tec-Commerce #101). Nothing in
