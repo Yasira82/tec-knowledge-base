@@ -64,7 +64,7 @@ set by the platform.
 | `GROQ_MODEL` | ✓ | — |
 | `INTERNAL_SECRET` | ✓ | all 23 |
 | `JWT_SECRET` | ✓ | all 23 |
-| `LOG_LEVEL` | — | 20 — not Assets, Commerce, Ecommerce |
+| `LOG_LEVEL` | — | all 23 |
 | `NEXT_PUBLIC_APP_EMOJI` | — | 18 — not Assets, Commerce, Connection, Ecommerce, Life |
 | `NEXT_PUBLIC_APP_NAME` | — | 19 — not Assets, Commerce, Connection, Ecommerce |
 | `NEXT_PUBLIC_APP_URL` | ✓ | 21 — not Assets, Commerce |
@@ -181,6 +181,8 @@ Railway sets `PORT` per service.
 | `LIFE_CHECKIN_ENABLED` | life |
 | `LIFE_CHECKIN_SWEEP_MS` | life |
 | `LIFE_CONVERSATION_KEY` | life |
+| `LIFE_CONVERSATION_KEY_PREVIOUS` | life |
+| `LIFE_DAILY_TOKEN_CAP` | ai |
 | `LIFE_DELETION_LEDGER` | life |
 | `LIFE_EVAL_BASELINE` | ai |
 | `LIFE_EVAL_DELAY_MS` | ai |
@@ -191,12 +193,22 @@ Railway sets `PORT` per service.
 | `LIFE_EVAL_ONLY` | ai |
 | `LIFE_EVAL_REPEAT` | ai |
 | `LIFE_EVAL_RETRY_PAUSE_MS` | ai |
+| `LIFE_GEMINI_API_KEY` | ai |
+| `LIFE_GEMINI_PAID_TIER` | ai |
 | `LIFE_SEARCH_PER_DAY` | ai |
 | `LIFE_SEARCH_PER_PERSON_DAY` | ai |
 | `LIFE_SERVICE_URL` | api-gateway, identity |
+| `LIFE_SIM_BASELINE` | ai |
+| `LIFE_SIM_DELAY_MS` | ai |
+| `LIFE_SIM_JUDGE` | ai |
+| `LIFE_SIM_JUDGE_MODEL` | ai |
+| `LIFE_SIM_ONLY` | ai |
+| `LIFE_SIM_TURNS` | ai |
+| `LIFE_SIM_USER_MODEL` | ai |
 | `LIFE_TALK_MAX_RETRIES` | ai |
 | `LIFE_TALK_MODEL` | ai |
 | `LIFE_TALK_MODELS_EXTRA` | ai |
+| `LIFE_TALK_PROVIDER` | ai |
 | `LIFE_TALK_REASONING` | ai |
 | `LIFE_TALK_RESTATE` | ai |
 | `LIFE_TALK_TIMEOUT_MS` | ai |
@@ -278,7 +290,7 @@ Railway sets `PORT` per service.
 | `RECONCILE_APPROVED_THRESHOLD_MS` | payment |
 | `RECONCILE_CREATED_THRESHOLD_MS` | payment |
 | `RECONCILE_CRON` | payment |
-| `REDIS_URL` | 18 — not ai, storage |
+| `REDIS_URL` | 19 — not storage |
 | `SCORING_INTERVAL_MS` | analytics |
 | `SEARCH_SERVICE_URL` | api-gateway |
 | `SEED_DEMO_DATA` | search |

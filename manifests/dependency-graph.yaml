@@ -7,7 +7,7 @@
 # v3.6.2: depends_on is DAG-guaranteed (only refs to HIGHER-authority docs).
 # This eliminates ALL V1_AUTHORITY_INVERSION and V6_CYCLE_DETECTED violations.
 #
-# Generated: 2026-11-12T17:48:59.124152
+# Generated: 2026-12-14T08:16:11.471406
 
 documents:
 
@@ -176,7 +176,7 @@ documents:
     governance_state: "governance-approved"
     verification_state: "code-verified"
     authority_scope: "platform"
-    depends_on: []
+    depends_on: ["C-47"]
     informs: []
 
   - id: "C-132"
@@ -1441,7 +1441,7 @@ adrs:
 # STATISTICS
 # =============================================================================
 # Total documents: 116
-# Total cross-references (depends_on): 126
+# Total cross-references (depends_on): 127
 #
 # Tier distribution:
 #   tier-1-constitutional-runtime: 62
