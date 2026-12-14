@@ -4,7 +4,8 @@
 > **Truth State:** `[Current State]`
 > **Governance State:** `[Governance Approved]`
 > **Verification:** `[Code Verified]`
-> Last verified against code: 2026-09-24 (tec-app `main`, Tec-Zone `main`, tec-auth 1.2.0).
+> Last verified against code: 2026-11-30 (tec-app `main` 3aeabd8, Tec-Zone `main` f662c4c,
+> tec-template-base `main` 27ef05a, tec-core-backend `main` 447138e, tec-auth 1.2.0 1723a85).
 > **Law:** the cookie attributes and the login/landing mechanics are governed by **C-123**
 > (Runtime Verified). Where this document and C-123 differ, C-123 wins.
 
@@ -36,9 +37,12 @@ The session is four cookies (C-123 §2 — LOCKED):
 | `tec_csrf` | false | 24h |
 
 All four: `Secure; SameSite=None; Partitioned; Path=/` — never `lax` (C-123 LAW 3).
-A refresh re-issues `tec_access_token` **together with** `tec_user` and `tec_csrf`
-(values copied, never invented) — renewing the token alone produced a half session a day
-after sign-in (fixed fleet-wide 2026-09-24).
+A refresh re-issues `tec_access_token` **together with** `tec_user` and `tec_csrf` —
+renewing the token alone produced a half session a day after sign-in (fixed fleet-wide
+2026-09-24). The apps (template, Zone) copy both values, never invent them. **The Hub
+differs:** its refresh issues a **new** random `tec_csrf`, and copies `tec_user` except for
+one field — after auth-service moves a session from a duplicate account to the Pioneer's
+oldest one (tec-core-backend #395/#396), the cookie carries that account's `id`.
 
 ---
 
@@ -84,13 +88,23 @@ cookies are absent.
 
 ---
 
-## 4. PAGE GUARD — a session is BOTH cookies
+## 4. SESSION CHECK — a session is BOTH cookies
 
-`middleware.ts` admits a protected page only with **`tec_access_token` AND `tec_user`**
-— the same definition `/api/auth/me` uses. A half session (either one missing) goes to
-the landing / SSO, never into the page. `/api/auth/me` answers `401` with a `reason`:
-`no_token` · `no_user` · `bad_user` (never token data); Settings shows that word when it
-says "Not signed in".
+**The apps have no page guard in `middleware.ts`, on purpose** (template and Zone since
+2026-09-26 — C-123 §7, §9, §11). A guard sent a session-less visit away — to `/`, then into
+the Hub's SSO — and a visit opened standalone with Pi bound to the app never came back.
+Instead:
+- `/app` shows the door, `SignInGate`, before any screen when there is no session
+  (C-123 §10); a visit from the Hub goes straight through;
+- every BFF route re-checks the session server-side (P6).
+
+A session is **`tec_access_token` AND `tec_user`**, as `/api/auth/me` defines it. In the apps
+it answers `401` with a `reason`: `no_token` · `no_user` · `bad_user` (never token data), and
+Settings shows that word when it says "Not signed in".
+
+**The Hub** keeps a page guard in `middleware.ts`: a protected route without
+`tec_access_token` is redirected to `/?redirect=<path>` (it checks the token only). Its
+`/api/auth/me` answers `401` without a `reason`.
 
 ---
 
@@ -115,7 +129,7 @@ Exports the client helpers every app uses — `usePiAuth`, `ssoRedirect` / `buil
 `createAuthMiddleware` under `@yasser172/tec-auth/middleware`.
 
 **No app currently uses `createAuthMiddleware`.** Each app carries its own `middleware.ts`
-from `tec-template-base` (page guard §4 + CSRF §7). Change the guard there, per app, or
+from `tec-template-base` (CSRF §7; no page guard — §4). Change the guard there, per app, or
 move the fleet onto the package in one coordinated change — not half of each.
 
 ---
@@ -138,10 +152,14 @@ Otherwise → 403.
 ## 10. REDIS BLACKLIST
 
 ```typescript
-blacklist.set(oldRefreshToken, 'used', { EX: 7 * 24 * 60 * 60 });
+// auth.service.ts — a used refresh token is refused, then blacklisted for the rest of its life
+if (await redis.get(`blacklist:${refreshToken}`)) throw new UnauthorizedException('Refresh token already used');
+const ttl = payload.exp - Math.floor(Date.now() / 1000);
+if (ttl > 0) await redis.setex(`blacklist:${refreshToken}`, ttl, '1');
 
-// Startup guard
-if (!process.env.REDIS_URL && process.env.NODE_ENV === 'production') {
-  throw new Error('REDIS_URL required for token rotation');
-}
+// main.ts — startup guard, UNCONDITIONAL (not production-only; C-47 §12)
+if (!process.env.REDIS_URL) { logger.fatal('FATAL: REDIS_URL must be configured …'); process.exit(1); }
 ```
+
+Access tokens are blacklisted on logout the same way (`blacklist:<token>`), and the auth
+middleware refuses a blacklisted token.
