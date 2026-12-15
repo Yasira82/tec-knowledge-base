@@ -210,7 +210,20 @@
 | 4.1 | six-app round | `sdk2-six-app-compat/patches/hub/0001-refactor-pi-remove-dead-getPaymentStatus-SDK-2.0.0-d.patch` | 12120 | 704d8be66417 |
 | 4.1 | six-app round | `sdk2-six-app-compat/patches/hub/0002-fix-pi-report-resolveIncomplete-result.action-SDK-re.patch` | 1456 | 5ed9d77028c2 |
 | 4.1 | six-app round | `sdk2-six-app-compat/patches/template/0001-fix-pi-report-resolveIncomplete-result.action-SDK-re.patch` | 1387 | 296b5c75521d |
-| D-SDK-AH / 4.2 | async_hooks review + F1-F4 | `sdk-async-hooks-arch-review/REVIEW.md` | 7160 | f5d5d461f663 |
+| 3.7 / D-SDK-AH / 4.2 | async_hooks review + F1-F4 | `sdk-async-hooks-arch-review/REVIEW.md` | 7160 | f5d5d461f663 |
+
+## Evidence outside pr589 (added 15 Dec after the Final Recovery Audit)
+
+Copies of the mutation runs kept in the recovery folder. The 207 rows above are unchanged.
+
+| Round | Work item | File | Bytes | sha256[:12] |
+|---|---|---|---|---|
+| 1.12 / 1.13 | mutation harness | `recovery-ledger/mutation/mutate.py` | 3810 | b36223523154 |
+| 1.12 | mutation run (trial f6deb96) | `recovery-ledger/mutation/results.txt` | 639 | 10c17d642d08 |
+| 1.12 | mutation run, real PostgreSQL | `recovery-ledger/mutation/results-pg.txt` | 441 | 89826dd28327 |
+| 1.12 | mutation run, final | `recovery-ledger/mutation/results-final.txt` | 841 | 61535cd13c63 |
+| 1.13 | mutation run (r2 dec08fe) | `recovery-ledger/mutation/results-r2.txt` | 955 | d4886aaa07a2 |
+| 1.13 | mutation run (r2, re-run) | `recovery-ledger/mutation/results-r2b.txt` | 284 | 145cc1b77259 |
 
 ## Commits ↔ rounds
 

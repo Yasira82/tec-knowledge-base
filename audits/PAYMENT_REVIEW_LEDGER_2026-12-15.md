@@ -5,6 +5,8 @@ Truth state: PR and commit facts [Code Verified] on GitHub and on the restored g
 
 **Rule.** A local result is not approved because it passed. An item counts as recorded only when its evidence is in a reviewed PR or here.
 
+**Recovery audit.** `PAYMENT_REVIEW_RECOVERY_AUDIT_2026-12-15.md` (15 Dec) verifies this record.
+
 **Where the evidence is.** Reports, diffs and test logs (207 files) stay in the private review record, not in this public KB. `PAYMENT_REVIEW_EVIDENCE_INDEX_2026-12-15.md` lists each file with its round and sha256. Local commits are kept as five verified git bundles (section 2).
 
 **Security findings.** Findings that are still open in production are listed in section 7 by id, area and severity only. Their details are held privately until the fix is merged.
