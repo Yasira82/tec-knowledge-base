@@ -3295,7 +3295,14 @@ they were.
   counts names, adds the verdict `DB_HAS_MIGRATIONS_TARGET_LACKS` (the start script still starts; the verdict stops
   for a person), marks every NULL-name row `REFUSES_START`, and first reports whether the migrations table exists.
   Re-run on the same cases and on v3's earlier ones, each verdict matched what the start script did. v3 is kept.
-- **Status:** v3.1 waits on the reviewer. Not run on any production database.
+- **v3.2** (17 Dec, after the reviewer's 16:29Z «Changes Required» on E7 only): v3.1 assumed a database with no
+  migrations table had never been migrated, and its queries failed there. v3.2 adds a first part that never reads that
+  table. Its verdict `NO_MIGRATIONS_TABLE` is never a safe-to-run verdict: it stops for a person to check the schema and
+  decide the baseline (an owner step) before the first start; the v3.1 queries run only when the table exists. On real
+  PostgreSQL 16 the start script refused a non-empty database without the table (Prisma P3005), but applied every
+  migration where the data sat in another schema, or where the table existed only in another schema; v3.2 stopped in
+  every such case. The start script was not changed. v3 and v3.1 are kept.
+- **Status:** v3.2 waits on the reviewer. Not run on any production database.
 
 ### 66.5 F-MIGRATE-ROLLEDBACK — **open production finding**
 
@@ -3350,7 +3357,7 @@ R6 is an **open Mainnet gate** (the R6 finding's mechanism: private).
 ### 66.9 Conditions before Railway, production and Mainnet
 
 Release of A1 (F-MIGRATE-ROLLEDBACK) — each an owner step or an owner approval:
-1. precheck v3.1 reviewed (§66.4);
+1. precheck v3.2 reviewed (§66.4);
 2. Railway PostgreSQL + PgBouncer test in a separate environment;
 3. the precheck on the 16 service databases, run by the owner, SELECT only, the verdict recorded per database;
 4. `/health` confirmed per service; Railway watch paths settled;
@@ -3365,7 +3372,7 @@ until the real recovery tests and the Pi repeated-operations question are closed
 | Item | Owner of the decision | State |
 |---|---|---|
 | A1 push + PR, then merge, then deploy | owner | waits on §66.9 |
-| precheck v3.1 | reviewer | waiting |
+| precheck v3.2 | reviewer | waiting |
 | Railway + PgBouncer test environment | owner | not started |
 | the 16-database precheck | owner (runs it) | not run |
 | second backup of the bundles outside the project folder | owner | open |
