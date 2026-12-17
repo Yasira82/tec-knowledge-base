@@ -3418,7 +3418,7 @@ until the real recovery tests and the Pi repeated-operations question are closed
 | D6 — the production connection path | owner (the hostname) | open |
 | Prisma COMMIT finding | owner (on the reviewer's recommendation, 15 Dec) | open; risk accepted with conditions: no deferred constraints on payment tables, a COMMIT connection-loss test before Mainnet, no Prisma upgrade |
 | F-R7-2, Low (Claude's rating) | separate PR | open |
-| KB #326 and this section | reviewer, then owner | Draft |
+| KB #326, and this section (KB #327) | reviewer, then owner | both Draft; merge not approved |
 
 ### 66.11 Decisions completed
 
@@ -3426,9 +3426,10 @@ until the real recovery tests and the Pi repeated-operations question are closed
 |---|---|---|
 | precheck v3.2.1 — engineering review | reviewer | accepted with documentation conditions (17 Dec 16:41Z) |
 | precheck v3.2.1 — documentation review | reviewer | completed (17 Dec 16:50Z) |
-| KB documentation package — Draft PR | reviewer, then owner | approved for Draft PR (17 Dec 16:58Z); push and Draft PR approved by the owner (17 Dec 17:03Z); merge not approved |
+| KB documentation package — Draft PR | reviewer, then owner | approved for Draft PR (17 Dec 16:58Z); push and Draft PR approved by the owner (17 Dec 17:03Z) — KB #327; the reviewer's corrections pushed on the owner's approval (17 Dec 17:44Z); merge not approved |
 
 Running the precheck on production databases stays open and is the owner's (§66.9 item 3, §66.10).
 
 **Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written; no
-push. This section was written locally and is proposed as its own PR.
+push to `main`; no production change. This section is published in the Draft PR #327 (tec-knowledge-base), pushed
+on the owner's approval; its merge and any deployment are not approved.
