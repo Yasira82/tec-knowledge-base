@@ -3190,7 +3190,7 @@ change is recorded as Runtime Verified. It is still open.
 
 **Not changed by Claude:** no Vercel, Railway, npm or GitHub setting; no push other than PR branches.
 
-## 66. 14 – 17 Dec, after §65 — the payment review track: F-MIGRATE-ROLLEDBACK's engineering review accepted, its integration test with #592 + #593 on real PostgreSQL, the naming policy, precheck v3; R6-1 accepted in design; the Mainnet gate stays open
+## 66. 14 – 17 Dec, after §65 — the payment review track: F-MIGRATE-ROLLEDBACK's engineering review accepted, its integration test with #592 + #593 on real PostgreSQL, the naming policy, precheck v3 – v3.2; R6-1 accepted in design; the Mainnet gate stays open
 
 > Truth State: **[Current State]** for what is on GitHub (Draft PRs, `main`) · **[Planned State]** for everything
 > marked local, proposed or open. Verification: **[Code Verified]** — every result below is a **local** run
@@ -3270,7 +3270,7 @@ The reviewer, 17 Dec 16:14Z: documented as a proposal until a decision approves 
 - A folder without `migration.sql` also makes the start refuse (found by precheck v3's run 1, §66.4).
 - Also proposed: an applied migration is never renamed.
 
-### 66.4 The pre-deploy precheck: v2's problem, v3
+### 66.4 The pre-deploy precheck: v2's problem, v3 – v3.2
 
 All three versions are SELECT only and are run **only by the owner, only with his approval**. v1 and v2 are kept as
 they were.
@@ -3291,18 +3291,38 @@ they were.
   cases on scratch databases showed v3 could. It counted rows, not migrations (one name rolled back twice read as 2
   re-runs); a database holding an applied migration the target does not have (an older or diverged image) still read
   `NO_CHANGE_ON_START`; any row with a missing (NULL) migration name — Prisma's table forbids it — makes Prisma's own status
-  check fail, so the start is refused, while v3 called such a row «no effect»; a database never migrated gave an SQL error, not a verdict. v3.1
+  check fail, so the start is refused, while v3 called such a row «no effect»; a database with no migrations table gave an SQL error, not a verdict. v3.1
   counts names, adds the verdict `DB_HAS_MIGRATIONS_TARGET_LACKS` (the start script still starts; the verdict stops
-  for a person), marks every NULL-name row `REFUSES_START`, and first reports whether the migrations table exists.
+  for a person), marks every NULL-name row `REFUSES_START`, and first reports whether the migrations table exists (its reading of a missing table was wrong; corrected in v3.2).
   Re-run on the same cases and on v3's earlier ones, each verdict matched what the start script did. v3 is kept.
-- **v3.2** (17 Dec, after the reviewer's 16:29Z «Changes Required» on E7 only): v3.1 assumed a database with no
-  migrations table had never been migrated, and its queries failed there. v3.2 adds a first part that never reads that
-  table. Its verdict `NO_MIGRATIONS_TABLE` is never a safe-to-run verdict: it stops for a person to check the schema and
-  decide the baseline (an owner step) before the first start; the v3.1 queries run only when the table exists. On real
-  PostgreSQL 16 the start script refused a non-empty database without the table (Prisma P3005), but applied every
-  migration where the data sat in another schema, or where the table existed only in another schema; v3.2 stopped in
-  every such case. The start script was not changed. v3 and v3.1 are kept.
-- **Status:** v3.2 waits on the reviewer. Not run on any production database.
+- **v3.2** (17 Dec, after the reviewer's 16:29Z «Changes Required» on case E7 only). **Why:** v3.1 assumed that a
+  database with no migrations table had never been migrated, and its queries failed there. A missing table does not
+  prove a database is empty: tables and data can sit in the same schema, in another schema, or the table itself in
+  another schema.
+- **Part A and Part B.** Part A runs first, never reads the migrations table, and so runs on any database. Its verdict
+  is one of two. `NO_MIGRATIONS_TABLE` is a mandatory STOP, never a safe-to-run verdict and never read as «the
+  database is empty». `MIGRATIONS_TABLE_PRESENT` allows Part B, which is the v3.1 queries and runs only then. Part A
+  never outputs a verdict like «database empty»; its counts are facts for a person.
+- **The limits of `reltuples`.** Part A's «tables not known to be empty» uses PostgreSQL's planner estimate
+  (`reltuples <> 0`). It is a hint, not proof either way: `-1` means never analysed, and even `0` does not prove a table
+  is empty. The person counts rows exactly before deciding.
+- **Before a baseline — the owner's decision only.** On `NO_MIGRATIONS_TABLE` a person checks by hand: target tables
+  already present, data in other schemas (never ignored), exact row counts. The owner then decides: the database is
+  confirmed empty; or the existing objects are matched to the target and recorded as applied
+  (`prisma migrate resolve --applied`); or the database is not this service's.
+- **Results, PostgreSQL 16, scratch databases (cases E7a – E7h).** Every database without the table gave
+  `NO_MIGRATIONS_TABLE`: empty (a); an unrelated table with rows (b); target tables already present with rows (c,
+  listed); data only in another schema (d); the migrations table only in another schema (e); the payment target with
+  `payments` present (g). Databases with the table gave `MIGRATIONS_TABLE_PRESENT` (f, h), and Part B matched v3.1.
+  What the start script did on the same databases: it refused a non-empty schema without the table (Prisma P3005)
+  and changed nothing (b, c); it applied every migration on an empty one (a), and also where the data or the table
+  sat in another schema (d, e) — which is why the verdict must stay STOP. Part A also ran inside a READ ONLY
+  transaction (exit 0). The first run is kept; it used `reltuples > 0`, which misread a never-analysed table holding
+  rows, and was replaced by `<> 0` in the second run.
+- **Kept and unchanged:** v3 and v3.1 and their runs (history); the start script (`migrate.cjs` at `c42973c`) — no
+  new defect in it is claimed. The 681 unit and 82 real-PostgreSQL tests were not rerun (no application code changed).
+- **Status:** reviewer, 17 Dec 16:41Z: **engineering review accepted with documentation conditions** (this
+  paragraph). Not run on any production database. A passing local run is not approval to push, merge or deploy.
 
 ### 66.5 F-MIGRATE-ROLLEDBACK — **open production finding**
 
@@ -3357,7 +3377,7 @@ R6 is an **open Mainnet gate** (the R6 finding's mechanism: private).
 ### 66.9 Conditions before Railway, production and Mainnet
 
 Release of A1 (F-MIGRATE-ROLLEDBACK) — each an owner step or an owner approval:
-1. precheck v3.2 reviewed (§66.4);
+1. precheck v3.2 — engineering accepted with documentation conditions (17 Dec 16:41Z); final consistency review (§66.4);
 2. Railway PostgreSQL + PgBouncer test in a separate environment;
 3. the precheck on the 16 service databases, run by the owner, SELECT only, the verdict recorded per database;
 4. `/health` confirmed per service; Railway watch paths settled;
@@ -3372,7 +3392,7 @@ until the real recovery tests and the Pi repeated-operations question are closed
 | Item | Owner of the decision | State |
 |---|---|---|
 | A1 push + PR, then merge, then deploy | owner | waits on §66.9 |
-| precheck v3.2 | reviewer | waiting |
+| precheck v3.2 | reviewer | engineering accepted with documentation conditions (17 Dec 16:41Z); final consistency review waiting |
 | Railway + PgBouncer test environment | owner | not started |
 | the 16-database precheck | owner (runs it) | not run |
 | second backup of the bundles outside the project folder | owner | open |
