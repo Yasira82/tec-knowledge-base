@@ -3189,3 +3189,181 @@ change is recorded as Runtime Verified. It is still open.
   within 48 hours. No old token or secret is deleted before all four have published.
 
 **Not changed by Claude:** no Vercel, Railway, npm or GitHub setting; no push other than PR branches.
+
+## 66. 14 – 17 Dec, after §65 — the payment review track: F-MIGRATE-ROLLEDBACK's engineering review accepted, its integration test with #592 + #593 on real PostgreSQL, the naming policy, precheck v3; R6-1 accepted in design; the Mainnet gate stays open
+
+> Truth State: **[Current State]** for what is on GitHub (Draft PRs, `main`) · **[Planned State]** for everything
+> marked local, proposed or open. Verification: **[Code Verified]** — every result below is a **local** run
+> (PostgreSQL 16 on the build machine, scratch databases only); GitHub Actions does not start for this account.
+> **Nothing in this section is deployed.** No production database was read or written by Claude. No Railway setting
+> changed. A passing test here is not a deploy approval, and an engineering acceptance is not an operational one.
+>
+> **Public-repository rule (owner, 15 Dec, KB #326 «من غير التفاصيل»):** an open production finding is listed here
+> by id, severity and status only. Its mechanism, diffs, probes and full reports stay in the owner's private evidence
+> pack (the recovery ledger and its verified bundles). Where this section says «private», the detail exists and is
+> held there.
+>
+> Roles (governance): Claude implements and prepares evidence · GPT reviews (in conversation, passed on by the owner)
+> · the owner approves every push, PR, merge and deployment.
+
+### Where things stand on GitHub (17 Dec)
+
+| Item | State | Head |
+|---|---|---|
+| tec-core-backend `main` | unchanged since #589 / #590 | `fa748be` |
+| #592 Payment State Integrity (PSI) | Draft | `88ac7ee` |
+| #593 D8 unknown-flags alerts (stacked on #592) | Draft | `b6ecf79` |
+| #591 owner checks | Draft | `4596d4d` |
+| #336 | Draft | — |
+| branch `claude/psi-d8-sentry-test` (test harness, must never merge) | no PR | `331834a` |
+| KB #326 (payment review ledger, 14 – 15 Dec) | Draft | `b9bca20` |
+
+Local only, never pushed: F-MIGRATE-ROLLEDBACK `8b499ca` → `af276c9` → `c42973c` (branch
+`local/f-migrate-rolledback-r1e`); R6-1 `aba02ea` → `b1c9e0a` (`local/r6-1-created-xid`); the R6-1 trigger draft
+(uncommitted, preserved as snapshot refs); the integration snapshot `43e5961` (below). Every local ref is in a
+verified git bundle; the recovery protection was **approved by the reviewer on 16 Dec 11:03Z** (22 bundles, 47
+heads, 43 local refs, 0 unprotected).
+
+### 66.1 Integration: `c42973c` + #592 + #593 on real PostgreSQL
+
+Asked by the reviewer on 16 Dec 11:10Z as the condition before any merge of A1 (F-MIGRATE-ROLLEDBACK). Run 16 Dec
+11:12 – 11:22Z.
+
+| Case | What | Result |
+|---|---|---|
+| I1 | fresh database | PASS — 8 payment migrations applied in folder order, status up to date, no drift |
+| I2 | second start | PASS — no deploy, record unchanged |
+| I3 | database left by `main` (5 migrations) | PASS — the three PSI/D8 migrations applied in order, the new CHECK validated, no drift |
+| I4 | database left by #592 (7) | PASS — only the D8 migration applied |
+| I5a | a migration blocked by a lock, short lock timeout | PASS — start refused, nothing after it applied |
+| I5b | lock gone, the failed row unresolved | PASS — refused before deploy, record untouched |
+| I5c | after `prisma migrate resolve --rolled-back` | PASS — re-applied, the next one applied, test row kept, no drift |
+
+On the same tree: real-PostgreSQL specs **82/82**; payment unit tests **681 passed, 0 failed**; migrate tests
+**55/55**; `tsc` and build exit 0; lint 0 errors (its 3 warnings are the same on `b6ecf79`); the 17 copies of
+`scripts/migrate.cjs` identical. **Failed runs kept, not deleted:** run 1 (6/7 — a counting bug in the test harness,
+fixed in run 2) and run 3 (an extra case Prisma itself refuses with P3012 — not reachable, removed). Run 4: 7/7.
+
+**Reviewer, 16 Dec 11:41Z:** the integration test closed the previous condition.
+
+### 66.2 The merge tree — no conflicts
+
+- Tree under test `d0925bd` = `git merge-tree --write-tree b6ecf79 c42973c`, byte for byte; **0 conflicts**.
+- `c42973c` shares **0 files** with #592, #593, #591, R6-1 and the other open work (checked file by file).
+- Saved as local ref `refs/preserve/int-c42973c-592-593` = `43e5961` (parents `b6ecf79`, `c42973c`), with a verified
+  bundle. Never pushed; it is evidence, not a branch to merge. `package-lock.json` unchanged.
+
+### 66.3 Migration naming policy — **[Proposal, accepted by the reviewer as a proposal]**
+
+- **Rule:** every folder `<service>/prisma/migrations/<name>/` matches `^[A-Za-z0-9_]+$` and contains `migration.sql`.
+  Shape used by every current folder: `YYYYMMDDHHMMSS_snake_case_description`.
+- **Why:** `c42973c`'s start script refuses to start a service whose migration folder name breaks the rule, so one bad
+  name would stop every instance of that service at boot. The reviewer kept that refusal and asked that a bad name
+  never reach production as a surprise.
+- **Where it is checked:** when the migration is written; in review of every PR that adds one; before every deploy, on
+  the exact commit to be deployed; in CI once GitHub Actions runs again (no workflow change now).
+- **Evidence:** a read-only check script — combined tree 65 names, 0 refused; `c42973c` 62 names, 0 refused; a negative
+  control with 2 bad names caught both (exit 1).
+- A folder without `migration.sql` also makes the start refuse (found by precheck v3's run 1, §66.4).
+- Renaming an applied migration is never allowed.
+
+### 66.4 The pre-deploy precheck: v2's problem, v3
+
+All three versions are SELECT only and are run **only by the owner, only with his approval**. v1 and v2 are kept as
+they were.
+
+- **v1** listed the rows that change what the fixed script does. **v2** (16 Dec 11:20Z) classified each row per
+  database; its own run 1 mislabelled NULL-name rows (kept), fixed in run 2.
+- **Reviewer, 11:41Z — v2 not accepted as a deploy-decision tool:** it called every rolled-back name «will re-run»,
+  but the script only re-applies names that are folders in the version being deployed. No per-database verdict is
+  final without the target version.
+- **v3** (16 Dec 11:44Z) is a generator: for one service at one target commit it writes that commit's folder names
+  into a SELECT-only query, then gives one verdict per database (`REFUSES_START` / `WILL_RERUN_ROLLED_BACK` /
+  `WILL_APPLY_NEW_ONLY` / `NO_CHANGE_ON_START`) and one class per row. It refuses unsafe or empty folders.
+- **v3 evidence (scratch databases):** on a database holding a rolled-back name that is not in the target, v2 said 2
+  would re-run, v3 said 1; the start script then applied exactly what v3 predicted. A failed row for a name outside the
+  target: v3 `REFUSES_START`, and the script refused with the same name. Runs inside a read-only transaction. The real
+  payment target (`d0925bd`) on databases migrated in §66.1: `NO_CHANGE_ON_START`.
+- **Status:** v3 waits on the reviewer. Not run on any production database.
+
+### 66.5 F-MIGRATE-ROLLEDBACK — **open production finding, Medium**
+
+- Found 16 Dec (R6 round 4). Affects the start script in all 16 services that run it, on `main` today. Mechanism:
+  private.
+- Fix built locally in three commits, each reviewed by GPT: `8b499ca` → `af276c9` → `c42973c`.
+- **Reviewer, 16 Dec 11:41Z: A1 — ENGINEERING REVIEW ACCEPTED.** No rebuild, no rerun of passing tests, no change to
+  the three commits.
+- **Release Readiness: PENDING OWNER CONDITIONS** (§66.9). Not pushed, no PR, not merged, not deployed. A merge to
+  `main` redeploys every service that runs the script.
+
+### 66.6 R6-1: the `created_xid` design — **[Accepted in design with conditions]**
+
+R6 is an **open Mainnet gate** (the R6 finding's mechanism: private).
+
+- **Accepted by the reviewer:** a new outbox column `created_xid` replaces the earlier `xmin` reading (a worker's update
+  changes `xmin`); the column is added in two separate `ALTER TABLE` statements so existing rows stay NULL; Prisma maps
+  it as `Unsupported("xid8")` so the application cannot write it; the recovery read goes to the primary only; missing
+  or unresolved evidence is `UNKNOWN`, never `COMMITTED` or `ROLLED_BACK`.
+- **Local implementation** `aba02ea` → `b1c9e0a`, based on `main`; Prisma's own generated SQL for it is the unsafe
+  single statement, so the hand-written migration must never be regenerated.
+- **Not approved:** implementation, merge, deployment, Mainnet. Order: F-MIGRATE-ROLLEDBACK deployed and verified
+  **before** R6-1.
+
+### 66.7 The R6 trigger guard and F-GUARD-1 — **[Design and local tests only, not approved]**
+
+| Decision | Reviewer, 16 Dec 11:41Z |
+|---|---|
+| D-T1 — the guard in its own migration (000002) | agree |
+| D-T2 — guard INSERT and UPDATE | agree |
+| D-T3 — a read-only post-deploy check + a fail-closed startup guard + a written repair procedure | agree |
+| D-T4 — the trigger, with tests that it cannot be switched off | accepted, with the owner's database privileges documented |
+| D-T5 — the same PR as R6-1 | agree |
+
+- **F-GUARD-1** (found in the design, severity not set; nothing deployed): a migration record does not by itself prove
+  the guard exists. D-T3 is the answer to it.
+- **Before Mainnet (reviewer):** settle the application's database role and its privileges. Open owner decision;
+  details private.
+
+### 66.8 Recovery tests and the limits of what they prove
+
+- R6: the connection cut before, during and after COMMIT — 102 runs, no lost data, no duplicates on retry, Prisma
+  never reported success for an unsaved change. Later rounds (probes C – E, round 7 Y1 – Y7) local only.
+- D8 Sentry delivery: **PASS** on 16 Dec 05:06Z in a separate Railway test project (since deleted by the owner);
+  the email reached the owner. Production untouched.
+- Recovery protection: 22 bundles / 47 heads restore-verified; approved by the reviewer, 16 Dec 11:03Z.
+- **Not proven:** a server crash mid-COMMIT; a connection pooler (PgBouncer) in Railway; Railway PostgreSQL itself;
+  any production database; the production recovery middleware (not built); Pi's behaviour on a repeated `/approve` or
+  `/complete` (unresolved).
+
+### 66.9 Conditions before Railway, production and Mainnet
+
+Release of A1 (F-MIGRATE-ROLLEDBACK) — each an owner step or an owner approval:
+1. precheck v3 reviewed (§66.4);
+2. Railway PostgreSQL + PgBouncer test in a separate environment;
+3. the precheck on the 16 service databases, run by the owner, SELECT only, the verdict recorded per database;
+4. `/health` confirmed per service; Railway watch paths settled;
+5. a plan that stops the old `main` image from running during the rollout;
+6. the owner's approval to push and open the PR; merge and deploy each a separate approval.
+
+Order recommended by the reviewer: A1 → PSI #592 → D8 #593 → R6-1 with the trigger guard. **Mainnet stays closed**
+until the real recovery tests and the Pi repeated-operations question are closed.
+
+### 66.10 Open decisions and who owns them
+
+| Item | Owner of the decision | State |
+|---|---|---|
+| A1 push + PR, then merge, then deploy | owner | waits on §66.9 |
+| precheck v3 | reviewer | waiting |
+| Railway + PgBouncer test environment | owner | not started |
+| the 16-database precheck | owner (runs it) | not run |
+| second backup of the bundles outside the project folder | owner | open |
+| application database role (D-T4 / before Mainnet) | owner | open |
+| R6-1 + trigger PR | reviewer, then owner | design accepted with conditions; implementation not approved |
+| P1_APPROVED_UNKNOWN_FLAGS_ALERT_GAP — blocks Mainnet readiness | reviewer design, owner priority | open |
+| D6 — the production connection path | owner (the hostname) | open |
+| Prisma COMMIT finding | — | open, accepted risk with a rule (no deferred constraints on payment tables) |
+| F-R7-2, Low | separate PR | open |
+| KB #326 and this section | reviewer, then owner | Draft |
+
+**Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written; no
+push. This section was written locally and is proposed as its own PR.
