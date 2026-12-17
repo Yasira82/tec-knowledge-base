@@ -3272,7 +3272,7 @@ The reviewer, 17 Dec 16:14Z: documented as a proposal until a decision approves 
 
 ### 66.4 The pre-deploy precheck: v2's problem, v3 – v3.2.1
 
-All three versions are SELECT only and are run **only by the owner, only with his approval**. v1 and v2 are kept as
+All precheck versions — v1, v2 and the v3 family (v3, v3.1, v3.2, v3.2.1) — are SELECT only and are run **only by the owner, only with his approval**. v1 and v2 are kept as
 they were.
 
 - **v1** listed the rows that change what the fixed script does. **v2** (16 Dec 11:20Z) classified each row per
