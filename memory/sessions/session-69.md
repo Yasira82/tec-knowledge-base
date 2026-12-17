@@ -3344,13 +3344,11 @@ are kept as they were.
 ### 66.5 F-MIGRATE-ROLLEDBACK — **open production finding**
 
 - Found 16 Dec (R6 round 4). Severity: Medium as rated by Claude in the R6 review; the reviewer has not set one.
-  Affects the start script in all 16 services that run it, on `main` today. Mechanism:
-  private.
+  Mechanism: private.
 - Fix built locally in three commits, each reviewed by GPT: `8b499ca` → `af276c9` → `c42973c`.
 - **Reviewer, 16 Dec 11:41Z: A1 — ENGINEERING REVIEW ACCEPTED.** No rebuild, no rerun of passing tests, no change to
   the three commits.
-- **Release Readiness: PENDING OWNER CONDITIONS** (§66.9). Not pushed, no PR, not merged, not deployed. A merge to
-  `main` redeploys every service that runs the script.
+- **Release Readiness: PENDING OWNER CONDITIONS** (§66.9). Not pushed, no PR, not merged, not deployed.
 
 ### 66.6 R6-1: the `created_xid` design — **[Accepted in design with conditions]**
 
