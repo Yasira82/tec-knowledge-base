@@ -3214,7 +3214,7 @@ change is recorded as Runtime Verified. It is still open.
 | #592 Payment State Integrity (PSI) | Draft | `88ac7ee` |
 | #593 D8 unknown-flags alerts (stacked on #592) | Draft | `b6ecf79` |
 | #591 owner checks | Draft | `4596d4d` |
-| #336 | Draft | — |
+| Tec-App #336 (the Hub sends the Pi access token) | Draft | — |
 | branch `claude/psi-d8-sentry-test` (test harness, must never merge) | no PR | `331834a` |
 | KB #326 (payment review ledger, 14 – 15 Dec) | Draft | `b9bca20` |
 
@@ -3253,9 +3253,12 @@ fixed in run 2) and run 3 (an extra case Prisma itself refuses with P3012 — no
 - Saved as local ref `refs/preserve/int-c42973c-592-593` = `43e5961` (parents `b6ecf79`, `c42973c`), with a verified
   bundle. Never pushed; it is evidence, not a branch to merge. `package-lock.json` unchanged.
 
-### 66.3 Migration naming policy — **[Proposal, accepted by the reviewer as a proposal]**
+### 66.3 Migration naming policy — **[Proposal — not approved]**
 
-- **Rule:** every folder `<service>/prisma/migrations/<name>/` matches `^[A-Za-z0-9_]+$` and contains `migration.sql`.
+The reviewer, 17 Dec 16:14Z: documented as a proposal until a decision approves it. Nothing below is a rule yet.
+
+
+- **Proposed rule:** every folder `<service>/prisma/migrations/<name>/` matches `^[A-Za-z0-9_]+$` and contains `migration.sql`.
   Shape used by every current folder: `YYYYMMDDHHMMSS_snake_case_description`.
 - **Why:** `c42973c`'s start script refuses to start a service whose migration folder name breaks the rule, so one bad
   name would stop every instance of that service at boot. The reviewer kept that refusal and asked that a bad name
@@ -3265,7 +3268,7 @@ fixed in run 2) and run 3 (an extra case Prisma itself refuses with P3012 — no
 - **Evidence:** a read-only check script — combined tree 65 names, 0 refused; `c42973c` 62 names, 0 refused; a negative
   control with 2 bad names caught both (exit 1).
 - A folder without `migration.sql` also makes the start refuse (found by precheck v3's run 1, §66.4).
-- Renaming an applied migration is never allowed.
+- Also proposed: an applied migration is never renamed.
 
 ### 66.4 The pre-deploy precheck: v2's problem, v3
 
@@ -3284,11 +3287,20 @@ they were.
   would re-run, v3 said 1; the start script then applied exactly what v3 predicted. A failed row for a name outside the
   target: v3 `REFUSES_START`, and the script refused with the same name. Runs inside a read-only transaction. The real
   payment target (`d0925bd`) on databases migrated in §66.1: `NO_CHANGE_ON_START`.
-- **Status:** v3 waits on the reviewer. Not run on any production database.
+- **v3.1** (17 Dec 16:20Z, after the reviewer asked on 16:14Z whether any of v3's classes can mislead): four edge
+  cases on scratch databases showed v3 could. It counted rows, not migrations (one name rolled back twice read as 2
+  re-runs); a database holding an applied migration the target does not have (an older or diverged image) still read
+  `NO_CHANGE_ON_START`; any row with a missing (NULL) migration name — Prisma's table forbids it — makes Prisma's own status
+  check fail, so the start is refused, while v3 called such a row «no effect»; a database never migrated gave an SQL error, not a verdict. v3.1
+  counts names, adds the verdict `DB_HAS_MIGRATIONS_TARGET_LACKS` (the start script still starts; the verdict stops
+  for a person), marks every NULL-name row `REFUSES_START`, and first reports whether the migrations table exists.
+  Re-run on the same cases and on v3's earlier ones, each verdict matched what the start script did. v3 is kept.
+- **Status:** v3.1 waits on the reviewer. Not run on any production database.
 
-### 66.5 F-MIGRATE-ROLLEDBACK — **open production finding, Medium**
+### 66.5 F-MIGRATE-ROLLEDBACK — **open production finding**
 
-- Found 16 Dec (R6 round 4). Affects the start script in all 16 services that run it, on `main` today. Mechanism:
+- Found 16 Dec (R6 round 4). Severity: Medium as rated by Claude in the R6 review; the reviewer has not set one.
+  Affects the start script in all 16 services that run it, on `main` today. Mechanism:
   private.
 - Fix built locally in three commits, each reviewed by GPT: `8b499ca` → `af276c9` → `c42973c`.
 - **Reviewer, 16 Dec 11:41Z: A1 — ENGINEERING REVIEW ACCEPTED.** No rebuild, no rerun of passing tests, no change to
@@ -3306,8 +3318,8 @@ R6 is an **open Mainnet gate** (the R6 finding's mechanism: private).
   or unresolved evidence is `UNKNOWN`, never `COMMITTED` or `ROLLED_BACK`.
 - **Local implementation** `aba02ea` → `b1c9e0a`, based on `main`; Prisma's own generated SQL for it is the unsafe
   single statement, so the hand-written migration must never be regenerated.
-- **Not approved:** implementation, merge, deployment, Mainnet. Order: F-MIGRATE-ROLLEDBACK deployed and verified
-  **before** R6-1.
+- **Not approved:** implementation, merge, deployment, Mainnet. Order (reviewer, 16 Dec 08:31Z): F-MIGRATE-ROLLEDBACK
+  first; it is a blocker for R6-1.
 
 ### 66.7 The R6 trigger guard and F-GUARD-1 — **[Design and local tests only, not approved]**
 
@@ -3338,7 +3350,7 @@ R6 is an **open Mainnet gate** (the R6 finding's mechanism: private).
 ### 66.9 Conditions before Railway, production and Mainnet
 
 Release of A1 (F-MIGRATE-ROLLEDBACK) — each an owner step or an owner approval:
-1. precheck v3 reviewed (§66.4);
+1. precheck v3.1 reviewed (§66.4);
 2. Railway PostgreSQL + PgBouncer test in a separate environment;
 3. the precheck on the 16 service databases, run by the owner, SELECT only, the verdict recorded per database;
 4. `/health` confirmed per service; Railway watch paths settled;
@@ -3353,7 +3365,7 @@ until the real recovery tests and the Pi repeated-operations question are closed
 | Item | Owner of the decision | State |
 |---|---|---|
 | A1 push + PR, then merge, then deploy | owner | waits on §66.9 |
-| precheck v3 | reviewer | waiting |
+| precheck v3.1 | reviewer | waiting |
 | Railway + PgBouncer test environment | owner | not started |
 | the 16-database precheck | owner (runs it) | not run |
 | second backup of the bundles outside the project folder | owner | open |
@@ -3361,8 +3373,8 @@ until the real recovery tests and the Pi repeated-operations question are closed
 | R6-1 + trigger PR | reviewer, then owner | design accepted with conditions; implementation not approved |
 | P1_APPROVED_UNKNOWN_FLAGS_ALERT_GAP — blocks Mainnet readiness | reviewer design, owner priority | open |
 | D6 — the production connection path | owner (the hostname) | open |
-| Prisma COMMIT finding | — | open, accepted risk with a rule (no deferred constraints on payment tables) |
-| F-R7-2, Low | separate PR | open |
+| Prisma COMMIT finding | owner (on the reviewer's recommendation, 15 Dec) | open; risk accepted with conditions: no deferred constraints on payment tables, a COMMIT connection-loss test before Mainnet, no Prisma upgrade |
+| F-R7-2, Low (Claude's rating) | separate PR | open |
 | KB #326 and this section | reviewer, then owner | Draft |
 
 **Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written; no
