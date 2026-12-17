@@ -3190,7 +3190,7 @@ change is recorded as Runtime Verified. It is still open.
 
 **Not changed by Claude:** no Vercel, Railway, npm or GitHub setting; no push other than PR branches.
 
-## 66. 14 – 17 Dec, after §65 — the payment review track: F-MIGRATE-ROLLEDBACK's engineering review accepted, its integration test with #592 + #593 on real PostgreSQL, the naming policy, precheck v3 – v3.2; R6-1 accepted in design; the Mainnet gate stays open
+## 66. 14 – 17 Dec, after §65 — the payment review track: F-MIGRATE-ROLLEDBACK's engineering review accepted, its integration test with #592 + #593 on real PostgreSQL, the naming policy, precheck v3 – v3.2.1; R6-1 accepted in design; the Mainnet gate stays open
 
 > Truth State: **[Current State]** for what is on GitHub (Draft PRs, `main`) · **[Planned State]** for everything
 > marked local, proposed or open. Verification: **[Code Verified]** — every result below is a **local** run
@@ -3270,7 +3270,7 @@ The reviewer, 17 Dec 16:14Z: documented as a proposal until a decision approves 
 - A folder without `migration.sql` also makes the start refuse (found by precheck v3's run 1, §66.4).
 - Also proposed: an applied migration is never renamed.
 
-### 66.4 The pre-deploy precheck: v2's problem, v3 – v3.2
+### 66.4 The pre-deploy precheck: v2's problem, v3 – v3.2.1
 
 All three versions are SELECT only and are run **only by the owner, only with his approval**. v1 and v2 are kept as
 they were.
@@ -3321,8 +3321,16 @@ they were.
   rows, and was replaced by `<> 0` in the second run.
 - **Kept and unchanged:** v3 and v3.1 and their runs (history); the start script (`migrate.cjs` at `c42973c`) — no
   new defect in it is claimed. The 681 unit and 82 real-PostgreSQL tests were not rerun (no application code changed).
-- **Status:** reviewer, 17 Dec 16:41Z: **engineering review accepted with documentation conditions** (this
-  paragraph). Not run on any production database. A passing local run is not approval to push, merge or deploy.
+- **v3.2.1 — Part A and Part B never in one file** (reviewer's note, 17 Dec 16:50Z). v3.2's generator wrote both
+  parts into one file by default, so the order rested on the person reading it. v3.2.1 writes Part A only by default,
+  writes Part B only when asked for it, and refuses to write both. Step 1: run Part A. Step 2: only on
+  `MIGRATIONS_TABLE_PRESENT`, generate and run Part B. Part B also stops by itself: its first statement fails with
+  «STOP: NO_MIGRATIONS_TABLE» on a schema without the table, so it never gives a verdict there. Checked on
+  PostgreSQL 16 scratch databases: Part A unchanged; Part B stopped on the three databases without the table; on four
+  databases with it, the output was the same as v3.2's; it ran inside a READ ONLY transaction. v3.2 is kept.
+- **Status:** reviewer, 17 Dec 16:41Z: **engineering review accepted with documentation conditions**; 17 Dec 16:50Z:
+  **final documentation consistency review completed**, its one note closed by v3.2.1 (locally). Not run on any
+  production database. This is not approval to push, merge or deploy; each is a separate owner approval.
 
 ### 66.5 F-MIGRATE-ROLLEDBACK — **open production finding**
 
@@ -3377,7 +3385,7 @@ R6 is an **open Mainnet gate** (the R6 finding's mechanism: private).
 ### 66.9 Conditions before Railway, production and Mainnet
 
 Release of A1 (F-MIGRATE-ROLLEDBACK) — each an owner step or an owner approval:
-1. precheck v3.2 — engineering accepted with documentation conditions (17 Dec 16:41Z); final consistency review (§66.4);
+1. precheck v3.2.1 — engineering accepted with documentation conditions (17 Dec 16:41Z), documentation review completed (17 Dec 16:50Z) (§66.4);
 2. Railway PostgreSQL + PgBouncer test in a separate environment;
 3. the precheck on the 16 service databases, run by the owner, SELECT only, the verdict recorded per database;
 4. `/health` confirmed per service; Railway watch paths settled;
@@ -3392,7 +3400,7 @@ until the real recovery tests and the Pi repeated-operations question are closed
 | Item | Owner of the decision | State |
 |---|---|---|
 | A1 push + PR, then merge, then deploy | owner | waits on §66.9 |
-| precheck v3.2 | reviewer | engineering accepted with documentation conditions (17 Dec 16:41Z); final consistency review waiting |
+| precheck v3.2.1 | reviewer | engineering accepted with documentation conditions (17 Dec 16:41Z); documentation review completed (17 Dec 16:50Z); not run in production |
 | Railway + PgBouncer test environment | owner | not started |
 | the 16-database precheck | owner (runs it) | not run |
 | second backup of the bundles outside the project folder | owner | open |
