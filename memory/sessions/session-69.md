@@ -3193,10 +3193,16 @@ change is recorded as Runtime Verified. It is still open.
 ## 66. 14 – 17 Dec, after §65 — the payment review track: F-MIGRATE-ROLLEDBACK's engineering review accepted, its integration test with #592 + #593 on real PostgreSQL, the naming policy, precheck v3 – v3.2.1; R6-1 accepted in design; the Mainnet gate stays open
 
 > Truth State: **[Current State]** for what is on GitHub (Draft PRs, `main`) · **[Planned State]** for everything
-> marked local, proposed or open. Verification: **[Code Verified]** — every result below is a **local** run
-> (PostgreSQL 16 on the build machine, scratch databases only); GitHub Actions does not start for this account.
-> **Nothing in this section is deployed.** No production database was read or written by Claude. No Railway setting
-> changed. A passing test here is not a deploy approval, and an engineering acceptance is not an operational one.
+> marked local, proposed or open. Verification: **[Code Verified]**. The evidence comes from three places, kept apart:
+> - **E7 and precheck v3 – v3.2.1 (§66.4):** PostgreSQL 16 on the build machine, scratch databases only;
+> - **integration, recovery and R6 tests (§66.1, §66.8):** a local test environment on the build machine
+>   (PostgreSQL 16, scratch databases; a local PgBouncer only where a test says so);
+> - **D8 Sentry delivery (§66.8):** a separate Railway test project, created and later deleted by the owner, with its
+>   own test database and its own Sentry project — not a local run, and not production.
+>
+> GitHub Actions does not start for this account, so none of this is CI.
+> **Nothing in this section is deployed.** No production database was read or written by Claude. No production
+> Railway setting changed. A passing test here is not a deploy approval, and an engineering acceptance is not an operational one.
 >
 > **Public-repository rule (owner, 15 Dec, KB #326 «من غير التفاصيل»):** an open production finding is listed here
 > by id, severity and status only. Its mechanism, diffs, probes and full reports stay in the owner's private evidence
@@ -3272,8 +3278,11 @@ The reviewer, 17 Dec 16:14Z: documented as a proposal until a decision approves 
 
 ### 66.4 The pre-deploy precheck: v2's problem, v3 – v3.2.1
 
-All precheck versions — v1, v2 and the v3 family (v3, v3.1, v3.2, v3.2.1) — are SELECT only and are run **only by the owner, only with his approval**. v1 and v2 are kept as
-they were.
+All precheck versions — v1, v2 and the v3 family (v3, v3.1, v3.2, v3.2.1) — are designed for **read-only execution**.
+Every query in them is SELECT only, with one exception: v3.2.1's Part B starts with a read-only `DO` guard, which reads
+the catalog and raises an error to stop, and writes nothing. Any precheck run on a production database needs the
+**owner's explicit approval**, is run **only by the owner**, and must run inside a `READ ONLY` transaction. v1 and v2
+are kept as they were.
 
 - **v1** listed the rows that change what the fixed script does. **v2** (16 Dec 11:20Z) classified each row per
   database; its own run 1 mislabelled NULL-name rows (kept), fixed in run 2.
@@ -3387,7 +3396,7 @@ R6 is an **open Mainnet gate** (the R6 finding's mechanism: private).
 Release of A1 (F-MIGRATE-ROLLEDBACK) — each an owner step or an owner approval:
 1. precheck v3.2.1 — engineering accepted with documentation conditions (17 Dec 16:41Z), documentation review completed (17 Dec 16:50Z) (§66.4);
 2. Railway PostgreSQL + PgBouncer test in a separate environment;
-3. the precheck on the 16 service databases, run by the owner, SELECT only, the verdict recorded per database;
+3. the precheck on the 16 service databases, run by the owner inside a `READ ONLY` transaction, the verdict recorded per database;
 4. `/health` confirmed per service; Railway watch paths settled;
 5. a plan that stops the old `main` image from running during the rollout;
 6. the owner's approval to push and open the PR; merge and deploy each a separate approval.
@@ -3400,9 +3409,8 @@ until the real recovery tests and the Pi repeated-operations question are closed
 | Item | Owner of the decision | State |
 |---|---|---|
 | A1 push + PR, then merge, then deploy | owner | waits on §66.9 |
-| precheck v3.2.1 | reviewer | engineering accepted with documentation conditions (17 Dec 16:41Z); documentation review completed (17 Dec 16:50Z); not run in production |
 | Railway + PgBouncer test environment | owner | not started |
-| the 16-database precheck | owner (runs it) | not run |
+| precheck v3.2.1 on the 16 production service databases | owner (approves and runs it) | not run |
 | second backup of the bundles outside the project folder | owner | open |
 | application database role (D-T4 / before Mainnet) | owner | open |
 | R6-1 + trigger PR | reviewer, then owner | design accepted with conditions; implementation not approved |
@@ -3411,6 +3419,16 @@ until the real recovery tests and the Pi repeated-operations question are closed
 | Prisma COMMIT finding | owner (on the reviewer's recommendation, 15 Dec) | open; risk accepted with conditions: no deferred constraints on payment tables, a COMMIT connection-loss test before Mainnet, no Prisma upgrade |
 | F-R7-2, Low (Claude's rating) | separate PR | open |
 | KB #326 and this section | reviewer, then owner | Draft |
+
+### 66.11 Decisions completed
+
+| Item | Decided by | Outcome |
+|---|---|---|
+| precheck v3.2.1 — engineering review | reviewer | accepted with documentation conditions (17 Dec 16:41Z) |
+| precheck v3.2.1 — documentation review | reviewer | completed (17 Dec 16:50Z) |
+| KB documentation package — Draft PR | reviewer, then owner | approved for Draft PR (17 Dec 16:58Z); push and Draft PR approved by the owner (17 Dec 17:03Z); merge not approved |
+
+Running the precheck on production databases stays open and is the owner's (§66.9 item 3, §66.10).
 
 **Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written; no
 push. This section was written locally and is proposed as its own PR.
