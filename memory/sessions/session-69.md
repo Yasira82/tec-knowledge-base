@@ -3466,7 +3466,8 @@ In each case the tree that reached `main` is the tree that was tested locally be
   decide what runs and refuses to start on a failed or unreadable record.
 - **Before the merge:** the owner ran one read-only check on each of the 16 production service databases from each
   database's own console (owner's decision, 18 Dec). Result: **16/16**, with two named known differences, KD-2 and KD-3,
-  accepted by the reviewer (details private). For the analytics service, which starts against a separate Supabase
+  accepted by the reviewer (details private); accepting them covers those two differences only — it does not verify
+  the analytics schema or close the gate. For the analytics service, which starts against a separate Supabase
   project, the owner read its migration record (2 rows, both finished, none rolled back), so its start path was
   checked; its schema was not. Labels: `RAILWAY_SCOPE_VERIFIED` (16/16, with KD-2 / KD-3),
   `SUPABASE_ANALYTICS_NOT_VERIFIED`, `OVERALL_GATE_STATUS = INCOMPLETE`.
@@ -3550,10 +3551,11 @@ not in this public repository.
 **Order** (each step its own approval by the owner):
 1. Tec-App #336 (`Yasira82/Tec-App`) and tec-template-base #68 (`Yasira82/tec-template-base`), both Draft on 18 Dec:
    reviewed, merged and deployed.
-2. Check: one payment from each updated app is recorded by the payment service as verified.
+2. Check: one Testnet payment (test π) from each updated app is recorded by the payment service as verified.
 3. The owner switches the setting to its permanent value, and the payment service is redeployed.
-4. Check: the deployment is ACTIVE, its start-up log shows no error, and one payment goes through; the reviewer
-   reviews the result.
+4. Check: the deployment is ACTIVE, its start-up log shows no error, and one Testnet payment (test π) goes through;
+   the reviewer reviews the result. Neither Testnet check shows that Mainnet is ready; any Mainnet payment is a
+   separate decision of the owner.
 
 **If it is not done in time** (the service fails closed):
 - From the end of 10 Jan (UTC) the running payment service applies the permanent value by itself on every request.
