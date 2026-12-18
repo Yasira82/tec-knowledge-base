@@ -3516,17 +3516,34 @@ In each case the tree that reached `main` is the tree that was tested locally be
 
 ### 67.6 Still open — Mainnet is not ready
 
-| Item | State |
-|---|---|
-| R6 — the ambiguous COMMIT gate (§66.6 – §66.8) | open; Mainnet gate |
-| P1_APPROVED_UNKNOWN_FLAGS_ALERT_GAP | open; blocks Mainnet readiness |
-| D6 — the production connection path | open; the 18 Dec start-up logs show a direct connection on Railway's private network, not yet reviewed as closing D6 |
-| Supabase analytics — its schema | not verified (`SUPABASE_ANALYTICS_NOT_VERIFIED`) |
-| A production payment setting with an end date of 10 Jan 2027 | must be reviewed and switched back to its strict mode before 10 Jan 2027, after the apps send the Pi access token (Tec-App #336 and the template PR, both Draft); the review date is the owner's to set; details private |
-| Railway PostgreSQL + PgBouncer test | not started |
-| application database role (not the owner role) | owner decision; before Mainnet |
-| Pi's answer on a repeated `/complete` | open |
-| later clean-ups (each the owner's approval, backup first) | an empty copy of one service's tables on a shared database server; two empty old tables on another |
+Each row points to where the item is recorded and who decides it. None of them is done.
+
+| Item | Recorded in | Decided by | State on 18 Dec |
+|---|---|---|---|
+| R6 — the ambiguous COMMIT gate; R6-1 + its trigger PR | §66.6 – §66.8, §66.10 | reviewer, then owner | open; Mainnet gate; implementation not approved |
+| Prisma COMMIT finding | §66.10 | owner, on the reviewer's recommendation | open; risk accepted with the conditions in §66.10 |
+| P1_APPROVED_UNKNOWN_FLAGS_ALERT_GAP | §66.10 | reviewer (design), owner (priority) | open; blocks Mainnet readiness |
+| D6 — the production connection path | §66.10 | owner (the hostname) | open; the 18 Dec start-up logs show a direct connection on Railway's private network, not yet reviewed as closing D6 |
+| Supabase analytics — its schema | §67.2 | owner runs, reviewer reviews | not verified (`SUPABASE_ANALYTICS_NOT_VERIFIED`) |
+| precheck v3.2.1 on the 16 production service databases | §66.4, §66.10 | owner (approves and runs it) | not run |
+| Railway PostgreSQL + PgBouncer test | §66.8, §66.10 | owner | not started |
+| application database role (not the owner role) | §66.7, §66.10 | owner | open |
+| Pi's behaviour on a repeated `/approve` or `/complete` | §66.8 | owner (asks Pi) | open |
+| the 10 January 2027 deadline | §67.7 | owner | open; due before 10 Jan 2027 |
+| later clean-ups: an empty copy of one service's tables on a shared database server; two empty old tables on another | this row | owner, each with a backup first | not started |
+
+### 67.7 The 10 January 2027 deadline
+
+A temporary production setting in the payment service has an end date of **10 January 2027**. Its name and values
+are kept in the owner's private review notes, not in this public repository.
+
+- **Due before 10 Jan 2027:**
+  1. the app changes it depends on are merged and deployed (Tec-App #336 and the template PR, both Draft);
+  2. the owner switches the setting back to its permanent value, and the payment service is redeployed.
+- **How it is checked:** the payment service's deployment after the change is ACTIVE and its start-up log shows no
+  error, read by the owner; the reviewer reviews the result.
+- **If it is not done:** after 10 Jan 2027 the payment service's start-up guard stops it from starting.
+- **Decided by:** the owner. The review date before 10 Jan is the owner's to set; none is set on 18 Dec.
 
 **Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written.
 Merges were made on the owner's word; the deployments started from Railway's own GitHub link and were checked by the
