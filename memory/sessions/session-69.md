@@ -3530,20 +3530,41 @@ Each row points to where the item is recorded and who decides it. None of them i
 | application database role (not the owner role) | §66.7, §66.10 | owner | open |
 | Pi's behaviour on a repeated `/approve` or `/complete` | §66.8 | owner (asks Pi) | open |
 | the 10 January 2027 deadline | §67.7 | owner | open; due before 10 Jan 2027 |
+| accepting the fail-closed behaviour after 10 Jan 2027, and its risk to service continuity | §67.7 | owner | open |
 | later clean-ups: an empty copy of one service's tables on a shared database server; two empty old tables on another | this row | owner, each with a backup first | not started |
 
 ### 67.7 The 10 January 2027 deadline
 
-A temporary production setting in the payment service has an end date of **10 January 2027**. Its name and values
-are kept in the owner's private review notes, not in this public repository.
+A temporary production setting in the payment service ends at the close of **10 January 2027 (UTC)**, which is
+02:00 on 11 January in Cairo. Its name, its values and the step-by-step procedure are in the owner's private notes,
+not in this public repository.
 
-- **Due before 10 Jan 2027:**
-  1. the app changes it depends on are merged and deployed (Tec-App #336 and the template PR, both Draft);
-  2. the owner switches the setting back to its permanent value, and the payment service is redeployed.
-- **How it is checked:** the payment service's deployment after the change is ACTIVE and its start-up log shows no
-  error, read by the owner; the reviewer reviews the result.
-- **If it is not done:** after 10 Jan 2027 the payment service's start-up guard stops it from starting.
-- **Decided by:** the owner. The review date before 10 Jan is the owner's to set; none is set on 18 Dec.
+**Who does what**
+
+| Role | Does |
+|---|---|
+| owner | sets the review date; merges and deploys the two app PRs; changes the setting in Railway (the only person with access); decides whether to accept the behaviour after the date |
+| Claude | prepares and checks the PRs; reads the owner's screenshots; records the result; has no Railway access |
+| reviewer | reviews the evidence of each step; the reviewer's approval does not replace the owner's |
+
+**Order** (each step its own approval by the owner):
+1. Tec-App #336 (`Yasira82/Tec-App`) and tec-template-base #68 (`Yasira82/tec-template-base`), both Draft on 18 Dec:
+   reviewed, merged and deployed.
+2. Check: one payment from each updated app is recorded by the payment service as verified.
+3. The owner switches the setting to its permanent value, and the payment service is redeployed.
+4. Check: the deployment is ACTIVE, its start-up log shows no error, and one payment goes through; the reviewer
+   reviews the result.
+
+**If it is not done in time** (the service fails closed):
+- From the end of 10 Jan (UTC) the running payment service applies the permanent value by itself on every request.
+  Apps not yet updated are affected (details private).
+- A new start with the old value is refused at boot. A new deployment then fails its health check and Railway keeps
+  the previous one running; a restart of the running service would leave it down (expected from the code, not tested).
+- **Recovery:** the owner switches the setting to its permanent value, and the service starts again. A later date is a
+  new written exception (at most 30 days ahead), the owner's decision after the reviewer's review, never an automatic
+  recovery step.
+- Whether the owner accepts this fail-closed behaviour and its risk to service continuity is an open owner decision
+  (§67.6).
 
 **Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written.
 Merges were made on the owner's word; the deployments started from Railway's own GitHub link and were checked by the
