@@ -3431,3 +3431,103 @@ Running the precheck on production databases stays open and is the owner's (§66
 **Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written; no
 push to `main`; no production change. This section is published in the Draft PR #327 (tec-knowledge-base), pushed
 on the owner's approval; its merge and any deployment are not approved.
+
+## 67. 18 Dec, after §66 — four payment PRs merged and deployed: #594, #592, #593, #591; Mainnet readiness still open
+
+> Truth State: **[Current State]** for the merges and the production deployments below. Each deployment was
+> read from the owner's own Railway screenshots; Claude has no Railway access. Verification: **[Runtime Observed]**
+> for start-up (deploy state and start-up log lines); no payment was made to test them.
+> **None of the test results below is CI.** GitHub Actions does not start for this account; every test run named
+> here ran on the build machine, against local PostgreSQL. Each PR's evidence is kept apart below and is not added up
+> into one result.
+> **Deployed is not Mainnet-ready.** The open items in §67.6 stay open.
+>
+> §66 is kept as written: it records 14 – 17 Dec, when nothing was merged. Where §66 says Draft, local or not
+> deployed, §67 records what changed on 18 Dec.
+
+### 67.1 Order and dependencies
+
+Merged in this order, one PR at a time, each with a merge commit, each on the owner's own word after the
+reviewer's approval. Each branch was kept.
+
+| # | PR | Depends on | Head merged | `main` after | Merged (UTC) |
+|---|---|---|---|---|---|
+| 1 | #594 F-MIGRATE-ROLLEDBACK — the migration record decides what runs | — | `c42973c` | `fa748be` → `176728e` | 18 Dec 14:20 |
+| 2 | #592 Payment State Integrity (PSI) | #594 merged first (order set by the reviewer, §66.9) | `737ca34` | → `d8018e7` | 18 Dec 14:48 |
+| 3 | #593 D8 unknown-flags alert + Migration C | #592 (it was stacked on #592; its base was moved to `main` on the owner's word before the merge) | `1c9e7f8` | → `b5c16d0` | 18 Dec 15:14 |
+| 4 | #591 payment owner checks | #592 and #593 (`main` merged into its branch locally with `git merge`; no rebase, no force push) | `d0f16fb` | → `afe0006` | 18 Dec 15:54 |
+
+In each case the tree that reached `main` is the tree that was tested locally before the merge.
+
+### 67.2 #594 — the migration rollback guard (F-MIGRATE-ROLLEDBACK)
+
+- **What it is:** the fix for the open production finding F-MIGRATE-ROLLEDBACK (§66.5; Medium as rated by Claude,
+  no rating from the reviewer; mechanism private). The start script `scripts/migrate.cjs` (17 identical copies) reads the migration record to
+  decide what runs and refuses to start on a failed or unreadable record.
+- **Before the merge:** the owner ran one read-only check on each of the 16 production service databases from each
+  database's own console (owner's decision, 18 Dec). Result: **16/16**, with two named known differences, KD-2 and KD-3,
+  accepted by the reviewer (details private). For the analytics service, which starts against a separate Supabase
+  project, the owner read its migration record (2 rows, both finished, none rolled back), so its start path was
+  checked; its schema was not. Labels: `RAILWAY_SCOPE_VERIFIED` (16/16, with KD-2 / KD-3),
+  `SUPABASE_ANALYTICS_NOT_VERIFIED`, `OVERALL_GATE_STATUS = INCOMPLETE`.
+- **Deployment:** after the merge, every Railway production service was Online (owner's screenshot, 18 Dec 14:38 UTC).
+- **Local evidence (§66.1, §66.2):** kept as recorded there; not rerun.
+
+### 67.3 #592 — Payment State Integrity
+
+- **What it is:** payment writes go through one state layer: a completion claim with a lease
+  (`completion_lease_until`, `TIMESTAMPTZ(3)`), fenced finalise, the outbox event in the same transaction.
+  Two migrations.
+- **Local evidence before the merge, on `main` = `176728e`:** no file shared with #594; `git merge-tree` clean; the
+  merged start script applied the 2 PSI migrations on a database in `main`'s state (PostgreSQL 16 and 18.7, exit 0);
+  `tsc` 0; payment unit tests 681 passed. Lease tests on databases in UTC, Africa/Cairo and America/Los_Angeles,
+  direct and through a local PgBouncer (transaction mode), each passing; the `TIMESTAMP` mutant caught.
+- **Deployment:** payment-service deploy `0c979e94` **ACTIVE**; the 2 PSI migrations applied; «schema up to date»;
+  the service running; it connects directly to its database on Railway's private network, with no pooler (owner's
+  screenshots, 18 Dec 14:50 UTC).
+
+### 67.4 #593 — D8 unknown-flags alert and Migration C
+
+- **What it is:** a durable alert, sent through Sentry, when Pi answers with unknown flags 5 times in a row
+  for one payment (design §66, D8; threshold N = 5, the owner's decision). Migration C adds its columns, additively.
+- **Local evidence before the merge, on `main` = `d8018e7`:** fast-forward of the reviewed head; `git merge-tree`
+  clean; on PostgreSQL 18.7 the start script applied Migration C, then nothing on a second start; `tsc` 0; Jest
+  **797/797** against real PostgreSQL. Sentry delivery was tested earlier in a separate Railway test project (§66.8).
+- **Deployment:** payment-service deploy `de6ddba8` **ACTIVE**; Migration C applied; «schema up to date»; the
+  service running (owner's screenshots, 18 Dec 15:16 UTC).
+
+### 67.5 #591 — payment owner checks
+
+- **What it is:** status, cancel, fail and complete act only for the payment's owner; another user's payment
+  answers `404`, the same as a payment that does not exist, with no call to Pi and no change to the payment; the
+  attempt is recorded in the audit log. A failed read from Pi is never turned into a local cancel or write.
+  No migration.
+- **Local evidence, on `main` = `b5c16d0`:** `main` merged into the branch with `git merge` (`c5151d0`), conflicts
+  resolved in 3 files; one change after review (`d0f16fb`, an unreachable audit line removed, a test added).
+  At `d0f16fb`: `tsc`, build and lint 0 errors; Jest **56/56 suites, 960/960 tests** against PostgreSQL 18.7, run
+  locally; 8 mutations, each caught. `payment-state.ts` unchanged by #591; the claim and lease review stays with
+  #592 and #593.
+- **Reviewer, 18 Dec:** APPROVED at `d0f16fb` against `b5c16d0`, with reservations: local, not CI; no new Railway
+  check in that round.
+- **Deployment:** payment-service deploy `c33b950b` **ACTIVE**, «Deployment successful» (owner's screenshots,
+  18 Dec 15:56 UTC). Start-up log: 8 migrations found, «Database schema is up to date» (none applied); Sentry
+  initialised; the service running on port 5003; the Outbox Worker started; the payment reconciliation cron and the
+  alert delivery cron scheduled; the Redis idempotency store, rate-limit store and publisher connected.
+
+### 67.6 Still open — Mainnet is not ready
+
+| Item | State |
+|---|---|
+| R6 — the ambiguous COMMIT gate (§66.6 – §66.8) | open; Mainnet gate |
+| P1_APPROVED_UNKNOWN_FLAGS_ALERT_GAP | open; blocks Mainnet readiness |
+| D6 — the production connection path | open; the 18 Dec start-up logs show a direct connection on Railway's private network, not yet reviewed as closing D6 |
+| Supabase analytics — its schema | not verified (`SUPABASE_ANALYTICS_NOT_VERIFIED`) |
+| A production payment setting with an end date of 10 Jan 2027 | must be reviewed and switched back to its strict mode before 10 Jan 2027, after the apps send the Pi access token (Tec-App #336 and the template PR, both Draft); the review date is the owner's to set; details private |
+| Railway PostgreSQL + PgBouncer test | not started |
+| application database role (not the owner role) | owner decision; before Mainnet |
+| Pi's answer on a repeated `/complete` | open |
+| later clean-ups (each the owner's approval, backup first) | an empty copy of one service's tables on a shared database server; two empty old tables on another |
+
+**Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written.
+Merges were made on the owner's word; the deployments started from Railway's own GitHub link and were checked by the
+owner. This section is in Draft PR #327; its merge is not approved.
