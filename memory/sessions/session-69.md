@@ -3566,6 +3566,15 @@ not in this public repository.
 - Whether the owner accepts this fail-closed behaviour and its risk to service continuity is an open owner decision
   (§67.6).
 
+**What is proven, and by what** (18 Dec; nothing here is CI)
+
+| Kind | What it covers | What it does not prove |
+|---|---|---|
+| **Code + tests (local)** | The exception holds up to 2027-01-10T23:59:59.999Z and the permanent value applies from 2027-01-11T00:00:00.000Z, on each request and at start-up; a start with the permanent value always passes; the same result with the machine set to UTC, Africa/Cairo, America/Los_Angeles and Pacific/Kiritimati (the code compares instants, not local times). Existing unit tests: the setting's tests 19/19 in each of those four, and the payment tests 11/11, with Pi and the database mocked. | How Railway behaves; whether Railway's clock is right |
+| **Inferred — not tested** | A new deployment that fails at start-up leaves the previous one running; a restart with the temporary value stays down; the production host's clock is correct | That any of these was tested |
+| **Production only** | The deployment's state, its start-up log, and the check after the change | Anything a local test can show |
+| **Owner** | The Testnet payment check in step 2 (test π; it says nothing about Mainnet); accepting the risk to service continuity; changing the setting and redeploying; a separate recovery rehearsal in a Railway test environment, if wanted | None of these is implied by this review or by the reviewer's approval |
+
 **Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written.
 Merges were made on the owner's word; the deployments started from Railway's own GitHub link and were checked by the
 owner. This section is in Draft PR #327; its merge is not approved.
