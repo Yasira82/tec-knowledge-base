@@ -3189,3 +3189,394 @@ change is recorded as Runtime Verified. It is still open.
   within 48 hours. No old token or secret is deleted before all four have published.
 
 **Not changed by Claude:** no Vercel, Railway, npm or GitHub setting; no push other than PR branches.
+
+## 66. 14 – 17 Dec, after §65 — the payment review track: F-MIGRATE-ROLLEDBACK's engineering review accepted, its integration test with #592 + #593 on real PostgreSQL, the naming policy, precheck v3 – v3.2.1; R6-1 accepted in design; the Mainnet gate stays open
+
+> Truth State: **[Current State]** for what is on GitHub (Draft PRs, `main`) · **[Planned State]** for everything
+> marked local, proposed or open. Verification: **[Code Verified]**. The evidence comes from three places, kept apart:
+> - **E7 and precheck v3 – v3.2.1 (§66.4):** PostgreSQL 16 on the build machine, scratch databases only;
+> - **integration, recovery and R6 tests (§66.1, §66.8):** a local test environment on the build machine
+>   (PostgreSQL 16, scratch databases; a local PgBouncer only where a test says so);
+> - **D8 Sentry delivery (§66.8):** a separate Railway test project, created and later deleted by the owner, with its
+>   own test database and its own Sentry project — not a local run, and not production.
+>
+> GitHub Actions does not start for this account, so none of this is CI.
+> **Nothing in this section is deployed.** No production database was read or written by Claude. No production
+> Railway setting changed. A passing test here is not a deploy approval, and an engineering acceptance is not an operational one.
+>
+> **Public-repository rule (owner, 15 Dec, KB #326 «من غير التفاصيل»):** an open production finding is listed here
+> by id, severity and status only. Its mechanism, diffs, probes and full reports stay in the owner's private evidence
+> pack (the recovery ledger and its verified bundles). Where this section says «private», the detail exists and is
+> held there.
+>
+> Roles (governance): Claude implements and prepares evidence · GPT reviews (in conversation, passed on by the owner)
+> · the owner approves every push, PR, merge and deployment.
+
+### Where things stand on GitHub (17 Dec)
+
+| Item | State | Head |
+|---|---|---|
+| tec-core-backend `main` | unchanged since #589 / #590 | `fa748be` |
+| #592 Payment State Integrity (PSI) | Draft | `88ac7ee` |
+| #593 D8 unknown-flags alerts (stacked on #592) | Draft | `b6ecf79` |
+| #591 owner checks | Draft | `4596d4d` |
+| Tec-App #336 (the Hub sends the Pi access token) | Draft | — |
+| branch `claude/psi-d8-sentry-test` (test harness, must never merge) | no PR | `331834a` |
+| KB #326 (payment review ledger, 14 – 15 Dec) | Draft | `b9bca20` |
+
+Local only, never pushed: F-MIGRATE-ROLLEDBACK `8b499ca` → `af276c9` → `c42973c` (branch
+`local/f-migrate-rolledback-r1e`); R6-1 `aba02ea` → `b1c9e0a` (`local/r6-1-created-xid`); the R6-1 trigger draft
+(uncommitted, preserved as snapshot refs); the integration snapshot `43e5961` (below). Every local ref is in a
+verified git bundle; the recovery protection was **approved by the reviewer on 16 Dec 11:03Z** (22 bundles, 47
+heads, 43 local refs, 0 unprotected).
+
+### 66.1 Integration: `c42973c` + #592 + #593 on real PostgreSQL
+
+Asked by the reviewer on 16 Dec 11:10Z as the condition before any merge of A1 (F-MIGRATE-ROLLEDBACK). Run 16 Dec
+11:12 – 11:22Z.
+
+| Case | What | Result |
+|---|---|---|
+| I1 | fresh database | PASS — 8 payment migrations applied in folder order, status up to date, no drift |
+| I2 | second start | PASS — no deploy, record unchanged |
+| I3 | database left by `main` (5 migrations) | PASS — the three PSI/D8 migrations applied in order, the new CHECK validated, no drift |
+| I4 | database left by #592 (7) | PASS — only the D8 migration applied |
+| I5a | a migration blocked by a lock, short lock timeout | PASS — start refused, nothing after it applied |
+| I5b | lock gone, the failed row unresolved | PASS — refused before deploy, record untouched |
+| I5c | after `prisma migrate resolve --rolled-back` | PASS — re-applied, the next one applied, test row kept, no drift |
+
+On the same tree: real-PostgreSQL specs **82/82**; payment unit tests **681 passed, 0 failed**; migrate tests
+**55/55**; `tsc` and build exit 0; lint 0 errors (its 3 warnings are the same on `b6ecf79`); the 17 copies of
+`scripts/migrate.cjs` identical. **Failed runs kept, not deleted:** run 1 (6/7 — a counting bug in the test harness,
+fixed in run 2) and run 3 (an extra case Prisma itself refuses with P3012 — not reachable, removed). Run 4: 7/7.
+
+**Reviewer, 16 Dec 11:41Z:** the integration test closed the previous condition.
+
+### 66.2 The merge tree — no conflicts
+
+- Tree under test `d0925bd` = `git merge-tree --write-tree b6ecf79 c42973c`, byte for byte; **0 conflicts**.
+- `c42973c` shares **0 files** with #592, #593, #591, R6-1 and the other open work (checked file by file).
+- Saved as local ref `refs/preserve/int-c42973c-592-593` = `43e5961` (parents `b6ecf79`, `c42973c`), with a verified
+  bundle. Never pushed; it is evidence, not a branch to merge. `package-lock.json` unchanged.
+
+### 66.3 Migration naming policy — **[Proposal — not approved]**
+
+The reviewer, 17 Dec 16:14Z: documented as a proposal until a decision approves it. Nothing below is a rule yet.
+
+
+- **Proposed rule:** every folder `<service>/prisma/migrations/<name>/` matches `^[A-Za-z0-9_]+$` and contains `migration.sql`.
+  Shape used by every current folder: `YYYYMMDDHHMMSS_snake_case_description`.
+- **Why:** `c42973c`'s start script refuses to start a service whose migration folder name breaks the rule, so one bad
+  name would stop every instance of that service at boot. The reviewer kept that refusal and asked that a bad name
+  never reach production as a surprise.
+- **Where it is checked:** when the migration is written; in review of every PR that adds one; before every deploy, on
+  the exact commit to be deployed; in CI once GitHub Actions runs again (no workflow change now).
+- **Evidence:** a read-only check script — combined tree 65 names, 0 refused; `c42973c` 62 names, 0 refused; a negative
+  control with 2 bad names caught both (exit 1).
+- A folder without `migration.sql` also makes the start refuse (found by precheck v3's run 1, §66.4).
+- Also proposed: an applied migration is never renamed.
+
+### 66.4 The pre-deploy precheck: v2's problem, v3 – v3.2.1
+
+All precheck versions — v1, v2 and the v3 family (v3, v3.1, v3.2, v3.2.1) — are designed for **read-only execution**.
+Every query in them is SELECT only, with one exception: v3.2.1's Part B starts with a read-only `DO` guard, which reads
+the catalog and raises an error to stop, and writes nothing. Any precheck run on a production database needs the
+**owner's explicit approval**, is run **only by the owner**, and must run inside a `READ ONLY` transaction. v1 and v2
+are kept as they were.
+
+- **v1** listed the rows that change what the fixed script does. **v2** (16 Dec 11:20Z) classified each row per
+  database; its own run 1 mislabelled NULL-name rows (kept), fixed in run 2.
+- **Reviewer, 11:41Z — v2 not accepted as a deploy-decision tool:** it called every rolled-back name «will re-run»,
+  but the script only re-applies names that are folders in the version being deployed. No per-database verdict is
+  final without the target version.
+- **v3** (16 Dec 11:44Z) is a generator: for one service at one target commit it writes that commit's folder names
+  into a SELECT-only query, then gives one verdict per database (`REFUSES_START` / `WILL_RERUN_ROLLED_BACK` /
+  `WILL_APPLY_NEW_ONLY` / `NO_CHANGE_ON_START`) and one class per row. It refuses unsafe or empty folders.
+- **v3 evidence (scratch databases):** on a database holding a rolled-back name that is not in the target, v2 said 2
+  would re-run, v3 said 1; the start script then applied exactly what v3 predicted. A failed row for a name outside the
+  target: v3 `REFUSES_START`, and the script refused with the same name. Runs inside a read-only transaction. The real
+  payment target (`d0925bd`) on databases migrated in §66.1: `NO_CHANGE_ON_START`.
+- **v3.1** (17 Dec 16:20Z, after the reviewer asked on 16:14Z whether any of v3's classes can mislead): four edge
+  cases on scratch databases showed v3 could. It counted rows, not migrations (one name rolled back twice read as 2
+  re-runs); a database holding an applied migration the target does not have (an older or diverged image) still read
+  `NO_CHANGE_ON_START`; any row with a missing (NULL) migration name — Prisma's table forbids it — makes Prisma's own status
+  check fail, so the start is refused, while v3 called such a row «no effect»; a database with no migrations table gave an SQL error, not a verdict. v3.1
+  counts names, adds the verdict `DB_HAS_MIGRATIONS_TARGET_LACKS` (the start script still starts; the verdict stops
+  for a person), marks every NULL-name row `REFUSES_START`, and first reports whether the migrations table exists (its reading of a missing table was wrong; corrected in v3.2).
+  Re-run on the same cases and on v3's earlier ones, each verdict matched what the start script did. v3 is kept.
+- **v3.2** (17 Dec, after the reviewer's 16:29Z «Changes Required» on case E7 only). **Why:** v3.1 assumed that a
+  database with no migrations table had never been migrated, and its queries failed there. A missing table does not
+  prove a database is empty: tables and data can sit in the same schema, in another schema, or the table itself in
+  another schema.
+- **Part A and Part B.** Part A runs first, never reads the migrations table, and so runs on any database. Its verdict
+  is one of two. `NO_MIGRATIONS_TABLE` is a mandatory STOP, never a safe-to-run verdict and never read as «the
+  database is empty». `MIGRATIONS_TABLE_PRESENT` allows Part B, which is the v3.1 queries and runs only then. Part A
+  never outputs a verdict like «database empty»; its counts are facts for a person.
+- **The limits of `reltuples`.** Part A's «tables not known to be empty» uses PostgreSQL's planner estimate
+  (`reltuples <> 0`). It is a hint, not proof either way: `-1` means never analysed, and even `0` does not prove a table
+  is empty. The person counts rows exactly before deciding.
+- **Before a baseline — the owner's decision only.** On `NO_MIGRATIONS_TABLE` a person checks by hand: target tables
+  already present, data in other schemas (never ignored), exact row counts. The owner then decides: the database is
+  confirmed empty; or the existing objects are matched to the target and recorded as applied
+  (`prisma migrate resolve --applied`); or the database is not this service's.
+- **Results, PostgreSQL 16, scratch databases (cases E7a – E7h).** Every database without the table gave
+  `NO_MIGRATIONS_TABLE`: empty (a); an unrelated table with rows (b); target tables already present with rows (c,
+  listed); data only in another schema (d); the migrations table only in another schema (e); the payment target with
+  `payments` present (g). Databases with the table gave `MIGRATIONS_TABLE_PRESENT` (f, h), and Part B matched v3.1.
+  What the start script did on the same databases: it refused a non-empty schema without the table (Prisma P3005)
+  and changed nothing (b, c); it applied every migration on an empty one (a), and also where the data or the table
+  sat in another schema (d, e) — which is why the verdict must stay STOP. Part A also ran inside a READ ONLY
+  transaction (exit 0). The first run is kept; it used `reltuples > 0`, which misread a never-analysed table holding
+  rows, and was replaced by `<> 0` in the second run.
+- **Kept and unchanged:** v3 and v3.1 and their runs (history); the start script (`migrate.cjs` at `c42973c`) — no
+  new defect in it is claimed. The 681 unit and 82 real-PostgreSQL tests were not rerun (no application code changed).
+- **v3.2.1 — Part A and Part B never in one file** (reviewer's note, 17 Dec 16:50Z). v3.2's generator wrote both
+  parts into one file by default, so the order rested on the person reading it. v3.2.1 writes Part A only by default,
+  writes Part B only when asked for it, and refuses to write both. Step 1: run Part A. Step 2: only on
+  `MIGRATIONS_TABLE_PRESENT`, generate and run Part B. Part B also stops by itself: its first statement fails with
+  «STOP: NO_MIGRATIONS_TABLE» on a schema without the table, so it never gives a verdict there. Checked on
+  PostgreSQL 16 scratch databases: Part A unchanged; Part B stopped on the three databases without the table; on four
+  databases with it, the output was the same as v3.2's; it ran inside a READ ONLY transaction. v3.2 is kept.
+- **Status:** reviewer, 17 Dec 16:41Z: **engineering review accepted with documentation conditions**; 17 Dec 16:50Z:
+  **final documentation consistency review completed**, its one note closed by v3.2.1 (locally). Not run on any
+  production database. This is not approval to push, merge or deploy; each is a separate owner approval.
+
+### 66.5 F-MIGRATE-ROLLEDBACK — **open production finding**
+
+- Found 16 Dec (R6 round 4). Severity: Medium as rated by Claude in the R6 review; the reviewer has not set one.
+  Mechanism: private.
+- Fix built locally in three commits, each reviewed by GPT: `8b499ca` → `af276c9` → `c42973c`.
+- **Reviewer, 16 Dec 11:41Z: A1 — ENGINEERING REVIEW ACCEPTED.** No rebuild, no rerun of passing tests, no change to
+  the three commits.
+- **Release Readiness: PENDING OWNER CONDITIONS** (§66.9). Not pushed, no PR, not merged, not deployed.
+
+### 66.6 R6-1: the `created_xid` design — **[Accepted in design with conditions]**
+
+R6 is an **open Mainnet gate** (the R6 finding's mechanism: private).
+
+- **Accepted by the reviewer:** a new outbox column `created_xid` replaces the earlier `xmin` reading (a worker's update
+  changes `xmin`); the column is added in two separate `ALTER TABLE` statements so existing rows stay NULL; Prisma maps
+  it as `Unsupported("xid8")` so the application cannot write it; the recovery read goes to the primary only; missing
+  or unresolved evidence is `UNKNOWN`, never `COMMITTED` or `ROLLED_BACK`.
+- **Local implementation** `aba02ea` → `b1c9e0a`, based on `main`; Prisma's own generated SQL for it is the unsafe
+  single statement, so the hand-written migration must never be regenerated.
+- **Not approved:** implementation, merge, deployment, Mainnet. Order (reviewer, 16 Dec 08:31Z): F-MIGRATE-ROLLEDBACK
+  first; it is a blocker for R6-1.
+
+### 66.7 The R6 trigger guard and F-GUARD-1 — **[Design and local tests only, not approved]**
+
+| Decision | Reviewer, 16 Dec 11:41Z |
+|---|---|
+| D-T1 — the guard in its own migration (000002) | agree |
+| D-T2 — guard INSERT and UPDATE | agree |
+| D-T3 — a read-only post-deploy check + a fail-closed startup guard + a written repair procedure | agree |
+| D-T4 — the trigger, with tests that it cannot be switched off | accepted, with the owner's database privileges documented |
+| D-T5 — the same PR as R6-1 | agree |
+
+- **F-GUARD-1** (found in the design, severity not set; nothing deployed): a migration record does not by itself prove
+  the guard exists. D-T3 is the answer to it.
+- **Before Mainnet (reviewer):** settle the application's database role and its privileges. Open owner decision;
+  details private.
+
+### 66.8 Recovery tests and the limits of what they prove
+
+- R6: the connection cut before, during and after COMMIT — 102 runs, no lost data, no duplicates on retry, Prisma
+  never reported success for an unsaved change. Later rounds (probes C – E, round 7 Y1 – Y7) local only.
+- D8 Sentry delivery: **PASS** on 16 Dec 05:06Z in a separate Railway test project (since deleted by the owner);
+  the email reached the owner. Production untouched.
+- Recovery protection: 22 bundles / 47 heads restore-verified; approved by the reviewer, 16 Dec 11:03Z.
+- **Not proven:** a server crash mid-COMMIT; a connection pooler (PgBouncer) in Railway; Railway PostgreSQL itself;
+  any production database; the production recovery middleware (not built); Pi's behaviour on a repeated `/approve` or
+  `/complete` (unresolved).
+
+### 66.9 Conditions before Railway, production and Mainnet
+
+Release of A1 (F-MIGRATE-ROLLEDBACK) — each an owner step or an owner approval:
+1. precheck v3.2.1 — engineering accepted with documentation conditions (17 Dec 16:41Z), documentation review completed (17 Dec 16:50Z) (§66.4);
+2. Railway PostgreSQL + PgBouncer test in a separate environment;
+3. the precheck on the 16 service databases, run by the owner inside a `READ ONLY` transaction, the verdict recorded per database;
+4. `/health` confirmed per service; Railway watch paths settled;
+5. a plan that stops the old `main` image from running during the rollout;
+6. the owner's approval to push and open the PR; merge and deploy each a separate approval.
+
+Order recommended by the reviewer: A1 → PSI #592 → D8 #593 → R6-1 with the trigger guard. **Mainnet stays closed**
+until the real recovery tests and the Pi repeated-operations question are closed.
+
+### 66.10 Open decisions and who owns them
+
+| Item | Owner of the decision | State |
+|---|---|---|
+| A1 push + PR, then merge, then deploy | owner | waits on §66.9 |
+| Railway + PgBouncer test environment | owner | not started |
+| precheck v3.2.1 on the 16 production service databases | owner (approves and runs it) | not run |
+| second backup of the bundles outside the project folder | owner | open |
+| application database role (D-T4 / before Mainnet) | owner | open |
+| R6-1 + trigger PR | reviewer, then owner | design accepted with conditions; implementation not approved |
+| P1_APPROVED_UNKNOWN_FLAGS_ALERT_GAP — blocks Mainnet readiness | reviewer design, owner priority | open |
+| D6 — the production connection path | owner (the hostname) | open |
+| Prisma COMMIT finding | owner (on the reviewer's recommendation, 15 Dec) | open; risk accepted with conditions: no deferred constraints on payment tables, a COMMIT connection-loss test before Mainnet, no Prisma upgrade |
+| F-R7-2, Low (Claude's rating) | separate PR | open |
+| KB #326, and this section (KB #327) | reviewer, then owner | both Draft; merge not approved |
+
+### 66.11 Decisions completed
+
+| Item | Decided by | Outcome |
+|---|---|---|
+| precheck v3.2.1 — engineering review | reviewer | accepted with documentation conditions (17 Dec 16:41Z) |
+| precheck v3.2.1 — documentation review | reviewer | completed (17 Dec 16:50Z) |
+| KB documentation package — Draft PR | reviewer, then owner | approved for Draft PR (17 Dec 16:58Z); push and Draft PR approved by the owner (17 Dec 17:03Z) — KB #327; the reviewer's corrections pushed on the owner's approval (17 Dec 17:44Z); merge not approved |
+
+Running the precheck on production databases stays open and is the owner's (§66.9 item 3, §66.10).
+
+**Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written; no
+push to `main`; no production change. This section is published in the Draft PR #327 (tec-knowledge-base), pushed
+on the owner's approval; its merge and any deployment are not approved.
+
+## 67. 18 Dec, after §66 — four payment PRs merged and deployed: #594, #592, #593, #591; Mainnet readiness still open
+
+> Truth State: **[Current State]** for the merges and the production deployments below. Each deployment was
+> read from the owner's own Railway screenshots; Claude has no Railway access. Verification: **[Runtime Observed]**
+> for start-up (deploy state and start-up log lines); no payment was made to test them.
+> **None of the test results below is CI.** GitHub Actions does not start for this account; every test run named
+> here ran on the build machine, against local PostgreSQL. Each PR's evidence is kept apart below and is not added up
+> into one result.
+> **Deployed is not Mainnet-ready.** The open items in §67.6 stay open.
+>
+> §66 is kept as written: it records 14 – 17 Dec, when nothing was merged. Where §66 says Draft, local or not
+> deployed, §67 records what changed on 18 Dec.
+
+### 67.1 Order and dependencies
+
+Merged in this order, one PR at a time, each with a merge commit, each on the owner's own word after the
+reviewer's approval. Each branch was kept.
+
+| # | PR | Depends on | Head merged | `main` after | Merged (UTC) |
+|---|---|---|---|---|---|
+| 1 | #594 F-MIGRATE-ROLLEDBACK — the migration record decides what runs | — | `c42973c` | `fa748be` → `176728e` | 18 Dec 14:20 |
+| 2 | #592 Payment State Integrity (PSI) | #594 merged first (order set by the reviewer, §66.9) | `737ca34` | → `d8018e7` | 18 Dec 14:48 |
+| 3 | #593 D8 unknown-flags alert + Migration C | #592 (it was stacked on #592; its base was moved to `main` on the owner's word before the merge) | `1c9e7f8` | → `b5c16d0` | 18 Dec 15:14 |
+| 4 | #591 payment owner checks | #592 and #593 (`main` merged into its branch locally with `git merge`; no rebase, no force push) | `d0f16fb` | → `afe0006` | 18 Dec 15:54 |
+
+In each case the tree that reached `main` is the tree that was tested locally before the merge.
+
+### 67.2 #594 — the migration rollback guard (F-MIGRATE-ROLLEDBACK)
+
+- **What it is:** the fix for the open production finding F-MIGRATE-ROLLEDBACK (§66.5; Medium as rated by Claude,
+  no rating from the reviewer; mechanism private). The start script `scripts/migrate.cjs` (17 identical copies) reads the migration record to
+  decide what runs and refuses to start on a failed or unreadable record.
+- **Before the merge:** the owner ran one read-only check on each of the 16 production service databases from each
+  database's own console (owner's decision, 18 Dec). Result: **16/16**, with two named known differences, KD-2 and KD-3,
+  accepted by the reviewer (details private); accepting them covers those two differences only — it does not verify
+  the analytics schema or close the gate. For the analytics service, which starts against a separate Supabase
+  project, the owner read its migration record (2 rows, both finished, none rolled back), so its start path was
+  checked; its schema was not. Labels: `RAILWAY_SCOPE_VERIFIED` (16/16, with KD-2 / KD-3),
+  `SUPABASE_ANALYTICS_NOT_VERIFIED`, `OVERALL_GATE_STATUS = INCOMPLETE`.
+- **Deployment:** after the merge, every Railway production service was Online (owner's screenshot, 18 Dec 14:38 UTC).
+- **Local evidence (§66.1, §66.2):** kept as recorded there; not rerun.
+
+### 67.3 #592 — Payment State Integrity
+
+- **What it is:** payment writes go through one state layer: a completion claim with a lease
+  (`completion_lease_until`, `TIMESTAMPTZ(3)`), fenced finalise, the outbox event in the same transaction.
+  Two migrations.
+- **Local evidence before the merge, on `main` = `176728e`:** no file shared with #594; `git merge-tree` clean; the
+  merged start script applied the 2 PSI migrations on a database in `main`'s state (PostgreSQL 16 and 18.7, exit 0);
+  `tsc` 0; payment unit tests 681 passed. Lease tests on databases in UTC, Africa/Cairo and America/Los_Angeles,
+  direct and through a local PgBouncer (transaction mode), each passing; the `TIMESTAMP` mutant caught.
+- **Deployment:** payment-service deploy `0c979e94` **ACTIVE**; the 2 PSI migrations applied; «schema up to date»;
+  the service running; it connects directly to its database on Railway's private network, with no pooler (owner's
+  screenshots, 18 Dec 14:50 UTC).
+
+### 67.4 #593 — D8 unknown-flags alert and Migration C
+
+- **What it is:** a durable alert, sent through Sentry, when Pi answers with unknown flags 5 times in a row
+  for one payment (design §66, D8; threshold N = 5, the owner's decision). Migration C adds its columns, additively.
+- **Local evidence before the merge, on `main` = `d8018e7`:** fast-forward of the reviewed head; `git merge-tree`
+  clean; on PostgreSQL 18.7 the start script applied Migration C, then nothing on a second start; `tsc` 0; Jest
+  **797/797** against real PostgreSQL. Sentry delivery was tested earlier in a separate Railway test project (§66.8).
+- **Deployment:** payment-service deploy `de6ddba8` **ACTIVE**; Migration C applied; «schema up to date»; the
+  service running (owner's screenshots, 18 Dec 15:16 UTC).
+
+### 67.5 #591 — payment owner checks
+
+- **What it is:** status, cancel, fail and complete act only for the payment's owner; another user's payment
+  answers `404`, the same as a payment that does not exist, with no call to Pi and no change to the payment; the
+  attempt is recorded in the audit log. A failed read from Pi is never turned into a local cancel or write.
+  No migration.
+- **Local evidence, on `main` = `b5c16d0`:** `main` merged into the branch with `git merge` (`c5151d0`), conflicts
+  resolved in 3 files; one change after review (`d0f16fb`, an unreachable audit line removed, a test added).
+  At `d0f16fb`: `tsc`, build and lint 0 errors; Jest **56/56 suites, 960/960 tests** against PostgreSQL 18.7, run
+  locally; 8 mutations, each caught. `payment-state.ts` unchanged by #591; the claim and lease review stays with
+  #592 and #593.
+- **Reviewer, 18 Dec:** APPROVED at `d0f16fb` against `b5c16d0`, with reservations: local, not CI; no new Railway
+  check in that round.
+- **Deployment:** payment-service deploy `c33b950b` **ACTIVE**, «Deployment successful» (owner's screenshots,
+  18 Dec 15:56 UTC). Start-up log: 8 migrations found, «Database schema is up to date» (none applied); Sentry
+  initialised; the service running on port 5003; the Outbox Worker started; the payment reconciliation cron and the
+  alert delivery cron scheduled; the Redis idempotency store, rate-limit store and publisher connected.
+
+### 67.6 Still open — Mainnet is not ready
+
+Each row points to where the item is recorded and who decides it. None of them is done.
+
+| Item | Recorded in | Decided by | State on 18 Dec |
+|---|---|---|---|
+| R6 — the ambiguous COMMIT gate; R6-1 + its trigger PR | §66.6 – §66.8, §66.10 | reviewer, then owner | open; Mainnet gate; implementation not approved |
+| Prisma COMMIT finding | §66.10 | owner, on the reviewer's recommendation | open; risk accepted with the conditions in §66.10 |
+| P1_APPROVED_UNKNOWN_FLAGS_ALERT_GAP | §66.10 | reviewer (design), owner (priority) | open; blocks Mainnet readiness |
+| D6 — the production connection path | §66.10 | owner (the hostname) | open; the 18 Dec start-up logs show a direct connection on Railway's private network, not yet reviewed as closing D6 |
+| Supabase analytics — its schema | §67.2 | owner runs, reviewer reviews | not verified (`SUPABASE_ANALYTICS_NOT_VERIFIED`) |
+| precheck v3.2.1 on the 16 production service databases | §66.4, §66.10 | owner (approves and runs it) | not run |
+| Railway PostgreSQL + PgBouncer test | §66.8, §66.10 | owner | not started |
+| application database role (not the owner role) | §66.7, §66.10 | owner | open |
+| Pi's behaviour on a repeated `/approve` or `/complete` | §66.8 | owner (asks Pi) | open |
+| the 10 January 2027 deadline | §67.7 | owner | open; due before 10 Jan 2027 |
+| accepting the fail-closed behaviour after 10 Jan 2027, and its risk to service continuity | §67.7 | owner | open |
+| later clean-ups: an empty copy of one service's tables on a shared database server; two empty old tables on another | this row | owner, each with a backup first | not started |
+
+### 67.7 The 10 January 2027 deadline
+
+A temporary production setting in the payment service ends at the close of **10 January 2027 (UTC)**, which is
+02:00 on 11 January in Cairo. Its name, its values and the step-by-step procedure are in the owner's private notes,
+not in this public repository.
+
+**Who does what**
+
+| Role | Does |
+|---|---|
+| owner | sets the review date; merges and deploys the two app PRs; changes the setting in Railway (the only person with access); decides whether to accept the behaviour after the date |
+| Claude | prepares and checks the PRs; reads the owner's screenshots; records the result; has no Railway access |
+| reviewer | reviews the evidence of each step; the reviewer's approval does not replace the owner's |
+
+**Order** (each step its own approval by the owner):
+1. Tec-App #336 (`Yasira82/Tec-App`) and tec-template-base #68 (`Yasira82/tec-template-base`), both Draft on 18 Dec:
+   reviewed, merged and deployed.
+2. Check: one Testnet payment (test π) from each updated app is recorded by the payment service as verified.
+3. The owner switches the setting to its permanent value, and the payment service is redeployed.
+4. Check: the deployment is ACTIVE, its start-up log shows no error, and one Testnet payment (test π) goes through;
+   the reviewer reviews the result. Neither Testnet check shows that Mainnet is ready; any Mainnet payment is a
+   separate decision of the owner.
+
+**If it is not done in time** (the service fails closed):
+- From the end of 10 Jan (UTC) the running payment service applies the permanent value by itself on every request.
+  Apps not yet updated are affected (details private).
+- A new start with the old value is refused at boot. A new deployment then fails its health check and Railway keeps
+  the previous one running; a restart of the running service would leave it down (expected from the code, not tested).
+- **Recovery:** the owner switches the setting to its permanent value, and the service starts again. A later date is a
+  new written exception (at most 30 days ahead), the owner's decision after the reviewer's review, never an automatic
+  recovery step.
+- Whether the owner accepts this fail-closed behaviour and its risk to service continuity is an open owner decision
+  (§67.6).
+
+**What is proven, and by what** (18 Dec; nothing here is CI)
+
+| Kind | What it covers | What it does not prove |
+|---|---|---|
+| **Code + tests (local)** | The exception holds up to 2027-01-10T23:59:59.999Z and the permanent value applies from 2027-01-11T00:00:00.000Z, on each request and at start-up; a start with the permanent value always passes; the same result with the machine set to UTC, Africa/Cairo, America/Los_Angeles and Pacific/Kiritimati (the code compares instants, not local times). Existing unit tests: the setting's tests 19/19 in each of those four, and the payment tests 11/11, with Pi and the database mocked. | How Railway behaves; whether Railway's clock is right |
+| **Inferred — not tested** | A new deployment that fails at start-up leaves the previous one running; a restart with the temporary value stays down; the production host's clock is correct | That any of these was tested |
+| **Production only** | The deployment's state, its start-up log, and the check after the change | Anything a local test can show |
+| **Owner** | The Testnet payment check in step 2 (test π; it says nothing about Mainnet); accepting the risk to service continuity; changing the setting and redeploying; a separate recovery rehearsal in a Railway test environment, if wanted | None of these is implied by this review or by the reviewer's approval |
+
+**Not changed by Claude:** no Railway, Vercel, npm or GitHub setting; no production database read or written.
+Merges were made on the owner's word; the deployments started from Railway's own GitHub link and were checked by the
+owner. This section is in Draft PR #327; its merge is not approved.
